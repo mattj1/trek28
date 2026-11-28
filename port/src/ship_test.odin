@@ -4986,6 +4986,129 @@ test_walk_shots :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.side_score[0], u16(3))
 }
 
+@(test)
+test_walk_base_shots :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	arm_ship :: proc(ship: ^Ship_Record, flags, shot, team: u8, shot_y: u16) {
+		ship^ = {}
+		ship.flags = flags
+		ship.plane = 1
+		ship.shot = shot
+		ship.shot_x = 0x1000
+		ship.shot_y = shot_y
+		ship.shot_level = 1
+		ship.team = team
+		ship.own_side = 0
+	}
+
+	arm_base :: proc(base: ^[0x0E]u8, team, state: u8, energy: u16) {
+		base^ = {}
+		base[1] = 0x00
+		base[2] = 0x10
+		base[3] = 0x00
+		base[4] = 0x10
+		base[5] = 1
+		base[0x0B] = 1
+		base[0x0C] = team
+		base[0x0D] = state
+		set_base_energy(base, energy)
+	}
+
+	// A dead ship, a shot of 0, a matching team, and a base state of 0
+	// each leave the base flag clear.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	ds.local_side = 0
+	ds.sound_list = 0xABCD
+	arm_ship(&ds.ships[0][0], 0, 5, 1, 0x1000)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(5))
+
+	ds.ships = {}
+	ds.bases = {}
+	arm_ship(&ds.ships[0][0], 0x80, 0, 1, 0x1000)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+
+	ds.ships = {}
+	ds.bases = {}
+	arm_ship(&ds.ships[0][0], 0x80, 5, 2, 0x1000)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(5))
+
+	ds.ships = {}
+	ds.bases = {}
+	arm_ship(&ds.ships[0][0], 0x80, 5, 1, 0x1000)
+	arm_base(&ds.bases[0], 2, 0, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(5))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0x1000))
+
+	// Shot 1 is inside 0xA0, so the flag is set, and the shot stays below 4.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	arm_ship(&ds.ships[0][0], 0x80, 1, 1, 0x1000)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0x80))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(1))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0x1000))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+	testing.expect_value(t, ds.sound_list, u16(0xABCD))
+
+	// A Y gap of 0x400 is past 0xA0 at shift 1. The flag stays clear.
+	ds.ships = {}
+	ds.bases = {}
+	arm_ship(&ds.ships[0][0], 0x80, 5, 1, 0x1400)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(5))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0x1000))
+
+	// Two live bases share the shot. The first scores and loses 0x1F4.
+	// The shot is then 3, so the second base only takes the flag.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	arm_ship(&ds.ships[0][0], 0x80, 5, 1, 0x1000)
+	arm_base(&ds.bases[0], 2, 1, 0x1000)
+	arm_base(&ds.bases[1], 2, 1, 0x1000)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[0][0], u8(0x80))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0xE0C))
+	testing.expect_value(t, ds.bases[1][0], u8(0x80))
+	testing.expect_value(t, base_energy(&ds.bases[1]), u16(0x1000))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(3))
+	testing.expect_value(t, ds.side_score[0], u16(50))
+	testing.expect_value(t, ds.sound_list, u16(0xABCD))
+
+	// The last ship reaches the last base.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	arm_ship(&ds.ships[3][3], 0xC0, 5, 1, 0x1000)
+	arm_base(&ds.bases[3], 2, 4, 0x200)
+	walk_base_shots(m)
+	testing.expect_value(t, ds.bases[3][0], u8(0x80))
+	testing.expect_value(t, base_energy(&ds.bases[3]), u16(0x0C))
+	testing.expect_value(t, ds.ships[3][3].shot, u8(3))
+	testing.expect_value(t, ds.side_score[0], u16(50))
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

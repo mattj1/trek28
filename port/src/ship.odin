@@ -4291,3 +4291,67 @@ walk_shots :: proc(m: ^Machine) {
 		si = add16(si, 0x3B)
 	}
 }
+
+// 1000:2ba7 walk_base_shots.
+// The name is inferred. SI walks the 4 bases at DS:9014. DI walks the
+// 16 ships at DS:8C64. A ship is measured only when flag bit 7 is set,
+// its team differs from base byte 0x0C, its shot byte is nonzero, and
+// base byte 0x0D is nonzero. The distance is from the base to the shot
+// object at DI+0x19, shift 1. hit_base then sees that distance. Carry
+// from the distance is ignored. A shot that becomes 3 is what the later
+// bases see.
+
+// @proc 1000:2ba7
+// status: tested
+// Odin: walk_base_shots
+// 1000:2ba7  FUN_1000_2ba7:
+// 1000:2ba7      be 14 90                 MOV SI,0x9014
+// 1000:2baa      b9 04 00                 MOV CX,0x4
+// 1000:2bad  LAB_1000_2bad:
+// 1000:2bad      51                       PUSH CX
+// 1000:2bae      bf 64 8c                 MOV DI,0x8c64
+// 1000:2bb1      b9 10 00                 MOV CX,0x10
+// 1000:2bb4  LAB_1000_2bb4:
+// 1000:2bb4      f6 05 80                 TEST byte ptr [DI],0x80
+// 1000:2bb7      74 23                    JZ 0x1000:2bdc
+// 1000:2bb9      8a 45 18                 MOV AL,byte ptr [DI + 0x18]
+// 1000:2bbc      3a 44 0c                 CMP AL,byte ptr [SI + 0xc]
+// 1000:2bbf      74 1b                    JZ 0x1000:2bdc
+// 1000:2bc1      f6 45 19 ff              TEST byte ptr [DI + 0x19],0xff
+// 1000:2bc5      74 15                    JZ 0x1000:2bdc
+// 1000:2bc7      80 7c 0d 00              CMP byte ptr [SI + 0xd],0x0
+// 1000:2bcb      74 0f                    JZ 0x1000:2bdc
+// 1000:2bcd      57                       PUSH DI
+// 1000:2bce      51                       PUSH CX
+// 1000:2bcf      83 c7 19                 ADD DI,0x19
+// 1000:2bd2      b1 01                    MOV CL,0x1
+// 1000:2bd4      e8 ed f7                 CALL 0x1000:23c4
+// 1000:2bd7      59                       POP CX
+// 1000:2bd8      5f                       POP DI
+// 1000:2bd9      e8 0c 00                 CALL 0x1000:2be8
+// 1000:2bdc  LAB_1000_2bdc:
+// 1000:2bdc      83 c7 3b                 ADD DI,0x3b
+// 1000:2bdf      e2 d3                    LOOP 0x1000:2bb4
+// 1000:2be1      59                       POP CX
+// 1000:2be2      83 c6 0e                 ADD SI,0xe
+// 1000:2be5      e2 c6                    LOOP 0x1000:2bad
+// 1000:2be7      c3                       RET
+
+walk_base_shots :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, bases))
+	ship_base := u16(offset_of(DS_Segment, ships))
+	for b in 0 ..< 4 {
+		base := &ds.bases[b]
+		di := ship_base
+		for s in 0 ..< 0x10 {
+			ship := &ds.ships[s / 4][s % 4]
+			if ship.flags & 0x80 != 0 && ship.team != base[0x0C] && ship.shot != 0 && base[0x0D] != 0 {
+				ax, _ := distance_if_same_plane(m, si, add16(di, 0x19), 1)
+				hit_base(ds, base, ship, ax)
+			}
+			di = add16(di, 0x3B)
+		}
+		si = add16(si, 0x0E)
+	}
+}

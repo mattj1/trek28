@@ -88,43 +88,7 @@ fun_2b5b :: proc() {
 
 // 1000:2b74 clear_frame_scratch is in ship.odin.
 
-// @proc 1000:2ba7
-// listing: FUN_1000_2ba7
-// status: unread
-// 1000:2ba7  FUN_1000_2ba7:
-// 1000:2ba7      be 14 90                 MOV SI,0x9014
-// 1000:2baa      b9 04 00                 MOV CX,0x4
-// 1000:2bad  LAB_1000_2bad:
-// 1000:2bad      51                       PUSH CX
-// 1000:2bae      bf 64 8c                 MOV DI,0x8c64
-// 1000:2bb1      b9 10 00                 MOV CX,0x10
-// 1000:2bb4  LAB_1000_2bb4:
-// 1000:2bb4      f6 05 80                 TEST byte ptr [DI],0x80
-// 1000:2bb7      74 23                    JZ 0x1000:2bdc
-// 1000:2bb9      8a 45 18                 MOV AL,byte ptr [DI + 0x18]
-// 1000:2bbc      3a 44 0c                 CMP AL,byte ptr [SI + 0xc]
-// 1000:2bbf      74 1b                    JZ 0x1000:2bdc
-// 1000:2bc1      f6 45 19 ff              TEST byte ptr [DI + 0x19],0xff
-// 1000:2bc5      74 15                    JZ 0x1000:2bdc
-// 1000:2bc7      80 7c 0d 00              CMP byte ptr [SI + 0xd],0x0
-// 1000:2bcb      74 0f                    JZ 0x1000:2bdc
-// 1000:2bcd      57                       PUSH DI
-// 1000:2bce      51                       PUSH CX
-// 1000:2bcf      83 c7 19                 ADD DI,0x19
-// 1000:2bd2      b1 01                    MOV CL,0x1
-// 1000:2bd4      e8 ed f7                 CALL 0x1000:23c4
-// 1000:2bd7      59                       POP CX
-// 1000:2bd8      5f                       POP DI
-// 1000:2bd9      e8 0c 00                 CALL 0x1000:2be8
-// 1000:2bdc  LAB_1000_2bdc:
-// 1000:2bdc      83 c7 3b                 ADD DI,0x3b
-// 1000:2bdf      e2 d3                    LOOP 0x1000:2bb4
-// 1000:2be1      59                       POP CX
-// 1000:2be2      83 c6 0e                 ADD SI,0xe
-// 1000:2be5      e2 c6                    LOOP 0x1000:2bad
-// 1000:2be7      c3                       RET
-fun_2ba7 :: proc() {
-}
+// 1000:2ba7 walk_base_shots is in ship.odin.
 
 // 1000:2be8 hit_base is in ship.odin.
 
