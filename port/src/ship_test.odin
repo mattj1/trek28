@@ -4697,6 +4697,120 @@ test_seek_in_range :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.delta_x, u16(0x1111))
 }
 
+@(test)
+test_paced_seek :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, ships))
+	di := add16(si, 0x3B)
+	from := &ds.ships[0][0]
+	to := &ds.ships[0][1]
+
+	place :: proc(from, to: ^Ship_Record, fy: u16) {
+		from^ = {}
+		to^ = {}
+		from.x = 0x1000
+		from.y = fy
+		from.plane = 1
+		to.x = 0x1000
+		to.y = 0x1000
+		to.plane = 1
+		from.heading = 0x5A
+		from.seek_distance = 0x1111
+		from.warp = 0x22
+		from.impulse = 0xAF
+	}
+
+	// A pure Y gap of these sizes is that distance at shift 0. The nibble
+	// steps at 0x96, 0x6E, 0x55, 0x3C, and 0x28, and an equal value steps too.
+	// Distances 0 and 0x0A leave the heading alone.
+	for step in ([]struct {
+		gap:     u16,
+		nibble:  u8,
+		heading: bool,
+	}{
+		{0x0000, 0, false},
+		{0x000A, 0, false},
+		{0x000B, 0, true},
+		{0x0028, 0, true},
+		{0x0029, 1, true},
+		{0x003C, 1, true},
+		{0x003D, 2, true},
+		{0x0055, 2, true},
+		{0x0056, 3, true},
+		{0x006E, 3, true},
+		{0x006F, 4, true},
+		{0x0096, 4, true},
+		{0x0097, 5, true},
+		{0x00C8, 5, true},
+	}) {
+		place(from, to, 0x1000 + step.gap)
+		paced_seek(m, si, di, 0xFFFF)
+		testing.expect_value(t, from.seek_distance, step.gap)
+		testing.expect_value(t, from.warp, u8(0))
+		testing.expect_value(t, from.impulse, 0xA0 | step.nibble)
+		want_heading: u8 = 0x5A
+		if step.heading {
+			want_heading = 0x8A
+		}
+		testing.expect_value(t, from.heading, want_heading)
+	}
+
+	// 0xC9 is above 0xC8, so warp and impulse stay. The heading is stored.
+	place(from, to, 0x1000 + 0xC9)
+	paced_seek(m, si, di, 0xFFFF)
+	testing.expect_value(t, from.seek_distance, u16(0xC9))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0xAF))
+	testing.expect_value(t, from.heading, u8(0x8A))
+
+	// A negative Y of 11 stores heading 0 and impulse nibble 0.
+	place(from, to, 0x1000 - 0x0B)
+	paced_seek(m, si, di, 0xFFFF)
+	testing.expect_value(t, from.seek_distance, u16(0x0B))
+	testing.expect_value(t, from.warp, u8(0))
+	testing.expect_value(t, from.impulse, u8(0xA0))
+	testing.expect_value(t, from.heading, u8(0x0A))
+	testing.expect_value(t, ds.delta_y & 0x8000, u16(0x8000))
+
+	// Equal returns with no writes. JA in 3fb3 would have stored this.
+	place(from, to, 0x1000 + 0x40)
+	ds.delta_y = 0
+	paced_seek(m, si, di, 0x40)
+	testing.expect_value(t, from.seek_distance, u16(0x1111))
+	testing.expect_value(t, from.heading, u8(0x5A))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0xAF))
+	testing.expect_value(t, ds.delta_y, u16(0x40))
+
+	// Above the limit returns the same way.
+	place(from, to, 0x1000 + 0x40)
+	paced_seek(m, si, di, 0x3F)
+	testing.expect_value(t, from.seek_distance, u16(0x1111))
+	testing.expect_value(t, from.heading, u8(0x5A))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0xAF))
+
+	// A different plane returns AX 0xFFFF, which is never below BX.
+	place(from, to, 0x1000 + 0x40)
+	to.plane = 2
+	ds.delta_x = 0x1111
+	ds.delta_y = 0x2222
+	ds.abs_delta_x = 0x3333
+	ds.abs_delta_y = 0x4444
+	paced_seek(m, si, di, 0xFFFF)
+	testing.expect_value(t, from.seek_distance, u16(0x1111))
+	testing.expect_value(t, from.heading, u8(0x5A))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0xAF))
+	testing.expect_value(t, ds.delta_x, u16(0x1111))
+	testing.expect_value(t, ds.delta_y, u16(0x2222))
+	testing.expect_value(t, ds.abs_delta_x, u16(0x3333))
+	testing.expect_value(t, ds.abs_delta_y, u16(0x4444))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

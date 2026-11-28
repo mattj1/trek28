@@ -104,6 +104,7 @@ odin run src
 | `1000:4312` | `fill_extra_record` | tested. The name is inferred. Low 3 bits of 0 store flag `0x82`. Any other draw stores `0x80` or `0x81`. X and Y are redrawn while `reject_near_base` (`BP` `0x32`, `DX` `0x1388`) rejects them. Byte `0x0B` is the next low 3 bits plus 5, plus another 5 when the flag is `0x82`. The energy word is the next low byte plus `0x64`. Multi-plane stores a level below `galaxy_levels` at byte `0x05` |
 | `1000:2a26` | `range_heading` | tested. The name is inferred. Different planes return AX `0xFFFF` and leave the scratch words alone. Otherwise CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `distance_if_same_plane` return a distance other than `0xFFFF` |
 | `1000:3fb3` | `seek_in_range` | tested. The name is inferred. AX above BX returns. Equal and below store AX as the seek distance and fall into `store_desired_heading` with CH from `range_heading`. A different plane returns AX `0xFFFF`, so the store runs only when BX is `0xFFFF` |
+| `1000:3f6a` | `paced_seek` | tested. The name is inferred. AX at or above BX returns. Below that, the seek distance is stored. At most `0xC8`, warp is cleared and the desired impulse nibble steps down from 5. The heading is stored only when the value left in AX is above 10, and after the impulse path that value is the low byte |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -113,6 +114,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:3f6a` calls `range_heading` and may fall into `store_desired_heading`. `1000:30ec`, `1000:2e02`, `1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:30ec`, `1000:2e02`, `1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

@@ -4108,3 +4108,83 @@ seek_in_range :: proc(m: ^Machine, si, di, bx: u16) {
 	ship.seek_distance = ax
 	store_desired_heading(ship, u8(cx >> 8))
 }
+
+// 1000:3f6a paced_seek.
+// The name is inferred. SI is the ship. DI is the other record. BX is
+// the distance limit. range_heading fills AX and CX before the compare.
+// AX at or above BX returns at 1000:3fb2 and writes nothing. Below that,
+// AX is stored as the seek distance. AX above 0xC8 skips the impulse
+// block, so warp and the impulse byte stay. At 0xC8 and below, warp is
+// cleared and the desired impulse nibble steps down from 5. Each JA is
+// strict: 0x96 stays 5, and 0x96, 0x6E, 0x55, 0x3C, and 0x28 each take
+// the decrement. XOR AH,AH then leaves only the low byte in AX. CH is
+// masked to a nibble. The heading is stored when that AX is above 10.
+// After the impulse path, distances 0 through 10 keep the old heading.
+
+// @proc 1000:3f6a
+// status: tested
+// Odin: paced_seek
+// 1000:3f6a  FUN_1000_3f6a:
+// 1000:3f6a      53                       PUSH BX
+// 1000:3f6b      e8 b8 ea                 CALL 0x1000:2a26
+// 1000:3f6e      5b                       POP BX
+// 1000:3f6f      3b c3                    CMP AX,BX
+// 1000:3f71      73 3f                    JNC 0x1000:3fb2
+// 1000:3f73      89 44 12                 MOV word ptr [SI + 0x12],AX
+// 1000:3f76      8b d8                    MOV BX,AX
+// 1000:3f78      3d c8 00                 CMP AX,0xc8
+// 1000:3f7b      77 2d                    JA 0x1000:3faa
+// 1000:3f7d      c6 44 14 00              MOV byte ptr [SI + 0x14],0x0
+// 1000:3f81      b4 05                    MOV AH,0x5
+// 1000:3f83      3c 96                    CMP AL,0x96
+// 1000:3f85      77 1a                    JA 0x1000:3fa1
+// 1000:3f87      fe cc                    DEC AH
+// 1000:3f89      3c 6e                    CMP AL,0x6e
+// 1000:3f8b      77 14                    JA 0x1000:3fa1
+// 1000:3f8d      fe cc                    DEC AH
+// 1000:3f8f      3c 55                    CMP AL,0x55
+// 1000:3f91      77 0e                    JA 0x1000:3fa1
+// 1000:3f93      fe cc                    DEC AH
+// 1000:3f95      3c 3c                    CMP AL,0x3c
+// 1000:3f97      77 08                    JA 0x1000:3fa1
+// 1000:3f99      fe cc                    DEC AH
+// 1000:3f9b      3c 28                    CMP AL,0x28
+// 1000:3f9d      77 02                    JA 0x1000:3fa1
+// 1000:3f9f      fe cc                    DEC AH
+// 1000:3fa1  LAB_1000_3fa1:
+// 1000:3fa1      80 64 0b f0              AND byte ptr [SI + 0xb],0xf0
+// 1000:3fa5      08 64 0b                 OR byte ptr [SI + 0xb],AH
+// 1000:3fa8      32 e4                    XOR AH,AH
+// 1000:3faa  LAB_1000_3faa:
+// 1000:3faa      80 e5 0f                 AND CH,0xf
+// 1000:3fad      3d 0a 00                 CMP AX,0xa
+// 1000:3fb0      77 0f                    JA 0x1000:3fc1
+// 1000:3fb2  LAB_1000_3fb2:
+// 1000:3fb2      c3                       RET
+// JA at 3fb0 falls into 1000:3fc1 store_desired_heading.
+
+paced_seek :: proc(m: ^Machine, si, di, bx: u16) {
+	ax, cx := range_heading(m, si, di)
+	if ax >= bx {
+		return
+	}
+	ship := transmute(^Ship_Record)&m.ds[si]
+	ship.seek_distance = ax
+	ch := u8(cx >> 8) & 0x0F
+	if ax <= 0xC8 {
+		ship.warp = 0
+		nibble: u8 = 5
+		al := u8(ax)
+		for bound in ([]u8{0x96, 0x6E, 0x55, 0x3C, 0x28}) {
+			if al > bound {
+				break
+			}
+			nibble -= 1
+		}
+		ship.impulse = (ship.impulse & 0xF0) | nibble
+		ax = u16(al)
+	}
+	if ax > 0x0A {
+		store_desired_heading(ship, ch)
+	}
+}
