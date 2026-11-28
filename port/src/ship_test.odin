@@ -4884,6 +4884,108 @@ test_sweep_ship_mines :: proc(t: ^testing.T) {
 	testing.expect_value(t, mine[0], u8(0))
 }
 
+@(test)
+test_walk_shots :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	arm :: proc(ship: ^Ship_Record, flags, shot, team, mark: u8) {
+		ship^ = {}
+		ship.flags = flags
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 1
+		ship.shot = shot
+		ship.shot_x = 0x1000
+		ship.shot_y = 0x1000
+		ship.shot_level = 1
+		ship.team = team
+		ship.byte_34 = mark
+		ship.own_side = 0
+	}
+
+	// A shot of 0 does nothing. Flag bit 7 clear on the target does nothing.
+	// The shooter itself is skipped, so its own charge stays 0.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0x80, 0, 1, 0)
+	arm(&ds.ships[0][1], 0x80, 0, 2, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(0))
+
+	ds.ships = {}
+	arm(&ds.ships[0][0], 0x80, 5, 1, 0)
+	arm(&ds.ships[0][1], 0, 0, 2, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][0].shot, u8(5))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(0))
+
+	// A dead shooter still hits. Flag bit 7 on the target is what matters.
+	// Shot 5 on top of the target becomes 3 and charges 5 * 0x41.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0, 5, 1, 0)
+	arm(&ds.ships[0][1], 0x40, 0, 2, 0)
+	arm(&ds.ships[0][2], 0x80, 0, 2, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][1].byte_16, u8(0))
+	testing.expect_value(t, ds.ships[0][2].pending_charge, u16(5 * 0x41))
+	testing.expect_value(t, ds.ships[0][2].byte_16, u8(2))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(3))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.side_score[0], u16(3))
+
+	// Nonzero byte 0x34 skips a same-team target and still hits a later one.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0x80, 5, 1, 0)
+	arm(&ds.ships[0][1], 0x80, 0, 1, 1)
+	arm(&ds.ships[0][2], 0x80, 0, 2, 1)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][1].byte_16, u8(0))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(3))
+	// byte 0x34 on the target quarters the 5 * 0x41 charge.
+	testing.expect_value(t, ds.ships[0][2].pending_charge, u16(81))
+	testing.expect_value(t, ds.ships[0][2].byte_16, u8(2))
+
+	// byte 0x34 clear does not skip a same-team target. Bit 1 stays clear.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0x80, 5, 1, 0)
+	arm(&ds.ships[0][1], 0x80, 0, 1, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][1].byte_16, u8(0))
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(5 * 0x41))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(3))
+
+	// The first hit stores shot 3. The next target is charged as shot 3.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0x80, 5, 1, 0)
+	arm(&ds.ships[0][1], 0x80, 0, 2, 0)
+	arm(&ds.ships[1][0], 0x80, 0, 2, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(5 * 0x41))
+	testing.expect_value(t, ds.ships[1][0].pending_charge, u16(3 * 0x6D6))
+	testing.expect_value(t, ds.ships[0][0].shot, u8(3))
+	testing.expect_value(t, ds.side_score[0], u16(56))
+
+	// The last slot is reached, and it can hit the first slot.
+	ds.ships = {}
+	ds.side_score = {}
+	arm(&ds.ships[0][0], 0x80, 0, 2, 0)
+	arm(&ds.ships[3][3], 0, 5, 1, 0)
+	walk_shots(m)
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(5 * 0x41))
+	testing.expect_value(t, ds.ships[3][3].shot, u8(3))
+	testing.expect_value(t, ds.side_score[0], u16(3))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

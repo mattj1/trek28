@@ -4227,3 +4227,67 @@ sweep_ship_mines :: proc(m: ^Machine) {
 		}
 	}
 }
+
+// 1000:2e02 walk_shots.
+// The name is inferred. SI walks the 16 ships at DS:8C64. A shot byte of
+// 0 skips that ship. Otherwise DI walks the same 16. A target whose flag
+// bit 7 is clear is skipped, and so is the shooter itself. A target with
+// a nonzero byte 0x34 and the shooter's team is skipped. Every other
+// target is passed to resolve_shot_hit. A shot that changes during the
+// inner walk is what the later targets see.
+
+// @proc 1000:2e02
+// status: tested
+// Odin: walk_shots
+// 1000:2e02  FUN_1000_2e02:
+// 1000:2e02      be 64 8c                 MOV SI,0x8c64
+// 1000:2e05      b9 10 00                 MOV CX,0x10
+// 1000:2e08  LAB_1000_2e08:
+// 1000:2e08      f6 44 19 ff              TEST byte ptr [SI + 0x19],0xff
+// 1000:2e0c      74 29                    JZ 0x1000:2e37
+// 1000:2e0e      bf 64 8c                 MOV DI,0x8c64
+// 1000:2e11      51                       PUSH CX
+// 1000:2e12      b9 10 00                 MOV CX,0x10
+// 1000:2e15  LAB_1000_2e15:
+// 1000:2e15      f6 05 80                 TEST byte ptr [DI],0x80
+// 1000:2e18      74 17                    JZ 0x1000:2e31
+// 1000:2e1a      3b f7                    CMP SI,DI
+// 1000:2e1c      74 13                    JZ 0x1000:2e31
+// 1000:2e1e      80 7d 34 00              CMP byte ptr [DI + 0x34],0x0
+// 1000:2e22      74 08                    JZ 0x1000:2e2c
+// 1000:2e24      8a 45 18                 MOV AL,byte ptr [DI + 0x18]
+// 1000:2e27      3a 44 18                 CMP AL,byte ptr [SI + 0x18]
+// 1000:2e2a      74 05                    JZ 0x1000:2e31
+// 1000:2e2c  LAB_1000_2e2c:
+// 1000:2e2c      51                       PUSH CX
+// 1000:2e2d      e8 0d 00                 CALL 0x1000:2e3d
+// 1000:2e30      59                       POP CX
+// 1000:2e31  LAB_1000_2e31:
+// 1000:2e31      83 c7 3b                 ADD DI,0x3b
+// 1000:2e34      e2 df                    LOOP 0x1000:2e15
+// 1000:2e36      59                       POP CX
+// 1000:2e37  LAB_1000_2e37:
+// 1000:2e37      83 c6 3b                 ADD SI,0x3b
+// 1000:2e3a      e2 cc                    LOOP 0x1000:2e08
+// 1000:2e3c      c3                       RET
+
+walk_shots :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	base := u16(offset_of(DS_Segment, ships))
+	si := base
+	for from in 0 ..< 0x10 {
+		shooter := &ds.ships[from / 4][from % 4]
+		if shooter.shot != 0 {
+			di := base
+			for to in 0 ..< 0x10 {
+				target := &ds.ships[to / 4][to % 4]
+				same_team := target.byte_34 != 0 && target.team == shooter.team
+				if target.flags & 0x80 != 0 && si != di && !same_team {
+					resolve_shot_hit(m, si, di)
+				}
+				di = add16(di, 0x3B)
+			}
+		}
+		si = add16(si, 0x3B)
+	}
+}

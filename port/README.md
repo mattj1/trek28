@@ -106,6 +106,7 @@ odin run src
 | `1000:3fb3` | `seek_in_range` | tested. The name is inferred. AX above BX returns. Equal and below store AX as the seek distance and fall into `store_desired_heading` with CH from `range_heading`. A different plane returns AX `0xFFFF`, so the store runs only when BX is `0xFFFF` |
 | `1000:3f6a` | `paced_seek` | tested. The name is inferred. AX at or above BX returns. Below that, the seek distance is stored. At most `0xC8`, warp is cleared and the desired impulse nibble steps down from 5. The heading is stored only when the value left in AX is above 10, and after the impulse path that value is the low byte |
 | `1000:30ec` | `sweep_ship_mines` | tested. The name is inferred. Each of the 16 ships at `8C64` with flag bit 7 set is passed to `sweep_mines`. A clear bit skips that ship |
+| `1000:2e02` | `walk_shots` | tested. The name is inferred. A nonzero shot is tried on every other alive ship. A same-team target whose byte `0x34` is nonzero is skipped. The shot byte the later targets see is whatever the earlier hit stored |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -115,6 +116,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:2e02`, `1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

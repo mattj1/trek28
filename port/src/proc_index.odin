@@ -63,7 +63,7 @@ listing_procs := [?]Proc_Ref{
 	{"1000:2b5b", true, fun_2b5b},
 	{"1000:2ba7", true, fun_2ba7},
 	{"1000:2c1e", true, fun_2c1e},
-	{"1000:2e02", true, fun_2e02},
+
 	{"1000:2f65", true, fun_2f65},
 	{"1000:2f9d", true, fun_2f9d},
 	{"1000:3066", true, fun_3066},
@@ -240,6 +240,7 @@ translated_procs := [?]string{
 	"1000:2c6d",
 	"1000:2cfa",
 	"1000:2d70",
+	"1000:2e02",
 	"1000:2e3d",
 	"1000:2ed4",
 	"1000:2ef3",
