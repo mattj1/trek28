@@ -4355,3 +4355,86 @@ walk_base_shots :: proc(m: ^Machine) {
 		si = add16(si, 0x0E)
 	}
 }
+
+// 1000:2c1e approach_bases.
+// The name is inferred. DI walks the 16 ships at DS:8C64. A flag byte
+// of 0 skips the ship. Any other flag byte clears bit 2, then SI walks
+// the 4 bases. A base whose state byte is 0 is skipped. A different
+// team measures the ship at shift 4 and calls close_on_base. The same
+// team measures at shift 0 and calls reach_base. Carry from both is
+// ignored. Afterwards bit 6 is cleared unless bits 7 and 2 are both set.
+
+// @proc 1000:2c1e
+// status: tested
+// Odin: approach_bases
+// 1000:2c1e  FUN_1000_2c1e:
+// 1000:2c1e      bf 64 8c                 MOV DI,0x8c64
+// 1000:2c21      b9 10 00                 MOV CX,0x10
+// 1000:2c24  LAB_1000_2c24:
+// 1000:2c24      f6 05 ff                 TEST byte ptr [DI],0xff
+// 1000:2c27      74 3e                    JZ 0x1000:2c67
+// 1000:2c29      80 25 fb                 AND byte ptr [DI],0xfb
+// 1000:2c2c      51                       PUSH CX
+// 1000:2c2d      be 14 90                 MOV SI,0x9014
+// 1000:2c30      b9 04 00                 MOV CX,0x4
+// 1000:2c33  LAB_1000_2c33:
+// 1000:2c33      80 7c 0d 00              CMP byte ptr [SI + 0xd],0x0
+// 1000:2c37      74 1d                    JZ 0x1000:2c56
+// 1000:2c39      51                       PUSH CX
+// 1000:2c3a      8a 4d 18                 MOV CL,byte ptr [DI + 0x18]
+// 1000:2c3d      3a 4c 0c                 CMP CL,byte ptr [SI + 0xc]
+// 1000:2c40      74 0b                    JZ 0x1000:2c4d
+// 1000:2c42      b1 04                    MOV CL,0x4
+// 1000:2c44      e8 7d f7                 CALL 0x1000:23c4
+// 1000:2c47      e8 23 00                 CALL 0x1000:2c6d
+// 1000:2c4a      eb 09                    JMP 0x1000:2c55
+// 1000:2c4d  LAB_1000_2c4d:
+// 1000:2c4d      b1 00                    MOV CL,0x0
+// 1000:2c4f      e8 72 f7                 CALL 0x1000:23c4
+// 1000:2c52      e8 a5 00                 CALL 0x1000:2cfa
+// 1000:2c55  LAB_1000_2c55:
+// 1000:2c55      59                       POP CX
+// 1000:2c56  LAB_1000_2c56:
+// 1000:2c56      83 c6 0e                 ADD SI,0xe
+// 1000:2c59      e2 d8                    LOOP 0x1000:2c33
+// 1000:2c5b      8a 05                    MOV AL,byte ptr [DI]
+// 1000:2c5d      24 84                    AND AL,0x84
+// 1000:2c5f      3c 84                    CMP AL,0x84
+// 1000:2c61      74 03                    JZ 0x1000:2c66
+// 1000:2c63      80 25 bf                 AND byte ptr [DI],0xbf
+// 1000:2c66  LAB_1000_2c66:
+// 1000:2c66      59                       POP CX
+// 1000:2c67  LAB_1000_2c67:
+// 1000:2c67      83 c7 3b                 ADD DI,0x3b
+// 1000:2c6a      e2 b8                    LOOP 0x1000:2c24
+// 1000:2c6c      c3                       RET
+
+approach_bases :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	di := u16(offset_of(DS_Segment, ships))
+	base_off := u16(offset_of(DS_Segment, bases))
+	for s in 0 ..< 0x10 {
+		ship := &ds.ships[s / 4][s % 4]
+		if ship.flags != 0 {
+			ship.flags &= 0xFB
+			si := base_off
+			for b in 0 ..< 4 {
+				base := &ds.bases[b]
+				if base[0x0D] != 0 {
+					if ship.team != base[0x0C] {
+						ax, _ := distance_if_same_plane(m, si, di, 4)
+						close_on_base(ds, base, ship, ax)
+					} else {
+						ax, _ := distance_if_same_plane(m, si, di, 0)
+						reach_base(ds, base, ship, ax)
+					}
+				}
+				si = add16(si, 0x0E)
+			}
+			if (ship.flags & 0x84) != 0x84 {
+				ship.flags &= 0xBF
+			}
+		}
+		di = add16(di, 0x3B)
+	}
+}

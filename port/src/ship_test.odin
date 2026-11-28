@@ -5109,6 +5109,142 @@ test_walk_base_shots :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.bases[0][0], u8(0))
 }
 
+@(test)
+test_approach_bases :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	place_ship :: proc(ship: ^Ship_Record, flags, team: u8, y: u16) {
+		ship^ = {}
+		ship.flags = flags
+		ship.team = team
+		ship.x = 0x1000
+		ship.y = y
+		ship.plane = 1
+		ship.own_side = 0
+		ship.damage = 5
+	}
+
+	place_base :: proc(base: ^[0x0E]u8, team, state: u8, y: u16) {
+		base^ = {}
+		base[0] = 0x80
+		base[1] = 0x00
+		base[2] = 0x10
+		base[3] = u8(y)
+		base[4] = u8(y >> 8)
+		base[5] = 1
+		base[0x0C] = team
+		base[0x0D] = state
+		set_base_energy(base, 0x1000)
+	}
+
+	// A flag byte of 0 is not touched. Flags 0x44 have no alive bit, so
+	// the same-point base does not dock, and bits 2 and 6 both end clear.
+	ds.ships = {}
+	ds.bases = {}
+	ds.frame_count = 1
+	ds.byte_a29c = 0
+	ds.ships[0][0].pending_charge = 0x1111
+	place_ship(&ds.ships[3][3], 0x44, 1, 0x1000)
+	place_base(&ds.bases[0], 1, 4, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0x1111))
+	testing.expect_value(t, ds.ships[3][3].flags, u8(0))
+	testing.expect_value(t, ds.ships[3][3].damage, u8(5))
+	testing.expect_value(t, ds.byte_a29c, u8(0))
+	testing.expect_value(t, ds.bases[0][0], u8(0x80))
+
+	// State 0 is skipped, so bits 2 and 6 clear and nothing is charged.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	place_ship(&ds.ships[0][0], 0xC4, 1, 0x1000)
+	place_base(&ds.bases[0], 1, 0, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(5))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+
+	// Same team, state 4, same point. Shift 0 distance 0 docks. Bit 6 was
+	// clear, and distance 0 is below 0x3C, so a zero impulse becomes 0x11.
+	// Frame 1 keeps transfer_base_stock to one bit.
+	ds.ships = {}
+	ds.bases = {}
+	ds.byte_a29c = 0
+	place_ship(&ds.ships[0][0], 0x80, 1, 0x1000)
+	place_base(&ds.bases[0], 1, 4, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x84))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x11))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(0))
+	testing.expect_value(t, ds.bases[0][0], u8(0))
+	testing.expect_value(t, ds.byte_a29c, u8(4))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0x1000))
+
+	// Bit 6 was already set, so the dock leaves the impulse alone and
+	// keeps bit 6 because bit 2 was set again.
+	ds.ships = {}
+	ds.bases = {}
+	ds.byte_a29c = 0
+	place_ship(&ds.ships[0][0], 0xC0, 1, 0x1000)
+	ds.ships[0][0].impulse = 0x22
+	place_base(&ds.bases[0], 1, 4, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0xC4))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x22))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(0))
+
+	// Same team, state 1, same point stores 0xC350 and does not set bit 2,
+	// so bit 6 is cleared.
+	ds.ships = {}
+	ds.bases = {}
+	ds.byte_a29c = 0
+	place_ship(&ds.ships[0][0], 0xC4, 1, 0x1000)
+	place_base(&ds.bases[0], 1, 1, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0xC350))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(5))
+	testing.expect_value(t, ds.byte_a29c, u8(0))
+	testing.expect_value(t, ds.bases[0][0], u8(0x80))
+
+	// A Y gap of 0x100 is 0xFFFF at shift 0 and 0x100 at shift 4. The
+	// different team takes the shift-4 path, sets the near bits, and stops
+	// before the charge because 0x100 is at least 0xFA.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	place_ship(&ds.ships[0][0], 0xC0, 1, 0x1000)
+	place_base(&ds.bases[0], 2, 1, 0x1100)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(1))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0))
+	testing.expect_value(t, ds.bases[0][0], u8(0x87))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0x1000))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+
+	// The same point on a different team charges 0x1F4 and scores 10.
+	ds.ships = {}
+	ds.bases = {}
+	ds.side_score = {}
+	place_ship(&ds.ships[0][0], 0xC0, 1, 0x1000)
+	place_base(&ds.bases[0], 2, 1, 0x1000)
+	approach_bases(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(1))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0x1F4))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0x10))
+	testing.expect_value(t, ds.bases[0][0], u8(0x87))
+	testing.expect_value(t, base_energy(&ds.bases[0]), u16(0xF9C))
+	testing.expect_value(t, ds.side_score[0], u16(10))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

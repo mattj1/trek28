@@ -92,52 +92,7 @@ fun_2b5b :: proc() {
 
 // 1000:2be8 hit_base is in ship.odin.
 
-// @proc 1000:2c1e
-// listing: FUN_1000_2c1e
-// status: unread
-// 1000:2c1e  FUN_1000_2c1e:
-// 1000:2c1e      bf 64 8c                 MOV DI,0x8c64
-// 1000:2c21      b9 10 00                 MOV CX,0x10
-// 1000:2c24  LAB_1000_2c24:
-// 1000:2c24      f6 05 ff                 TEST byte ptr [DI],0xff
-// 1000:2c27      74 3e                    JZ 0x1000:2c67
-// 1000:2c29      80 25 fb                 AND byte ptr [DI],0xfb
-// 1000:2c2c      51                       PUSH CX
-// 1000:2c2d      be 14 90                 MOV SI,0x9014
-// 1000:2c30      b9 04 00                 MOV CX,0x4
-// 1000:2c33  LAB_1000_2c33:
-// 1000:2c33      80 7c 0d 00              CMP byte ptr [SI + 0xd],0x0
-// 1000:2c37      74 1d                    JZ 0x1000:2c56
-// 1000:2c39      51                       PUSH CX
-// 1000:2c3a      8a 4d 18                 MOV CL,byte ptr [DI + 0x18]
-// 1000:2c3d      3a 4c 0c                 CMP CL,byte ptr [SI + 0xc]
-// 1000:2c40      74 0b                    JZ 0x1000:2c4d
-// 1000:2c42      b1 04                    MOV CL,0x4
-// 1000:2c44      e8 7d f7                 CALL 0x1000:23c4
-// 1000:2c47      e8 23 00                 CALL 0x1000:2c6d
-// 1000:2c4a      eb 09                    JMP 0x1000:2c55
-// 1000:2c4d  LAB_1000_2c4d:
-// 1000:2c4d      b1 00                    MOV CL,0x0
-// 1000:2c4f      e8 72 f7                 CALL 0x1000:23c4
-// 1000:2c52      e8 a5 00                 CALL 0x1000:2cfa
-// 1000:2c55  LAB_1000_2c55:
-// 1000:2c55      59                       POP CX
-// 1000:2c56  LAB_1000_2c56:
-// 1000:2c56      83 c6 0e                 ADD SI,0xe
-// 1000:2c59      e2 d8                    LOOP 0x1000:2c33
-// 1000:2c5b      8a 05                    MOV AL,byte ptr [DI]
-// 1000:2c5d      24 84                    AND AL,0x84
-// 1000:2c5f      3c 84                    CMP AL,0x84
-// 1000:2c61      74 03                    JZ 0x1000:2c66
-// 1000:2c63      80 25 bf                 AND byte ptr [DI],0xbf
-// 1000:2c66  LAB_1000_2c66:
-// 1000:2c66      59                       POP CX
-// 1000:2c67  LAB_1000_2c67:
-// 1000:2c67      83 c7 3b                 ADD DI,0x3b
-// 1000:2c6a      e2 b8                    LOOP 0x1000:2c24
-// 1000:2c6c      c3                       RET
-fun_2c1e :: proc() {
-}
+// 1000:2c1e approach_bases is in ship.odin.
 
 // 1000:2c6d close_on_base is in ship.odin.
 
