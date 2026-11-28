@@ -4608,6 +4608,95 @@ test_range_heading :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.abs_delta_y, u16(0x1FF))
 }
 
+@(test)
+test_seek_in_range :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, ships))
+	di := add16(si, 0x3B)
+	from := &ds.ships[0][0]
+	to := &ds.ships[0][1]
+
+	place :: proc(from, to: ^Ship_Record, fx, fy, tx, ty: u16, plane: u8) {
+		from^ = {}
+		to^ = {}
+		from.x = fx
+		from.y = fy
+		from.plane = plane
+		to.x = tx
+		to.y = ty
+		to.plane = plane
+		from.heading = 0x5A
+		from.seek_distance = 0x1111
+		from.warp = 0x22
+		from.impulse = 0x33
+	}
+
+	// A Y gap of 0x40 is distance 0x40 and heading 8. AX above BX writes
+	// neither the seek distance nor the heading. The scratch words still move.
+	place(from, to, 0x1000, 0x1040, 0x1000, 0x1000, 1)
+	ds.delta_y = 0
+	seek_in_range(m, si, di, 0x3F)
+	testing.expect_value(t, from.seek_distance, u16(0x1111))
+	testing.expect_value(t, from.heading, u8(0x5A))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0x33))
+	testing.expect_value(t, ds.delta_y, u16(0x40))
+	testing.expect_value(t, ds.abs_delta_y, u16(0x40))
+
+	// Equal stores the distance and the heading nibble. The low nibble stays.
+	place(from, to, 0x1000, 0x1040, 0x1000, 0x1000, 1)
+	seek_in_range(m, si, di, 0x40)
+	testing.expect_value(t, from.seek_distance, u16(0x40))
+	testing.expect_value(t, from.heading, u8(0x8A))
+	testing.expect_value(t, from.warp, u8(0x22))
+	testing.expect_value(t, from.impulse, u8(0x33))
+
+	// Below the limit stores the same way.
+	place(from, to, 0x1000, 0x1040, 0x1000, 0x1000, 1)
+	seek_in_range(m, si, di, 0x41)
+	testing.expect_value(t, from.seek_distance, u16(0x40))
+	testing.expect_value(t, from.heading, u8(0x8A))
+
+	// The same point has distance 0, so equal also stores heading 8.
+	place(from, to, 0x1000, 0x1000, 0x1000, 0x1000, 1)
+	seek_in_range(m, si, di, 0)
+	testing.expect_value(t, from.seek_distance, u16(0))
+	testing.expect_value(t, from.heading, u8(0x8A))
+
+	// An X gap of 0x40 is heading 0xC. The high nibble replaces 5.
+	place(from, to, 0x1040, 0x1000, 0x1000, 0x1000, 1)
+	seek_in_range(m, si, di, 0x40)
+	testing.expect_value(t, from.seek_distance, u16(0x40))
+	testing.expect_value(t, from.heading, u8(0xCA))
+
+	// Different planes return AX 0xFFFF. A smaller limit writes nothing.
+	place(from, to, 0x1000, 0x1040, 0x1000, 0x1000, 1)
+	to.plane = 2
+	ds.delta_x = 0x1111
+	ds.delta_y = 0x2222
+	ds.abs_delta_x = 0x3333
+	ds.abs_delta_y = 0x4444
+	seek_in_range(m, si, di, 0xFFFE)
+	testing.expect_value(t, from.seek_distance, u16(0x1111))
+	testing.expect_value(t, from.heading, u8(0x5A))
+	testing.expect_value(t, ds.delta_x, u16(0x1111))
+	testing.expect_value(t, ds.delta_y, u16(0x2222))
+	testing.expect_value(t, ds.abs_delta_x, u16(0x3333))
+	testing.expect_value(t, ds.abs_delta_y, u16(0x4444))
+
+	// BX 0xFFFF does store. This port passes CH 0 from the early return.
+	place(from, to, 0x1000, 0x1040, 0x1000, 0x1000, 1)
+	to.plane = 2
+	ds.delta_x = 0x1111
+	seek_in_range(m, si, di, 0xFFFF)
+	testing.expect_value(t, from.seek_distance, u16(0xFFFF))
+	testing.expect_value(t, from.heading, u8(0x0A))
+	testing.expect_value(t, ds.delta_x, u16(0x1111))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

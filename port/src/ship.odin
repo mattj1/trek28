@@ -2494,9 +2494,8 @@ planet_team_flag :: proc(ship: ^Ship_Record, planet: ^[11]u8) -> bool {
 // 1000:3fc1 store_desired_heading.
 // The name is inferred. CH is doubled four times as a byte, so bits
 // above the low nibble fall off. That value replaces the desired
-// heading nibble. The actual nibble stays. 1000:3fb3 falls into this
-// entry and stays unread. When that procedure is ported it should call
-// this at the end.
+// heading nibble. The actual nibble stays. 1000:3fb3 falls through
+// into this entry after it stores the seek distance.
 
 // @proc 1000:3fc1
 // status: tested
@@ -4076,4 +4075,36 @@ range_heading :: proc(m: ^Machine, si, di: u16) -> (ax, cx: u16) {
 		}
 		cl += 1
 	}
+}
+
+// 1000:3fb3 seek_in_range.
+// The name is inferred. SI is the ship. DI is the other record. BX is
+// the distance limit. range_heading fills AX and CX before the compare.
+// AX above BX jumps to the RET at 1000:3fd0 and writes nothing. Equal
+// and below store AX in the seek-distance word, then fall into
+// store_desired_heading with CH. MOV BX,AX on the way is unused.
+// A different plane makes range_heading return AX 0xFFFF, so the store
+// runs only when BX is 0xFFFF. This port then passes CH 0.
+
+// @proc 1000:3fb3
+// status: tested
+// Odin: seek_in_range
+// 1000:3fb3  FUN_1000_3fb3:
+// 1000:3fb3      53                       PUSH BX
+// 1000:3fb4      e8 6f ea                 CALL 0x1000:2a26
+// 1000:3fb7      5b                       POP BX
+// 1000:3fb8      3b c3                    CMP AX,BX
+// 1000:3fba      77 14                    JA 0x1000:3fd0
+// 1000:3fbc      89 44 12                 MOV word ptr [SI + 0x12],AX
+// 1000:3fbf      8b d8                    MOV BX,AX
+// falls into 1000:3fc1. The JA lands on its RET at 1000:3fd0.
+
+seek_in_range :: proc(m: ^Machine, si, di, bx: u16) {
+	ax, cx := range_heading(m, si, di)
+	if ax > bx {
+		return
+	}
+	ship := transmute(^Ship_Record)&m.ds[si]
+	ship.seek_distance = ax
+	store_desired_heading(ship, u8(cx >> 8))
 }

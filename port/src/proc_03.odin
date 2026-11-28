@@ -1073,19 +1073,7 @@ fun_3e85 :: proc() {
 fun_3f6a :: proc() {
 }
 
-// @proc 1000:3fb3
-// listing: FUN_1000_3fb3
-// status: unread
-// 1000:3fb3  FUN_1000_3fb3:
-// 1000:3fb3      53                       PUSH BX
-// 1000:3fb4      e8 6f ea                 CALL 0x1000:2a26
-// 1000:3fb7      5b                       POP BX
-// 1000:3fb8      3b c3                    CMP AX,BX
-// 1000:3fba      77 14                    JA 0x1000:3fd0
-// 1000:3fbc      89 44 12                 MOV word ptr [SI + 0x12],AX
-// 1000:3fbf      8b d8                    MOV BX,AX
-fun_3fb3 :: proc() {
-}
+// 1000:3fb3 seek_in_range is in ship.odin.
 
 // 1000:3fc1 store_desired_heading is in ship.odin.
 
