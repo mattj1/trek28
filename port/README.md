@@ -109,6 +109,7 @@ odin run src
 | `1000:2e02` | `walk_shots` | tested. The name is inferred. A nonzero shot is tried on every other alive ship. A same-team target whose byte `0x34` is nonzero is skipped. The shot byte the later targets see is whatever the earlier hit stored |
 | `1000:2ba7` | `walk_base_shots` | tested. The name is inferred. An alive ship whose shot is set, on a different team from a live base, is measured at the shot object with shift 1 and passed to `hit_base`. A shot that becomes 3 is what the later bases see |
 | `1000:2c1e` | `approach_bases` | tested. The name is inferred. A flag byte of 0 skips the ship. Otherwise bit 2 is cleared. A different-team live base uses shift 4 and `close_on_base`. A same-team live base uses shift 0 and `reach_base`. Bit 6 is cleared unless bits 7 and 2 are both still set |
+| `1000:3066` | `bump_close_ships` | tested. The name is inferred. AX plus 2 above `0x9C4` returns. Both ships scale-charge each other with that sum. The sum above `0x78` returns. Otherwise both weapon bytes add 2 and each ship is charged its own energy shifted right 3. `scale_hit_charge` does nothing when the flag byte is above `0x0C` |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -118,6 +119,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:3066` is closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:2f9d` calls `bump_close_ships` and is not read through its return. `1000:3247` and `1000:36b5` are unread. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

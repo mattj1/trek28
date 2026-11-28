@@ -5245,6 +5245,145 @@ test_approach_bases :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.side_score[0], u16(10))
 }
 
+@(test)
+test_bump_close_ships :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	// AX+2 above 0x9C4 returns before either charge.
+	ds.side_score = {}
+	si := Ship_Record{}
+	di := Ship_Record{}
+	si.flags = 0
+	di.flags = 0
+	si.weapons_cooldown = 5
+	di.weapons_cooldown = 6
+	si.energy = 0x400
+	di.energy = 0x2000
+	si.own_side = 0
+	di.own_side = 1
+	bump_close_ships(m, &si, &di, 0x9C3)
+	testing.expect_value(t, si.pending_charge, u16(0))
+	testing.expect_value(t, di.pending_charge, u16(0))
+	testing.expect_value(t, si.weapons_cooldown, u8(5))
+	testing.expect_value(t, di.weapons_cooldown, u8(6))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+	testing.expect_value(t, ds.side_score[1], u16(0))
+
+	// AX+2 equal to 0x9C4 scale-charges both ways and stops before the
+	// weapon bytes. Flag 0 indexes table word 0x1F40. Each side scores 8.
+	ds.side_score = {}
+	si = {}
+	di = {}
+	si.own_side = 0
+	di.own_side = 1
+	si.weapons_cooldown = 5
+	di.weapons_cooldown = 6
+	bump_close_ships(m, &si, &di, 0x9C2)
+	testing.expect_value(t, si.pending_charge, u16(0x30C))
+	testing.expect_value(t, di.pending_charge, u16(0x30C))
+	testing.expect_value(t, si.weapons_cooldown, u8(5))
+	testing.expect_value(t, di.weapons_cooldown, u8(6))
+	testing.expect_value(t, si.energy, u16(0))
+	testing.expect_value(t, ds.side_score[0], u16(8))
+	testing.expect_value(t, ds.side_score[1], u16(8))
+
+	// Flag bytes above 0x0C make the scale calls do nothing. AX+2 above
+	// 0x78 then returns before the weapon bytes and the energy drain.
+	ds.side_score = {}
+	si = {}
+	di = {}
+	si.flags = 0x80
+	di.flags = 0x80
+	si.weapons_cooldown = 5
+	di.weapons_cooldown = 6
+	si.energy = 0x400
+	di.energy = 0x2000
+	bump_close_ships(m, &si, &di, 0x77)
+	testing.expect_value(t, si.pending_charge, u16(0))
+	testing.expect_value(t, di.pending_charge, u16(0))
+	testing.expect_value(t, si.weapons_cooldown, u8(5))
+	testing.expect_value(t, di.weapons_cooldown, u8(6))
+	testing.expect_value(t, si.damage, u8(0))
+	testing.expect_value(t, di.damage, u8(0))
+
+	// AX+2 equal to 0x78 still adds 2 to both weapon bytes. Each ship is
+	// charged its own energy shifted right 3. 0x400 adds 0x80. 0x2000 adds
+	// 0x400 and one damage. The weapon byte wraps.
+	si = {}
+	di = {}
+	si.flags = 0x80
+	di.flags = 0x80
+	si.weapons_cooldown = 0xFE
+	di.weapons_cooldown = 0xFF
+	si.energy = 0x400
+	di.energy = 0x2000
+	bump_close_ships(m, &si, &di, 0x76)
+	testing.expect_value(t, si.weapons_cooldown, u8(0))
+	testing.expect_value(t, di.weapons_cooldown, u8(1))
+	testing.expect_value(t, si.pending_charge, u16(0x80))
+	testing.expect_value(t, si.damage, u8(0))
+	testing.expect_value(t, di.pending_charge, u16(0x400))
+	testing.expect_value(t, di.damage, u8(1))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+
+	// Flag 0 at the same distance also scale-charges. The stored amount is
+	// 5133, and the zero energy adds nothing further. Each side scores 51.
+	ds.side_score = {}
+	si = {}
+	di = {}
+	si.own_side = 0
+	di.own_side = 1
+	si.weapons_cooldown = 1
+	di.weapons_cooldown = 2
+	bump_close_ships(m, &si, &di, 0x76)
+	testing.expect_value(t, si.pending_charge, u16(5133))
+	testing.expect_value(t, di.pending_charge, u16(5133))
+	testing.expect_value(t, si.weapons_cooldown, u8(3))
+	testing.expect_value(t, di.weapons_cooldown, u8(4))
+	testing.expect_value(t, ds.side_score[0], u16(51))
+	testing.expect_value(t, ds.side_score[1], u16(51))
+
+	// Flag 0x0C still indexes the table. That word is 0, so there is no
+	// scale charge. The weapon add and the energy drain still run.
+	ds.side_score = {}
+	si = {}
+	di = {}
+	si.flags = 0x0C
+	di.flags = 0x0C
+	si.energy = 0x18
+	di.energy = 0x20
+	si.weapons_cooldown = 1
+	di.weapons_cooldown = 2
+	si.own_side = 0
+	di.own_side = 1
+	bump_close_ships(m, &si, &di, 0x10)
+	testing.expect_value(t, si.pending_charge, u16(3))
+	testing.expect_value(t, di.pending_charge, u16(4))
+	testing.expect_value(t, si.weapons_cooldown, u8(3))
+	testing.expect_value(t, di.weapons_cooldown, u8(4))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+	testing.expect_value(t, ds.side_score[1], u16(0))
+
+	// AX 0xFFFE plus 2 wraps to 0. A living flag skips the divide. The
+	// weapon add and the drain still run.
+	si = {}
+	di = {}
+	si.flags = 0x80
+	di.flags = 0x80
+	si.energy = 8
+	di.energy = 8
+	si.weapons_cooldown = 1
+	di.weapons_cooldown = 1
+	bump_close_ships(m, &si, &di, 0xFFFE)
+	testing.expect_value(t, si.pending_charge, u16(1))
+	testing.expect_value(t, di.pending_charge, u16(1))
+	testing.expect_value(t, si.weapons_cooldown, u8(3))
+	testing.expect_value(t, di.weapons_cooldown, u8(3))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

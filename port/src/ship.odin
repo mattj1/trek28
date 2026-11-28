@@ -4438,3 +4438,63 @@ approach_bases :: proc(m: ^Machine) {
 		di = add16(di, 0x3B)
 	}
 }
+
+// 1000:3066 bump_close_ships.
+// The name is inferred. AX is a distance. Two is added with wrap, and
+// the sum above 0x9C4 returns. Otherwise each ship scale-charges the
+// other with that sum. scale_hit_charge keeps the sum, and it does
+// nothing when the flag byte is above 0x0C. The sum above 0x78 returns.
+// Otherwise both weapon bytes add 2, wrapping, and each ship is charged
+// its own energy shifted right 3. That charge is not scored. PUSH AX at
+// the entry pops the caller's original AX. This port leaves the caller's
+// value alone.
+
+// @proc 1000:3066
+// status: tested
+// Odin: bump_close_ships
+// 1000:3066  FUN_1000_3066:
+// 1000:3066      50                       PUSH AX
+// 1000:3067      05 02 00                 ADD AX,0x2
+// 1000:306a      3d c4 09                 CMP AX,0x9c4
+// 1000:306d      77 33                    JA 0x1000:30a2
+// 1000:306f      e8 32 00                 CALL 0x1000:30a4
+// 1000:3072      87 f7                    XCHG DI,SI
+// 1000:3074      e8 2d 00                 CALL 0x1000:30a4
+// 1000:3077      87 f7                    XCHG DI,SI
+// 1000:3079      3d 78 00                 CMP AX,0x78
+// 1000:307c      77 24                    JA 0x1000:30a2
+// 1000:307e      80 45 15 02              ADD byte ptr [DI + 0x15],0x2
+// 1000:3082      80 44 15 02              ADD byte ptr [SI + 0x15],0x2
+// 1000:3086      8b 45 08                 MOV AX,word ptr [DI + 0x8]
+// 1000:3089      d1 e8                    SHR AX,0x1
+// 1000:308b      d1 e8                    SHR AX,0x1
+// 1000:308d      d1 e8                    SHR AX,0x1
+// 1000:308f      e8 e9 f2                 CALL 0x1000:237b
+// 1000:3092      87 f7                    XCHG DI,SI
+// 1000:3094      8b 45 08                 MOV AX,word ptr [DI + 0x8]
+// 1000:3097      d1 e8                    SHR AX,0x1
+// 1000:3099      d1 e8                    SHR AX,0x1
+// 1000:309b      d1 e8                    SHR AX,0x1
+// 1000:309d      e8 db f2                 CALL 0x1000:237b
+// 1000:30a0      87 f7                    XCHG DI,SI
+// 1000:30a2  LAB_1000_30a2:
+// 1000:30a2      58                       POP AX
+// 1000:30a3      c3                       RET
+
+bump_close_ships :: proc(m: ^Machine, si, di: ^Ship_Record, ax: u16) {
+	bumped := add16(ax, 2)
+	if bumped > 0x9C4 {
+		return
+	}
+	scale_hit_charge(m, si, di, bumped)
+	scale_hit_charge(m, di, si, bumped)
+	if bumped > 0x78 {
+		return
+	}
+	si_cool, _ := intrinsics.overflow_add(si.weapons_cooldown, 2)
+	di_cool, _ := intrinsics.overflow_add(di.weapons_cooldown, 2)
+	si.weapons_cooldown = si_cool
+	di.weapons_cooldown = di_cool
+	add_scaled_charge(di, di.energy >> 3)
+	add_scaled_charge(si, si.energy >> 3)
+}
