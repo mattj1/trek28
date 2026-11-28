@@ -105,6 +105,7 @@ odin run src
 | `1000:2a26` | `range_heading` | tested. The name is inferred. Different planes return AX `0xFFFF` and leave the scratch words alone. Otherwise CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `distance_if_same_plane` return a distance other than `0xFFFF` |
 | `1000:3fb3` | `seek_in_range` | tested. The name is inferred. AX above BX returns. Equal and below store AX as the seek distance and fall into `store_desired_heading` with CH from `range_heading`. A different plane returns AX `0xFFFF`, so the store runs only when BX is `0xFFFF` |
 | `1000:3f6a` | `paced_seek` | tested. The name is inferred. AX at or above BX returns. Below that, the seek distance is stored. At most `0xC8`, warp is cleared and the desired impulse nibble steps down from 5. The heading is stored only when the value left in AX is above 10, and after the impulse path that value is the low byte |
+| `1000:30ec` | `sweep_ship_mines` | tested. The name is inferred. Each of the 16 ships at `8C64` with flag bit 7 set is passed to `sweep_mines`. A clear bit skips that ship |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -114,6 +115,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:30ec`, `1000:2e02`, `1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:2e02`, `1000:2ba7`, `1000:2c1e`, and `1000:3066` are closed on reading. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

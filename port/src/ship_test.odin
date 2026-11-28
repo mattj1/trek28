@@ -4811,6 +4811,79 @@ test_paced_seek :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.abs_delta_y, u16(0x4444))
 }
 
+@(test)
+test_sweep_ship_mines :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	prime := proc(ship: ^Ship_Record, flags: u8) {
+		ship^ = {}
+		ship.flags = flags
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 1
+		ship.seek = 0
+		ship.byte_16 = 4
+		ship.byte_2a = 3
+		ship.impulse = 0x0F
+		ship.team = 1
+		ship.own_side = 0
+		ship.get_mine = 1
+	}
+
+	// Flag bit 7 clear skips the ship. Empty mines would have decayed it.
+	ds.ships = {}
+	ds.mines = {}
+	ds.team_tag = 0xAB
+	prime(&ds.ships[0][0], 0x7F)
+	prime(&ds.ships[3][3], 0)
+	sweep_ship_mines(m)
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[3][3].impulse, u8(0x0F))
+	testing.expect_value(t, ds.team_tag, u8(0xAB))
+
+	// The first slot and the last slot both decay. Nibble 15 falls to 6.
+	ds.ships = {}
+	ds.mines = {}
+	prime(&ds.ships[0][0], 0x80)
+	prime(&ds.ships[2][1], 0x81)
+	prime(&ds.ships[3][3], 0xC0)
+	prime(&ds.ships[1][3], 0x7F)
+	sweep_ship_mines(m)
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(6))
+	testing.expect_value(t, ds.ships[2][1].impulse, u8(6))
+	testing.expect_value(t, ds.ships[3][3].impulse, u8(6))
+	testing.expect_value(t, ds.ships[1][3].impulse, u8(0x0F))
+	testing.expect_value(t, ds.team_tag, u8(4))
+
+	// The first ship is dead at the mine. The last ship is alive there and
+	// picks it up. The other empty slots still decay that ship to nibble 6.
+	ds.ships = {}
+	ds.mines = {}
+	prime(&ds.ships[0][0], 0)
+	prime(&ds.ships[3][3], 0x80)
+	ds.ships[0][0].mines = 0
+	ds.ships[3][3].mines = 2
+	y := u16(0x1000 + 0x64)
+	mine := &ds.mines[1][3]
+	mine[0] = 4
+	mine[1] = 0x00
+	mine[2] = 0x10
+	mine[3] = u8(y)
+	mine[4] = u8(y >> 8)
+	mine[5] = 1
+	mine[6] = 0
+	mine[7] = 1
+	sweep_ship_mines(m)
+	testing.expect_value(t, ds.ships[0][0].mines, u8(0))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[3][3].mines, u8(3))
+	testing.expect_value(t, ds.ships[3][3].impulse, u8(6))
+	testing.expect_value(t, mine[0], u8(0))
+}
+
 clear_charge :: proc(ship: ^Ship_Record) {
 	ship.pending_charge = 0
 	ship.damage = 0

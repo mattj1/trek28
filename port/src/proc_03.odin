@@ -40,29 +40,7 @@ fun_3066 :: proc() {
 
 // 1000:30a4 scale_hit_charge is in ship.odin.
 
-// @proc 1000:30ec
-// listing: FUN_1000_30ec
-// status: unread
-// 1000:30ec  FUN_1000_30ec:
-// 1000:30ec      b9 04 00                 MOV CX,0x4
-// 1000:30ef      bf 64 8c                 MOV DI,0x8c64
-// 1000:30f2  LAB_1000_30f2:
-// 1000:30f2      51                       PUSH CX
-// 1000:30f3      b9 04 00                 MOV CX,0x4
-// 1000:30f6  LAB_1000_30f6:
-// 1000:30f6      f6 05 80                 TEST byte ptr [DI],0x80
-// 1000:30f9      74 05                    JZ 0x1000:3100
-// 1000:30fb      51                       PUSH CX
-// 1000:30fc      e8 0a 00                 CALL 0x1000:3109
-// 1000:30ff      59                       POP CX
-// 1000:3100  LAB_1000_3100:
-// 1000:3100      83 c7 3b                 ADD DI,0x3b
-// 1000:3103      e2 f1                    LOOP 0x1000:30f6
-// 1000:3105      59                       POP CX
-// 1000:3106      e2 ea                    LOOP 0x1000:30f2
-// 1000:3108      c3                       RET
-fun_30ec :: proc() {
-}
+// 1000:30ec sweep_ship_mines is in ship.odin.
 
 // 1000:3109 sweep_mines is in ship.odin.
 

@@ -4188,3 +4188,42 @@ paced_seek :: proc(m: ^Machine, si, di, bx: u16) {
 		store_desired_heading(ship, ch)
 	}
 }
+
+// 1000:30ec sweep_ship_mines.
+// The name is inferred. Two loops of 4 walk the 16 ships at DS:8C64.
+// A ship whose flag bit 7 is set is passed to sweep_mines. A clear bit
+// skips that ship. DI advances by 0x3B either way.
+
+// @proc 1000:30ec
+// status: tested
+// Odin: sweep_ship_mines
+// 1000:30ec  FUN_1000_30ec:
+// 1000:30ec      b9 04 00                 MOV CX,0x4
+// 1000:30ef      bf 64 8c                 MOV DI,0x8c64
+// 1000:30f2  LAB_1000_30f2:
+// 1000:30f2      51                       PUSH CX
+// 1000:30f3      b9 04 00                 MOV CX,0x4
+// 1000:30f6  LAB_1000_30f6:
+// 1000:30f6      f6 05 80                 TEST byte ptr [DI],0x80
+// 1000:30f9      74 05                    JZ 0x1000:3100
+// 1000:30fb      51                       PUSH CX
+// 1000:30fc      e8 0a 00                 CALL 0x1000:3109
+// 1000:30ff      59                       POP CX
+// 1000:3100  LAB_1000_3100:
+// 1000:3100      83 c7 3b                 ADD DI,0x3b
+// 1000:3103      e2 f1                    LOOP 0x1000:30f6
+// 1000:3105      59                       POP CX
+// 1000:3106      e2 ea                    LOOP 0x1000:30f2
+// 1000:3108      c3                       RET
+
+sweep_ship_mines :: proc(m: ^Machine) {
+	di := u16(offset_of(DS_Segment, ships))
+	for _ in 0 ..< 4 {
+		for _ in 0 ..< 4 {
+			if read_u8(&m.ds, di) & 0x80 != 0 {
+				sweep_mines(m, di)
+			}
+			di = add16(di, 0x3B)
+		}
+	}
+}
