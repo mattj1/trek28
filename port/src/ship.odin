@@ -2247,6 +2247,82 @@ fire_forward_phasers :: proc(ds: ^DS_Segment, ship: ^Ship_Record) {
 	ship.shot_level = ship.plane
 }
 
+// 1000:1e06 fire_aft_phasers.
+// The name is inferred. The notes name the A key 1000:1df8. That label
+// calls command_gate, calls this body, and walks the formation. This
+// entry is one ship.
+//
+// A nonzero weapons cooldown, or shot bit 7, beeps and stores nothing
+// else. A shot with bit 7 clear, including a torpedo already in flight,
+// still fires. A forward phaser has bit 7 set, so it blocks this shot.
+// add_pending_charge receives 0x64. That amount does not bump damage.
+// The impulse low nibble minus 9 is the shot high byte when that nibble
+// is at least 9, and the heading nibble stays. A smaller nibble uses
+// 9 minus the nibble and flips heading bit 3. The final AND keeps both
+// nibbles. There is no warp add, and flag bit 2 does not replace AH.
+// Shot becomes 0xCA and cooldown 0x0A, and X, Y, and plane are copied.
+// Torpedoes stay. A successful fire does not beep.
+
+// @proc 1000:1e06
+// status: tested
+// Odin: fire_aft_phasers
+// 1000:1e06  FUN_1000_1e06:
+// 1000:1e06      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
+// 1000:1e0a      75 3e                    JNZ 0x1000:1e4a
+// 1000:1e0c      f6 44 19 80              TEST byte ptr [SI + 0x19],0x80
+// 1000:1e10      75 38                    JNZ 0x1000:1e4a
+// 1000:1e12      b8 64 00                 MOV AX,0x64
+// 1000:1e15      8b fe                    MOV DI,SI
+// 1000:1e17      e8 81 05                 CALL 0x1000:239b
+// 1000:1e1a      8b 44 0a                 MOV AX,word ptr [SI + 0xa]
+// 1000:1e1d      80 e4 0f                 AND AH,0xf
+// 1000:1e20      80 ec 09                 SUB AH,0x9
+// 1000:1e23      79 04                    JNS 0x1000:1e29
+// 1000:1e25      f6 dc                    NEG AH
+// 1000:1e27      34 08                    XOR AL,0x8
+// 1000:1e29  LAB_1000_1e29:
+// 1000:1e29      25 0f 0f                 AND AX,0xf0f
+// 1000:1e2c      89 44 1f                 MOV word ptr [SI + 0x1f],AX
+// 1000:1e2f      c6 44 19 ca              MOV byte ptr [SI + 0x19],0xca
+// 1000:1e33      c6 44 15 0a              MOV byte ptr [SI + 0x15],0xa
+// 1000:1e37      8b 44 01                 MOV AX,word ptr [SI + 0x1]
+// 1000:1e3a      89 44 1a                 MOV word ptr [SI + 0x1a],AX
+// 1000:1e3d      8b 44 03                 MOV AX,word ptr [SI + 0x3]
+// 1000:1e40      89 44 1c                 MOV word ptr [SI + 0x1c],AX
+// 1000:1e43      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
+// 1000:1e46      88 44 1e                 MOV byte ptr [SI + 0x1e],AL
+// 1000:1e49      c3                       RET
+// 1000:1e4a  LAB_1000_1e4a:
+// 1000:1e4a      b8 04 00                 MOV AX,0x4
+// 1000:1e4d      bb 5a a2                 MOV BX,0xa25a
+// 1000:1e50      e8 44 fc                 CALL 0x1000:1a97
+// 1000:1e53      c3                       RET
+
+fire_aft_phasers :: proc(ds: ^DS_Segment, ship: ^Ship_Record) {
+	if ship.weapons_cooldown != 0 || ship.shot & 0x80 != 0 {
+		store_if_local_ship(ds, u16(offset_of(DS_Segment, sound_beep)), 4)
+		return
+	}
+	add_pending_charge(ship, 0x0064)
+	al := ship.heading
+	nibble := ship.impulse & 0x0F
+	ah: u8
+	if nibble >= 9 {
+		ah = nibble - 9
+	} else {
+		ah = 9 - nibble
+		al ~= 8
+	}
+	al &= 0x0F
+	ah &= 0x0F
+	ship.shot_heading = u16(al) | u16(ah) << 8
+	ship.shot = 0xCA
+	ship.weapons_cooldown = 0x0A
+	ship.shot_x = ship.x
+	ship.shot_y = ship.y
+	ship.shot_level = ship.plane
+}
+
 // 1000:1ec1 ship_flag_ptr.
 // BX is side_flags indexed by current_side masked with 3. Side 5
 // selects the second byte.
