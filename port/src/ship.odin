@@ -5282,3 +5282,59 @@ set_linked_plane :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, plane
 		cur = transmute(^Ship_Record)&m.ds[cur.formation]
 	}
 }
+
+// 1000:3685 charge_planet_scatter.
+// The name is inferred. Planet nibble 15 of the CS:331B table. The
+// charge always runs. It is (0xFA - AL) shifted left once, plus 0x32.
+// AL is the low byte of the distance, and that byte subtract wraps.
+// The saved AX then returns when it is above 0x50. Otherwise this ship
+// and each formation link store Y as planet X XOR planet Y, and X as
+// that word XOR 0x1342. Zero ends the chain.
+
+// @proc 1000:3685
+// status: tested
+// Odin: charge_planet_scatter
+// 1000:3685      50                       PUSH AX
+// 1000:3686      86 e0                    XCHG AH,AL
+// 1000:3688      b0 fa                    MOV AL,0xfa
+// 1000:368a      2a c4                    SUB AL,AH
+// 1000:368c      32 e4                    XOR AH,AH
+// 1000:368e      d1 e0                    SHL AX,1
+// 1000:3690      05 32 00                 ADD AX,0x32
+// 1000:3693      e8 e5 ec                 CALL 0x1000:237b
+// 1000:3696      58                       POP AX
+// 1000:3697      3d 50 00                 CMP AX,0x50
+// 1000:369a      77 18                    JA 0x1000:36b4
+// 1000:369c      57                       PUSH DI
+// 1000:369d      8b 44 01                 MOV AX,word ptr [SI + 0x1]
+// 1000:36a0      33 44 03                 XOR AX,word ptr [SI + 0x3]
+// 1000:36a3      89 45 03                 MOV word ptr [DI + 0x3],AX
+// 1000:36a6      35 42 13                 XOR AX,0x1342
+// 1000:36a9      89 45 01                 MOV word ptr [DI + 0x1],AX
+// 1000:36ac      8b 7d 32                 MOV DI,word ptr [DI + 0x32]
+// 1000:36af      23 ff                    AND DI,DI
+// 1000:36b1      75 ea                    JNZ 0x1000:369d
+// 1000:36b3      5f                       POP DI
+// 1000:36b4      c3                       RET
+
+charge_planet_scatter :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, ax: u16) {
+	diff, _ := intrinsics.overflow_sub(u8(0xFA), u8(ax))
+	amount := (u16(diff) << 1) + 0x32
+	add_scaled_charge(ship, amount)
+	if ax > 0x50 {
+		return
+	}
+	px := u16(planet[1]) | u16(planet[2]) << 8
+	py := u16(planet[3]) | u16(planet[4]) << 8
+	y := px ~ py
+	x := y ~ 0x1342
+	cur := ship
+	for {
+		cur.y = y
+		cur.x = x
+		if cur.formation == 0 {
+			return
+		}
+		cur = transmute(^Ship_Record)&m.ds[cur.formation]
+	}
+}

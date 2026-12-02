@@ -6520,3 +6520,55 @@ test_set_linked_plane :: proc(t: ^testing.T) {
 	testing.expect_value(t, next.plane, u8(3))
 	testing.expect_value(t, other.plane, u8(7))
 }
+
+@(test)
+test_charge_planet_scatter :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	planet: [11]u8
+	planet[1] = 0x11
+	planet[2] = 0x11
+	planet[3] = 0x22
+	planet[4] = 0x22
+	ship := &ds.ships[0][0]
+	next := &ds.ships[0][1]
+	ship.x = 1
+	ship.y = 2
+	next.x = 3
+	next.y = 4
+	ship.formation = u16(offset_of(DS_Segment, ships)) + 0x3B
+
+	charge_planet_scatter(m, ship, &planet, 0x51)
+	testing.expect_value(t, ship.pending_charge, u16(0x184))
+	testing.expect_value(t, ship.x, u16(1))
+	testing.expect_value(t, ship.y, u16(2))
+	testing.expect_value(t, next.x, u16(3))
+
+	ship.pending_charge = 0
+	charge_planet_scatter(m, ship, &planet, 0x50)
+	testing.expect_value(t, ship.pending_charge, u16(0x186))
+	testing.expect_value(t, ship.y, u16(0x3333))
+	testing.expect_value(t, ship.x, u16(0x2071))
+	testing.expect_value(t, next.y, u16(0x3333))
+	testing.expect_value(t, next.x, u16(0x2071))
+	testing.expect_value(t, planet[1], u8(0x11))
+	testing.expect_value(t, planet[3], u8(0x22))
+
+	ship.pending_charge = 0
+	ship.x = 1
+	charge_planet_scatter(m, ship, &planet, 0x0100)
+	testing.expect_value(t, ship.pending_charge, u16(0x226))
+	testing.expect_value(t, ship.x, u16(1))
+
+	ship.pending_charge = 0
+	charge_planet_scatter(m, ship, &planet, 0x00FF)
+	testing.expect_value(t, ship.pending_charge, u16(0x228))
+	testing.expect_value(t, ship.x, u16(1))
+
+	ship.pending_charge = 0
+	ship.byte_34 = 1
+	charge_planet_scatter(m, ship, &planet, 0x50)
+	testing.expect_value(t, ship.pending_charge, u16(0x61))
+}
