@@ -5076,3 +5076,51 @@ stock_torpedoes :: proc(ship: ^Ship_Record, planet: ^[11]u8) {
 	planet[9] = 0
 	planet[6] = 0x1E
 }
+
+// 1000:33f4 raise_byte_2a.
+// The name is inferred. Planet nibble 3 of the CS:331B table. An
+// impulse nibble of 4 or more returns. Otherwise seek becomes 0x80
+// and the planet lifetime becomes 0x21. The first ship in the
+// formation chain whose byte 0x2A is below 8 is stored as 8, and the
+// walk stops. A byte already at 8 or above follows the formation
+// word. Zero ends the chain. The word is a DS offset of the next ship.
+
+// @proc 1000:33f4
+// status: tested
+// Odin: raise_byte_2a
+// 1000:33f4      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:33f7      24 0f                    AND AL,0xf
+// 1000:33f9      3c 04                    CMP AL,0x4
+// 1000:33fb      73 1e                    JNC 0x1000:341b
+// 1000:33fd      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:3401      c6 44 06 21              MOV byte ptr [SI + 0x6],0x21
+// 1000:3405      57                       PUSH DI
+// 1000:3406      80 7d 2a 08              CMP byte ptr [DI + 0x2a],0x8
+// 1000:340a      73 07                    JNC 0x1000:3413
+// 1000:340c      c6 45 2a 08              MOV byte ptr [DI + 0x2a],0x8
+// 1000:3410      eb 08                    JMP 0x1000:341a
+// 1000:3412      90                       NOP
+// 1000:3413      8b 7d 32                 MOV DI,word ptr [DI + 0x32]
+// 1000:3416      23 ff                    AND DI,DI
+// 1000:3418      75 ec                    JNZ 0x1000:3406
+// 1000:341a      5f                       POP DI
+// 1000:341b      c3                       RET
+
+raise_byte_2a :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	if ship.impulse & 0x0F >= 4 {
+		return
+	}
+	ship.seek = 0x80
+	planet[6] = 0x21
+	cur := ship
+	for {
+		if cur.byte_2a < 8 {
+			cur.byte_2a = 8
+			return
+		}
+		if cur.formation == 0 {
+			return
+		}
+		cur = transmute(^Ship_Record)&m.ds[cur.formation]
+	}
+}

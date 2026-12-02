@@ -6316,3 +6316,62 @@ test_stock_torpedoes :: proc(t: ^testing.T) {
 	testing.expect_value(t, planet[6], u8(8))
 	testing.expect_value(t, ship.seek, u8(4))
 }
+
+@(test)
+test_raise_byte_2a :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	planet: [11]u8
+	base := u16(offset_of(DS_Segment, ships))
+	first := &ds.ships[0][0]
+	second := &ds.ships[0][1]
+	third := &ds.ships[0][2]
+
+	first.impulse = 4
+	first.byte_2a = 1
+	first.seek = 0x11
+	planet[6] = 2
+	raise_byte_2a(m, first, &planet)
+	testing.expect_value(t, first.byte_2a, u8(1))
+	testing.expect_value(t, first.seek, u8(0x11))
+	testing.expect_value(t, planet[6], u8(2))
+
+	first.impulse = 0x13
+	first.byte_2a = 7
+	first.seek = 0
+	second.byte_2a = 1
+	second.seek = 0x22
+	first.formation = base + 0x3B
+	raise_byte_2a(m, first, &planet)
+	testing.expect_value(t, first.byte_2a, u8(8))
+	testing.expect_value(t, first.seek, u8(0x80))
+	testing.expect_value(t, second.byte_2a, u8(1))
+	testing.expect_value(t, second.seek, u8(0x22))
+	testing.expect_value(t, planet[6], u8(0x21))
+
+	first.byte_2a = 8
+	first.seek = 0
+	second.byte_2a = 9
+	second.formation = base + 0x76
+	third.byte_2a = 0
+	third.seek = 5
+	planet[6] = 1
+	raise_byte_2a(m, first, &planet)
+	testing.expect_value(t, first.byte_2a, u8(8))
+	testing.expect_value(t, second.byte_2a, u8(9))
+	testing.expect_value(t, third.byte_2a, u8(8))
+	testing.expect_value(t, third.seek, u8(5))
+	testing.expect_value(t, first.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x21))
+
+	first.byte_2a = 9
+	first.formation = 0
+	first.seek = 0
+	planet[6] = 0
+	raise_byte_2a(m, first, &planet)
+	testing.expect_value(t, first.byte_2a, u8(9))
+	testing.expect_value(t, first.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x21))
+}
