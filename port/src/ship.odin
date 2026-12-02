@@ -4977,6 +4977,34 @@ tend_extra_records :: proc(m: ^Machine) {
 ignore_planet_kind :: proc() {
 }
 
+// 1000:333c charge_planet_distance.
+// The name is inferred. Planet nibble 0 of the CS:331B table. AX
+// above 0x64 returns through 1000:333b. Otherwise the charge is
+// (0x8C - AL) shifted left once, plus 0x32. AL is the low byte of the
+// distance. The high byte is discarded. add_scaled_charge applies it.
+
+// @proc 1000:333c
+// status: tested
+// Odin: charge_planet_distance
+// 1000:333c      3d 64 00                 CMP AX,0x64
+// 1000:333f      77 fa                    JA 0x1000:333b
+// 1000:3341      86 e0                    XCHG AH,AL
+// 1000:3343      b0 8c                    MOV AL,0x8c
+// 1000:3345      2a c4                    SUB AL,AH
+// 1000:3347      32 e4                    XOR AH,AH
+// 1000:3349      d1 e0                    SHL AX,1
+// 1000:334b      05 32 00                 ADD AX,0x32
+// 1000:334e      e8 2a f0                 CALL 0x1000:237b
+// 1000:3351      c3                       RET
+
+charge_planet_distance :: proc(ship: ^Ship_Record, ax: u16) {
+	if ax > 0x64 {
+		return
+	}
+	amount := (u16(0x8C - u8(ax)) << 1) + 0x32
+	add_scaled_charge(ship, amount)
+}
+
 // 1000:3352 charge_invisibility.
 // The name is inferred. Planet nibble 1 of the CS:331B table. An
 // impulse nibble of 2 or more returns. Seek bit 4 returns. Otherwise

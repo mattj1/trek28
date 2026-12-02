@@ -6177,6 +6177,41 @@ test_ignore_planet_kind :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_charge_planet_distance :: proc(t: ^testing.T) {
+	ship: Ship_Record
+	ship.energy = 0x1111
+	ship.pending_charge = 0
+	ship.damage = 0
+
+	charge_planet_distance(&ship, 0x65)
+	testing.expect_value(t, ship.pending_charge, u16(0))
+	testing.expect_value(t, ship.damage, u8(0))
+	testing.expect_value(t, ship.energy, u16(0x1111))
+
+	// (0x8C - 0x64) * 2 + 0x32 = 0x82.
+	charge_planet_distance(&ship, 0x64)
+	testing.expect_value(t, ship.pending_charge, u16(0x82))
+	testing.expect_value(t, ship.damage, u8(0))
+
+	ship.pending_charge = 0
+	charge_planet_distance(&ship, 0)
+	testing.expect_value(t, ship.pending_charge, u16(0x14A))
+
+	ship.pending_charge = 0
+	ship.byte_34 = 1
+	charge_planet_distance(&ship, 0)
+	testing.expect_value(t, ship.pending_charge, u16(0x52))
+
+	ship.pending_charge = 0
+	ship.byte_34 = 0
+	ship.flags = 0x20
+	ship.shot = 0
+	charge_planet_distance(&ship, 0)
+	testing.expect_value(t, ship.pending_charge, u16(0x6E))
+	testing.expect_value(t, ship.energy, u16(0x1111))
+}
+
+@(test)
 test_charge_invisibility :: proc(t: ^testing.T) {
 	ship: Ship_Record
 	planet: [11]u8

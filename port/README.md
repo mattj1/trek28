@@ -119,6 +119,7 @@ odin run src
 | `1000:33f4` | `raise_byte_2a` | tested. The name is inferred. Planet nibble 3. An impulse nibble of 4 or more returns. Otherwise seek becomes `0x80` and lifetime becomes `0x21`. The first ship in the formation chain whose byte `0x2A` is below 8 is stored as 8, and the walk stops. A byte already at 8 follows the formation word. Zero ends the chain |
 | `1000:344a` | `copy_base_position` | tested. The name is inferred. Planet nibble 4. Seek bits `0x1B` return. Bit 4 is already in that mask. Otherwise lifetime becomes `0x0F` once, and this ship and each formation link copy X, Y, and plane from the base. `1000:347b` jumps here when its draw is 8 |
 | `1000:35d4`, `1000:35d8`, `1000:35dc`, `1000:35e0` | `set_linked_plane` | tested. The name is inferred. Planet nibbles 10 through 13. Each entry loads a plane of 0, 1, 2, or 3 and falls into the same body. Seek bit 4 returns. Otherwise seek becomes `0x80`, lifetime becomes 5, and this ship and each formation link store that plane |
+| `1000:333c` | `charge_planet_distance` | tested. The name is inferred. Planet nibble 0. AX above `0x64` returns. Otherwise `add_scaled_charge` receives `(0x8C - AL) * 2 + 0x32`. AL is the low byte of the distance |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -128,6 +129,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:3247` calls through the word table at `CS:331B`. Nibbles 8 and 9 are `ignore_planet_kind`. The other targets, `1000:333c`, `1000:3387`, `1000:347b`, `1000:3583`, `1000:35fd`, and `1000:3685`, are still untranslated. `1000:347b` jumps to `copy_base_position`. `1000:31f0` and `1000:2b5b` stay unported until `1000:3247` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:3247` calls through the word table at `CS:331B`. Nibbles 8 and 9 are `ignore_planet_kind`. The other targets, `1000:3387`, `1000:347b`, `1000:3583`, `1000:35fd`, and `1000:3685`, are still untranslated. `1000:347b` jumps to `copy_base_position`. `1000:31f0` and `1000:2b5b` stay unported until `1000:3247` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.
