@@ -5338,3 +5338,89 @@ charge_planet_scatter :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, 
 		cur = transmute(^Ship_Record)&m.ds[cur.formation]
 	}
 }
+
+// 1000:3387 grant_planet_energy.
+// The name is inferred. Planet nibble 2 of the CS:331B table. An
+// impulse nibble of 4 or more returns. Seek bit 4 returns. A nonzero
+// formation word adds 0x2EE to energy, then 0x3E8 is always added.
+// Both adds wrap. Damage of 3 or more loses 3. Energy below 0x7530
+// skips the clamps. Otherwise subtract 0xC8, and when the result is
+// still at least 0xAFC8 subtract 0x28A, and when that is still at
+// least 0xC350 store 0xC350. Planet byte 9 then increments, wrapping.
+// Below 0x14 the procedure returns. Otherwise seek bit 7 is set, byte
+// 9 becomes the next mix_rng low 3 bits plus 1, and lifetime becomes
+// 0x1E.
+
+// @proc 1000:3387
+// status: tested
+// Odin: grant_planet_energy
+// 1000:3387      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:338a      24 0f                    AND AL,0xf
+// 1000:338c      3c 04                    CMP AL,0x4
+// 1000:338e      73 63                    JNC 0x1000:33f3
+// 1000:3390      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:3394      75 5d                    JNZ 0x1000:33f3
+// 1000:3396      83 7d 32 00              CMP word ptr [DI + 0x32],0x0
+// 1000:339a      74 05                    JZ 0x1000:33a1
+// 1000:339c      81 45 08 ee 02           ADD word ptr [DI + 0x8],0x2ee
+// 1000:33a1      81 45 08 e8 03           ADD word ptr [DI + 0x8],0x3e8
+// 1000:33a6      80 7d 0e 03              CMP byte ptr [DI + 0xe],0x3
+// 1000:33aa      72 04                    JC 0x1000:33b0
+// 1000:33ac      80 6d 0e 03              SUB byte ptr [DI + 0xe],0x3
+// 1000:33b0      81 7d 08 30 75           CMP word ptr [DI + 0x8],0x7530
+// 1000:33b5      72 1d                    JC 0x1000:33d4
+// 1000:33b7      81 6d 08 c8 00           SUB word ptr [DI + 0x8],0xc8
+// 1000:33bc      81 7d 08 c8 af           CMP word ptr [DI + 0x8],0xafc8
+// 1000:33c1      72 11                    JC 0x1000:33d4
+// 1000:33c3      81 6d 08 8a 02           SUB word ptr [DI + 0x8],0x28a
+// 1000:33c8      81 7d 08 50 c3           CMP word ptr [DI + 0x8],0xc350
+// 1000:33cd      72 05                    JC 0x1000:33d4
+// 1000:33cf      c7 45 08 50 c3           MOV word ptr [DI + 0x8],0xc350
+// 1000:33d4      fe 44 09                 INC byte ptr [SI + 0x9]
+// 1000:33d7      80 7c 09 14              CMP byte ptr [SI + 0x9],0x14
+// 1000:33db      72 16                    JC 0x1000:33f3
+// 1000:33dd      80 4d 11 80              OR byte ptr [DI + 0x11],0x80
+// 1000:33e1      c6 44 09 00              MOV byte ptr [SI + 0x9],0x0
+// 1000:33e5      e8 92 0f                 CALL 0x1000:437a
+// 1000:33e8      24 07                    AND AL,0x7
+// 1000:33ea      fe c0                    INC AL
+// 1000:33ec      88 44 09                 MOV byte ptr [SI + 0x9],AL
+// 1000:33ef      c6 44 06 1e              MOV byte ptr [SI + 0x6],0x1e
+// 1000:33f3      c3                       RET
+
+grant_planet_energy :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	if ship.impulse & 0x0F >= 4 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	energy := ship.energy
+	if ship.formation != 0 {
+		energy, _ = intrinsics.overflow_add(energy, 0x2EE)
+	}
+	energy, _ = intrinsics.overflow_add(energy, 0x3E8)
+	if ship.damage >= 3 {
+		ship.damage -= 3
+	}
+	if energy >= 0x7530 {
+		energy, _ = intrinsics.overflow_sub(energy, 0xC8)
+		if energy >= 0xAFC8 {
+			energy, _ = intrinsics.overflow_sub(energy, 0x28A)
+			if energy >= 0xC350 {
+				energy = 0xC350
+			}
+		}
+	}
+	ship.energy = energy
+	count, _ := intrinsics.overflow_add(planet[9], 1)
+	planet[9] = count
+	if count < 0x14 {
+		return
+	}
+	ship.seek |= 0x80
+	ds := transmute(^DS_Segment)&m.ds
+	roll := u8(mix_rng(ds)) & 7
+	planet[9] = roll + 1
+	planet[6] = 0x1E
+}

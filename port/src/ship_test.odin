@@ -6572,3 +6572,92 @@ test_charge_planet_scatter :: proc(t: ^testing.T) {
 	charge_planet_scatter(m, ship, &planet, 0x50)
 	testing.expect_value(t, ship.pending_charge, u16(0x61))
 }
+
+@(test)
+test_grant_planet_energy :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ship := &ds.ships[0][0]
+	planet: [11]u8
+
+	ship.impulse = 4
+	ship.energy = 10
+	planet[9] = 3
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(10))
+	testing.expect_value(t, planet[9], u8(3))
+
+	ship.impulse = 0
+	ship.seek = 0x10
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(10))
+	testing.expect_value(t, planet[9], u8(3))
+
+	ship.seek = 0
+	ship.energy = 0
+	ship.damage = 2
+	planet[9] = 0
+	planet[6] = 1
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x3E8))
+	testing.expect_value(t, ship.damage, u8(2))
+	testing.expect_value(t, planet[9], u8(1))
+	testing.expect_value(t, planet[6], u8(1))
+	testing.expect_value(t, ds.rng_seed, u16(0))
+
+	ship.energy = 0
+	ship.formation = 1
+	ship.damage = 5
+	planet[9] = 0
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x6D6))
+	testing.expect_value(t, ship.damage, u8(2))
+
+	ship.formation = 0
+	ship.energy = 0xFFFF
+	ship.damage = 3
+	planet[9] = 0
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x03E7))
+	testing.expect_value(t, ship.damage, u8(0))
+
+	ship.energy = 0x7148
+	planet[9] = 0
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x7468))
+
+	ship.energy = 0x7147
+	planet[9] = 0
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x752F))
+
+	ship.energy = 0xC2BA
+	planet[9] = 0
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0xC350))
+
+	ship.energy = 0
+	ship.seek = 0x01
+	planet[9] = 0x13
+	planet[6] = 4
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x3E8))
+	testing.expect_value(t, planet[9], u8(4))
+	testing.expect_value(t, planet[6], u8(0x1E))
+	testing.expect_value(t, ship.seek, u8(0x81))
+	testing.expect_value(t, ds.rng_seed, u16(0xC07B))
+
+	ds.rng_seed = 0
+	ship.seek = 0
+	ship.energy = 0
+	planet[9] = 0xFF
+	planet[6] = 6
+	grant_planet_energy(m, ship, &planet)
+	testing.expect_value(t, ship.energy, u16(0x3E8))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(6))
+	testing.expect_value(t, ship.seek, u8(0))
+	testing.expect_value(t, ds.rng_seed, u16(0))
+}
