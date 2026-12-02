@@ -5396,3 +5396,311 @@ set_base_energy :: proc(base: ^[0x0E]u8, energy: u16) {
 base_energy :: proc(base: ^[0x0E]u8) -> u16 {
 	return u16(base[8]) | u16(base[9]) << 8
 }
+
+@(test)
+test_meet_ships :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, ships))
+	di := add16(si, 0x3B)
+	a := &ds.ships[0][0]
+	b := &ds.ships[0][1]
+
+	// Pure Y gaps whose shift-3 distance is the gap itself, from the COM
+	// isqrt. 0x800 is past the byte after the shift and comes back 0xFFFF.
+	place :: proc(ship: ^Ship_Record, flags, team: u8, y: u16) {
+		ship^ = {}
+		ship.flags = flags
+		ship.team = team
+		ship.x = 0x1000
+		ship.y = y
+		ship.plane = 1
+		ship.weapons_cooldown = 9
+		ship.impulse = 0x16
+		ship.energy = 0x18
+	}
+
+	gap := proc(m: ^Machine, si, di: u16) -> u16 {
+		dist, _ := distance_if_same_plane(m, si, di, 3)
+		return dist
+	}
+
+	// A zero flag byte returns before the distance. The overlap would
+	// otherwise rewrite both ships.
+	ds.side_score = {}
+	place(a, 0, 1, 0x1000)
+	place(b, 0x80, 2, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0))
+	testing.expect_value(t, b.flags, u8(0x80))
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.pending_charge, u16(0))
+	testing.expect_value(t, b.byte_16, u8(0))
+
+	// A different plane is 0xFFFE, which is above 0x7D0.
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1000)
+	b.plane = 2
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x80))
+	testing.expect_value(t, b.flags, u8(0x80))
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.byte_16, u8(0))
+
+	// 0x800 and 0x7D8 are both above 0x7D0.
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1800)
+	testing.expect_value(t, gap(m, si, di), u16(0xFFFF))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x80))
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.byte_16, u8(0))
+	place(b, 0x80, 2, 0x17D8)
+	testing.expect_value(t, gap(m, si, di), u16(0x7D8))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x80))
+	testing.expect_value(t, b.flags, u8(0x80))
+	testing.expect_value(t, a.byte_16, u8(0))
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+
+	// The same team returns above 0x12C, and below that unless the team
+	// is 0x20. DI's flag bits 0x44 also return. SI's bits do not.
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 1, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.flags, u8(0x80))
+	testing.expect_value(t, a.pending_charge, u16(0))
+
+	place(a, 0x80, 0x20, 0x1000)
+	place(b, 0x44, 0x20, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+	testing.expect_value(t, b.impulse, u8(0x16))
+
+	place(a, 0x80, 0x20, 0x1000)
+	place(b, 0x04, 0x20, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	place(b, 0x40, 0x20, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.flags, u8(0x80))
+
+	// Nibble 6 sets both weapon bytes and leaves the impulse. The high
+	// nibble stays. Energy 0x18 would become pending 3 if this called bump.
+	place(a, 0x80, 0x20, 0x1000)
+	place(b, 0x80, 0x20, 0x1000)
+	a.impulse = 0xAF
+	b.impulse = 0xA6
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(2))
+	testing.expect_value(t, b.weapons_cooldown, u8(2))
+	testing.expect_value(t, a.impulse, u8(0xAF))
+	testing.expect_value(t, b.impulse, u8(0xA6))
+	testing.expect_value(t, a.pending_charge, u16(0))
+	testing.expect_value(t, b.pending_charge, u16(0))
+	testing.expect_value(t, a.flags, u8(0x80))
+	testing.expect_value(t, a.byte_16, u8(0))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+
+	// Nibble 7 is decremented twice, on DI only.
+	place(a, 0xC4, 0x20, 0x1000)
+	place(b, 0x80, 0x20, 0x1000)
+	a.impulse = 0x17
+	b.impulse = 0x17
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(2))
+	testing.expect_value(t, b.weapons_cooldown, u8(2))
+	testing.expect_value(t, a.impulse, u8(0x17))
+	testing.expect_value(t, b.impulse, u8(0x15))
+	testing.expect_value(t, a.flags, u8(0xC4))
+	testing.expect_value(t, b.flags, u8(0x80))
+
+	// 0x130 is above 0x12C. 0x128 is not, so the weapon bytes are stored
+	// and the nibble falls twice.
+	place(a, 0x80, 0x20, 0x1000)
+	place(b, 0x80, 0x20, 0x1130)
+	testing.expect_value(t, gap(m, si, di), u16(0x130))
+	b.impulse = 0x0F
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, b.impulse, u8(0x0F))
+	place(b, 0x80, 0x20, 0x1128)
+	testing.expect_value(t, gap(m, si, di), u16(0x128))
+	b.impulse = 0x0F
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(2))
+	testing.expect_value(t, b.weapons_cooldown, u8(2))
+	testing.expect_value(t, b.impulse, u8(0x0D))
+
+	// Different teams at the same point. Flags 0x80 make the scale a
+	// no-op. The sum is inside 0x78, so weapons add 2 and each ship is
+	// charged its own energy shifted right 3. Low bits become 3.
+	ds.side_score = {}
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1000)
+	a.weapons_cooldown = 1
+	b.weapons_cooldown = 1
+	a.own_side = 0
+	b.own_side = 1
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.weapons_cooldown, u8(3))
+	testing.expect_value(t, b.weapons_cooldown, u8(3))
+	testing.expect_value(t, a.pending_charge, u16(3))
+	testing.expect_value(t, b.pending_charge, u16(3))
+	testing.expect_value(t, a.damage, u8(0))
+	testing.expect_value(t, a.flags, u8(0x83))
+	testing.expect_value(t, b.flags, u8(0x83))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+	testing.expect_value(t, ds.side_score[1], u16(0))
+
+	// Flags already at 0x83 stay there. Byte 0x16 is still set.
+	place(a, 0x83, 1, 0x1000)
+	place(b, 0x83, 2, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x83))
+	testing.expect_value(t, b.flags, u8(0x83))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+
+	// Bit 7 clear sets byte 0x16 and leaves the flag byte. 0x40 is above
+	// 0x0C, so the scale calls do nothing, and the weapon bytes still add 2.
+	place(a, 0x40, 1, 0x1000)
+	place(b, 0x40, 2, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x40))
+	testing.expect_value(t, b.flags, u8(0x40))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+	testing.expect_value(t, a.weapons_cooldown, u8(11))
+	testing.expect_value(t, b.pending_charge, u16(3))
+
+	// Bit 2 is outside the mask, so 0x84 becomes 0x87 rather than 0x83.
+	place(a, 0x84, 1, 0x1000)
+	place(b, 0x84, 2, 0x1000)
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x87))
+	testing.expect_value(t, b.flags, u8(0x87))
+
+	// A Y gap of 0x400 is low bits 1 on the full limit, and the sum is
+	// above 0x78 so the weapon bytes stay. Energy above 0x9C40 does not
+	// shrink the limit.
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1400)
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	testing.expect_value(t, gap(m, si, di), u16(0x400))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x81))
+	testing.expect_value(t, b.flags, u8(0x81))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.pending_charge, u16(0))
+
+	// Flags that are already higher than the candidate do not fall.
+	place(a, 0x83, 1, 0x1000)
+	place(b, 0x83, 2, 0x1400)
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x83))
+	testing.expect_value(t, b.flags, u8(0x83))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+
+	// 0x200 is low bits 2. 0x100 is low bits 3. 0x7D0 is still inside
+	// and is low bits 1.
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1200)
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	testing.expect_value(t, gap(m, si, di), u16(0x200))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x82))
+	testing.expect_value(t, b.flags, u8(0x82))
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x1100)
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	testing.expect_value(t, gap(m, si, di), u16(0x100))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x83))
+	testing.expect_value(t, b.flags, u8(0x83))
+	place(a, 0x80, 1, 0x1000)
+	place(b, 0x80, 2, 0x17D0)
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	testing.expect_value(t, gap(m, si, di), u16(0x7D0))
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x81))
+	testing.expect_value(t, b.flags, u8(0x81))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, a.weapons_cooldown, u8(9))
+
+	// SI can shrink DI and still be too far to touch it. SI's own energy
+	// is above 0x9C40, so SI uses the full limit and becomes 0x91.
+	place(a, 0x90, 1, 0x1000)
+	place(b, 0x80, 2, 0x1400)
+	a.energy = 0x9C41
+	b.energy = 0x1000
+	a.shot = 0
+	b.shot = 0
+	meet_ships(m, si, di)
+	testing.expect_value(t, b.flags, u8(0x80))
+	testing.expect_value(t, b.byte_16, u8(0))
+	testing.expect_value(t, b.weapons_cooldown, u8(9))
+	testing.expect_value(t, a.flags, u8(0x91))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+
+	// Energy equal to 0x9C40 still shrinks. 0x400 is then outside 0x3E8,
+	// so neither ship is touched. One above that energy uses the full limit.
+	place(a, 0x90, 1, 0x1000)
+	place(b, 0x90, 2, 0x1400)
+	a.energy = 0x9C40
+	b.energy = 0x9C40
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x90))
+	testing.expect_value(t, b.flags, u8(0x90))
+	testing.expect_value(t, a.byte_16, u8(0))
+	testing.expect_value(t, b.byte_16, u8(0))
+	a.energy = 0x9C41
+	b.energy = 0x9C41
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x91))
+	testing.expect_value(t, b.flags, u8(0x91))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+
+	// Both ships shrink at 0x100. The second touch still sees bit 4, so
+	// both land on low bits 2 rather than the full limit's 3.
+	place(a, 0x90, 1, 0x1000)
+	place(b, 0x90, 2, 0x1100)
+	a.energy = 0x1000
+	b.energy = 0x1000
+	meet_ships(m, si, di)
+	testing.expect_value(t, a.flags, u8(0x92))
+	testing.expect_value(t, b.flags, u8(0x92))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+
+	// A shot high nibble blocks the shrink. DI then takes the full limit
+	// at 0x400 and becomes 0x81. Without the block it would be left alone.
+	place(a, 0x90, 1, 0x1000)
+	place(b, 0x80, 2, 0x1400)
+	a.energy = 0x1000
+	b.energy = 0x1000
+	a.shot = 0x10
+	b.shot = 0
+	meet_ships(m, si, di)
+	testing.expect_value(t, b.flags, u8(0x81))
+	testing.expect_value(t, b.byte_16, u8(0x40))
+	testing.expect_value(t, a.flags, u8(0x91))
+	testing.expect_value(t, a.byte_16, u8(0x40))
+}
