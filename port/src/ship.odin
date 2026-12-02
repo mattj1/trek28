@@ -5856,3 +5856,211 @@ dispatch_planet_relocate :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u
 	}
 	finish_planet_dispatch(ship, planet)
 }
+
+// 1000:3247 scan_near_planets.
+// The name is inferred. 1000:3225 reads the ship plane and 1000:3228
+// selects that level's planet array. CX is objects_per_level,
+// zero-extended, then shifted right once. A zero result would wrap
+// the DEC/JZ loop through 65536 visits. This port visits nothing.
+// An even frame_count low byte starts at the second record. Each
+// step adds 0x16, so one frame sees every other packed record.
+// Shift-4 distance above 0x190 goes to the contact tail. Otherwise
+// the planet byte is ORed with team_tag, and the low nibble is read
+// after that OR. Distance above 0xFA also goes to the tail.
+// Nibble 0 and nibble 15 call the kind handler with the distance
+// still in AX. The other nibbles require distance at most 0x46, seek
+// low 5 bits other than 1, and planet_team_flag set. When byte 0x29
+// is 3, a nibble below 0x0A stores the ship team and clears that
+// byte. Nibbles 0x0A through 0x0D do not. Nibble 0x0E does only when
+// the base plane matches the planet. The handler then runs. The tail
+// calls planet_team_flag again and, when it is set, mark_planet_contact.
+
+// @proc 1000:3247
+// status: tested
+// Odin: scan_near_planets
+// 1000:3247      87 f7                    XCHG DI,SI
+// 1000:3249      e8 d9 ff                 CALL 0x1000:3225
+// 1000:324c      87 f7                    XCHG DI,SI
+// 1000:324e      d1 e9                    SHR CX,0x1
+// 1000:3250      f6 06 d2 89 01           TEST byte ptr [0x89d2],0x1
+// 1000:3255      75 03                    JNZ 0x1000:325a
+// 1000:3257      83 c6 0b                 ADD SI,0xb
+// 1000:325a      51                       PUSH CX
+// 1000:325b      b1 04                    MOV CL,0x4
+// 1000:325d      e8 64 f1                 CALL 0x1000:23c4
+// 1000:3260      50                       PUSH AX
+// 1000:3261      3d 90 01                 CMP AX,0x190
+// 1000:3264      77 64                    JA 0x1000:32ca
+// 1000:3266      8a 1e 82 a2              MOV BL,byte ptr [0xa282]
+// 1000:326a      08 1c                    OR byte ptr [SI],BL
+// 1000:326c      3d fa 00                 CMP AX,0xfa
+// 1000:326f      77 59                    JA 0x1000:32ca
+// 1000:3271      8a 1c                    MOV BL,byte ptr [SI]
+// 1000:3273      81 e3 0f 00              AND BX,0xf
+// 1000:3277      74 4a                    JZ 0x1000:32c3
+// 1000:3279      80 fb 0e                 CMP BL,0xe
+// 1000:327c      74 05                    JZ 0x1000:3283
+// 1000:327e      80 fb 0d                 CMP BL,0xd
+// 1000:3281      77 40                    JA 0x1000:32c3
+// 1000:3283      3d 46 00                 CMP AX,0x46
+// 1000:3286      77 42                    JA 0x1000:32ca
+// 1000:3288      8a 45 11                 MOV AL,byte ptr [DI + 0x11]
+// 1000:328b      24 1f                    AND AL,0x1f
+// 1000:328d      3c 01                    CMP AL,0x1
+// 1000:328f      74 39                    JZ 0x1000:32ca
+// 1000:3291      87 f7                    XCHG DI,SI
+// 1000:3293      e8 c1 0c                 CALL 0x1000:3f57
+// 1000:3296      87 f7                    XCHG DI,SI
+// 1000:3298      75 30                    JNZ 0x1000:32ca
+// 1000:329a      80 7d 29 03              CMP byte ptr [DI + 0x29],0x3
+// 1000:329e      75 23                    JNZ 0x1000:32c3
+// 1000:32a0      8a 04                    MOV AL,byte ptr [SI]
+// 1000:32a2      24 0f                    AND AL,0xf
+// 1000:32a4      3c 0a                    CMP AL,0xa
+// 1000:32a6      72 11                    JC 0x1000:32b9
+// 1000:32a8      3c 0d                    CMP AL,0xd
+// 1000:32aa      76 17                    JBE 0x1000:32c3
+// 1000:32ac      3c 0e                    CMP AL,0xe
+// 1000:32ae      75 09                    JNZ 0x1000:32b9
+// 1000:32b0      3e 8a 46 05              MOV AL,byte ptr [BP + 0x5]
+// 1000:32b4      3a 44 05                 CMP AL,byte ptr [SI + 0x5]
+// 1000:32b7      75 0a                    JNZ 0x1000:32c3
+// 1000:32b9      c6 45 29 00              MOV byte ptr [DI + 0x29],0x0
+// 1000:32bd      8a 45 18                 MOV AL,byte ptr [DI + 0x18]
+// 1000:32c0      88 44 0a                 MOV byte ptr [SI + 0xa],AL
+// 1000:32c3      03 db                    ADD BX,BX
+// 1000:32c5      2e ff 97 1b 33           CALL word ptr CS:[BX + 0x331b]
+// 1000:32ca      87 f7                    XCHG DI,SI
+// 1000:32cc      e8 88 0c                 CALL 0x1000:3f57
+// 1000:32cf      87 f7                    XCHG DI,SI
+// 1000:32d1      58                       POP AX
+// 1000:32d2      75 03                    JNZ 0x1000:32d7
+// 1000:32d4      e8 0e 00                 CALL 0x1000:32e5
+// 1000:32d7      83 c6 0b                 ADD SI,0xb
+// 1000:32da      83 c6 0b                 ADD SI,0xb
+// 1000:32dd      59                       POP CX
+// 1000:32de      49                       DEC CX
+// 1000:32df      74 03                    JZ 0x1000:32e4
+// 1000:32e1      e9 76 ff                 JMP 0x1000:325a
+// 1000:32e4      c3                       RET
+
+scan_near_planets :: proc(m: ^Machine, ship_di, base_bp: u16) {
+	ds := transmute(^DS_Segment)&m.ds
+	ship := transmute(^Ship_Record)&m.ds[ship_di]
+	base := transmute(^[0x0E]u8)&m.ds[base_bp]
+	_, count := planet_array_for_level(ds, ship.plane)
+	// SHR CX, 1. A zero count would wrap the DEC/JZ loop through
+	// 65536 visits. This port visits nothing.
+	count >>= 1
+	if count == 0 {
+		return
+	}
+	si := u16(offset_of(DS_Segment, planets))
+	if ship.plane == 1 {
+		si = add16(si, 0x370)
+	} else if ship.plane == 2 {
+		si = add16(si, 0x6E0)
+	} else if ship.plane >= 3 {
+		si = add16(si, 0xA50)
+	}
+	if u8(ds.frame_count) & 1 == 0 {
+		si = add16(si, 0x0B)
+	}
+	for _ in 0 ..< count {
+		visit_planet_kind(m, ship, ship_di, si, base)
+		si = add16(si, 0x16)
+	}
+}
+
+// One planet inside scan_near_planets. Not its own address.
+visit_planet_kind :: proc(m: ^Machine, ship: ^Ship_Record, ship_di, planet_si: u16, base: ^[0x0E]u8) {
+	ax, _ := distance_if_same_plane(m, planet_si, ship_di, 4)
+	planet := transmute(^[11]u8)&m.ds[planet_si]
+	if ax > 0x190 {
+		finish_planet_scan(m, ship, planet, ax)
+		return
+	}
+	ds := transmute(^DS_Segment)&m.ds
+	planet[0] |= ds.team_tag
+	if ax > 0xFA {
+		finish_planet_scan(m, ship, planet, ax)
+		return
+	}
+	nibble := planet[0] & 0x0F
+	if nibble != 0 && nibble != 0x0F {
+		if ax > 0x46 {
+			finish_planet_scan(m, ship, planet, ax)
+			return
+		}
+		if ship.seek & 0x1F == 1 {
+			finish_planet_scan(m, ship, planet, ax)
+			return
+		}
+		if !planet_team_flag(ship, planet) {
+			finish_planet_scan(m, ship, planet, ax)
+			return
+		}
+		if ship.byte_29 == 3 {
+			kind := planet[0] & 0x0F
+			assign := false
+			if kind < 0x0A {
+				assign = true
+			} else if kind <= 0x0D {
+				assign = false
+			} else if kind != 0x0E {
+				assign = true
+			} else if base[5] == planet[5] {
+				assign = true
+			}
+			if assign {
+				ship.byte_29 = 0
+				planet[0x0A] = ship.team
+			}
+		}
+	}
+	call_planet_kind(m, ship, planet, planet_si, base, nibble, ax)
+	finish_planet_scan(m, ship, planet, ax)
+}
+
+// 1000:32c3. The CS:331B call inside scan_near_planets.
+call_planet_kind :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, planet_si: u16, base: ^[0x0E]u8, nibble: u8, ax: u16) {
+	switch nibble {
+	case 0:
+		charge_planet_distance(ship, ax)
+	case 1:
+		charge_invisibility(ship, planet)
+	case 2:
+		grant_planet_energy(m, ship, planet)
+	case 3:
+		raise_byte_2a(m, ship, planet)
+	case 4:
+		copy_base_position(m, ship, planet, base)
+	case 5:
+		stock_torpedoes(ship, planet)
+	case 6:
+		dispatch_planet_kind(m, ship, planet_si, base)
+	case 7:
+		renew_ship(m, ship, planet_si)
+	case 8, 9:
+		ignore_planet_kind()
+	case 10:
+		set_linked_plane_0(m, ship, planet)
+	case 11:
+		set_linked_plane_1(m, ship, planet)
+	case 12:
+		set_linked_plane_2(m, ship, planet)
+	case 13:
+		set_linked_plane_3(m, ship, planet)
+	case 14:
+		balance_planet_energy(ship, planet, base)
+	case 15:
+		charge_planet_scatter(m, ship, planet, ax)
+	}
+}
+
+// 1000:32ca. Second team-flag test, then mark_planet_contact when it is set.
+finish_planet_scan :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, ax: u16) {
+	if planet_team_flag(ship, planet) {
+		mark_planet_contact(m, ship, planet, ax)
+	}
+}

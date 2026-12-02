@@ -7310,3 +7310,356 @@ test_dispatch_planet_kind :: proc(t: ^testing.T) {
 	testing.expect_value(t, ship.get_mine, u8(0))
 	testing.expect_value(t, ds.rng_seed, u16(0x41BF))
 }
+
+@(test)
+test_scan_near_planets :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ship_di := u16(offset_of(DS_Segment, ships))
+	base_bp := u16(offset_of(DS_Segment, bases))
+	ship := &ds.ships[0][0]
+	base := &ds.bases[0]
+	ship.x = 0x2000
+	ship.y = 0x2000
+	ship.plane = 0
+	ship.formation = 0
+	ship.flags = 0
+	ship.shot = 0
+	ship.byte_34 = 0
+
+	// A halved count of 0 visits nothing. One and zero both halve to 0.
+	ds.objects_per_level = 1
+	ds.frame_count = 0
+	ds.team_tag = 0x80
+	ds.planets[0][1][0] = 0x01
+	ds.planets[0][1][1] = 0x00
+	ds.planets[0][1][2] = 0x20
+	ds.planets[0][1][3] = 0x00
+	ds.planets[0][1][4] = 0x20
+	ds.planets[0][1][5] = 0
+	ship.pending_charge = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x01))
+	testing.expect_value(t, ship.pending_charge, u16(0))
+
+	ds.objects_per_level = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x01))
+
+	// Even frame, one visit: the second record. A different plane is
+	// 0xFFFE, so there is no tag and the contact mark does not fire.
+	ds.objects_per_level = 2
+	ds.frame_count = 0
+	ds.planets[0][0][0] = 0x22
+	ds.planets[0][1][5] = 1
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x01))
+	testing.expect_value(t, ds.planets[0][0][0], u8(0x22))
+	testing.expect_value(t, ship.byte_28, u8(0))
+
+	// dx 0x1A0 is above 0x190. No tag. Lifetime 0 still marks, and a
+	// tag of 0 takes the bit 0x10 path. The kind handler does not run.
+	ds.planets[0][1][5] = 0
+	ds.planets[0][1][1] = 0xA0
+	ds.planets[0][1][2] = 0x21
+	ds.planets[0][1][6] = 0
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.team_tag = 0
+	ship.invisibility = 0
+	ship.seek = 0
+	ship.impulse = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x01))
+	testing.expect_value(t, ship.invisibility, u8(0))
+	testing.expect_value(t, ship.byte_28, u8(0x10))
+
+	// dx 0x100 is above 0xFA and at most 0x190. The tag is applied and
+	// the handler is skipped. The mark ORs the nibble 1 table byte.
+	ds.planets[0][1][1] = 0x00
+	ds.planets[0][1][2] = 0x21
+	ds.team_tag = 0x80
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x81))
+	testing.expect_value(t, ship.invisibility, u8(0))
+	testing.expect_value(t, ship.byte_28, u8(0x04))
+
+	// dx 0x50 is above 0x46 and at most 0x64. Nibble 0 still charges.
+	// Seek 1 and a live planet would have blocked any other nibble.
+	ds.planets[0][1][0] = 0
+	ds.planets[0][1][1] = 0x50
+	ds.planets[0][1][2] = 0x20
+	ds.planets[0][1][6] = 5
+	ship.seek = 1
+	ship.pending_charge = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.pending_charge, u16(0xAA))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x80))
+	testing.expect_value(t, ship.byte_28, u8(0))
+	testing.expect_value(t, ship.seek, u8(1))
+
+	// The same distance blocks nibble 1.
+	ds.planets[0][1][0] = 1
+	ship.pending_charge = 0
+	ship.invisibility = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.pending_charge, u16(0))
+	testing.expect_value(t, ship.invisibility, u8(0))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x81))
+
+	// dx 0x40 is at most 0x46. Nibble 1 charges invisibility. Lifetime
+	// stays 0, so the mark still ORs 0x04.
+	ds.planets[0][1][0] = 1
+	ds.planets[0][1][1] = 0x40
+	ds.planets[0][1][6] = 0
+	ds.planets[0][1][9] = 0
+	ds.planets[0][1][0x0A] = 0xFF
+	ship.seek = 0
+	ship.invisibility = 0
+	ship.byte_28 = 0
+	ship.byte_29 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.invisibility, u8(0x14))
+	testing.expect_value(t, ds.planets[0][1][9], u8(1))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x81))
+	testing.expect_value(t, ship.byte_28, u8(0x04))
+	testing.expect_value(t, ship.seek, u8(0))
+
+	// Seek low bits of 1 skip the handler. The mark still runs.
+	ds.planets[0][1][0] = 1
+	ds.planets[0][1][9] = 0
+	ship.seek = 1
+	ship.invisibility = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.invisibility, u8(0))
+	testing.expect_value(t, ds.planets[0][1][9], u8(0))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x81))
+	testing.expect_value(t, ship.byte_28, u8(0x04))
+
+	// A different team skips the handler and the mark.
+	ds.planets[0][1][0] = 1
+	ds.planets[0][1][0x0A] = 2
+	ship.seek = 0
+	ship.team = 1
+	ship.invisibility = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.invisibility, u8(0))
+	testing.expect_value(t, ds.planets[0][1][0x0A], u8(2))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x81))
+	testing.expect_value(t, ship.byte_28, u8(0))
+
+	// Byte 0x29 of 3, nibble below 0x0A, stores the ship team first.
+	ds.planets[0][1][0] = 1
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.planets[0][1][9] = 0
+	ship.team = 0x44
+	ship.byte_29 = 3
+	ship.invisibility = 0
+	ship.seek = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.byte_29, u8(0))
+	testing.expect_value(t, ds.planets[0][1][0x0A], u8(0x44))
+	testing.expect_value(t, ship.invisibility, u8(0x14))
+
+	// Nibbles 0x0A through 0x0D do not store the team. The plane
+	// handler still runs and then the mark sees the new lifetime.
+	ds.planets[0][1][0] = 0x0A
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.planets[0][1][6] = 0
+	ship.byte_29 = 3
+	ship.seek = 0
+	ship.plane = 0
+	ds.planets[0][1][5] = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.byte_29, u8(3))
+	testing.expect_value(t, ds.planets[0][1][0x0A], u8(0xFF))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, ship.plane, u8(0))
+	testing.expect_value(t, ds.planets[0][1][6], u8(5))
+	testing.expect_value(t, ship.byte_28, u8(0))
+
+	// Nibble 0x0E stores the team only when the base plane matches.
+	// Seek bit 4 makes the balance handler return before it changes
+	// energy. A tag of 0 lets the mark show up as bit 0x10.
+	ship.plane = 0
+	ship.seek = 0x10
+	ship.energy = 9
+	ship.team = 0x44
+	ship.byte_29 = 3
+	ship.byte_28 = 0
+	ds.team_tag = 0
+	ds.planets[0][1][0] = 0x0E
+	ds.planets[0][1][5] = 0
+	ds.planets[0][1][6] = 0
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.planets[0][1][1] = 0x40
+	ds.planets[0][1][2] = 0x20
+	base[5] = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.byte_29, u8(0))
+	testing.expect_value(t, ds.planets[0][1][0x0A], u8(0x44))
+	testing.expect_value(t, ship.energy, u16(9))
+	testing.expect_value(t, ship.seek, u8(0x10))
+	testing.expect_value(t, ship.byte_28, u8(0x10))
+
+	ship.byte_29 = 3
+	ship.byte_28 = 0
+	ship.energy = 9
+	ds.planets[0][1][0] = 0x0E
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.planets[0][1][6] = 0
+	base[5] = 1
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.byte_29, u8(3))
+	testing.expect_value(t, ds.planets[0][1][0x0A], u8(0xFF))
+	testing.expect_value(t, ship.energy, u16(9))
+	testing.expect_value(t, ship.byte_28, u8(0x10))
+
+	// Nibble 15 at dx 0x60 still scatters, and the charge does not move
+	// the ship. Seek 1 and a live planet would have blocked nibble 1.
+	ds.team_tag = 0x80
+	ds.planets[0][1][0] = 0x0F
+	ds.planets[0][1][1] = 0x60
+	ds.planets[0][1][2] = 0x20
+	ds.planets[0][1][6] = 5
+	ship.seek = 1
+	ship.x = 0x2000
+	ship.pending_charge = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.pending_charge, u16(0x166))
+	testing.expect_value(t, ship.x, u16(0x2000))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x8F))
+	testing.expect_value(t, ship.byte_28, u8(0))
+
+	// A team_tag low bit is ORed before the nibble is read, so a type
+	// of 0 becomes nibble 1.
+	ds.team_tag = 0x01
+	ds.planets[0][1][0] = 0
+	ds.planets[0][1][1] = 0x40
+	ds.planets[0][1][6] = 0
+	ds.planets[0][1][9] = 0
+	ds.planets[0][1][0x0A] = 0xFF
+	ship.seek = 0
+	ship.impulse = 0
+	ship.invisibility = 0
+	ship.pending_charge = 0
+	ship.byte_29 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x01))
+	testing.expect_value(t, ship.invisibility, u8(0x14))
+	testing.expect_value(t, ship.pending_charge, u16(0))
+	testing.expect_value(t, ds.planets[0][1][9], u8(1))
+
+	// Nibble 5 stocks one torpedo. The mark ORs the nibble 5 byte.
+	ds.team_tag = 0x80
+	ds.planets[0][1][0] = 5
+	ds.planets[0][1][9] = 0
+	ds.planets[0][1][6] = 0
+	ship.torpedoes = 0
+	ship.seek = 0
+	ship.invisibility = 0
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.torpedoes, u8(1))
+	testing.expect_value(t, ds.planets[0][1][9], u8(1))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x85))
+	testing.expect_value(t, ship.byte_28, u8(0x02))
+	testing.expect_value(t, ship.seek, u8(0))
+
+	// Nibble 7 refills the ship. The new lifetime blocks the mark.
+	ds.planets[0][1][0] = 7
+	ds.planets[0][1][6] = 0
+	ds.planets[0][1][8] = 0x22
+	ds.planets[0][1][0x0A] = 0xFF
+	ds.rng_seed = 0
+	ds.frame_count = 0
+	ship.energy = 0
+	ship.seek = 0
+	ship.impulse = 0
+	ship.damage = 4
+	ship.byte_28 = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ship.energy, u16(0x7530))
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ds.planets[0][1][6], u8(0x3C))
+	testing.expect_value(t, ds.planets[0][1][8], u8(0x22))
+	testing.expect_value(t, ship.byte_28, u8(0))
+
+	// An odd frame visits the first record and leaves the second.
+	ds.objects_per_level = 2
+	ds.frame_count = 1
+	ds.team_tag = 0x80
+	ds.planets[0][0][0] = 0
+	ds.planets[0][0][1] = 0x40
+	ds.planets[0][0][2] = 0x20
+	ds.planets[0][0][3] = 0x00
+	ds.planets[0][0][4] = 0x20
+	ds.planets[0][0][5] = 0
+	ds.planets[0][0][6] = 5
+	ds.planets[0][1][0] = 0x22
+	ship.pending_charge = 0
+	ship.seek = 1
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][0][0], u8(0x80))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x22))
+	testing.expect_value(t, ship.pending_charge, u16(0xCA))
+
+	// Two visits, stride 0x16: records 1 and 3. Both are nibble 0 at
+	// the same point, so the charge runs twice. Records 0 and 2 stay.
+	ds.frame_count = 0
+	ds.objects_per_level = 4
+	ds.planets[0][0][0] = 0x22
+	ds.planets[0][2][0] = 0x33
+	ds.planets[0][1][0] = 0
+	ds.planets[0][3][0] = 0
+	ds.planets[0][1][1] = 0x00
+	ds.planets[0][1][2] = 0x20
+	ds.planets[0][1][3] = 0x00
+	ds.planets[0][1][4] = 0x20
+	ds.planets[0][1][5] = 0
+	ds.planets[0][1][6] = 5
+	ds.planets[0][3][1] = 0x00
+	ds.planets[0][3][2] = 0x20
+	ds.planets[0][3][3] = 0x00
+	ds.planets[0][3][4] = 0x20
+	ds.planets[0][3][5] = 0
+	ds.planets[0][3][6] = 5
+	ship.x = 0x2000
+	ship.y = 0x2000
+	ship.plane = 0
+	ship.pending_charge = 0
+	ship.seek = 1
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x80))
+	testing.expect_value(t, ds.planets[0][3][0], u8(0x80))
+	testing.expect_value(t, ds.planets[0][0][0], u8(0x22))
+	testing.expect_value(t, ds.planets[0][2][0], u8(0x33))
+	testing.expect_value(t, ship.pending_charge, u16(0x294))
+
+	// Plane 1 reads the second array.
+	ship.plane = 1
+	ds.objects_per_level = 2
+	ds.frame_count = 0
+	ds.planets[0][1][0] = 0x22
+	ds.planets[1][1][0] = 0x01
+	ds.planets[1][1][1] = 0x00
+	ds.planets[1][1][2] = 0x20
+	ds.planets[1][1][3] = 0x00
+	ds.planets[1][1][4] = 0x20
+	ds.planets[1][1][5] = 1
+	ds.planets[1][1][6] = 5
+	ship.pending_charge = 0
+	scan_near_planets(m, ship_di, base_bp)
+	testing.expect_value(t, ds.planets[1][1][0], u8(0x81))
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x22))
+	testing.expect_value(t, ship.pending_charge, u16(0))
+}
