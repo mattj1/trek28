@@ -5124,3 +5124,59 @@ raise_byte_2a :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
 		cur = transmute(^Ship_Record)&m.ds[cur.formation]
 	}
 }
+
+// 1000:344a copy_base_position.
+// The name is inferred. Planet nibble 4 of the CS:331B table.
+// 1000:347b jumps here when its draw is 8. Seek bits 0x1B return.
+// Bit 4 is already one of those bits. The second test does not add a
+// case. Otherwise the planet lifetime becomes 0x0F, once. This ship
+// and each formation link copy X, Y, and plane from the base. The
+// original exchanges SI with BP, so the source is the base, then
+// exchanges them back before following the link. Zero ends the chain.
+
+// @proc 1000:344a
+// status: tested
+// Odin: copy_base_position
+// 1000:344a      8a 45 11                 MOV AL,byte ptr [DI + 0x11]
+// 1000:344d      24 1b                    AND AL,0x1b
+// 1000:344f      75 29                    JNZ 0x1000:347a
+// 1000:3451      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:3455      75 23                    JNZ 0x1000:347a
+// 1000:3457      57                       PUSH DI
+// 1000:3458      c6 44 06 0f              MOV byte ptr [SI + 0x6],0xf
+// 1000:345c      87 f5                    XCHG SI,BP
+// 1000:345e      8b 44 01                 MOV AX,word ptr [SI + 0x1]
+// 1000:3461      89 45 01                 MOV word ptr [DI + 0x1],AX
+// 1000:3464      8b 44 03                 MOV AX,word ptr [SI + 0x3]
+// 1000:3467      89 45 03                 MOV word ptr [DI + 0x3],AX
+// 1000:346a      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
+// 1000:346d      88 45 05                 MOV byte ptr [DI + 0x5],AL
+// 1000:3470      87 ee                    XCHG BP,SI
+// 1000:3472      8b 7d 32                 MOV DI,word ptr [DI + 0x32]
+// 1000:3475      23 ff                    AND DI,DI
+// 1000:3477      75 e3                    JNZ 0x1000:345c
+// 1000:3479      5f                       POP DI
+// 1000:347a      c3                       RET
+
+copy_base_position :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, base: ^[0x0E]u8) {
+	if ship.seek & 0x1B != 0 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	planet[6] = 0x0F
+	bx := u16(base[1]) | u16(base[2]) << 8
+	by := u16(base[3]) | u16(base[4]) << 8
+	plane := base[5]
+	cur := ship
+	for {
+		cur.x = bx
+		cur.y = by
+		cur.plane = plane
+		if cur.formation == 0 {
+			return
+		}
+		cur = transmute(^Ship_Record)&m.ds[cur.formation]
+	}
+}

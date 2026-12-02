@@ -6375,3 +6375,60 @@ test_raise_byte_2a :: proc(t: ^testing.T) {
 	testing.expect_value(t, first.seek, u8(0x80))
 	testing.expect_value(t, planet[6], u8(0x21))
 }
+
+@(test)
+test_copy_base_position :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	planet: [11]u8
+	base := &ds.bases[0]
+	base[1] = 0x34
+	base[2] = 0x12
+	base[3] = 0x78
+	base[4] = 0x56
+	base[5] = 3
+	planet[1] = 0x11
+	planet[3] = 0x22
+	planet[6] = 1
+	ship := &ds.ships[0][0]
+	next := &ds.ships[0][1]
+	other := &ds.ships[0][2]
+	ship.x = 1
+	ship.y = 2
+	ship.plane = 9
+	next.x = 4
+	next.y = 5
+	next.plane = 6
+	other.x = 7
+	other.y = 8
+	other.plane = 9
+
+	ship.seek = 0x01
+	copy_base_position(m, ship, &planet, base)
+	testing.expect_value(t, ship.x, u16(1))
+	testing.expect_value(t, planet[6], u8(1))
+
+	ship.seek = 0x10
+	copy_base_position(m, ship, &planet, base)
+	testing.expect_value(t, ship.x, u16(1))
+	testing.expect_value(t, planet[6], u8(1))
+
+	ship.seek = 0x04
+	ship.formation = u16(offset_of(DS_Segment, ships)) + 0x3B
+	next.seek = 0x1B
+	next.formation = 0
+	copy_base_position(m, ship, &planet, base)
+	testing.expect_value(t, ship.x, u16(0x1234))
+	testing.expect_value(t, ship.y, u16(0x5678))
+	testing.expect_value(t, ship.plane, u8(3))
+	testing.expect_value(t, ship.seek, u8(0x04))
+	testing.expect_value(t, next.x, u16(0x1234))
+	testing.expect_value(t, next.y, u16(0x5678))
+	testing.expect_value(t, next.plane, u8(3))
+	testing.expect_value(t, next.seek, u8(0x1B))
+	testing.expect_value(t, other.x, u16(7))
+	testing.expect_value(t, planet[6], u8(0x0F))
+	testing.expect_value(t, planet[1], u8(0x11))
+}

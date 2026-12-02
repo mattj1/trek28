@@ -117,6 +117,7 @@ odin run src
 | `1000:3352` | `charge_invisibility` | tested. The name is inferred. Planet nibble 1. An impulse nibble of 2 or more returns. Seek bit 4 returns. Invisibility adds `0x14` and the byte wraps. Below `0x63`, planet byte 9 increments, and a value still below `0x0A` returns. At `0x63` or above, invisibility is stored as `0x63`. The tail stores byte 9 as 0, lifetime `0x14`, and seek `0x80` |
 | `1000:341c` | `stock_torpedoes` | tested. The name is inferred. Planet nibble 5. An impulse nibble of 3 or more returns. Seek bit 4 returns. Torpedoes below `0x0A` increment, and so does planet byte 9. Byte 9 still below `0x0F` returns. Otherwise seek becomes `0x80`, byte 9 becomes 0, and lifetime becomes `0x1E` |
 | `1000:33f4` | `raise_byte_2a` | tested. The name is inferred. Planet nibble 3. An impulse nibble of 4 or more returns. Otherwise seek becomes `0x80` and lifetime becomes `0x21`. The first ship in the formation chain whose byte `0x2A` is below 8 is stored as 8, and the walk stops. A byte already at 8 follows the formation word. Zero ends the chain |
+| `1000:344a` | `copy_base_position` | tested. The name is inferred. Planet nibble 4. Seek bits `0x1B` return. Bit 4 is already in that mask. Otherwise lifetime becomes `0x0F` once, and this ship and each formation link copy X, Y, and plane from the base. `1000:347b` jumps here when its draw is 8 |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -126,6 +127,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:3247` calls through the word table at `CS:331B`. Nibbles 8 and 9 are `ignore_planet_kind`. The other targets, `1000:333c`, `1000:3387`, `1000:344a`, `1000:347b`, `1000:3583`, `1000:35d4`, `1000:35d8`, `1000:35dc`, `1000:35e0`, `1000:35fd`, and `1000:3685`, are still untranslated. `1000:347b` jumps to `1000:344a`. `1000:31f0` and `1000:2b5b` stay unported until `1000:3247` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:3247` calls through the word table at `CS:331B`. Nibbles 8 and 9 are `ignore_planet_kind`. The other targets, `1000:333c`, `1000:3387`, `1000:347b`, `1000:3583`, `1000:35d4`, `1000:35d8`, `1000:35dc`, `1000:35e0`, `1000:35fd`, and `1000:3685`, are still untranslated. `1000:347b` jumps to `copy_base_position`. `1000:31f0` and `1000:2b5b` stay unported until `1000:3247` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.
