@@ -7440,3 +7440,32 @@ drop_impulse :: proc(ship: ^Ship_Record) {
 	}
 	ship.impulse -= 1
 }
+
+// 1000:67ed raise_ship_flags.
+// The name is inferred. Invisibility of at least 1 sets flag bit 4.
+// The word at DI+8 at or below 0x7530 sets flag bit 5. 1000:673a
+// does not load DI, so that word is whatever its caller left there.
+// Other flag bits stay.
+
+// @proc 1000:67ed
+// status: tested
+// Odin: raise_ship_flags
+// 1000:67ed  FUN_1000_67ed:
+// 1000:67ed      80 7c 0f 01              CMP byte ptr [SI + 0xf],0x1
+// 1000:67f1      72 03                    JC 0x1000:67f6
+// 1000:67f3      80 0c 10                 OR byte ptr [SI],0x10
+// 1000:67f6  LAB_1000_67f6:
+// 1000:67f6      81 7d 08 30 75           CMP word ptr [DI + 0x8],0x7530
+// 1000:67fb      77 03                    JA 0x1000:6800
+// 1000:67fd      80 0c 20                 OR byte ptr [SI],0x20
+// 1000:6800  LAB_1000_6800:
+// 1000:6800      c3                       RET
+
+raise_ship_flags :: proc(ship: ^Ship_Record, di_energy: u16) {
+	if ship.invisibility >= 1 {
+		ship.flags |= 0x10
+	}
+	if di_energy <= 0x7530 {
+		ship.flags |= 0x20
+	}
+}

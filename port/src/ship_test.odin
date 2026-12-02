@@ -8994,3 +8994,35 @@ test_drop_impulse :: proc(t: ^testing.T) {
 	drop_impulse(&ship)
 	testing.expect_value(t, ship.impulse, u8(0x03))
 }
+
+@(test)
+test_raise_ship_flags :: proc(t: ^testing.T) {
+	ship: Ship_Record
+
+	// Invisibility 0 skips bit 4. Energy at or below 0x7530 sets bit 5.
+	ship.flags = 0x80
+	ship.invisibility = 0
+	raise_ship_flags(&ship, 0)
+	testing.expect_value(t, ship.flags, u8(0xA0))
+
+	ship.flags = 0
+	ship.invisibility = 1
+	raise_ship_flags(&ship, 0x7530)
+	testing.expect_value(t, ship.flags, u8(0x30))
+
+	// Energy above 0x7530 leaves bit 5 clear. Bit 4 still sticks.
+	ship.flags = 0x01
+	ship.invisibility = 1
+	raise_ship_flags(&ship, 0x7531)
+	testing.expect_value(t, ship.flags, u8(0x11))
+
+	ship.flags = 0x80
+	ship.invisibility = 0
+	raise_ship_flags(&ship, 0x7531)
+	testing.expect_value(t, ship.flags, u8(0x80))
+
+	ship.flags = 0xC0
+	ship.invisibility = 0xFF
+	raise_ship_flags(&ship, 0)
+	testing.expect_value(t, ship.flags, u8(0xF0))
+}
