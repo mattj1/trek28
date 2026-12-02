@@ -9185,3 +9185,272 @@ test_update_all_ships :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.current_side, u8(3))
 	testing.expect_value(t, ds.byte_a295, u8(0))
 }
+
+@(test)
+test_pick_ship_command :: proc(t: ^testing.T) {
+	ds := new(DS_Segment)
+	defer free(ds)
+	ship: Ship_Record
+
+	// Bit 6 and energy at 0x1F4 returns destruct and skips the tail.
+	ship.flags = 0x80
+	ship.byte_16 = 0x40
+	ship.energy = 0x1F4
+	ship.torpedoes = 5
+	ship.seek = 2
+	ship.seek_distance = 0
+	ship.invisibility = 0xFF
+	ship.byte_29 = 0x01
+	ship.warp = 9
+	ds.frame_count = 0
+	got := pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0x5A))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.byte_29, u8(0x01))
+	testing.expect_value(t, ship.torpedoes, u8(5))
+	testing.expect_value(t, ship.energy, u16(0x1F4))
+	testing.expect_value(t, ship.warp, u8(9))
+
+	// 0x1F5 is above the destruct test and still at or below 0x1B58,
+	// so the torpedo stock is not consulted.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x40
+	ship.energy = 0x1F5
+	ship.torpedoes = 5
+	ship.weapons_cooldown = 0
+	ship.invisibility = 0
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0x7531)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+	testing.expect_value(t, ship.torpedoes, u8(5))
+
+	// 0x1B58 itself still takes that early raise. Bit 4 and bit 5 stick.
+	ship.energy = 0x1B58
+	ship.flags = 0x01
+	ship.invisibility = 1
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0x7530)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x31))
+
+	// Above 0x1B58 the torpedo path runs. Bit 6 is inside the 0x63 mask.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x40
+	ship.energy = 0x1B59
+	ship.torpedoes = 1
+	ship.invisibility = 0
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0xFFFF)
+	testing.expect_value(t, got, u8(0x20))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.torpedoes, u8(1))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// Bit 1 alone at low energy raises flags and does not fire.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x02
+	ship.energy = 0
+	ship.torpedoes = 9
+	ship.invisibility = 0
+	got = pick_ship_command(ds, &ship, 0x7531)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.torpedoes, u8(9))
+
+	// No 0x42 bit: byte 0x16 bit 0 still arms a torpedo.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x01
+	ship.energy = 0
+	ship.torpedoes = 1
+	ship.invisibility = 1
+	got = pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0x20))
+	testing.expect_value(t, ship.flags, u8(0xB0))
+
+	// A shot already out raises flags and leaves BL clear.
+	ship.shot = 1
+	ship.flags = 0x80
+	ship.invisibility = 0
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0x7531)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.shot, u8(1))
+
+	// Cooldown blocks the torpedo. Seek 2 then fills BL from the tail.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x01
+	ship.torpedoes = 1
+	ship.weapons_cooldown = 1
+	ship.seek = 2
+	ship.seek_distance = 0
+	ship.invisibility = 0
+	ship.byte_29 = 0x01
+	ds.frame_count = 0
+	got = pick_ship_command(ds, &ship, 0x7531)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.byte_29, u8(0x03))
+	testing.expect_value(t, ship.weapons_cooldown, u8(1))
+
+	// Seek low 5 bits of 6 inside 0x0FA0 fires even when byte 0x16 is 0.
+	// The tail compares the whole seek byte, so 0x26 does not become a mine.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0
+	ship.torpedoes = 1
+	ship.seek = 0x26
+	ship.seek_distance = 0
+	ship.byte_29 = 0xF2
+	ship.invisibility = 0
+	got = pick_ship_command(ds, &ship, 0xFFFF)
+	testing.expect_value(t, got, u8(0x20))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// Distance 0x0FA0 does not take that skip. It is also above the
+	// mine limit 0xFA, so BL stays 0 and the flags lose bits 4 and 5.
+	ship = {}
+	ship.flags = 0xF0
+	ship.torpedoes = 1
+	ship.seek = 6
+	ship.seek_distance = 0x0FA0
+	ship.invisibility = 0xFF
+	ship.byte_29 = 0xF2
+	ds.frame_count = 0
+	got = pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0xC0))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// One below 0x0FA0 fires the torpedo, and that BL blocks the mine.
+	ship.flags = 0x80
+	ship.seek_distance = 0x0F9F
+	ship.invisibility = 0
+	ship.byte_29 = 0xF2
+	got = pick_ship_command(ds, &ship, 0xFFFF)
+	testing.expect_value(t, got, u8(0x20))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// Phasers skip raise_ship_flags. A seek of 2 would be a mine, and
+	// the torpedo byte already in BL wins.
+	ship = {}
+	ship.flags = 0xF0
+	ship.byte_16 = 0x10
+	ship.torpedoes = 0
+	ship.seek = 2
+	ship.seek_distance = 0
+	ship.invisibility = 0xFF
+	ship.byte_29 = 0x01
+	ds.frame_count = 0
+	got = pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0x50))
+	testing.expect_value(t, ship.flags, u8(0xF0))
+	testing.expect_value(t, ship.byte_29, u8(0x03))
+
+	// Cooldown on that path raises flags instead of storing 0x50.
+	ship.weapons_cooldown = 1
+	ship.flags = 0x80
+	ship.invisibility = 1
+	ship.seek = 0
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0xB0))
+
+	// A shot in flight also raises instead of storing 0x50.
+	ship = {}
+	ship.flags = 0x80
+	ship.byte_16 = 0x10
+	ship.shot = 4
+	ship.invisibility = 0
+	ship.byte_29 = 0xF0
+	got = pick_ship_command(ds, &ship, 0x7531)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.shot, u8(4))
+
+	// Nothing armed clears flag bits 4 and 5. Invisibility does not
+	// put bit 4 back, because raise_ship_flags does not run.
+	ship = {}
+	ship.flags = 0xFF
+	ship.invisibility = 0xFF
+	ship.byte_29 = 0xF3
+	got = pick_ship_command(ds, &ship, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.flags, u8(0xCF))
+	testing.expect_value(t, ship.byte_29, u8(0xF1))
+
+	// Mine commands. Bit 1 and energy 0 reach the tail with BL clear
+	// and leave the other flag bits alone.
+	mine :: proc(ds: ^DS_Segment, ship: ^Ship_Record, seek: u8, distance: u16, frame: u16) -> u8 {
+		ship^ = {}
+		ship.flags = 0x80
+		ship.byte_16 = 0x02
+		ship.energy = 0
+		ship.seek = seek
+		ship.seek_distance = distance
+		ship.byte_29 = 0xF0
+		ship.invisibility = 0
+		ds.frame_count = frame
+		return pick_ship_command(ds, ship, 0x7531)
+	}
+	got = mine(ds, &ship, 2, 0x50, 0)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+	got = mine(ds, &ship, 3, 0, 0)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+	got = mine(ds, &ship, 0x0A, 0x50, 0)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+	got = mine(ds, &ship, 0x0B, 0, 4)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+
+	// Frame low bits 0 and 1 block mask 0x03. The high byte is not read.
+	got = mine(ds, &ship, 2, 0, 1)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+	got = mine(ds, &ship, 2, 0, 0x0104)
+	testing.expect_value(t, got, u8(0x4D))
+	got = mine(ds, &ship, 2, 0x51, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.byte_29, u8(0xF2))
+
+	// Seek 9 uses the same limit and clears bit 1.
+	got = mine(ds, &ship, 9, 0x50, 0)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// Seek 6 uses limit 0xFA and mask 0x0F, and clears bit 1.
+	got = mine(ds, &ship, 6, 0xFA, 0)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+	got = mine(ds, &ship, 6, 0xFB, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+	got = mine(ds, &ship, 6, 0, 1)
+	testing.expect_value(t, got, u8(0))
+	got = mine(ds, &ship, 6, 0, 0x10)
+	testing.expect_value(t, got, u8(0x4D))
+	got = mine(ds, &ship, 6, 0, 0x0110)
+	testing.expect_value(t, got, u8(0x4D))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+
+	// Any other whole seek byte clears bit 1 and stores nothing.
+	got = mine(ds, &ship, 1, 0, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+	got = mine(ds, &ship, 0x82, 0, 0)
+	testing.expect_value(t, got, u8(0))
+	testing.expect_value(t, ship.byte_29, u8(0xF0))
+}

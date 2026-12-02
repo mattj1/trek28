@@ -7527,6 +7527,179 @@ drop_impulse :: proc(ship: ^Ship_Record) {
 	ship.impulse -= 1
 }
 
+// 1000:673a pick_ship_command.
+// The name is inferred. BX starts at 0 and only BL is written. The
+// caller at 1000:63b6 stores that byte as a command when carry is set.
+// Carry is set exactly when BL is nonzero, so the return value is BL.
+// 0x5A is destruct, 0x20 is fire torpedo, 0x50 is forward phasers,
+// and 0x4D is drop mine.
+//
+// Bit 6 of byte 0x16 with energy at or below 0x1F4 returns 0x5A and
+// skips the tail. Otherwise energy at or below 0x1B58, a torpedo that
+// is not fired, a shot already in flight, or a phaser whose cooldown
+// is running calls raise_ship_flags. 1000:673a does not load DI, so
+// the word passed through is whatever the caller left at DI+8.
+// A fired torpedo or a fired phaser skips that call. The clear path
+// ANDs the flags with 0xCF and skips it too.
+//
+// The tail ORs byte 0x29 bit 1. Seek 2, 3, 0x0A, and 0x0B keep that
+// bit and use limit 0x50 with frame mask 0x03. Seek 9 clears the bit
+// and uses that same pair. Seek 6 clears the bit and uses limit 0xFA
+// with mask 0x0F. The compares use the whole seek byte. A frame whose
+// low byte shares a mask bit, a seek distance above the limit, or a
+// BL that is already set leaves BL alone. Otherwise BL becomes 0x4D.
+
+// @proc 1000:673a
+// status: tested
+// Odin: pick_ship_command
+// 1000:673a  FUN_1000_673a:
+// 1000:673a      bb 00 00                 MOV BX,0x0
+// 1000:673d      f6 44 16 42              TEST byte ptr [SI + 0x16],0x42
+// 1000:6741      74 1b                    JZ 0x1000:675e
+// 1000:6743      f6 44 16 40              TEST byte ptr [SI + 0x16],0x40
+// 1000:6747      74 0b                    JZ 0x1000:6754
+// 1000:6749      81 7c 08 f4 01           CMP word ptr [SI + 0x8],0x1f4
+// 1000:674e      77 04                    JA 0x1000:6754
+// 1000:6750      b3 5a                    MOV BL,0x5a
+// 1000:6752      f9                       STC
+// 1000:6753      c3                       RET
+// 1000:6754  LAB_1000_6754:
+// 1000:6754      81 7c 08 58 1b           CMP word ptr [SI + 0x8],0x1b58
+// 1000:6759      77 03                    JA 0x1000:675e
+// 1000:675b      eb 2b                    JMP 0x1000:6788
+// 1000:675e  LAB_1000_675e:
+// 1000:675e      80 7c 07 00              CMP byte ptr [SI + 0x7],0x0
+// 1000:6762      74 2a                    JZ 0x1000:678e
+// 1000:6764      f6 44 19 ff              TEST byte ptr [SI + 0x19],0xff
+// 1000:6768      75 1e                    JNZ 0x1000:6788
+// 1000:676a      8a 44 11                 MOV AL,byte ptr [SI + 0x11]
+// 1000:676d      24 1f                    AND AL,0x1f
+// 1000:676f      3c 06                    CMP AL,0x6
+// 1000:6771      75 07                    JNZ 0x1000:677a
+// 1000:6773      81 7c 12 a0 0f           CMP word ptr [SI + 0x12],0xfa0
+// 1000:6778      72 06                    JC 0x1000:6780
+// 1000:677a  LAB_1000_677a:
+// 1000:677a      f6 44 16 63              TEST byte ptr [SI + 0x16],0x63
+// 1000:677e      74 0e                    JZ 0x1000:678e
+// 1000:6780  LAB_1000_6780:
+// 1000:6780      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
+// 1000:6784      75 02                    JNZ 0x1000:6788
+// 1000:6786      b3 20                    MOV BL,0x20
+// 1000:6788  LAB_1000_6788:
+// 1000:6788      e8 62 00                 CALL 0x1000:67ed
+// 1000:678b      eb 1b                    JMP 0x1000:67a8
+// 1000:678e  LAB_1000_678e:
+// 1000:678e      f6 44 19 ff              TEST byte ptr [SI + 0x19],0xff
+// 1000:6792      75 f4                    JNZ 0x1000:6788
+// 1000:6794      f6 44 16 50              TEST byte ptr [SI + 0x16],0x50
+// 1000:6798      74 0b                    JZ 0x1000:67a5
+// 1000:679a      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
+// 1000:679e      75 e8                    JNZ 0x1000:6788
+// 1000:67a0      b3 50                    MOV BL,0x50
+// 1000:67a2      eb 04                    JMP 0x1000:67a8
+// 1000:67a5  LAB_1000_67a5:
+// 1000:67a5      80 24 cf                 AND byte ptr [SI],0xcf
+// 1000:67a8  LAB_1000_67a8:
+// 1000:67a8      ba 50 00                 MOV DX,0x50
+// 1000:67ab      b4 03                    MOV AH,0x3
+// 1000:67ad      80 4c 29 02              OR byte ptr [SI + 0x29],0x2
+// 1000:67b1      8a 44 11                 MOV AL,byte ptr [SI + 0x11]
+// 1000:67b4      3c 02                    CMP AL,0x2
+// 1000:67b6      74 1d                    JZ 0x1000:67d5
+// 1000:67b8      3c 03                    CMP AL,0x3
+// 1000:67ba      74 19                    JZ 0x1000:67d5
+// 1000:67bc      3c 0a                    CMP AL,0xa
+// 1000:67be      74 15                    JZ 0x1000:67d5
+// 1000:67c0      3c 0b                    CMP AL,0xb
+// 1000:67c2      74 11                    JZ 0x1000:67d5
+// 1000:67c4      80 64 29 fd              AND byte ptr [SI + 0x29],0xfd
+// 1000:67c8      3c 09                    CMP AL,0x9
+// 1000:67ca      74 09                    JZ 0x1000:67d5
+// 1000:67cc      3c 06                    CMP AL,0x6
+// 1000:67ce      75 17                    JNZ 0x1000:67e7
+// 1000:67d0      ba fa 00                 MOV DX,0xfa
+// 1000:67d3      b4 0f                    MOV AH,0xf
+// 1000:67d5  LAB_1000_67d5:
+// 1000:67d5      84 26 d2 89              TEST byte ptr [0x89d2],AH
+// 1000:67d9      75 0c                    JNZ 0x1000:67e7
+// 1000:67db      39 54 12                 CMP word ptr [SI + 0x12],DX
+// 1000:67de      77 07                    JA 0x1000:67e7
+// 1000:67e0      80 fb 00                 CMP BL,0x0
+// 1000:67e3      75 02                    JNZ 0x1000:67e7
+// 1000:67e5      b3 4d                    MOV BL,0x4d
+// 1000:67e7  LAB_1000_67e7:
+// 1000:67e7      23 db                    AND BX,BX
+// 1000:67e9      74 01                    JZ 0x1000:67ec
+// 1000:67eb      f9                       STC
+// 1000:67ec  LAB_1000_67ec:
+// 1000:67ec      c3                       RET
+
+pick_ship_command :: proc(ds: ^DS_Segment, ship: ^Ship_Record, di_energy: u16) -> u8 {
+	bl: u8 = 0
+	if ship.byte_16 & 0x42 != 0 {
+		if (ship.byte_16 & 0x40) != 0 && ship.energy <= 0x1F4 {
+			return 0x5A
+		}
+		if ship.energy <= 0x1B58 {
+			raise_ship_flags(ship, di_energy)
+			return ship_command_tail(ds, ship, bl)
+		}
+	}
+	if ship.torpedoes != 0 && ship.shot == 0 {
+		seek5 := ship.seek & 0x1F
+		if (seek5 == 6 && ship.seek_distance < 0x0FA0) || (ship.byte_16 & 0x63) != 0 {
+			if ship.weapons_cooldown == 0 {
+				bl = 0x20
+			}
+			raise_ship_flags(ship, di_energy)
+			return ship_command_tail(ds, ship, bl)
+		}
+	}
+	if ship.shot != 0 {
+		raise_ship_flags(ship, di_energy)
+		return ship_command_tail(ds, ship, bl)
+	}
+	if ship.byte_16 & 0x50 != 0 {
+		if ship.weapons_cooldown == 0 {
+			bl = 0x50
+		} else {
+			raise_ship_flags(ship, di_energy)
+		}
+		return ship_command_tail(ds, ship, bl)
+	}
+	ship.flags &= 0xCF
+	return ship_command_tail(ds, ship, bl)
+}
+
+// 1000:67a8. The shared tail of pick_ship_command.
+@(private)
+ship_command_tail :: proc(ds: ^DS_Segment, ship: ^Ship_Record, bl: u8) -> u8 {
+	command := bl
+	limit: u16 = 0x50
+	mask: u8 = 0x03
+	ship.byte_29 |= 0x02
+	seek := ship.seek
+	if seek != 2 && seek != 3 && seek != 0x0A && seek != 0x0B {
+		ship.byte_29 &= 0xFD
+		if seek == 6 {
+			limit = 0xFA
+			mask = 0x0F
+		} else if seek != 9 {
+			return command
+		}
+	}
+	if u8(ds.frame_count) & mask != 0 {
+		return command
+	}
+	if ship.seek_distance > limit {
+		return command
+	}
+	if command == 0 {
+		command = 0x4D
+	}
+	return command
+}
+
 // 1000:67ed raise_ship_flags.
 // The name is inferred. Invisibility of at least 1 sets flag bit 4.
 // The word at DI+8 at or below 0x7530 sets flag bit 5. 1000:673a
