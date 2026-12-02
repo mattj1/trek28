@@ -6064,3 +6064,55 @@ finish_planet_scan :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, ax:
 		mark_planet_contact(m, ship, planet, ax)
 	}
 }
+
+// 1000:31f0 scan_side_planets.
+// The name is inferred. Four sides, four ships each. team_tag starts
+// at 0x80 and current_side at 0. A ship whose flag bit 7 is set is
+// passed to scan_near_planets with that side's base. DI steps by
+// 0x3B and BP by 0x0E. After the four ships, team_tag shifts right
+// and current_side increments. Both loops are CX = 4.
+
+// @proc 1000:31f0
+// status: tested
+// Odin: scan_side_planets
+// 1000:31f0      b9 04 00                 MOV CX,0x4
+// 1000:31f3      bf 64 8c                 MOV DI,0x8c64
+// 1000:31f6      bd 14 90                 MOV BP,0x9014
+// 1000:31f9      c6 06 82 a2 80           MOV byte ptr [0xa282],0x80
+// 1000:31fe      c6 06 74 a2 00           MOV byte ptr [0xa274],0x0
+// 1000:3203      51                       PUSH CX
+// 1000:3204      b9 04 00                 MOV CX,0x4
+// 1000:3207      f6 05 80                 TEST byte ptr [DI],0x80
+// 1000:320a      74 05                    JZ 0x1000:3211
+// 1000:320c      51                       PUSH CX
+// 1000:320d      e8 37 00                 CALL 0x1000:3247
+// 1000:3210      59                       POP CX
+// 1000:3211      83 c7 3b                 ADD DI,0x3b
+// 1000:3214      e2 f1                    LOOP 0x1000:3207
+// 1000:3216      59                       POP CX
+// 1000:3217      83 c5 0e                 ADD BP,0xe
+// 1000:321a      d0 2e 82 a2              SHR byte ptr [0xa282],0x1
+// 1000:321e      fe 06 74 a2              INC byte ptr [0xa274]
+// 1000:3222      e2 df                    LOOP 0x1000:3203
+// 1000:3224      c3                       RET
+
+scan_side_planets :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	di := u16(offset_of(DS_Segment, ships))
+	bp := u16(offset_of(DS_Segment, bases))
+	ds.team_tag = 0x80
+	ds.current_side = 0
+	for _ in 0 ..< 4 {
+		for _ in 0 ..< 4 {
+			ship := transmute(^Ship_Record)&m.ds[di]
+			if ship.flags & 0x80 != 0 {
+				scan_near_planets(m, di, bp)
+			}
+			di = add16(di, 0x3B)
+		}
+		bp = add16(bp, 0x0E)
+		ds.team_tag >>= 1
+		side, _ := intrinsics.overflow_add(ds.current_side, 1)
+		ds.current_side = side
+	}
+}

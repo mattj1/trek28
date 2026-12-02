@@ -7663,3 +7663,66 @@ test_scan_near_planets :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.planets[0][1][0], u8(0x22))
 	testing.expect_value(t, ship.pending_charge, u16(0))
 }
+
+@(test)
+test_scan_side_planets :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ds.objects_per_level = 2
+	ds.frame_count = 0
+	ds.current_side = 9
+	ds.team_tag = 0xFF
+	for side in 0 ..< 4 {
+		for index in 0 ..< 4 {
+			ds.ships[side][index].flags = 0
+			ds.ships[side][index].x = 0x2000
+			ds.ships[side][index].y = 0x2000
+			ds.ships[side][index].pending_charge = 0
+			ds.ships[side][index].flags = 0
+		}
+	}
+	// No living ship. The side counters still finish at side 4 and tag 0x08.
+	ds.planets[0][1][0] = 0x22
+	scan_side_planets(m)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x22))
+	testing.expect_value(t, ds.current_side, u8(4))
+	testing.expect_value(t, ds.team_tag, u8(0x08))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+
+	// Sides 0, 1, and 3 are alive, on three planes. The tags during
+	// those sides are 0x80, 0x40, and 0x10. Side 2 shifts with no ship.
+	// The second ship of side 0 has bit 7 clear and is not charged.
+	place :: proc(planet: ^[11]u8, plane: u8) {
+		planet[0] = 0
+		planet[1] = 0x00
+		planet[2] = 0x20
+		planet[3] = 0x00
+		planet[4] = 0x20
+		planet[5] = plane
+		planet[6] = 5
+	}
+	place(&ds.planets[0][1], 0)
+	place(&ds.planets[1][1], 1)
+	place(&ds.planets[2][1], 2)
+	ds.ships[0][0].flags = 0x80
+	ds.ships[0][0].plane = 0
+	ds.ships[0][1].flags = 0x7F
+	ds.ships[0][1].plane = 0
+	ds.ships[1][0].flags = 0x80
+	ds.ships[1][0].plane = 1
+	ds.ships[3][0].flags = 0x80
+	ds.ships[3][0].plane = 2
+	scan_side_planets(m)
+	testing.expect_value(t, ds.planets[0][1][0], u8(0x80))
+	testing.expect_value(t, ds.planets[1][1][0], u8(0x40))
+	testing.expect_value(t, ds.planets[2][1][0], u8(0x10))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0x14A))
+	testing.expect_value(t, ds.ships[0][1].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[1][0].pending_charge, u16(0x14A))
+	testing.expect_value(t, ds.ships[3][0].pending_charge, u16(0x14A))
+	testing.expect_value(t, ds.ships[2][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.current_side, u8(4))
+	testing.expect_value(t, ds.team_tag, u8(0x08))
+}

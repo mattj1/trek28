@@ -14,35 +14,7 @@ package trek
 
 // 1000:31d1 decay_impulse is in ship.odin.
 
-// @proc 1000:31f0
-// listing: FUN_1000_31f0
-// status: unread
-// 1000:31f0  FUN_1000_31f0:
-// 1000:31f0      b9 04 00                 MOV CX,0x4
-// 1000:31f3      bf 64 8c                 MOV DI,0x8c64
-// 1000:31f6      bd 14 90                 MOV BP,0x9014
-// 1000:31f9      c6 06 82 a2 80           MOV byte ptr [0xa282],0x80
-// 1000:31fe      c6 06 74 a2 00           MOV byte ptr [0xa274],0x0
-// 1000:3203  LAB_1000_3203:
-// 1000:3203      51                       PUSH CX
-// 1000:3204      b9 04 00                 MOV CX,0x4
-// 1000:3207  LAB_1000_3207:
-// 1000:3207      f6 05 80                 TEST byte ptr [DI],0x80
-// 1000:320a      74 05                    JZ 0x1000:3211
-// 1000:320c      51                       PUSH CX
-// 1000:320d      e8 37 00                 CALL 0x1000:3247
-// 1000:3210      59                       POP CX
-// 1000:3211  LAB_1000_3211:
-// 1000:3211      83 c7 3b                 ADD DI,0x3b
-// 1000:3214      e2 f1                    LOOP 0x1000:3207
-// 1000:3216      59                       POP CX
-// 1000:3217      83 c5 0e                 ADD BP,0xe
-// 1000:321a      d0 2e 82 a2              SHR byte ptr [0xa282],0x1
-// 1000:321e      fe 06 74 a2              INC byte ptr [0xa274]
-// 1000:3222      e2 df                    LOOP 0x1000:3203
-// 1000:3224      c3                       RET
-fun_31f0 :: proc() {
-}
+// 1000:31f0 scan_side_planets is in ship.odin.
 
 // 1000:3225 planet_array_for_record is in planet.odin.
 
