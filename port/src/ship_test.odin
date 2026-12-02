@@ -6794,3 +6794,80 @@ test_balance_planet_energy :: proc(t: ^testing.T) {
 	testing.expect_value(t, base[8], u8(0))
 	testing.expect_value(t, planet[0], u8(0))
 }
+
+@(test)
+test_renew_ship :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ds.mode_bits = 0
+	si := u16(offset_of(DS_Segment, planets))
+	planet := &ds.planets[0][0]
+	ship := &ds.ships[0][0]
+
+	ship.impulse = 3
+	ship.energy = 1
+	ship.invisibility = 1
+	renew_ship(m, ship, si)
+	testing.expect_value(t, ship.invisibility, u8(1))
+	testing.expect_value(t, ship.energy, u16(1))
+
+	ship.impulse = 0
+	ship.seek = 0x10
+	renew_ship(m, ship, si)
+	testing.expect_value(t, ship.invisibility, u8(1))
+
+	ship.seek = 0
+	ship.energy = 0x7D1
+	renew_ship(m, ship, si)
+	testing.expect_value(t, ship.energy, u16(0x7D1))
+	testing.expect_value(t, ship.invisibility, u8(1))
+
+	// Frame 0, seed 0 draws 0xC07B. The low 2 bits are nonzero, so the
+	// planet is not replaced.
+	ship.energy = 0x7D0
+	ship.damage = 4
+	ship.torpedoes = 1
+	ship.byte_2a = 1
+	ship.weapons_cooldown = 0x20
+	ship.invisibility = 0
+	planet[1] = 0x11
+	planet[2] = 0x11
+	planet[6] = 1
+	planet[8] = 0x22
+	planet[0x0A] = 0x33
+	renew_ship(m, ship, si)
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ship.energy, u16(0x7530))
+	testing.expect_value(t, ship.torpedoes, u8(0x0A))
+	testing.expect_value(t, ship.byte_2a, u8(9))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, ship.damage, u8(0))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, planet[6], u8(0x3C))
+	testing.expect_value(t, planet[8], u8(0x22))
+	testing.expect_value(t, planet[0x0A], u8(0x33))
+	testing.expect_value(t, planet[1], u8(0x11))
+	testing.expect_value(t, ds.rng_seed, u16(0xC07B))
+
+	// Seed 0x400 draws 0xC1B8. The low 2 bits are zero, so the planet
+	// is placed again and then marked empty of a team.
+	ds.rng_seed = 0x400
+	ds.frame_count = 0
+	ship.energy = 0
+	ship.seek = 0
+	ship.impulse = 0
+	ship.weapons_cooldown = 0
+	planet[1] = 1
+	planet[2] = 0
+	renew_ship(m, ship, si)
+	px := u16(planet[1]) | u16(planet[2]) << 8
+	py := u16(planet[3]) | u16(planet[4]) << 8
+	testing.expect(t, px >= 0x1F4 && px <= 0x3E0C)
+	testing.expect(t, py >= 0x1F4 && py <= 0x3E0C)
+	testing.expect_value(t, planet[6], u8(0x0A))
+	testing.expect_value(t, planet[8], u8(0))
+	testing.expect_value(t, planet[0x0A], u8(0xFF))
+	testing.expect_value(t, ship.energy, u16(0x7530))
+}

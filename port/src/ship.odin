@@ -5534,3 +5534,73 @@ balance_planet_energy :: proc(ship: ^Ship_Record, planet: ^[11]u8, base: ^[0x0E]
 	base[7] = planet[9] >> 1
 	planet[0] |= 0x0F
 }
+
+// 1000:3583 renew_ship.
+// The name is inferred. Planet nibble 7 of the CS:331B table. An
+// impulse nibble of 3 or more returns. Seek bit 4 returns. Energy
+// above 0x7D0 returns. Otherwise invisibility becomes 0x63, energy
+// 0x7530, torpedoes 0x0A, byte 0x2A becomes 9, seek becomes 0x80,
+// damage becomes 0, and the planet lifetime becomes 0x3C.
+// cap_weapons_cooldown runs on the ship. The next mix_rng low 2 bits,
+// when zero, call place_planet_coords, store 0xFF at planet byte 0x0A,
+// lifetime 0x0A, and byte 8 as 0.
+
+// @proc 1000:3583
+// status: tested
+// Odin: renew_ship
+// 1000:3583      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:3586      24 0f                    AND AL,0xf
+// 1000:3588      3c 03                    CMP AL,0x3
+// 1000:358a      73 47                    JNC 0x1000:35d3
+// 1000:358c      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:3590      75 41                    JNZ 0x1000:35d3
+// 1000:3592      81 7d 08 d0 07           CMP word ptr [DI + 0x8],0x7d0
+// 1000:3597      77 3a                    JA 0x1000:35d3
+// 1000:3599      c6 45 0f 63              MOV byte ptr [DI + 0xf],0x63
+// 1000:359d      c7 45 08 30 75           MOV word ptr [DI + 0x8],0x7530
+// 1000:35a2      c6 45 07 0a              MOV byte ptr [DI + 0x7],0xa
+// 1000:35a6      c6 45 2a 09              MOV byte ptr [DI + 0x2a],0x9
+// 1000:35aa      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:35ae      c6 44 06 3c              MOV byte ptr [SI + 0x6],0x3c
+// 1000:35b2      c6 45 0e 00              MOV byte ptr [DI + 0xe],0x0
+// 1000:35b6      e8 e8 01                 CALL 0x1000:37a1
+// 1000:35b9      e8 be 0d                 CALL 0x1000:437a
+// 1000:35bc      24 03                    AND AL,0x3
+// 1000:35be      75 13                    JNZ 0x1000:35d3
+// 1000:35c0      57                       PUSH DI
+// 1000:35c1      55                       PUSH BP
+// 1000:35c2      e8 35 0c                 CALL 0x1000:41fa
+// 1000:35c5      5d                       POP BP
+// 1000:35c6      5f                       POP DI
+// 1000:35c7      c6 44 0a ff              MOV byte ptr [SI + 0xa],0xff
+// 1000:35cb      c6 44 06 0a              MOV byte ptr [SI + 0x6],0xa
+// 1000:35cf      c6 44 08 00              MOV byte ptr [SI + 0x8],0x0
+// 1000:35d3      c3                       RET
+
+renew_ship :: proc(m: ^Machine, ship: ^Ship_Record, planet_si: u16) {
+	if ship.impulse & 0x0F >= 3 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	if ship.energy > 0x7D0 {
+		return
+	}
+	planet := transmute(^[11]u8)&m.ds[planet_si]
+	ship.invisibility = 0x63
+	ship.energy = 0x7530
+	ship.torpedoes = 0x0A
+	ship.byte_2a = 9
+	ship.seek = 0x80
+	ship.damage = 0
+	planet[6] = 0x3C
+	cap_weapons_cooldown(ship)
+	ds := transmute(^DS_Segment)&m.ds
+	if u8(mix_rng(ds)) & 3 == 0 {
+		place_planet_coords(m, planet_si)
+		planet[0x0A] = 0xFF
+		planet[6] = 0x0A
+		planet[8] = 0
+	}
+}
