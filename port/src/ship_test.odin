@@ -9454,3 +9454,97 @@ test_pick_ship_command :: proc(t: ^testing.T) {
 	testing.expect_value(t, got, u8(0))
 	testing.expect_value(t, ship.byte_29, u8(0xF0))
 }
+
+@(test)
+test_count_tagged_planets :: proc(t: ^testing.T) {
+	ds := new(DS_Segment)
+	defer free(ds)
+	ship: Ship_Record
+	ship.flags = 0x80
+	ship.plane = 0
+	ds.current_side = 0
+	ds.objects_per_level = 0
+	ds.planets[0][0][0] = 0x80
+	ds.planets[0][0][1] = 0xEE
+
+	// A zero count visits nothing.
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	testing.expect_value(t, ds.planets[0][0][0], u8(0x80))
+	testing.expect_value(t, ds.planets[0][0][1], u8(0xEE))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.plane, u8(0))
+
+	ds.objects_per_level = 1
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ds.planets[0][0][0] = 0x7F
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	ds.planets[0][0][0] = 0xFF
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+
+	// Sides 1 through 3 are the team tags. Side 4 is 0x08. Side 7 is 0x01.
+	ds.current_side = 1
+	ds.planets[0][0][0] = 0x40
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ds.planets[0][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	ds.current_side = 2
+	ds.planets[0][0][0] = 0x20
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ds.current_side = 3
+	ds.planets[0][0][0] = 0x10
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ds.current_side = 4
+	ds.planets[0][0][0] = 0x08
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ds.planets[0][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	ds.current_side = 7
+	ds.planets[0][0][0] = 0x01
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+
+	// A byte shift of 8 or more yields 0, so every type misses.
+	ds.current_side = 8
+	ds.planets[0][0][0] = 0xFF
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	ds.current_side = 0xFF
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+
+	// Only the type byte is tested. Two of three records match side 0.
+	ds.current_side = 0
+	ds.objects_per_level = 3
+	ds.planets[0][0][0] = 0x80
+	ds.planets[0][1][0] = 0
+	ds.planets[0][1][1] = 0x80
+	ds.planets[0][2][0] = 0xC0
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(2))
+	testing.expect_value(t, ds.planets[0][1][1], u8(0x80))
+
+	// Plane 1 is the second array. Planes 3 and above share the fourth.
+	ship.plane = 1
+	ds.objects_per_level = 1
+	ds.planets[1][0][0] = 0
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+	ds.planets[1][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ship.plane = 2
+	ds.planets[2][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ship.plane = 3
+	ds.planets[3][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ship.plane = 4
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	ship.plane = 0xFF
+	ds.planets[3][0][0] = 0
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(0))
+
+	// Count 0x51 on level 0 includes the first record of level 1.
+	ship.plane = 0
+	ds.objects_per_level = 0x51
+	for i in 0 ..< 0x50 {
+		ds.planets[0][i][0] = 0
+	}
+	ds.planets[1][0][0] = 0x80
+	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
+	testing.expect_value(t, ship.plane, u8(0))
+}

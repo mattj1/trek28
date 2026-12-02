@@ -139,6 +139,7 @@ odin run src
 | `1000:202f` | `age_debris` | tested. The low byte of `frame_count` must have its low 3 bits equal to 4. Each of the 48 slots with a nonzero lifetime counts down. A lifetime that hits zero calls `checksum_a800`. The other bytes of the slot stay |
 | `1000:1ee6` | `update_all_ships` | tested. Calls `walk_planets`, `age_debris`, and `tick_mine_lifetimes`, then `update_side_ships` for sides 0 through 3. `current_side` is stored before each side |
 | `1000:673a` | `pick_ship_command` | tested. The name is inferred. Returns `0x5A` destruct, `0x20` torpedo, `0x50` phasers, or `0x4D` mine. A nonzero byte is the carry the caller tests. `0x5A` returns before the tail. Seek 2, 3, `0x0A`, and `0x0B` keep byte `0x29` bit 1 |
+| `1000:6801` | `count_tagged_planets` | tested. The name is inferred. The ship plane selects the planet array. Tag `0x80` shifts right by `current_side`. A shift of 8 or more yields 0. AL counts type bytes that have that bit. A count of 0 visits nothing |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -146,6 +147,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 ## Next
 
-`1000:673a` is translated. `1000:6801` calls `planet_array_for_record` and counts planet bytes that carry the side tag.
+`1000:6801` is translated. `1000:1c41` calls `store_if_local_ship`. A cooldown or a shot already in flight beeps. Otherwise the heading word is copied into the shot, and a carried torpedo is fired.
 
 How to resume on another machine is in `RESUME.md`.

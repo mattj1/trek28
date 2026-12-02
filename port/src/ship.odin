@@ -7729,6 +7729,54 @@ raise_ship_flags :: proc(ship: ^Ship_Record, di_energy: u16) {
 	}
 }
 
+// 1000:6801 count_tagged_planets.
+// The name is inferred. 1000:3225 loads the ship plane at SI+5 and
+// selects that level's planet array. CX is objects_per_level. A zero
+// count visits nothing. 8086 LOOP with CX=0 would repeat 65536 times.
+// A count above 0x50 walks out of the selected array into the next bytes.
+//
+// The tag is 0x80 shifted right by current_side. An 8086 byte shift of
+// 8 or more yields 0, so side 8 and above matches nothing. AL counts
+// type bytes that have the tag bit. The other planet bytes are not read.
+
+// @proc 1000:6801
+// status: tested
+// Odin: count_tagged_planets
+// 1000:6801  FUN_1000_6801:
+// 1000:6801      e8 21 ca                 CALL 0x1000:3225
+// 1000:6804      51                       PUSH CX
+// 1000:6805      b4 80                    MOV AH,0x80
+// 1000:6807      8a 0e 74 a2              MOV CL,byte ptr [0xa274]
+// 1000:680b      d2 ec                    SHR AH,CL
+// 1000:680d      59                       POP CX
+// 1000:680e      32 c0                    XOR AL,AL
+// 1000:6810  LAB_1000_6810:
+// 1000:6810      84 25                    TEST byte ptr [DI],AH
+// 1000:6812      74 02                    JZ 0x1000:6816
+// 1000:6814      fe c0                    INC AL
+// 1000:6816  LAB_1000_6816:
+// 1000:6816      83 c7 0b                 ADD DI,0xb
+// 1000:6819      e2 f5                    LOOP 0x1000:6810
+// 1000:681b      c3                       RET
+
+count_tagged_planets :: proc(ds: ^DS_Segment, ship: ^Ship_Record) -> u8 {
+	array, count := planet_array_for_level(ds, ship.plane)
+	tag: u8 = 0
+	if ds.current_side < 8 {
+		tag = 0x80 >> uint(ds.current_side)
+	}
+	raw := transmute(^[DS_SIZE]u8)ds
+	base := planet_array_offset(ds, array)
+	total: u8 = 0
+	for i in 0 ..< count {
+		di := add16(base, u16(i) * 0x0B)
+		if raw[di] & tag != 0 {
+			total += 1
+		}
+	}
+	return total
+}
+
 // 1000:ac37 checksum_a800.
 // The name is inferred. This port returns.
 // The original starts AX at 0 and subtracts 0x233 words at CS:A800.

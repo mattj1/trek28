@@ -88,29 +88,7 @@ package trek
 
 // 1000:67ed raise_ship_flags is in ship.odin.
 
-// @proc 1000:6801
-// listing: FUN_1000_6801
-// status: unread
-// 1000:6801  FUN_1000_6801:
-// 1000:6801      e8 21 ca                 CALL 0x1000:3225
-// 1000:6804      51                       PUSH CX
-// 1000:6805      b4 80                    MOV AH,0x80
-// 1000:6807      8a 0e 74 a2              MOV CL,byte ptr [0xa274]
-// 1000:680b      d2 ec                    SHR AH,CL
-// 1000:680d      59                       POP CX
-// 1000:680e      32 c0                    XOR AL,AL
-// 1000:6810  LAB_1000_6810:
-// 1000:6810      84 25                    TEST byte ptr [DI],AH
-// 1000:6812      74 02                    JZ 0x1000:6816
-// 1000:6814      fe c0                    INC AL
-// 1000:6816  LAB_1000_6816:
-// 1000:6816      83 c7 0b                 ADD DI,0xb
-// 1000:6819      e2 f5                    LOOP 0x1000:6810
-// 1000:681b      c3                       RET
-// 1000:6820 int1c_timer is represented as its own procedure.
-// 1000:684b int03_break is represented as its own procedure.
-fun_6801 :: proc() {
-}
+// 1000:6801 count_tagged_planets is in ship.odin.
 
 // @proc 1000:6820
 // listing: int1c_timer
