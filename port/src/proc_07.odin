@@ -5,16 +5,10 @@ package trek
 // The assembly is the listing. The body is empty until the procedure is translated.
 // A notes line is a name already supported by the annotation notes.
 
-// @proc 1000:666c
-// listing: FUN_1000_666c
-// status: unread
-// 1000:666c  FUN_1000_666c:
-// 1000:666c      88 44 14                 MOV byte ptr [SI + 0x14],AL
-// 1000:666f      8a 44 0b                 MOV AL,byte ptr [SI + 0xb]
-// 1000:6672      24 0f                    AND AL,0xf
-// 1000:6674      0c b0                    OR AL,0xb0
-// 1000:6676      88 44 0b                 MOV byte ptr [SI + 0xb],AL
-// 1000:6679      c3                       RET
+// 1000:666c store_warp_impulse is in ship.odin.
+
+// 1000:667a is not a Ghidra function. 1000:64df stores this address in
+// the ship word at +24, and 1000:643d calls that word. It is still unread.
 // 1000:667a      81 7c 08 10 27           CMP word ptr [SI + 0x8],0x2710
 // 1000:667f      72 0c                    JC 0x1000:668d
 // 1000:6681      80 7c 07 02              CMP byte ptr [SI + 0x7],0x2
@@ -87,8 +81,6 @@ package trek
 // 1000:671d      b0 07                    MOV AL,0x7
 // 1000:671f  LAB_1000_671f:
 // 1000:671f      eb d4                    JMP 0x1000:66f5
-fun_666c :: proc() {
-}
 
 // @proc 1000:6721
 // listing: FUN_1000_6721

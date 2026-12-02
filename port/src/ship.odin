@@ -7384,3 +7384,24 @@ steer_every_side :: proc(m: ^Machine, bx: u16) -> u16 {
 	left = steer_side_ships(m, 3, 0x10, left)
 	return left
 }
+
+// 1000:666c store_warp_impulse.
+// The name is inferred. AL is stored as warp. The desired impulse
+// nibble becomes 0xB and the actual nibble stays. The bytes after
+// the RET are a separate code-pointer target, not this procedure.
+
+// @proc 1000:666c
+// status: tested
+// Odin: store_warp_impulse
+// 1000:666c  FUN_1000_666c:
+// 1000:666c      88 44 14                 MOV byte ptr [SI + 0x14],AL
+// 1000:666f      8a 44 0b                 MOV AL,byte ptr [SI + 0xb]
+// 1000:6672      24 0f                    AND AL,0xf
+// 1000:6674      0c b0                    OR AL,0xb0
+// 1000:6676      88 44 0b                 MOV byte ptr [SI + 0xb],AL
+// 1000:6679      c3                       RET
+
+store_warp_impulse :: proc(ship: ^Ship_Record, al: u8) {
+	ship.warp = al
+	ship.impulse = (ship.impulse & 0x0F) | 0xB0
+}

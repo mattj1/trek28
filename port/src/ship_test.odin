@@ -8928,3 +8928,26 @@ test_steer_every_side :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.team_tag, u8(0xFF))
 	testing.expect_value(t, ds.byte_a281, u8(0xFF))
 }
+
+@(test)
+test_store_warp_impulse :: proc(t: ^testing.T) {
+	ship: Ship_Record
+
+	// Warp is AL. The desired impulse nibble becomes 0xB.
+	ship.impulse = 0x21
+	ship.energy = 0x1111
+	store_warp_impulse(&ship, 5)
+	testing.expect_value(t, ship.warp, u8(5))
+	testing.expect_value(t, ship.impulse, u8(0xB1))
+	testing.expect_value(t, ship.energy, u16(0x1111))
+
+	ship.impulse = 0x0F
+	store_warp_impulse(&ship, 0x0A)
+	testing.expect_value(t, ship.warp, u8(0x0A))
+	testing.expect_value(t, ship.impulse, u8(0xBF))
+
+	ship.impulse = 0xAB
+	store_warp_impulse(&ship, 0)
+	testing.expect_value(t, ship.warp, u8(0))
+	testing.expect_value(t, ship.impulse, u8(0xBB))
+}
