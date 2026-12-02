@@ -4747,7 +4747,7 @@ test_paced_seek :: proc(t: ^testing.T) {
 		{0x00C8, 5, true},
 	}) {
 		place(from, to, 0x1000 + step.gap)
-		paced_seek(m, si, di, 0xFFFF)
+		testing.expect_value(t, paced_seek(m, si, di, 0xFFFF), step.gap)
 		testing.expect_value(t, from.seek_distance, step.gap)
 		testing.expect_value(t, from.warp, u8(0))
 		testing.expect_value(t, from.impulse, 0xA0 | step.nibble)
@@ -4760,7 +4760,7 @@ test_paced_seek :: proc(t: ^testing.T) {
 
 	// 0xC9 is above 0xC8, so warp and impulse stay. The heading is stored.
 	place(from, to, 0x1000 + 0xC9)
-	paced_seek(m, si, di, 0xFFFF)
+	_ = paced_seek(m, si, di, 0xFFFF)
 	testing.expect_value(t, from.seek_distance, u16(0xC9))
 	testing.expect_value(t, from.warp, u8(0x22))
 	testing.expect_value(t, from.impulse, u8(0xAF))
@@ -4768,7 +4768,7 @@ test_paced_seek :: proc(t: ^testing.T) {
 
 	// A negative Y of 11 stores heading 0 and impulse nibble 0.
 	place(from, to, 0x1000 - 0x0B)
-	paced_seek(m, si, di, 0xFFFF)
+	_ = paced_seek(m, si, di, 0xFFFF)
 	testing.expect_value(t, from.seek_distance, u16(0x0B))
 	testing.expect_value(t, from.warp, u8(0))
 	testing.expect_value(t, from.impulse, u8(0xA0))
@@ -4776,18 +4776,19 @@ test_paced_seek :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.delta_y & 0x8000, u16(0x8000))
 
 	// Equal returns with no writes. JA in 3fb3 would have stored this.
+	// BX stays the limit. A hit returns the distance instead.
 	place(from, to, 0x1000 + 0x40)
 	ds.delta_y = 0
-	paced_seek(m, si, di, 0x40)
+	testing.expect_value(t, paced_seek(m, si, di, 0x40), u16(0x40))
 	testing.expect_value(t, from.seek_distance, u16(0x1111))
 	testing.expect_value(t, from.heading, u8(0x5A))
 	testing.expect_value(t, from.warp, u8(0x22))
 	testing.expect_value(t, from.impulse, u8(0xAF))
 	testing.expect_value(t, ds.delta_y, u16(0x40))
 
-	// Above the limit returns the same way.
+	// Above the limit returns the same way, and BX stays 0x3F.
 	place(from, to, 0x1000 + 0x40)
-	paced_seek(m, si, di, 0x3F)
+	testing.expect_value(t, paced_seek(m, si, di, 0x3F), u16(0x3F))
 	testing.expect_value(t, from.seek_distance, u16(0x1111))
 	testing.expect_value(t, from.heading, u8(0x5A))
 	testing.expect_value(t, from.warp, u8(0x22))
@@ -4800,7 +4801,7 @@ test_paced_seek :: proc(t: ^testing.T) {
 	ds.delta_y = 0x2222
 	ds.abs_delta_x = 0x3333
 	ds.abs_delta_y = 0x4444
-	paced_seek(m, si, di, 0xFFFF)
+	_ = paced_seek(m, si, di, 0xFFFF)
 	testing.expect_value(t, from.seek_distance, u16(0x1111))
 	testing.expect_value(t, from.heading, u8(0x5A))
 	testing.expect_value(t, from.warp, u8(0x22))
@@ -8044,7 +8045,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	// Kind 1. No planet leaves the sentinel, so seek becomes 0x80.
 	reset(ds, ship)
 	ship.seek = 0x01
-	dispatch_seek(m, si, 1, 0x80, 0)
+	_ = dispatch_seek(m, si, 1, 0x80, 0)
 	expect_idle(t, ship, 0x80)
 
 	// A tagged planet is not a candidate, so the sentinel stays.
@@ -8052,7 +8053,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.seek = 0x01
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x80, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 1, 0x80, 0)
+	_ = dispatch_seek(m, si, 1, 0x80, 0)
 	expect_idle(t, ship, 0x80)
 
 	// An untagged planet on another plane drops the sentinel and stores nothing.
@@ -8060,7 +8061,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.seek = 0x01
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x01, 0x1000, 0x1000, 1)
-	dispatch_seek(m, si, 1, 0x80, 0)
+	_ = dispatch_seek(m, si, 1, 0x80, 0)
 	expect_idle(t, ship, 0x01)
 
 	// The same point is distance 0 and heading 8. Seek is left alone.
@@ -8069,7 +8070,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 2
 	place_planet(&ds.planets[0][0], 0x01, 0x1000, 0x1000, 1)
 	place_planet(&ds.planets[0][1], 0x01, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 1, 0x80, 0)
+	_ = dispatch_seek(m, si, 1, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0x01))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0x83))
@@ -8079,7 +8080,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 2, 0x80, 0)
+	_ = dispatch_seek(m, si, 2, 0x80, 0)
 	expect_paced(t, ship)
 
 	// A missing tag, the wrong tag, the wrong nibble, or a blocked team
@@ -8087,17 +8088,17 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x02, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 2, 0x80, 0)
+	_ = dispatch_seek(m, si, 2, 0x80, 0)
 	expect_idle(t, ship, 0)
 	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 2, 0x40, 0)
+	_ = dispatch_seek(m, si, 2, 0x40, 0)
 	expect_idle(t, ship, 0)
 	place_planet(&ds.planets[0][0], 0x83, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 2, 0x80, 0)
+	_ = dispatch_seek(m, si, 2, 0x80, 0)
 	expect_idle(t, ship, 0)
 	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x1000, 0)
 	ds.planets[0][0][6] = 1
-	dispatch_seek(m, si, 2, 0x80, 0)
+	_ = dispatch_seek(m, si, 2, 0x80, 0)
 	expect_idle(t, ship, 0)
 
 	// The later planet replaces the earlier one. A Y gap of 0x200 is
@@ -8106,7 +8107,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 2
 	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x0E00, 0)
 	place_planet(&ds.planets[0][1], 0x82, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 2, 0x80, 0)
+	_ = dispatch_seek(m, si, 2, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.warp, u8(0))
 	testing.expect_value(t, ship.impulse, u8(0xA0))
@@ -8118,7 +8119,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 		reset(ds, ship)
 		ds.objects_per_level = 1
 		place_planet(&ds.planets[0][0], 0x80 | pair[1], 0x1000, 0x1000, 0)
-		dispatch_seek(m, si, pair[0], 0x80, 0)
+		_ = dispatch_seek(m, si, pair[0], 0x80, 0)
 		expect_paced(t, ship)
 	}
 
@@ -8127,12 +8128,12 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.energy = 0x0BB9
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x87, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 0x0B, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0B, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0xFFFF))
 	testing.expect_value(t, ship.warp, u8(5))
 	testing.expect_value(t, ship.impulse, u8(0xAB))
 	ship.energy = 0x0BB8
-	dispatch_seek(m, si, 0x0B, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0B, 0x80, 0)
 	expect_paced(t, ship)
 
 	// Kind 4. A base with no energy stores seek 0x80 and does not walk.
@@ -8141,14 +8142,14 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x84, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 0)
-	dispatch_seek(m, si, 4, 0x80, 0)
+	_ = dispatch_seek(m, si, 4, 0x80, 0)
 	expect_idle(t, ship, 0x80)
 
 	// current_side 5 reads bases[1]. An empty bases[0] must not abort it.
 	reset(ds, ship)
 	ds.current_side = 5
 	place_base(&ds.bases[1], 0x1000, 0x1000, 0, 0, 2, 1)
-	dispatch_seek(m, si, 4, 0x80, 0)
+	_ = dispatch_seek(m, si, 4, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0x83))
@@ -8162,7 +8163,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_base(&ds.bases[0], 0x1000, 0x0E00, 0, 0, 2, 1)
 	place_planet(&ds.planets[0][0], 0x84, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 4, 0x80, 0)
+	_ = dispatch_seek(m, si, 4, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.warp, u8(0))
 	testing.expect_value(t, ship.impulse, u8(0xA0))
@@ -8172,7 +8173,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
 	place_planet(&ds.planets[0][0], 0x84, 0x1000, 0x0E00, 0)
-	dispatch_seek(m, si, 4, 0x80, 0)
+	_ = dispatch_seek(m, si, 4, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0x83))
 	testing.expect_value(t, ship.warp, u8(5))
@@ -8182,7 +8183,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_base(&ds.bases[0], 0x1000, 0x1000, 1, 0, 2, 0x0100)
 	place_planet(&ds.planets[0][0], 0x84, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 4, 0x80, 0)
+	_ = dispatch_seek(m, si, 4, 0x80, 0)
 	expect_paced(t, ship)
 
 	// Kind 6. Same point, energy above 0x61A8, so the discount is a
@@ -8190,7 +8191,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ship.seek = 0x46
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0xC6))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0xF3))
@@ -8199,21 +8200,21 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ship.seek = 0x46
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 1, 1)
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	expect_idle(t, ship, 0x06)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 0)
 	ship.seek = 0x46
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	expect_idle(t, ship, 0x06)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
 	ship.own_side = 1
 	ship.fire_control = 2
 	ship.seek = 0x46
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	expect_idle(t, ship, 0x06)
 	ds.bases[0][0x0B] = 2
 	ship.seek = 0x46
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0xC6))
 	testing.expect_value(t, ship.heading, u8(0xF3))
 
@@ -8222,14 +8223,14 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ship.seek = 0x46
 	place_base(&ds.bases[0], 0x1000, 0x0E00, 0, 0, 2, 1)
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0x200))
 	testing.expect_value(t, ship.heading, u8(0xC3))
 	testing.expect_value(t, ship.seek, u8(0xC6))
 	ship.energy = 1
 	ship.heading = 0x03
 	ship.seek = 0x46
-	dispatch_seek(m, si, 6, 0x80, 0)
+	_ = dispatch_seek(m, si, 6, 0x80, 0)
 	testing.expect_value(t, ship.seek_distance, u16(0x200))
 	testing.expect_value(t, ship.heading, u8(0xF3))
 	testing.expect_value(t, ship.seek, u8(0xC6))
@@ -8241,7 +8242,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.impulse = 0x11
 	ship.warp = 3
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 2, 0x80)
-	dispatch_seek(m, si, 7, 0x80, 0)
+	_ = dispatch_seek(m, si, 7, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0xC7))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.impulse, u8(0x10))
@@ -8250,7 +8251,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.impulse = 0xF0
 	ship.heading = 0x03
 	ship.seek = 0x07
-	dispatch_seek(m, si, 7, 0x80, 0)
+	_ = dispatch_seek(m, si, 7, 0x80, 0)
 	testing.expect_value(t, ship.impulse, u8(0xF7))
 	testing.expect_value(t, ship.heading, u8(0x83))
 
@@ -8260,16 +8261,16 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.seek = 0x07
 	ship.energy = 0x9C40
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 2, 0xC4)
-	dispatch_seek(m, si, 7, 0x80, 0)
+	_ = dispatch_seek(m, si, 7, 0x80, 0)
 	expect_idle(t, ship, 0x07)
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 2, 0x90)
 	ship.seek = 0x07
-	dispatch_seek(m, si, 7, 0x80, 0)
+	_ = dispatch_seek(m, si, 7, 0x80, 0)
 	expect_idle(t, ship, 0x07)
 	ship.energy = 0x9C41
 	ship.seek = 0x07
 	ship.impulse = 0x11
-	dispatch_seek(m, si, 7, 0x80, 0)
+	_ = dispatch_seek(m, si, 7, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0xC7))
 	testing.expect_value(t, ship.impulse, u8(0x10))
 
@@ -8277,7 +8278,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	reset(ds, ship)
 	ship.seek = 0x48
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 2, 0x80)
-	dispatch_seek(m, si, 8, 0x80, 0)
+	_ = dispatch_seek(m, si, 8, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0x48))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0xC3))
@@ -8288,7 +8289,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.x = 0x0700
 	ship.seek = 0x08
 	arm(&ds.ships[1][0], 0x0700, 0x1000, 0, 2, 0x80)
-	dispatch_seek(m, si, 8, 0x80, 0)
+	_ = dispatch_seek(m, si, 8, 0x80, 0)
 	testing.expect_value(t, ship.heading, u8(0x33))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 
@@ -8298,10 +8299,10 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.energy = 0x9C40
 	ship.seek = 0x08
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 2, 0x90)
-	dispatch_seek(m, si, 8, 0x80, 0)
+	_ = dispatch_seek(m, si, 8, 0x80, 0)
 	expect_idle(t, ship, 0x08)
 	ds.ships[1][0].shot = 0x10
-	dispatch_seek(m, si, 8, 0x80, 0)
+	_ = dispatch_seek(m, si, 8, 0x80, 0)
 	testing.expect_value(t, ship.heading, u8(0xC3))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 
@@ -8312,7 +8313,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x8A, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_paced(t, ship)
 	testing.expect_value(t, ds.current_side, u8(3))
 
@@ -8320,7 +8321,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.current_side = 3
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x8A, 0x1000, 0x1000, 0)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_idle(t, ship, 0)
 	testing.expect_value(t, ds.current_side, u8(3))
 
@@ -8333,7 +8334,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	place_planet(&ds.planets[0][0], 0x01, 0x1000, 0x1000, 0)
 	place_planet(&ds.planets[0][1], 0x8D, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[3], 0x1000, 0x1000, 0, 3, 2, 1)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_paced(t, ship)
 	testing.expect_value(t, ds.current_side, u8(7))
 
@@ -8341,7 +8342,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x8E, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_idle(t, ship, 0)
 
 	// Fire control 3 matches nibble 0x0D and not 0x0A.
@@ -8351,11 +8352,11 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.objects_per_level = 1
 	place_planet(&ds.planets[0][0], 0x8A, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[0], 0x1000, 0x1000, 0, 0, 2, 1)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_idle(t, ship, 0)
 	place_planet(&ds.planets[0][0], 0x8D, 0x1000, 0x1000, 0)
 	place_base(&ds.bases[3], 0x1000, 0x1000, 0, 3, 2, 1)
-	dispatch_seek(m, si, 0x0C, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0C, 0x80, 0)
 	expect_paced(t, ship)
 
 	// Kind 0x0D. Incoming BX above 0xFFF0 stores seek 0x80. 0xFFF0 itself
@@ -8365,7 +8366,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.homing_x = 0x1000
 	ship.homing_y = 0x1000
 	ship.homing_level = 0
-	dispatch_seek(m, si, 0x0D, 0x80, 0xFFF1)
+	_ = dispatch_seek(m, si, 0x0D, 0x80, 0xFFF1)
 	testing.expect_value(t, ship.seek, u8(0x80))
 	testing.expect_value(t, ship.seek_distance, u16(0xFFFF))
 	testing.expect_value(t, ship.heading, u8(0x03))
@@ -8376,7 +8377,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.homing_x = 0x1000
 	ship.homing_y = 0x1000
 	ship.homing_level = 0
-	dispatch_seek(m, si, 0x0D, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0D, 0x80, 0)
 	testing.expect_value(t, ship.seek, u8(0x80))
 	testing.expect_value(t, ship.seek_distance, u16(0))
 	testing.expect_value(t, ship.heading, u8(0x83))
@@ -8387,7 +8388,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ship.homing_x = 0x1000
 	ship.homing_y = 0x0E00
 	ship.homing_level = 0
-	dispatch_seek(m, si, 0x0D, 0x80, 0xFFF0)
+	_ = dispatch_seek(m, si, 0x0D, 0x80, 0xFFF0)
 	testing.expect_value(t, ship.seek, u8(0x0D))
 	testing.expect_value(t, ship.seek_distance, u16(0x200))
 	testing.expect_value(t, ship.heading, u8(0x83))
@@ -8396,10 +8397,10 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	// Kinds 0 and 0x0F only clear the distance.
 	reset(ds, ship)
 	ship.seek = 0x20
-	dispatch_seek(m, si, 0, 0x80, 0)
+	_ = dispatch_seek(m, si, 0, 0x80, 0)
 	expect_idle(t, ship, 0x20)
 	ship.seek = 0x0F
-	dispatch_seek(m, si, 0x0F, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x0F, 0x80, 0)
 	expect_idle(t, ship, 0x0F)
 
 	// Kind 0x11 joins ships[0][1]. Heading 0x30 plus CL 4 steps X by 50.
@@ -8425,7 +8426,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	target.energy = 0x2000
 	target.torpedoes = 5
 	target.invisibility = 10
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.byte_34, u8(1))
 	testing.expect_value(t, target.byte_34, u8(1))
 	testing.expect_value(t, seeker.heading, u8(0x30))
@@ -8452,7 +8453,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	target.heading = 0x30
 	target.energy = 0x1000
 	target.torpedoes = 5
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.energy, u16(0x2E00))
 	testing.expect_value(t, target.energy, u16(0x1200))
 	testing.expect_value(t, target.torpedoes, u8(4))
@@ -8466,7 +8467,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	seeker.warp = 5
 	arm(target, 0x1000, 0x0E00, 0, 1, 0x80)
 	target.heading = 0x55
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.seek_distance, u16(0x200))
 	testing.expect_value(t, seeker.heading, u8(0x83))
 	testing.expect_value(t, seeker.byte_34, u8(0))
@@ -8482,7 +8483,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	arm(seeker, 0x1000, 0x1000, 0, 1, 0x80)
 	seeker.heading = 0x03
 	seeker.seek = 0x11
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.seek, u8(0x80))
 	testing.expect_value(t, seeker.seek_distance, u16(0xFFFF))
 	testing.expect_value(t, seeker.heading, u8(0x03))
@@ -8496,7 +8497,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	arm(target, 0x1000, 0x1000, 0, 1, 0x80)
 	target.heading = 0x30
 	target.formation = middle_off
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.x, u16(0x0FCE))
 	testing.expect_value(t, seeker.y, u16(0x1000))
 	testing.expect_value(t, target.formation, middle_off)
@@ -8514,7 +8515,7 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	target.formation = middle_off
 	middle.formation = tail_off
 	tail.formation = 0xABCD
-	dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	_ = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, seeker.x, u16(0x1000))
 	testing.expect_value(t, seeker.y, u16(0x0FCE))
 	testing.expect_value(t, target.formation, middle_off)
@@ -8528,8 +8529,81 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	ds.current_side = 1
 	arm(&ds.ships[1][0], 0x1000, 0x1000, 0, 1, 0x80)
 	ds.ships[1][0].heading = 0x30
-	dispatch_seek(m, si, 0x10, 0x80, 0)
+	_ = dispatch_seek(m, si, 0x10, 0x80, 0)
 	testing.expect_value(t, ship.heading, u8(0x30))
 	testing.expect_value(t, ship.x, u16(0x1032))
 	testing.expect_value(t, ds.ships[1][0].formation, si)
+
+	// A nearer planet shrinks BX. The farther one is then above the limit,
+	// so the heading stored by the first hit stays absent and the distance
+	// stays 0. The returned word is that distance.
+	reset(ds, ship)
+	ds.objects_per_level = 2
+	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x1000, 0)
+	place_planet(&ds.planets[0][1], 0x82, 0x1000, 0x0E00, 0)
+	left := dispatch_seek(m, si, 2, 0x80, 0x1111)
+	testing.expect_value(t, left, u16(0))
+	testing.expect_value(t, ship.seek_distance, u16(0))
+	testing.expect_value(t, ship.heading, u8(0x03))
+	testing.expect_value(t, ship.warp, u8(0))
+	testing.expect_value(t, ship.impulse, u8(0xA0))
+
+	// No tagged planet leaves the opening limit. Kind 1 with nothing to
+	// see leaves the sentinel. An untagged other plane decrements it once.
+	reset(ds, ship)
+	left = dispatch_seek(m, si, 2, 0x80, 0)
+	testing.expect_value(t, left, u16(0x3E80))
+	reset(ds, ship)
+	left = dispatch_seek(m, si, 1, 0x80, 0)
+	testing.expect_value(t, left, u16(0x9C40))
+	ds.objects_per_level = 1
+	place_planet(&ds.planets[0][0], 0x01, 0x1000, 0x1000, 1)
+	left = dispatch_seek(m, si, 1, 0x80, 0)
+	testing.expect_value(t, left, u16(0x9C3F))
+
+	// Kind 4 with no energy leaves the base offset. Side 5 is bases[1].
+	reset(ds, ship)
+	left = dispatch_seek(m, si, 4, 0x80, 0)
+	testing.expect_value(t, left, u16(0x9014))
+	ds.current_side = 5
+	ship.seek = 0x04
+	left = dispatch_seek(m, si, 4, 0x80, 0)
+	testing.expect_value(t, left, u16(0x9022))
+
+	// Kind 0x0B stores 0x4E20 before the energy test, including the return.
+	reset(ds, ship)
+	ship.energy = 0x0BB9
+	left = dispatch_seek(m, si, 0x0B, 0x80, 0x1111)
+	testing.expect_value(t, left, u16(0x4E20))
+
+	// Kind 0x0D above 0xFFF0 keeps BX. A stored distance replaces it.
+	// Kind 0 keeps the incoming word.
+	reset(ds, ship)
+	ship.homing_x = 0x1000
+	ship.homing_y = 0x1000
+	ship.homing_level = 0
+	left = dispatch_seek(m, si, 0x0D, 0x80, 0xFFF1)
+	testing.expect_value(t, left, u16(0xFFF1))
+	ship.seek = 0x0D
+	ship.impulse = 0xAB
+	ship.heading = 0x03
+	left = dispatch_seek(m, si, 0x0D, 0x80, 0)
+	testing.expect_value(t, left, u16(0))
+	left = dispatch_seek(m, si, 0, 0x80, 0x1111)
+	testing.expect_value(t, left, u16(0x1111))
+
+	// A dead join leaves the target offset. A far join leaves the distance.
+	// A close join leaves the step-table word for heading low bits 0.
+	reset(ds, ship)
+	arm(seeker, 0x1000, 0x1000, 0, 1, 0x80)
+	left = dispatch_seek(m, seeker_off, 0x11, 0x80, 0x1111)
+	testing.expect_value(t, left, ship_at(0, 1))
+	arm(target, 0x1000, 0x0E00, 0, 1, 0x80)
+	left = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	testing.expect_value(t, left, u16(0x200))
+	target.y = 0x1000
+	target.heading = 0x30
+	target.flags = 0x80
+	left = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
+	testing.expect_value(t, left, u16(0x38CC))
 }

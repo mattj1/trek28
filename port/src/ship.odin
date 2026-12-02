@@ -4120,6 +4120,9 @@ seek_in_range :: proc(m: ^Machine, si, di, bx: u16) {
 // the decrement. XOR AH,AH then leaves only the low byte in AX. CH is
 // masked to a nibble. The heading is stored when that AX is above 10.
 // After the impulse path, distances 0 through 10 keep the old heading.
+// A miss leaves BX as the limit. A hit stores that distance in BX, and
+// the impulse block does not change it again. The next planet is paced
+// against the word this call returns.
 
 // @proc 1000:3f6a
 // status: tested
@@ -4163,18 +4166,19 @@ seek_in_range :: proc(m: ^Machine, si, di, bx: u16) {
 // 1000:3fb2      c3                       RET
 // JA at 3fb0 falls into 1000:3fc1 store_desired_heading.
 
-paced_seek :: proc(m: ^Machine, si, di, bx: u16) {
+paced_seek :: proc(m: ^Machine, si, di, bx: u16) -> u16 {
 	ax, cx := range_heading(m, si, di)
 	if ax >= bx {
-		return
+		return bx
 	}
+	distance := ax
 	ship := transmute(^Ship_Record)&m.ds[si]
-	ship.seek_distance = ax
+	ship.seek_distance = distance
 	ch := u8(cx >> 8) & 0x0F
-	if ax <= 0xC8 {
+	if distance <= 0xC8 {
 		ship.warp = 0
 		nibble: u8 = 5
-		al := u8(ax)
+		al := u8(distance)
 		for bound in ([]u8{0x96, 0x6E, 0x55, 0x3C, 0x28}) {
 			if al > bound {
 				break
@@ -4187,6 +4191,7 @@ paced_seek :: proc(m: ^Machine, si, di, bx: u16) {
 	if ax > 0x0A {
 		store_desired_heading(ship, ch)
 	}
+	return distance
 }
 
 // 1000:30ec sweep_ship_mines.
@@ -6363,25 +6368,29 @@ planet_scan :: proc(ds: ^DS_Segment, si: u16) -> (di: u16, count: u16) {
 
 // Not its own address. The repeated planet walk in 1000:39bf. The team
 // tag must be set in the planet byte, the low nibble must match, and
-// planet_team_flag must be set. paced_seek then uses the same limit for
-// every match, so a later match replaces an earlier one.
-pace_tagged_planets :: proc(m: ^Machine, si: u16, team_tag, nibble: u8, limit: u16) {
+// planet_team_flag must be set. A match leaves BX as that distance, so
+// the next planet has to be closer. A miss leaves the limit alone.
+pace_tagged_planets :: proc(m: ^Machine, si: u16, team_tag, nibble: u8, limit: u16) -> u16 {
 	ds := transmute(^DS_Segment)&m.ds
 	ship := transmute(^Ship_Record)&m.ds[si]
 	di, count := planet_scan(ds, si)
+	left := limit
 	for _ in 0 ..< int(count) {
 		planet := transmute(^[11]u8)&m.ds[di]
 		if (team_tag & planet[0]) != 0 && (planet[0] & 0x0F) == nibble && planet_team_flag(ship, planet) {
-			paced_seek(m, si, di, limit)
+			left = paced_seek(m, si, di, left)
 		}
 		di = add16(di, 0x0B)
 	}
+	return left
 }
 
 // 1000:39bf dispatch_seek.
 // The name is inferred. SI is the ship. AL is the seek low 5 bits. AH is
-// the side's team tag, saved by the caller across the shot steer. BX is
-// the incoming word kind 0x0D compares; the other kinds ignore it.
+// the side's team tag, saved by the caller across the shot steer. Incoming
+// BX is compared only by kind 0x0D. The returned word is the BX that kind
+// leaves. A paced match shrinks it, kind 4 with no energy leaves the base
+// offset, and a close join leaves the step-table offset.
 // Seek distance is stored as 0xFFFF before the kind test.
 //
 // 1 seeks the nearest planet whose type byte lacks the team tag, inside
@@ -6979,7 +6988,7 @@ pace_tagged_planets :: proc(m: ^Machine, si: u16, team_tag, nibble: u8, limit: u
 // 1000:3e28      5e                       POP SI
 // 1000:3e29      c3                       RET
 
-dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
+dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) -> u16 {
 	ds := transmute(^DS_Segment)&m.ds
 	ship := transmute(^Ship_Record)&m.ds[si]
 	ship.seek_distance = 0xFFFF
@@ -7005,38 +7014,34 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 		if best == 0x9C40 {
 			ship.seek = 0x80
 		}
-		return
+		return best
 	}
 
 	if kind == 2 {
-		pace_tagged_planets(m, si, team_tag, 2, 0x3E80)
-		return
+		return pace_tagged_planets(m, si, team_tag, 2, 0x3E80)
 	}
 	if kind == 3 {
-		pace_tagged_planets(m, si, team_tag, 3, 0x3E80)
-		return
+		return pace_tagged_planets(m, si, team_tag, 3, 0x3E80)
 	}
 
 	if kind == 4 {
+		base_off := add16(u16(offset_of(DS_Segment, bases)), u16(ds.current_side & 3) * 0x0E)
 		base := &ds.bases[ds.current_side & 3]
 		energy := u16(base[8]) | (u16(base[9]) << 8)
 		if energy == 0 {
 			ship.seek = 0x80
-			return
+			return base_off
 		}
-		base_off := add16(u16(offset_of(DS_Segment, bases)), u16(ds.current_side & 3) * 0x0E)
 		ax, cx := range_heading(m, si, base_off)
 		ship.seek_distance = ax
 		if ax <= 0x3E80 {
 			store_desired_heading(ship, u8(cx >> 8))
 		}
-		pace_tagged_planets(m, si, team_tag, 4, ax)
-		return
+		return pace_tagged_planets(m, si, team_tag, 4, ax)
 	}
 
 	if kind == 5 {
-		pace_tagged_planets(m, si, team_tag, 1, 0x3E80)
-		return
+		return pace_tagged_planets(m, si, team_tag, 1, 0x3E80)
 	}
 
 	if kind == 6 {
@@ -7071,7 +7076,7 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 			}
 			di = add16(di, 0x0E)
 		}
-		return
+		return best
 	}
 
 	if kind == 7 {
@@ -7115,7 +7120,7 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 			}
 			di = add16(di, 0x3B)
 		}
-		return
+		return best
 	}
 
 	if kind == 8 {
@@ -7139,27 +7144,26 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 			}
 			di = add16(di, 0x3B)
 		}
-		return
+		return best
 	}
 
 	if kind == 9 {
-		pace_tagged_planets(m, si, team_tag, 5, 0x3E80)
-		return
+		return pace_tagged_planets(m, si, team_tag, 5, 0x3E80)
 	}
 	if kind == 0x0A {
-		pace_tagged_planets(m, si, team_tag, 6, 0x3E80)
-		return
+		return pace_tagged_planets(m, si, team_tag, 6, 0x3E80)
 	}
 
 	if kind == 0x0B {
-		if ship.energy <= 0x0BB8 {
-			pace_tagged_planets(m, si, team_tag, 7, 0x4E20)
+		if ship.energy > 0x0BB8 {
+			return 0x4E20
 		}
-		return
+		return pace_tagged_planets(m, si, team_tag, 7, 0x4E20)
 	}
 
 	if kind == 0x0C {
 		di, count := planet_scan(ds, si)
+		limit: u16 = 0x3E80
 		for _ in 0 ..< int(count) {
 			planet := transmute(^[11]u8)&m.ds[di]
 			nibble := planet[0] & 0x0F
@@ -7174,38 +7178,37 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 					energy := u16(base[8]) | (u16(base[9]) << 8)
 					ds.current_side = saved
 					if energy != 0 {
-						paced_seek(m, si, di, 0x3E80)
+						limit = paced_seek(m, si, di, limit)
 					}
 				}
 			}
 			di = add16(di, 0x0B)
 		}
-		return
+		return limit
 	}
 
 	if kind == 0x0D {
 		ax, cx := range_heading(m, si, add16(si, 0x2C))
 		if bx > 0xFFF0 {
 			ship.seek = 0x80
-			return
+			return bx
 		}
 		ship.seek_distance = ax
 		store_desired_heading(ship, u8(cx >> 8))
 		if ax > 0x28 {
-			return
+			return ax
 		}
 		ship.impulse = 0
 		ship.seek = 0x80
-		return
+		return ax
 	}
 
 	if kind == 0x0E {
-		pace_tagged_planets(m, si, team_tag, 0x0E, 0x4E20)
-		return
+		return pace_tagged_planets(m, si, team_tag, 0x0E, 0x4E20)
 	}
 
 	if (kind & 0x10) == 0 {
-		return
+		return bx
 	}
 
 	// 1000:3d51. The ship side for current_side, then the slot in AL.
@@ -7217,13 +7220,13 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 	target := transmute(^Ship_Record)&m.ds[target_off]
 	if (target.flags & 0x80) == 0 {
 		ship.seek = 0x80
-		return
+		return target_off
 	}
 	ax, cx := range_heading(m, si, target_off)
 	ship.seek_distance = ax
 	store_desired_heading(ship, u8(cx >> 8))
 	if ax > 0xFA {
-		return
+		return ax
 	}
 
 	ship.byte_34 = 1
@@ -7281,4 +7284,6 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) {
 	right, _ := intrinsics.overflow_add(poor.invisibility, half)
 	rich.invisibility = left
 	poor.invisibility = right
+	// 1000:382a leaves BX on the speed-0x0A row of the step table.
+	return 0x38CC + u16(step_heading & 3) * 2
 }
