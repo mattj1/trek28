@@ -6153,3 +6153,25 @@ test_tend_extra_records :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0))
 	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
 }
+
+@(test)
+test_ignore_planet_kind :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	testing.expect_value(t, m.cs[0x333B], u8(0xC3))
+
+	// Nibble order. Nibbles 4 and 5 are not in address order.
+	table := [16]u16{
+		0x333C, 0x3352, 0x3387, 0x33F4,
+		0x344A, 0x341C, 0x347B, 0x3583,
+		0x333B, 0x333B, 0x35D4, 0x35D8,
+		0x35DC, 0x35E0, 0x35FD, 0x3685,
+	}
+	for i in 0 ..< 16 {
+		lo := m.cs[0x331B + i * 2]
+		hi := m.cs[0x331B + i * 2 + 1]
+		testing.expect_value(t, u16(lo) | u16(hi) << 8, table[i])
+	}
+	ignore_planet_kind()
+}

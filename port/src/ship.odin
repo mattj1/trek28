@@ -4963,3 +4963,16 @@ tend_extra_records :: proc(m: ^Machine) {
 		si = add16(si, 0x3B)
 	}
 }
+
+// 1000:333b ignore_planet_kind.
+// The name is inferred. Planet nibbles 8 and 9 in the word table at
+// CS:331B land here. The body is one RET. 1000:333c returns through
+// this same instruction when the distance is above 0x64.
+
+// @proc 1000:333b
+// status: tested
+// Odin: ignore_planet_kind
+// 1000:333b      c3                       RET
+
+ignore_planet_kind :: proc() {
+}

@@ -113,6 +113,7 @@ odin run src
 | `1000:2f9d` | `meet_ships` | tested. The name is inferred. A zero flag byte on SI returns. A distance above `0x7D0` returns. The same team returns above `0x12C`, or unless both teams are `0x20` and DI's flag bits `0x44` are clear. Then both weapon bytes become 2, and DI's impulse nibble above 6 is decremented twice. Different teams call `bump_close_ships`. Each ship's low flag bits then rise when the distance is inside `0x7D0`, or inside `0x3E8` when the other ship has flag bit 4, a clear shot high nibble, and this ship's energy is at most `0x9C40` |
 | `1000:2f65` | `meet_ships_between_sides` | tested. The name is inferred. Each side's four ships are compared with every ship of a later side whose flag byte is nonzero, through `meet_ships`. A zero flag byte skips that ship. Ships on the same side are not compared. Extra records are not included |
 | `1000:36b5` | `tend_extra_records` | tested. The name is inferred. A count of 0 runs zero times. Each counted record decrements its energy, and a result of 0 calls `fill_extra_record`. A living ship without flag bits `0x44` is measured. Kind 2 engages when ship energy is at most `0xBB8` or damage is at least 9. Other kinds engage when the shot high nibble is set or flag bit 4 is clear. Inside `0x3E80` the seek is stored. Inside `0x15E`, kind 0 charges the ship's energy divided by `0x3C`, kind 1 adds 2 to the weapon byte, and kinds 2 and 3 repair the ship. `slew_heading` then runs on the extra record |
+| `1000:333b` | `ignore_planet_kind` | tested. The name is inferred. Planet nibbles 8 and 9 of the word table at `CS:331B` land on one `RET`. Ghidra did not list this address |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -122,6 +123,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:3247` calls through the unread table at `CS:331B`, so it and `1000:31f0` stay unported until those targets are translated. `1000:2b5b` still calls procedures that are not all translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:3247` calls through the word table at `CS:331B`. Nibbles 8 and 9 are `ignore_planet_kind`. The other targets, `1000:333c`, `1000:3352`, `1000:3387`, `1000:33f4`, `1000:341c`, `1000:344a`, `1000:347b`, `1000:3583`, `1000:35d4`, `1000:35d8`, `1000:35dc`, `1000:35e0`, `1000:35fd`, and `1000:3685`, are still untranslated. `1000:347b` jumps to `1000:344a`. `1000:31f0` and `1000:2b5b` stay unported until `1000:3247` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.
