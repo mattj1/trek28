@@ -4,31 +4,7 @@ package trek
 // The assembly is the listing. The body is empty until the procedure is translated.
 // A notes line is a name already supported by the annotation notes.
 
-// @proc 1000:ac37
-// listing: FUN_1000_ac37
-// status: unread
-// 1000:ac37  FUN_1000_ac37:
-// 1000:ac37      be 00 a8                 MOV SI,0xa800
-// 1000:ac3a      b9 33 02                 MOV CX,0x233
-// 1000:ac3d      2b c0                    SUB AX,AX
-// 1000:ac3f  LAB_1000_ac3f:
-// 1000:ac3f      2e 2b 04                 SUB AX,word ptr CS:[SI]
-// 1000:ac42      83 c6 02                 ADD SI,0x2
-// 1000:ac45      e2 f8                    LOOP 0x1000:ac3f
-// 1000:ac47      23 c0                    AND AX,AX
-// 1000:ac49      75 02                    JNZ 0x1000:ac4d
-// 1000:ac4b      c3                       RET
-// 1000:ac4d  LAB_1000_ac4d:
-// 1000:ac4d      fa                       CLI
-// 1000:ac4e      33 c0                    XOR AX,AX
-// 1000:ac50      50                       PUSH AX
-// 1000:ac51      48                       DEC AX
-// 1000:ac52      50                       PUSH AX
-// 1000:ac53      40                       INC AX
-// 1000:ac54      50                       PUSH AX
-// 1000:ac55      cf                       IRET
-fun_ac37 :: proc() {
-}
+// 1000:ac37 checksum_a800 is in ship.odin.
 
 // @proc 1000:ac56
 // listing: FUN_1000_ac56

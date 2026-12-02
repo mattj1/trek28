@@ -9026,3 +9026,25 @@ test_raise_ship_flags :: proc(t: ^testing.T) {
 	raise_ship_flags(&ship, 0)
 	testing.expect_value(t, ship.flags, u8(0xF0))
 }
+
+@(test)
+test_checksum_a800 :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+
+	// The stub returns and writes nothing. The original would subtract
+	// these words from AX and reset unless the 16-bit sum is 0.
+	ds_byte := m.ds[0]
+	cs_byte := m.cs[0xA800]
+	checksum_a800()
+	testing.expect_value(t, m.ds[0], ds_byte)
+	testing.expect_value(t, m.cs[0xA800], cs_byte)
+
+	sum: u32 = 0
+	for i in 0 ..< 0x233 {
+		off := 0xA800 + i * 2
+		sum += u32(m.cs[off]) | u32(m.cs[off + 1]) << 8
+	}
+	testing.expect_value(t, u16(sum), u16(0))
+}

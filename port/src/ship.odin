@@ -7469,3 +7469,38 @@ raise_ship_flags :: proc(ship: ^Ship_Record, di_energy: u16) {
 		ship.flags |= 0x20
 	}
 }
+
+// 1000:ac37 checksum_a800.
+// The name is inferred. This port returns.
+// The original starts AX at 0 and subtracts 0x233 words at CS:A800.
+// A zero result returns. A nonzero result clears interrupts and IRETs
+// with IP 0, CS 0xFFFF, and flags 0, which lands at FFFF:0000.
+// The embedded COM sums to 0, so that path would return. 1000:202f
+// calls this when a debris lifetime counts down to zero.
+
+// @proc 1000:ac37
+// status: tested
+// Odin: checksum_a800
+// 1000:ac37  FUN_1000_ac37:
+// 1000:ac37      be 00 a8                 MOV SI,0xa800
+// 1000:ac3a      b9 33 02                 MOV CX,0x233
+// 1000:ac3d      2b c0                    SUB AX,AX
+// 1000:ac3f  LAB_1000_ac3f:
+// 1000:ac3f      2e 2b 04                 SUB AX,word ptr CS:[SI]
+// 1000:ac42      83 c6 02                 ADD SI,0x2
+// 1000:ac45      e2 f8                    LOOP 0x1000:ac3f
+// 1000:ac47      23 c0                    AND AX,AX
+// 1000:ac49      75 02                    JNZ 0x1000:ac4d
+// 1000:ac4b      c3                       RET
+// 1000:ac4d  LAB_1000_ac4d:
+// 1000:ac4d      fa                       CLI
+// 1000:ac4e      33 c0                    XOR AX,AX
+// 1000:ac50      50                       PUSH AX
+// 1000:ac51      48                       DEC AX
+// 1000:ac52      50                       PUSH AX
+// 1000:ac53      40                       INC AX
+// 1000:ac54      50                       PUSH AX
+// 1000:ac55      cf                       IRET
+
+checksum_a800 :: proc() {
+}
