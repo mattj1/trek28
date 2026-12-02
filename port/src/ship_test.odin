@@ -783,6 +783,52 @@ test_spawn_debris :: proc(t: ^testing.T) {
 }
 
 @(test)
+test_age_debris :: proc(t: ^testing.T) {
+	ds := new(DS_Segment)
+	defer free(ds)
+
+	// Frames whose low 3 bits are not 4 leave every lifetime alone.
+	ds.debris[0][0] = 2
+	ds.debris[0][1] = 0x11
+	ds.debris[47][0] = 1
+	ds.debris[47][6] = 0x22
+	ds.debris[1][0] = 0
+	ds.debris[1][3] = 0xEE
+	frames := [4]u16{0, 3, 5, 0x0103}
+	for frame in frames {
+		ds.frame_count = frame
+		age_debris(ds)
+		testing.expect_value(t, ds.debris[0][0], u8(2))
+		testing.expect_value(t, ds.debris[47][0], u8(1))
+		testing.expect_value(t, ds.debris[1][3], u8(0xEE))
+	}
+
+	// Frame 4 counts every live slot. A lifetime of 1 hits zero and the
+	// other bytes stay. An empty slot stays empty. The walk continues.
+	ds.frame_count = 4
+	age_debris(ds)
+	testing.expect_value(t, ds.debris[0][0], u8(1))
+	testing.expect_value(t, ds.debris[0][1], u8(0x11))
+	testing.expect_value(t, ds.debris[47][0], u8(0))
+	testing.expect_value(t, ds.debris[47][6], u8(0x22))
+	testing.expect_value(t, ds.debris[1][0], u8(0))
+	testing.expect_value(t, ds.debris[1][3], u8(0xEE))
+
+	// The high byte is not part of the test. 0x0C and 0xFF04 also match.
+	ds.frame_count = 0x0104
+	age_debris(ds)
+	testing.expect_value(t, ds.debris[0][0], u8(0))
+	testing.expect_value(t, ds.debris[0][1], u8(0x11))
+	ds.debris[2][0] = 3
+	ds.frame_count = 0x0C
+	age_debris(ds)
+	testing.expect_value(t, ds.debris[2][0], u8(2))
+	ds.frame_count = 0xFF04
+	age_debris(ds)
+	testing.expect_value(t, ds.debris[2][0], u8(1))
+}
+
+@(test)
 test_tick_mine_lifetimes :: proc(t: ^testing.T) {
 	ds := new(DS_Segment)
 	defer free(ds)

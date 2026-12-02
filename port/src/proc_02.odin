@@ -8,35 +8,7 @@ package trek
 
 // 1000:2002 spawn_debris is in ship.odin.
 
-// @proc 1000:202f
-// listing: FUN_1000_202f
-// notes: age_debris
-// status: unread
-// 1000:202f  FUN_1000_202f:
-// 1000:202f      a0 d2 89                 MOV AL,[0x89d2]
-// 1000:2032      24 07                    AND AL,0x7
-// 1000:2034      3c 04                    CMP AL,0x4
-// 1000:2036      74 01                    JZ 0x1000:2039
-// 1000:2038      c3                       RET
-// 1000:2039  LAB_1000_2039:
-// 1000:2039      be 8c a0                 MOV SI,0xa08c
-// 1000:203c      b9 30 00                 MOV CX,0x30
-// 1000:203f  LAB_1000_203f:
-// 1000:203f      80 3c 00                 CMP byte ptr [SI],0x0
-// 1000:2042      74 0b                    JZ 0x1000:204f
-// 1000:2044      fe 0c                    DEC byte ptr [SI]
-// 1000:2046      75 07                    JNZ 0x1000:204f
-// 1000:2048      56                       PUSH SI
-// 1000:2049      51                       PUSH CX
-// 1000:204a      e8 ea 8b                 CALL 0x1000:ac37
-// 1000:204d      59                       POP CX
-// 1000:204e      5e                       POP SI
-// 1000:204f  LAB_1000_204f:
-// 1000:204f      83 c6 07                 ADD SI,0x7
-// 1000:2052      e2 eb                    LOOP 0x1000:203f
-// 1000:2054      c3                       RET
-fun_202f :: proc() {
-}
+// 1000:202f age_debris is in ship.odin.
 
 // 1000:2055 charge_impulse_and_heal is in ship.odin.
 

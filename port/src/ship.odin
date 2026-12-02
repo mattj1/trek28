@@ -645,6 +645,54 @@ spawn_debris :: proc(ds: ^DS_Segment, ship: ^Ship_Record) {
 	}
 }
 
+// 1000:202f age_debris.
+// The notes already use this name. The low byte of frame_count must
+// have its low 3 bits equal to 4. Each of the 48 slots whose lifetime
+// is nonzero counts down. A lifetime that hits zero calls checksum_a800,
+// which returns. The other six bytes of the slot stay.
+
+// @proc 1000:202f
+// status: tested
+// Odin: age_debris
+// 1000:202f  FUN_1000_202f:
+// 1000:202f      a0 d2 89                 MOV AL,[0x89d2]
+// 1000:2032      24 07                    AND AL,0x7
+// 1000:2034      3c 04                    CMP AL,0x4
+// 1000:2036      74 01                    JZ 0x1000:2039
+// 1000:2038      c3                       RET
+// 1000:2039  LAB_1000_2039:
+// 1000:2039      be 8c a0                 MOV SI,0xa08c
+// 1000:203c      b9 30 00                 MOV CX,0x30
+// 1000:203f  LAB_1000_203f:
+// 1000:203f      80 3c 00                 CMP byte ptr [SI],0x0
+// 1000:2042      74 0b                    JZ 0x1000:204f
+// 1000:2044      fe 0c                    DEC byte ptr [SI]
+// 1000:2046      75 07                    JNZ 0x1000:204f
+// 1000:2048      56                       PUSH SI
+// 1000:2049      51                       PUSH CX
+// 1000:204a      e8 ea 8b                 CALL 0x1000:ac37
+// 1000:204d      59                       POP CX
+// 1000:204e      5e                       POP SI
+// 1000:204f  LAB_1000_204f:
+// 1000:204f      83 c6 07                 ADD SI,0x7
+// 1000:2052      e2 eb                    LOOP 0x1000:203f
+// 1000:2054      c3                       RET
+
+age_debris :: proc(ds: ^DS_Segment) {
+	if u8(ds.frame_count) & 7 != 4 {
+		return
+	}
+	for &slot in ds.debris {
+		if slot[0] == 0 {
+			continue
+		}
+		slot[0] -= 1
+		if slot[0] == 0 {
+			checksum_a800()
+		}
+	}
+}
+
 // 1000:2343 tick_mine_lifetimes.
 // The name is inferred from the lifetime byte. Four bases, 20 mines each.
 // A lifetime of 0 stays. A lifetime of 1 is cleared and the base stock at
