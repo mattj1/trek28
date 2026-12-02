@@ -623,47 +623,8 @@ fun_1884 :: proc() {
 
 // 1000:1b78 set_base_view is in ship.odin.
 
-// @proc 1000:1c41
-// listing: FUN_1000_1c41
-// status: unread
-// 1000:1c41  FUN_1000_1c41:
-// 1000:1c41      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
-// 1000:1c45      75 4e                    JNZ 0x1000:1c95
-// 1000:1c47      8a 44 19                 MOV AL,byte ptr [SI + 0x19]
-// 1000:1c4a      22 c0                    AND AL,AL
-// 1000:1c4c      75 47                    JNZ 0x1000:1c95
-// 1000:1c4e      8b 44 0a                 MOV AX,word ptr [SI + 0xa]
-// 1000:1c51      25 0f 0f                 AND AX,0xf0f
-// 1000:1c54      f6 04 04                 TEST byte ptr [SI],0x4
-// 1000:1c57      74 04                    JZ 0x1000:1c5d
-// 1000:1c59      b4 18                    MOV AH,0x18
-// 1000:1c5b      eb 11                    JMP 0x1000:1c6e
-// 1000:1c5d  LAB_1000_1c5d:
-// 1000:1c5d      80 c4 09                 ADD AH,0x9
-// 1000:1c60      80 fc 13                 CMP AH,0x13
-// 1000:1c63      72 09                    JC 0x1000:1c6e
-// 1000:1c65      f6 44 14 ff              TEST byte ptr [SI + 0x14],0xff
-// 1000:1c69      74 03                    JZ 0x1000:1c6e
-// 1000:1c6b      80 c4 07                 ADD AH,0x7
-// 1000:1c6e  LAB_1000_1c6e:
-// 1000:1c6e      89 44 1f                 MOV word ptr [SI + 0x1f],AX
-// 1000:1c71      f6 44 07 ff              TEST byte ptr [SI + 0x7],0xff
-// 1000:1c75      74 1e                    JZ 0x1000:1c95
-// 1000:1c77      fe 4c 07                 DEC byte ptr [SI + 0x7]
-// 1000:1c7a      c6 44 19 26              MOV byte ptr [SI + 0x19],0x26
-// 1000:1c7e      c6 44 15 06              MOV byte ptr [SI + 0x15],0x6
-// 1000:1c82      8b 44 01                 MOV AX,word ptr [SI + 0x1]
-// 1000:1c85      89 44 1a                 MOV word ptr [SI + 0x1a],AX
-// 1000:1c88      8b 44 03                 MOV AX,word ptr [SI + 0x3]
-// 1000:1c8b      89 44 1c                 MOV word ptr [SI + 0x1c],AX
-// 1000:1c8e      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
-// 1000:1c91      88 44 1e                 MOV byte ptr [SI + 0x1e],AL
-// 1000:1c94      c3                       RET
-// 1000:1c95  LAB_1000_1c95:
-// 1000:1c95      b8 04 00                 MOV AX,0x4
-// 1000:1c98      bb 5a a2                 MOV BX,0xa25a
-// 1000:1c9b      e8 f9 fd                 CALL 0x1000:1a97
-// 1000:1c9e      c3                       RET
+// 1000:1c41 fire_torpedo is in ship.odin.
+
 // 1000:1c9f      e8 f0 01                 CALL 0x1000:1e92
 // 1000:1ca2      80 7c 2a 00              CMP byte ptr [SI + 0x2a],0x0
 // 1000:1ca6      74 04                    JZ 0x1000:1cac
@@ -680,8 +641,6 @@ fun_1884 :: proc() {
 // 1000:1cbe      23 f6                    AND SI,SI
 // 1000:1cc0      75 f3                    JNZ 0x1000:1cb5
 // 1000:1cc2      c3                       RET
-fun_1c41 :: proc() {
-}
 
 // 1000:1cc3 set_invisible_bit is in ship.odin.
 

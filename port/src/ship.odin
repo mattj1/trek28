@@ -2093,6 +2093,90 @@ store_if_local_ship :: proc(ds: ^DS_Segment, bx, ax: u16) {
 	write_u16(raw, bx, ax)
 }
 
+// 1000:1c41 fire_torpedo.
+// The name is inferred. The notes name the Space key 1000:1c33. That
+// label calls command_gate, calls this body, and walks the formation.
+// This entry is one ship.
+//
+// A nonzero weapons cooldown or a shot already in flight beeps and
+// stores nothing else. Otherwise the heading low nibble and the impulse
+// low nibble, plus 9, become the shot heading word. AH below 0x13 skips
+// the warp add. AH of 0x13 with warp nonzero adds 7. Flag bit 2 replaces
+// AH with 0x18 and ignores impulse and warp. The heading word is stored
+// before the torpedo check. Zero torpedoes then beep. A carried torpedo
+// decrements, stores shot 0x26 and cooldown 6, and copies X, Y, and
+// plane. A successful fire does not beep. The bytes from 1c9f stay unread.
+
+// @proc 1000:1c41
+// status: tested
+// Odin: fire_torpedo
+// 1000:1c41  FUN_1000_1c41:
+// 1000:1c41      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
+// 1000:1c45      75 4e                    JNZ 0x1000:1c95
+// 1000:1c47      8a 44 19                 MOV AL,byte ptr [SI + 0x19]
+// 1000:1c4a      22 c0                    AND AL,AL
+// 1000:1c4c      75 47                    JNZ 0x1000:1c95
+// 1000:1c4e      8b 44 0a                 MOV AX,word ptr [SI + 0xa]
+// 1000:1c51      25 0f 0f                 AND AX,0xf0f
+// 1000:1c54      f6 04 04                 TEST byte ptr [SI],0x4
+// 1000:1c57      74 04                    JZ 0x1000:1c5d
+// 1000:1c59      b4 18                    MOV AH,0x18
+// 1000:1c5b      eb 11                    JMP 0x1000:1c6e
+// 1000:1c5d  LAB_1000_1c5d:
+// 1000:1c5d      80 c4 09                 ADD AH,0x9
+// 1000:1c60      80 fc 13                 CMP AH,0x13
+// 1000:1c63      72 09                    JC 0x1000:1c6e
+// 1000:1c65      f6 44 14 ff              TEST byte ptr [SI + 0x14],0xff
+// 1000:1c69      74 03                    JZ 0x1000:1c6e
+// 1000:1c6b      80 c4 07                 ADD AH,0x7
+// 1000:1c6e  LAB_1000_1c6e:
+// 1000:1c6e      89 44 1f                 MOV word ptr [SI + 0x1f],AX
+// 1000:1c71      f6 44 07 ff              TEST byte ptr [SI + 0x7],0xff
+// 1000:1c75      74 1e                    JZ 0x1000:1c95
+// 1000:1c77      fe 4c 07                 DEC byte ptr [SI + 0x7]
+// 1000:1c7a      c6 44 19 26              MOV byte ptr [SI + 0x19],0x26
+// 1000:1c7e      c6 44 15 06              MOV byte ptr [SI + 0x15],0x6
+// 1000:1c82      8b 44 01                 MOV AX,word ptr [SI + 0x1]
+// 1000:1c85      89 44 1a                 MOV word ptr [SI + 0x1a],AX
+// 1000:1c88      8b 44 03                 MOV AX,word ptr [SI + 0x3]
+// 1000:1c8b      89 44 1c                 MOV word ptr [SI + 0x1c],AX
+// 1000:1c8e      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
+// 1000:1c91      88 44 1e                 MOV byte ptr [SI + 0x1e],AL
+// 1000:1c94      c3                       RET
+// 1000:1c95  LAB_1000_1c95:
+// 1000:1c95      b8 04 00                 MOV AX,0x4
+// 1000:1c98      bb 5a a2                 MOV BX,0xa25a
+// 1000:1c9b      e8 f9 fd                 CALL 0x1000:1a97
+// 1000:1c9e      c3                       RET
+
+fire_torpedo :: proc(ds: ^DS_Segment, ship: ^Ship_Record) {
+	if ship.weapons_cooldown != 0 || ship.shot != 0 {
+		store_if_local_ship(ds, u16(offset_of(DS_Segment, sound_beep)), 4)
+		return
+	}
+	al := ship.heading & 0x0F
+	ah := ship.impulse & 0x0F
+	if ship.flags & 0x04 != 0 {
+		ah = 0x18
+	} else {
+		ah += 9
+		if ah >= 0x13 && ship.warp != 0 {
+			ah += 7
+		}
+	}
+	ship.shot_heading = u16(al) | u16(ah) << 8
+	if ship.torpedoes == 0 {
+		store_if_local_ship(ds, u16(offset_of(DS_Segment, sound_beep)), 4)
+		return
+	}
+	ship.torpedoes -= 1
+	ship.shot = 0x26
+	ship.weapons_cooldown = 6
+	ship.shot_x = ship.x
+	ship.shot_y = ship.y
+	ship.shot_level = ship.plane
+}
+
 // 1000:1ec1 ship_flag_ptr.
 // BX is side_flags indexed by current_side masked with 3. Side 5
 // selects the second byte.

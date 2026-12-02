@@ -9548,3 +9548,212 @@ test_count_tagged_planets :: proc(t: ^testing.T) {
 	testing.expect_value(t, count_tagged_planets(ds, &ship), u8(1))
 	testing.expect_value(t, ship.plane, u8(0))
 }
+
+@(test)
+test_fire_torpedo :: proc(t: ^testing.T) {
+	ds := new(DS_Segment)
+	defer free(ds)
+	ship: Ship_Record
+
+	// A cooldown beeps and leaves the shot fields. Shot 0x11 stays.
+	ds.current_side = 0
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	ship.weapons_cooldown = 1
+	ship.shot = 0x11
+	ship.torpedoes = 2
+	ship.heading = 0xA3
+	ship.impulse = 0x0A
+	ship.flags = 0x80
+	ship.warp = 1
+	ship.x = 0x1111
+	ship.y = 0x2222
+	ship.plane = 3
+	ship.shot_heading = 0xABCD
+	ship.shot_x = 0x0102
+	ship.shot_y = 0x0304
+	ship.shot_level = 9
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.weapons_cooldown, u8(1))
+	testing.expect_value(t, ship.shot, u8(0x11))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+	testing.expect_value(t, ship.shot_x, u16(0x0102))
+	testing.expect_value(t, ship.shot_y, u16(0x0304))
+	testing.expect_value(t, ship.shot_level, u8(9))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0x0A))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.x, u16(0x1111))
+	testing.expect_value(t, ship.y, u16(0x2222))
+	testing.expect_value(t, ship.plane, u8(3))
+
+	// Any nonzero shot beeps, including bit 7 alone. Cooldown 0 is not the cause.
+	ship.weapons_cooldown = 0
+	ship.shot = 0x80
+	ds.sound_beep = 0x0007
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0x80))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+	testing.expect_value(t, ship.shot_x, u16(0x0102))
+
+	// Side 4 matches side 0. A mismatch leaves the preloaded beep.
+	ds.current_side = 4
+	ds.local_side = 0
+	ds.sound_beep = 0
+	ship.shot = 1
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(1))
+
+	ds.current_side = 1
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+	testing.expect_value(t, ship.shot, u8(1))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+
+	// Zero torpedoes store the heading, then beep. Shot and position stay.
+	// Heading 0xA3 and impulse 0 yield 0x0903. Warp is ignored below 0x13.
+	ds.current_side = 0
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	ship.shot = 0
+	ship.weapons_cooldown = 0
+	ship.torpedoes = 0
+	ship.heading = 0xA3
+	ship.impulse = 0
+	ship.flags = 0x80
+	ship.warp = 0xFF
+	ship.shot_heading = 0xABCD
+	ship.shot_x = 0x0102
+	ship.shot_y = 0x0304
+	ship.shot_level = 9
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x0903))
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0))
+	testing.expect_value(t, ship.torpedoes, u8(0))
+	testing.expect_value(t, ship.shot_x, u16(0x0102))
+	testing.expect_value(t, ship.shot_y, u16(0x0304))
+	testing.expect_value(t, ship.shot_level, u8(9))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0))
+	testing.expect_value(t, ship.warp, u8(0xFF))
+	testing.expect_value(t, ship.flags, u8(0x80))
+
+	// Impulse nibble 0x09 plus 9 is 0x12. The high nibble is masked. Warp does not add.
+	ship.impulse = 0xF9
+	ship.warp = 1
+	ds.sound_beep = 0
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1203))
+	testing.expect_value(t, ship.impulse, u8(0xF9))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.torpedoes, u8(0))
+	testing.expect_value(t, ds.sound_beep, u16(4))
+
+	// Nibble 0x0A plus 9 is 0x13. That value does not skip the warp test.
+	ship.impulse = 0x1A
+	ship.warp = 0
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1303))
+	testing.expect_value(t, ship.impulse, u8(0x1A))
+	testing.expect_value(t, ship.warp, u8(0))
+
+	ship.warp = 1
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1A03))
+	testing.expect_value(t, ship.warp, u8(1))
+
+	// Nibble 0x0F plus 9 is 0x18, then warp adds 7.
+	ship.impulse = 0x0F
+	ship.warp = 0xFF
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1F03))
+	testing.expect_value(t, ship.impulse, u8(0x0F))
+
+	// Flag bit 2 forces AH 0x18 and ignores impulse and warp. AL stays the heading nibble.
+	ship.flags = 0x84
+	ship.impulse = 0x0F
+	ship.warp = 1
+	ship.heading = 0xA3
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1803))
+	testing.expect_value(t, ship.flags, u8(0x84))
+	testing.expect_value(t, ship.impulse, u8(0x0F))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.shot, u8(0))
+	testing.expect_value(t, ship.torpedoes, u8(0))
+
+	// Two torpedoes fire once. Heading and impulse stay. The beep stays.
+	ds.current_side = 0
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	ship.flags = 0x80
+	ship.torpedoes = 2
+	ship.shot = 0
+	ship.weapons_cooldown = 0
+	ship.heading = 0xA3
+	ship.impulse = 0
+	ship.warp = 0
+	ship.x = 0x1234
+	ship.y = 0x5678
+	ship.plane = 2
+	ship.shot_x = 0
+	ship.shot_y = 0
+	ship.shot_level = 0
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.torpedoes, u8(1))
+	testing.expect_value(t, ship.shot, u8(0x26))
+	testing.expect_value(t, ship.weapons_cooldown, u8(6))
+	testing.expect_value(t, ship.shot_x, u16(0x1234))
+	testing.expect_value(t, ship.shot_y, u16(0x5678))
+	testing.expect_value(t, ship.shot_level, u8(2))
+	testing.expect_value(t, ship.shot_heading, u16(0x0903))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0))
+	testing.expect_value(t, ship.x, u16(0x1234))
+	testing.expect_value(t, ship.y, u16(0x5678))
+	testing.expect_value(t, ship.plane, u8(2))
+	testing.expect_value(t, ship.warp, u8(0))
+	testing.expect_value(t, ship.flags, u8(0x80))
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+
+	// Flag bit 2 still fires. Side 4 does not beep. The position words are copied whole.
+	ds.current_side = 4
+	ds.local_side = 0
+	ship.flags = 0x04
+	ship.torpedoes = 1
+	ship.shot = 0
+	ship.weapons_cooldown = 0
+	ship.impulse = 0x0F
+	ship.warp = 1
+	ship.x = 0xFFFF
+	ship.y = 0x0001
+	ship.plane = 0xFF
+	fire_torpedo(ds, &ship)
+	testing.expect_value(t, ship.torpedoes, u8(0))
+	testing.expect_value(t, ship.shot, u8(0x26))
+	testing.expect_value(t, ship.weapons_cooldown, u8(6))
+	testing.expect_value(t, ship.shot_heading, u16(0x1803))
+	testing.expect_value(t, ship.shot_x, u16(0xFFFF))
+	testing.expect_value(t, ship.shot_y, u16(0x0001))
+	testing.expect_value(t, ship.shot_level, u8(0xFF))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0x0F))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.flags, u8(0x04))
+	testing.expect_value(t, ship.x, u16(0xFFFF))
+	testing.expect_value(t, ship.y, u16(0x0001))
+	testing.expect_value(t, ship.plane, u8(0xFF))
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+}
