@@ -5180,3 +5180,77 @@ copy_base_position :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, bas
 		cur = transmute(^Ship_Record)&m.ds[cur.formation]
 	}
 }
+
+// 1000:35d4 set_linked_plane.
+// The name is inferred. Planet nibbles 10 through 13 of the CS:331B
+// table. 1000:35d4 loads AH with 0, 1000:35d8 with 1, 1000:35dc with 2,
+// and 1000:35e0 with 3. All four fall into 1000:35e2. Seek bit 4
+// returns. Otherwise seek becomes 0x80, the planet lifetime becomes 5,
+// and this ship and each formation link store that plane. Zero ends
+// the chain.
+
+// @proc 1000:35d4
+// status: tested
+// Odin: set_linked_plane
+// 1000:35d4      b4 00                    MOV AH,0x0
+// 1000:35d6      eb 0a                    JMP 0x1000:35e2
+
+// @proc 1000:35d8
+// status: tested
+// Odin: set_linked_plane
+// 1000:35d8      b4 01                    MOV AH,0x1
+// 1000:35da      eb 06                    JMP 0x1000:35e2
+
+// @proc 1000:35dc
+// status: tested
+// Odin: set_linked_plane
+// 1000:35dc      b4 02                    MOV AH,0x2
+// 1000:35de      eb 02                    JMP 0x1000:35e2
+
+// @proc 1000:35e0
+// status: tested
+// Odin: set_linked_plane
+// 1000:35e0      b4 03                    MOV AH,0x3
+// 1000:35e2      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:35e6      75 14                    JNZ 0x1000:35fc
+// 1000:35e8      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:35ec      c6 44 06 05              MOV byte ptr [SI + 0x6],0x5
+// 1000:35f0      57                       PUSH DI
+// 1000:35f1      88 65 05                 MOV byte ptr [DI + 0x5],AH
+// 1000:35f4      8b 7d 32                 MOV DI,word ptr [DI + 0x32]
+// 1000:35f7      23 ff                    AND DI,DI
+// 1000:35f9      75 f6                    JNZ 0x1000:35f1
+// 1000:35fb      5f                       POP DI
+// 1000:35fc      c3                       RET
+
+set_linked_plane_0 :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	set_linked_plane(m, ship, planet, 0)
+}
+
+set_linked_plane_1 :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	set_linked_plane(m, ship, planet, 1)
+}
+
+set_linked_plane_2 :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	set_linked_plane(m, ship, planet, 2)
+}
+
+set_linked_plane_3 :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	set_linked_plane(m, ship, planet, 3)
+}
+
+set_linked_plane :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, plane: u8) {
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	ship.seek = 0x80
+	planet[6] = 5
+	cur := ship
+	for {
+		cur.plane = plane
+		if cur.formation == 0 {
+			return
+		}
+		cur = transmute(^Ship_Record)&m.ds[cur.formation]
+	}
+}
