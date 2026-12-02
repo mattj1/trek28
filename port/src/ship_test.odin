@@ -5704,3 +5704,129 @@ test_meet_ships :: proc(t: ^testing.T) {
 	testing.expect_value(t, a.flags, u8(0x91))
 	testing.expect_value(t, a.byte_16, u8(0x40))
 }
+
+@(test)
+test_meet_ships_between_sides :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	clear :: proc(ds: ^DS_Segment) {
+		ds.ships = {}
+		ds.extra_records = {}
+		ds.side_score = {}
+	}
+
+	arm :: proc(ship: ^Ship_Record, flags, team: u8) {
+		ship^ = {}
+		ship.flags = flags
+		ship.team = team
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 1
+		ship.weapons_cooldown = 9
+		ship.impulse = 0x0F
+		ship.energy = 0x18
+	}
+
+	// Two ships of one side overlap and are not compared. An extra record
+	// at the same point is outside the walk.
+	clear(ds)
+	arm(&ds.ships[0][0], 0x80, 0x20)
+	arm(&ds.ships[0][1], 0x80, 0x20)
+	arm(&ds.extra_records[0], 0x80, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.ships[0][1].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[0][1].impulse, u8(0x0F))
+	testing.expect_value(t, ds.extra_records[0].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.extra_records[0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.extra_records[0].flags, u8(0x80))
+
+	// A zero flag byte skips that later ship. The next ship of the side
+	// is DI, so only its impulse falls. The earlier ship is SI.
+	clear(ds)
+	arm(&ds.ships[0][0], 0x80, 0x20)
+	arm(&ds.ships[1][0], 0, 0x20)
+	arm(&ds.ships[1][1], 0x80, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[1][0].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.ships[1][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[1][1].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[1][1].impulse, u8(0x0D))
+	testing.expect_value(t, ds.ships[1][1].flags, u8(0x80))
+
+	// DI flag bits 0x44 still refuse the meeting.
+	clear(ds)
+	arm(&ds.ships[0][0], 0x80, 0x20)
+	arm(&ds.ships[1][0], 0x44, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.ships[1][0].weapons_cooldown, u8(9))
+	testing.expect_value(t, ds.ships[1][0].impulse, u8(0x0F))
+
+	// Side 0 reaches the last ship of side 3. One meeting drops the
+	// impulse from 0x0F to 0x0D.
+	clear(ds)
+	arm(&ds.ships[0][0], 0x80, 0x20)
+	arm(&ds.ships[3][3], 0x80, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[3][3].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[3][3].impulse, u8(0x0D))
+	testing.expect_value(t, ds.ships[3][3].flags, u8(0x80))
+
+	// Side 1 against side 2 is the second pass. Side 0 is dead, so the
+	// first pass does not write.
+	clear(ds)
+	arm(&ds.ships[1][0], 0x80, 0x20)
+	arm(&ds.ships[2][3], 0x80, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[1][0].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[1][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[1][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[2][3].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[2][3].impulse, u8(0x0D))
+	testing.expect_value(t, ds.ships[2][3].flags, u8(0x80))
+
+	// Side 2 against side 3 is the third pass.
+	clear(ds)
+	arm(&ds.ships[2][0], 0x80, 0x20)
+	arm(&ds.ships[3][0], 0x80, 0x20)
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[2][0].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[2][0].impulse, u8(0x0F))
+	testing.expect_value(t, ds.ships[2][0].flags, u8(0x80))
+	testing.expect_value(t, ds.ships[3][0].weapons_cooldown, u8(2))
+	testing.expect_value(t, ds.ships[3][0].impulse, u8(0x0D))
+	testing.expect_value(t, ds.ships[3][0].flags, u8(0x80))
+
+	// Different teams at the same point still bump, including side 0
+	// against the last ship of side 3. The scale calls do nothing.
+	clear(ds)
+	arm(&ds.ships[0][0], 0x80, 1)
+	arm(&ds.ships[3][3], 0x80, 2)
+	ds.ships[0][0].weapons_cooldown = 1
+	ds.ships[3][3].weapons_cooldown = 1
+	ds.ships[0][0].own_side = 0
+	ds.ships[3][3].own_side = 1
+	meet_ships_between_sides(m)
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0x83))
+	testing.expect_value(t, ds.ships[3][3].flags, u8(0x83))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x40))
+	testing.expect_value(t, ds.ships[3][3].byte_16, u8(0x40))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(3))
+	testing.expect_value(t, ds.ships[3][3].weapons_cooldown, u8(3))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(3))
+	testing.expect_value(t, ds.ships[3][3].pending_charge, u16(3))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+	testing.expect_value(t, ds.side_score[1], u16(0))
+	testing.expect_value(t, ds.ships[0][1].flags, u8(0))
+	testing.expect_value(t, ds.ships[3][2].flags, u8(0))
+}

@@ -110,44 +110,7 @@ fun_2b5b :: proc() {
 
 // 1000:2f24 cancel_close_shots is in ship.odin.
 
-// @proc 1000:2f65
-// listing: FUN_1000_2f65
-// status: unread
-// 1000:2f65  FUN_1000_2f65:
-// 1000:2f65      be 64 8c                 MOV SI,0x8c64
-// 1000:2f68      bf 50 8d                 MOV DI,0x8d50
-// 1000:2f6b      b9 0c 00                 MOV CX,0xc
-// 1000:2f6e  LAB_1000_2f6e:
-// 1000:2f6e      51                       PUSH CX
-// 1000:2f6f      57                       PUSH DI
-// 1000:2f70      56                       PUSH SI
-// 1000:2f71  LAB_1000_2f71:
-// 1000:2f71      f6 05 ff                 TEST byte ptr [DI],0xff
-// 1000:2f74      74 11                    JZ 0x1000:2f87
-// 1000:2f76      51                       PUSH CX
-// 1000:2f77      56                       PUSH SI
-// 1000:2f78      b9 04 00                 MOV CX,0x4
-// 1000:2f7b  LAB_1000_2f7b:
-// 1000:2f7b      51                       PUSH CX
-// 1000:2f7c      e8 1e 00                 CALL 0x1000:2f9d
-// 1000:2f7f      59                       POP CX
-// 1000:2f80      83 c6 3b                 ADD SI,0x3b
-// 1000:2f83      e2 f6                    LOOP 0x1000:2f7b
-// 1000:2f85      5e                       POP SI
-// 1000:2f86      59                       POP CX
-// 1000:2f87  LAB_1000_2f87:
-// 1000:2f87      83 c7 3b                 ADD DI,0x3b
-// 1000:2f8a      e2 e5                    LOOP 0x1000:2f71
-// 1000:2f8c      5e                       POP SI
-// 1000:2f8d      5f                       POP DI
-// 1000:2f8e      59                       POP CX
-// 1000:2f8f      81 c6 ec 00              ADD SI,0xec
-// 1000:2f93      81 c7 ec 00              ADD DI,0xec
-// 1000:2f97      83 e9 04                 SUB CX,0x4
-// 1000:2f9a      75 d2                    JNZ 0x1000:2f6e
-// 1000:2f9c      c3                       RET
-fun_2f65 :: proc() {
-}
+// 1000:2f65 meet_ships_between_sides is in ship.odin.
 
 // 1000:2f9d meet_ships is in ship.odin.
 

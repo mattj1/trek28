@@ -4681,3 +4681,72 @@ meet_ships :: proc(m: ^Machine, si, di: u16) {
 	touch(di_ship, si_ship, ax)
 	touch(si_ship, di_ship, ax)
 }
+
+// 1000:2f65 meet_ships_between_sides.
+// The name is inferred. SI starts at ships[0][0] and DI at ships[1][0].
+// The outer count is 12, then 8, then 4. Each step compares one side's
+// four ships with each ship of every later side: side 0 against sides
+// 1..3, side 1 against sides 2..3, and side 2 against side 3. A DI flag
+// byte of 0 skips that ship. Extra records are not included. The inner
+// counts are never zero. 1000:2ef3 uses the same pairing and does not
+// skip a zero flag byte.
+
+// @proc 1000:2f65
+// status: tested
+// Odin: meet_ships_between_sides
+// 1000:2f65  FUN_1000_2f65:
+// 1000:2f65      be 64 8c                 MOV SI,0x8c64
+// 1000:2f68      bf 50 8d                 MOV DI,0x8d50
+// 1000:2f6b      b9 0c 00                 MOV CX,0xc
+// 1000:2f6e  LAB_1000_2f6e:
+// 1000:2f6e      51                       PUSH CX
+// 1000:2f6f      57                       PUSH DI
+// 1000:2f70      56                       PUSH SI
+// 1000:2f71  LAB_1000_2f71:
+// 1000:2f71      f6 05 ff                 TEST byte ptr [DI],0xff
+// 1000:2f74      74 11                    JZ 0x1000:2f87
+// 1000:2f76      51                       PUSH CX
+// 1000:2f77      56                       PUSH SI
+// 1000:2f78      b9 04 00                 MOV CX,0x4
+// 1000:2f7b  LAB_1000_2f7b:
+// 1000:2f7b      51                       PUSH CX
+// 1000:2f7c      e8 1e 00                 CALL 0x1000:2f9d
+// 1000:2f7f      59                       POP CX
+// 1000:2f80      83 c6 3b                 ADD SI,0x3b
+// 1000:2f83      e2 f6                    LOOP 0x1000:2f7b
+// 1000:2f85      5e                       POP SI
+// 1000:2f86      59                       POP CX
+// 1000:2f87  LAB_1000_2f87:
+// 1000:2f87      83 c7 3b                 ADD DI,0x3b
+// 1000:2f8a      e2 e5                    LOOP 0x1000:2f71
+// 1000:2f8c      5e                       POP SI
+// 1000:2f8d      5f                       POP DI
+// 1000:2f8e      59                       POP CX
+// 1000:2f8f      81 c6 ec 00              ADD SI,0xec
+// 1000:2f93      81 c7 ec 00              ADD DI,0xec
+// 1000:2f97      83 e9 04                 SUB CX,0x4
+// 1000:2f9a      75 d2                    JNZ 0x1000:2f6e
+// 1000:2f9c      c3                       RET
+
+meet_ships_between_sides :: proc(m: ^Machine) {
+	si := u16(offset_of(DS_Segment, ships))
+	di := add16(si, 0xEC)
+	cx: u16 = 12
+	for cx != 0 {
+		side := si
+		next_di := di
+		for _ in 0 ..< int(cx) {
+			if read_u8(&m.ds, di) != 0 {
+				ship := side
+				for _ in 0 ..< 4 {
+					meet_ships(m, ship, di)
+					ship = add16(ship, 0x3B)
+				}
+			}
+			di = add16(di, 0x3B)
+		}
+		si = add16(side, 0xEC)
+		di = add16(next_di, 0xEC)
+		cx -= 4
+	}
+}
