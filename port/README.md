@@ -141,6 +141,7 @@ odin run src
 | `1000:673a` | `pick_ship_command` | tested. The name is inferred. Returns `0x5A` destruct, `0x20` torpedo, `0x50` phasers, or `0x4D` mine. A nonzero byte is the carry the caller tests. `0x5A` returns before the tail. Seek 2, 3, `0x0A`, and `0x0B` keep byte `0x29` bit 1 |
 | `1000:6801` | `count_tagged_planets` | tested. The name is inferred. The ship plane selects the planet array. Tag `0x80` shifts right by `current_side`. A shift of 8 or more yields 0. AL counts type bytes that have that bit. A count of 0 visits nothing |
 | `1000:1c41` | `fire_torpedo` | tested. The name is inferred. A cooldown or a shot already in flight beeps. Otherwise the heading word is stored. Flag bit 2 forces the high byte to `0x18`. A carried torpedo becomes shot `0x26` with cooldown 6 and copies X, Y, and plane. Zero torpedoes beep after the heading store |
+| `1000:1da5` | `fire_forward_phasers` | tested. The name is inferred. A cooldown or shot bit 7 beeps. Otherwise `add_pending_charge` receives `0xC8`, the heading word is stored, shot becomes `0x8C`, and cooldown becomes `0x0C`. Flag bit 2 does not replace the high byte. A torpedo already in flight is replaced. Torpedoes stay |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -148,6 +149,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 ## Next
 
-`1000:1c41` is translated. `1000:1da5` is forward phasers. It calls `add_pending_charge`. A cooldown or a shot with bit 7 set beeps. Otherwise it stores the heading word, sets shot `0x8C` and cooldown `0x0C`, and copies the position. The notes name the P key `1D97`; that wrapper calls `command_gate` and walks the formation, and is not this procedure.
+`1000:1da5` is translated. `1000:1e06` is aft phasers. It calls `add_pending_charge` with `0x64`. A cooldown or a shot with bit 7 set beeps. Otherwise the impulse nibble minus 9 is the shot high byte when that nibble is at least 9. A smaller nibble uses 9 minus the nibble and flips heading bit 3. Shot becomes `0xCA` and cooldown `0x0A`, and the position is copied. There is no warp add. The notes name the A key `1DF8`; that wrapper calls `command_gate` and walks the formation, and is not this procedure.
 
 How to resume on another machine is in `RESUME.md`.

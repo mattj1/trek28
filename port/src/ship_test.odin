@@ -9757,3 +9757,215 @@ test_fire_torpedo :: proc(t: ^testing.T) {
 	testing.expect_value(t, ship.plane, u8(0xFF))
 	testing.expect_value(t, ds.sound_beep, u16(0x0007))
 }
+
+@(test)
+test_fire_forward_phasers :: proc(t: ^testing.T) {
+	ds := new(DS_Segment)
+	defer free(ds)
+	ship: Ship_Record
+
+	// A cooldown beeps. Shot 0x11 has bit 7 clear, and the charge stays.
+	ds.current_side = 0
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	ship.weapons_cooldown = 1
+	ship.shot = 0x11
+	ship.torpedoes = 2
+	ship.heading = 0xA3
+	ship.impulse = 0x0A
+	ship.flags = 0x84
+	ship.warp = 1
+	ship.x = 0x1111
+	ship.y = 0x2222
+	ship.plane = 3
+	ship.shot_heading = 0xABCD
+	ship.shot_x = 0x0102
+	ship.shot_y = 0x0304
+	ship.shot_level = 9
+	ship.pending_charge = 0x1111
+	ship.damage = 0x05
+	ship.energy = 0x2222
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.weapons_cooldown, u8(1))
+	testing.expect_value(t, ship.shot, u8(0x11))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+	testing.expect_value(t, ship.shot_x, u16(0x0102))
+	testing.expect_value(t, ship.shot_y, u16(0x0304))
+	testing.expect_value(t, ship.shot_level, u8(9))
+	testing.expect_value(t, ship.pending_charge, u16(0x1111))
+	testing.expect_value(t, ship.damage, u8(0x05))
+	testing.expect_value(t, ship.energy, u16(0x2222))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0x0A))
+	testing.expect_value(t, ship.flags, u8(0x84))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.x, u16(0x1111))
+	testing.expect_value(t, ship.y, u16(0x2222))
+	testing.expect_value(t, ship.plane, u8(3))
+
+	// Shot bit 7 beeps. 0x80, 0x8C, and 0xFF all refuse.
+	ship.weapons_cooldown = 0
+	ship.shot = 0x80
+	ds.sound_beep = 0x0007
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0x80))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0))
+	testing.expect_value(t, ship.pending_charge, u16(0x1111))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+	testing.expect_value(t, ship.damage, u8(0x05))
+
+	ship.shot = 0x8C
+	ds.sound_beep = 0x0007
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0x8C))
+	testing.expect_value(t, ship.pending_charge, u16(0x1111))
+
+	ship.shot = 0xFF
+	ds.sound_beep = 0
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0xFF))
+	testing.expect_value(t, ship.pending_charge, u16(0x1111))
+
+	// Side 4 matches side 0. A mismatch leaves the preloaded beep.
+	ds.current_side = 4
+	ds.local_side = 0
+	ds.sound_beep = 0
+	ship.shot = 0x80
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(4))
+	testing.expect_value(t, ship.shot, u8(0x80))
+
+	ds.current_side = 1
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+	testing.expect_value(t, ship.shot, u8(0x80))
+	testing.expect_value(t, ship.pending_charge, u16(0x1111))
+	testing.expect_value(t, ship.shot_heading, u16(0xABCD))
+
+	// A torpedo in flight has bit 7 clear, so it is replaced. Charge adds
+	// 0xC8 and does not bump damage. Flag bit 2 does not force 0x18.
+	// Heading 0xA3 and impulse 0 yield 0x0903. Warp is ignored below 0x13.
+	ds.current_side = 0
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	ship.weapons_cooldown = 0
+	ship.shot = 0x26
+	ship.torpedoes = 2
+	ship.heading = 0xA3
+	ship.impulse = 0
+	ship.flags = 0x84
+	ship.warp = 0xFF
+	ship.pending_charge = 0x0010
+	ship.damage = 0x05
+	ship.x = 0x1234
+	ship.y = 0x5678
+	ship.plane = 2
+	ship.shot_x = 0
+	ship.shot_y = 0
+	ship.shot_level = 0
+	ship.energy = 0x2222
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ship.shot, u8(0x8C))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ship.shot_heading, u16(0x0903))
+	testing.expect_value(t, ship.pending_charge, u16(0x00D8))
+	testing.expect_value(t, ship.damage, u8(0x05))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.shot_x, u16(0x1234))
+	testing.expect_value(t, ship.shot_y, u16(0x5678))
+	testing.expect_value(t, ship.shot_level, u8(2))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.impulse, u8(0))
+	testing.expect_value(t, ship.warp, u8(0xFF))
+	testing.expect_value(t, ship.flags, u8(0x84))
+	testing.expect_value(t, ship.energy, u16(0x2222))
+	testing.expect_value(t, ship.x, u16(0x1234))
+	testing.expect_value(t, ship.y, u16(0x5678))
+	testing.expect_value(t, ship.plane, u8(2))
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+
+	// Impulse nibble 0x09 plus 9 is 0x12. The high nibble is masked. Warp does not add.
+	// Shot 0x7F still fires.
+	ship.weapons_cooldown = 0
+	ship.shot = 0x7F
+	ship.impulse = 0xF9
+	ship.warp = 1
+	ship.pending_charge = 0
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1203))
+	testing.expect_value(t, ship.shot, u8(0x8C))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ship.impulse, u8(0xF9))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.pending_charge, u16(0x00C8))
+	testing.expect_value(t, ship.damage, u8(0x05))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.flags, u8(0x84))
+
+	// Nibble 0x0A plus 9 is 0x13. That value does not skip the warp test.
+	// 0xFF37 plus 0xC8 is 0xFFFF with no carry.
+	ship.weapons_cooldown = 0
+	ship.shot = 0
+	ship.impulse = 0x1A
+	ship.warp = 0
+	ship.pending_charge = 0xFF37
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1303))
+	testing.expect_value(t, ship.pending_charge, u16(0xFFFF))
+	testing.expect_value(t, ship.damage, u8(0x05))
+	testing.expect_value(t, ship.impulse, u8(0x1A))
+	testing.expect_value(t, ship.warp, u8(0))
+	testing.expect_value(t, ship.shot, u8(0x8C))
+
+	// 0xFF38 plus 0xC8 carries and saturates.
+	ship.weapons_cooldown = 0
+	ship.shot = 0
+	ship.warp = 1
+	ship.pending_charge = 0xFF38
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1A03))
+	testing.expect_value(t, ship.pending_charge, u16(0xFFFF))
+	testing.expect_value(t, ship.warp, u8(1))
+	testing.expect_value(t, ship.damage, u8(0x05))
+
+	// Nibble 0x0F plus 9 is 0x18, then warp adds 7. Flag bit 2 does not override.
+	// A charge already at 0xFFFF stays there. Side 4 does not beep.
+	ship.weapons_cooldown = 0
+	ship.shot = 0
+	ship.impulse = 0x0F
+	ship.warp = 0xFF
+	ship.flags = 0x04
+	ship.pending_charge = 0xFFFF
+	ship.x = 0xFFFF
+	ship.y = 0x0001
+	ship.plane = 0xFF
+	ds.current_side = 4
+	ds.local_side = 0
+	ds.sound_beep = 0x0007
+	fire_forward_phasers(ds, &ship)
+	testing.expect_value(t, ship.shot_heading, u16(0x1F03))
+	testing.expect_value(t, ship.shot, u8(0x8C))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ship.shot_x, u16(0xFFFF))
+	testing.expect_value(t, ship.shot_y, u16(0x0001))
+	testing.expect_value(t, ship.shot_level, u8(0xFF))
+	testing.expect_value(t, ship.pending_charge, u16(0xFFFF))
+	testing.expect_value(t, ship.damage, u8(0x05))
+	testing.expect_value(t, ship.flags, u8(0x04))
+	testing.expect_value(t, ship.impulse, u8(0x0F))
+	testing.expect_value(t, ship.warp, u8(0xFF))
+	testing.expect_value(t, ship.heading, u8(0xA3))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.energy, u16(0x2222))
+	testing.expect_value(t, ship.x, u16(0xFFFF))
+	testing.expect_value(t, ship.y, u16(0x0001))
+	testing.expect_value(t, ship.plane, u8(0xFF))
+	testing.expect_value(t, ds.sound_beep, u16(0x0007))
+}

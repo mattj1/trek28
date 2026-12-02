@@ -658,41 +658,8 @@ fun_1884 :: proc() {
 // 1000:1da2      75 f3                    JNZ 0x1000:1d97
 // 1000:1da4      c3                       RET
 
-// @proc 1000:1da5
-// listing: FUN_1000_1da5
-// status: unread
-// 1000:1da5  FUN_1000_1da5:
-// 1000:1da5      f6 44 15 ff              TEST byte ptr [SI + 0x15],0xff
-// 1000:1da9      75 43                    JNZ 0x1000:1dee
-// 1000:1dab      f6 44 19 80              TEST byte ptr [SI + 0x19],0x80
-// 1000:1daf      75 3d                    JNZ 0x1000:1dee
-// 1000:1db1      b8 c8 00                 MOV AX,0xc8
-// 1000:1db4      8b fe                    MOV DI,SI
-// 1000:1db6      e8 e2 05                 CALL 0x1000:239b
-// 1000:1db9      8b 44 0a                 MOV AX,word ptr [SI + 0xa]
-// 1000:1dbc      25 0f 0f                 AND AX,0xf0f
-// 1000:1dbf      80 c4 09                 ADD AH,0x9
-// 1000:1dc2      80 fc 13                 CMP AH,0x13
-// 1000:1dc5      72 09                    JC 0x1000:1dd0
-// 1000:1dc7      f6 44 14 ff              TEST byte ptr [SI + 0x14],0xff
-// 1000:1dcb      74 03                    JZ 0x1000:1dd0
-// 1000:1dcd      80 c4 07                 ADD AH,0x7
-// 1000:1dd0  LAB_1000_1dd0:
-// 1000:1dd0      89 44 1f                 MOV word ptr [SI + 0x1f],AX
-// 1000:1dd3      c6 44 19 8c              MOV byte ptr [SI + 0x19],0x8c
-// 1000:1dd7      c6 44 15 0c              MOV byte ptr [SI + 0x15],0xc
-// 1000:1ddb      8b 44 01                 MOV AX,word ptr [SI + 0x1]
-// 1000:1dde      89 44 1a                 MOV word ptr [SI + 0x1a],AX
-// 1000:1de1      8b 44 03                 MOV AX,word ptr [SI + 0x3]
-// 1000:1de4      89 44 1c                 MOV word ptr [SI + 0x1c],AX
-// 1000:1de7      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
-// 1000:1dea      88 44 1e                 MOV byte ptr [SI + 0x1e],AL
-// 1000:1ded      c3                       RET
-// 1000:1dee  LAB_1000_1dee:
-// 1000:1dee      b8 04 00                 MOV AX,0x4
-// 1000:1df1      bb 5a a2                 MOV BX,0xa25a
-// 1000:1df4      e8 a0 fc                 CALL 0x1000:1a97
-// 1000:1df7      c3                       RET
+// 1000:1da5 fire_forward_phasers is in ship.odin.
+
 // 1000:1df8  LAB_1000_1df8:
 // 1000:1df8      e8 97 00                 CALL 0x1000:1e92
 // 1000:1dfb      e8 08 00                 CALL 0x1000:1e06
@@ -700,8 +667,6 @@ fun_1884 :: proc() {
 // 1000:1e01      23 f6                    AND SI,SI
 // 1000:1e03      75 f3                    JNZ 0x1000:1df8
 // 1000:1e05      c3                       RET
-fun_1da5 :: proc() {
-}
 
 // @proc 1000:1e06
 // listing: FUN_1000_1e06
