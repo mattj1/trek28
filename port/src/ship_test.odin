@@ -6246,3 +6246,73 @@ test_charge_invisibility :: proc(t: ^testing.T) {
 	testing.expect_value(t, planet[6], u8(9))
 	testing.expect_value(t, ship.seek, u8(2))
 }
+
+@(test)
+test_stock_torpedoes :: proc(t: ^testing.T) {
+	ship: Ship_Record
+	planet: [11]u8
+
+	ship.impulse = 0x13
+	ship.torpedoes = 1
+	ship.seek = 0x22
+	planet[6] = 4
+	planet[9] = 2
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(1))
+	testing.expect_value(t, ship.seek, u8(0x22))
+	testing.expect_value(t, planet[9], u8(2))
+	testing.expect_value(t, planet[6], u8(4))
+
+	ship.impulse = 0x02
+	ship.seek = 0x10
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(1))
+	testing.expect_value(t, ship.seek, u8(0x10))
+
+	ship.seek = 0
+	ship.torpedoes = 9
+	planet[9] = 0
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(0x0A))
+	testing.expect_value(t, planet[9], u8(1))
+	testing.expect_value(t, planet[6], u8(4))
+	testing.expect_value(t, ship.seek, u8(0))
+
+	ship.torpedoes = 9
+	planet[9] = 0x0E
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(0x0A))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x1E))
+	testing.expect_value(t, ship.seek, u8(0x80))
+
+	ship.seek = 1
+	ship.torpedoes = 0x0A
+	planet[9] = 3
+	planet[6] = 1
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(0x0A))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x1E))
+	testing.expect_value(t, ship.seek, u8(0x80))
+
+	ship.seek = 0
+	ship.torpedoes = 0x0B
+	planet[9] = 0xFF
+	planet[6] = 2
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(0x0B))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x1E))
+
+	// Below 0x0A, a wrapped byte 9 is still below 0x0F.
+	ship.seek = 4
+	ship.torpedoes = 2
+	planet[9] = 0xFF
+	planet[6] = 8
+	stock_torpedoes(&ship, &planet)
+	testing.expect_value(t, ship.torpedoes, u8(3))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(8))
+	testing.expect_value(t, ship.seek, u8(4))
+}

@@ -5029,3 +5029,50 @@ charge_invisibility :: proc(ship: ^Ship_Record, planet: ^[11]u8) {
 	planet[6] = 0x14
 	ship.seek = 0x80
 }
+
+// 1000:341c stock_torpedoes.
+// The name is inferred. Planet nibble 5 of the CS:331B table. An
+// impulse nibble of 3 or more returns. Seek bit 4 returns. Torpedoes
+// below 0x0A increment, and so does planet byte 9. Byte 9 still below
+// 0x0F returns. Torpedoes already at 0x0A, or byte 9 landing on 0x0F,
+// store seek 0x80, byte 9 as 0, and lifetime 0x1E.
+
+// @proc 1000:341c
+// status: tested
+// Odin: stock_torpedoes
+// 1000:341c      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:341f      24 0f                    AND AL,0xf
+// 1000:3421      3c 03                    CMP AL,0x3
+// 1000:3423      73 24                    JNC 0x1000:3449
+// 1000:3425      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:3429      75 1e                    JNZ 0x1000:3449
+// 1000:342b      80 7d 07 0a              CMP byte ptr [DI + 0x7],0xa
+// 1000:342f      73 0c                    JNC 0x1000:343d
+// 1000:3431      fe 45 07                 INC byte ptr [DI + 0x7]
+// 1000:3434      fe 44 09                 INC byte ptr [SI + 0x9]
+// 1000:3437      80 7c 09 0f              CMP byte ptr [SI + 0x9],0xf
+// 1000:343b      72 0c                    JC 0x1000:3449
+// 1000:343d      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:3441      c6 44 09 00              MOV byte ptr [SI + 0x9],0x0
+// 1000:3445      c6 44 06 1e              MOV byte ptr [SI + 0x6],0x1e
+// 1000:3449      c3                       RET
+
+stock_torpedoes :: proc(ship: ^Ship_Record, planet: ^[11]u8) {
+	if ship.impulse & 0x0F >= 3 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	if ship.torpedoes < 0x0A {
+		ship.torpedoes += 1
+		count, _ := intrinsics.overflow_add(planet[9], 1)
+		planet[9] = count
+		if count < 0x0F {
+			return
+		}
+	}
+	ship.seek = 0x80
+	planet[9] = 0
+	planet[6] = 0x1E
+}
