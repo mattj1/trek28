@@ -154,7 +154,7 @@ listing_procs := [?]Proc_Ref{
 	{"1000:63ec", true, fun_63ec},
 	{"1000:6455", true, fun_6455},
 
-	{"1000:6721", true, fun_6721},
+
 	{"1000:673a", true, fun_673a},
 	{"1000:67ed", true, fun_67ed},
 	{"1000:6801", true, fun_6801},
@@ -298,5 +298,6 @@ translated_procs := [?]string{
 	"1000:43b1",
 	"1000:4459",
 	"1000:666c",
+	"1000:6721",
 }
 

@@ -8951,3 +8951,46 @@ test_store_warp_impulse :: proc(t: ^testing.T) {
 	testing.expect_value(t, ship.warp, u8(0))
 	testing.expect_value(t, ship.impulse, u8(0xBB))
 }
+
+@(test)
+test_drop_impulse :: proc(t: ^testing.T) {
+	ship: Ship_Record
+
+	// Bit 2 clear leaves the impulse alone.
+	ship.byte_16 = 0
+	ship.byte_2a = 0
+	ship.impulse = 0xB5
+	ship.warp = 7
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0xB5))
+	testing.expect_value(t, ship.warp, u8(7))
+
+	// Byte 0x2A above 3 returns. 3 itself is still in range.
+	ship.byte_16 = 0x04
+	ship.byte_2a = 4
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0xB5))
+	ship.byte_2a = 3
+	ship.impulse = 0xB3
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0xB3))
+
+	// A nibble above 3 decrements. The high nibble stays.
+	ship.impulse = 0xB4
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0xB3))
+	ship.byte_2a = 0
+	ship.impulse = 0x0F
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0x0E))
+	ship.byte_16 = 0xFF
+	ship.byte_2a = 3
+	ship.impulse = 0x45
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0x44))
+	ship.byte_16 = 0x04
+	ship.byte_2a = 0
+	ship.impulse = 0x04
+	drop_impulse(&ship)
+	testing.expect_value(t, ship.impulse, u8(0x03))
+}

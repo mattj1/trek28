@@ -133,6 +133,7 @@ odin run src
 | `1000:3991` | `steer_side_ships` | tested. The name is inferred. AL is stored as `current_side`. Slots 0 through 3 of that side are visited. A shot from 4 through `0x7F` is steered and replaces BX. Seek low 5 bits other than 0 call `dispatch_seek` with AH as the team tag and that BX. The returned word is the BX the last ship left |
 | `1000:3974` | `steer_every_side` | tested. The name is inferred. Sides 0 through 3 are steered with team tags `0x80`, `0x40`, `0x20`, and `0x10`. BX is not loaded. The word one side leaves is the limit the next side sees |
 | `1000:666c` | `store_warp_impulse` | tested. The name is inferred. AL is stored as warp. The desired impulse nibble becomes `0xB` and the actual nibble stays |
+| `1000:6721` | `drop_impulse` | tested. The name is inferred. Byte `0x16` bit 2 clear returns. Byte `0x2A` above 3 returns. An impulse nibble at or below 3 returns. Otherwise the impulse byte decrements, and the high nibble stays |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -142,6 +143,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:666c` is translated. `1000:6721` decrements the impulse byte when byte `0x16` has bit 2, byte `0x2A` is at most 3, and the impulse nibble is above 3. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:6721` is translated. `1000:67ed` sets flag bit 4 when invisibility is at least 1, and flag bit 5 when the word at DI+8 is at most `0x7530`. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

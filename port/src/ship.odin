@@ -7405,3 +7405,38 @@ store_warp_impulse :: proc(ship: ^Ship_Record, al: u8) {
 	ship.warp = al
 	ship.impulse = (ship.impulse & 0x0F) | 0xB0
 }
+
+// 1000:6721 drop_impulse.
+// The name is inferred. Byte 0x16 bit 2 clear returns. Byte 0x2A
+// above 3 returns. An impulse nibble at or below 3 returns.
+// Otherwise the impulse byte decrements. That nibble is at least 4,
+// so the decrement does not borrow into the high nibble.
+
+// @proc 1000:6721
+// status: tested
+// Odin: drop_impulse
+// 1000:6721  FUN_1000_6721:
+// 1000:6721      f6 44 16 04              TEST byte ptr [SI + 0x16],0x4
+// 1000:6725      74 12                    JZ 0x1000:6739
+// 1000:6727      80 7c 2a 03              CMP byte ptr [SI + 0x2a],0x3
+// 1000:672b      77 0c                    JA 0x1000:6739
+// 1000:672d      8a 44 0b                 MOV AL,byte ptr [SI + 0xb]
+// 1000:6730      24 0f                    AND AL,0xf
+// 1000:6732      3c 03                    CMP AL,0x3
+// 1000:6734      76 03                    JBE 0x1000:6739
+// 1000:6736      fe 4c 0b                 DEC byte ptr [SI + 0xb]
+// 1000:6739  LAB_1000_6739:
+// 1000:6739      c3                       RET
+
+drop_impulse :: proc(ship: ^Ship_Record) {
+	if (ship.byte_16 & 0x04) == 0 {
+		return
+	}
+	if ship.byte_2a > 3 {
+		return
+	}
+	if (ship.impulse & 0x0F) <= 3 {
+		return
+	}
+	ship.impulse -= 1
+}

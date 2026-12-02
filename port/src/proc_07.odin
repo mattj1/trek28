@@ -82,23 +82,7 @@ package trek
 // 1000:671f  LAB_1000_671f:
 // 1000:671f      eb d4                    JMP 0x1000:66f5
 
-// @proc 1000:6721
-// listing: FUN_1000_6721
-// status: unread
-// 1000:6721  FUN_1000_6721:
-// 1000:6721      f6 44 16 04              TEST byte ptr [SI + 0x16],0x4
-// 1000:6725      74 12                    JZ 0x1000:6739
-// 1000:6727      80 7c 2a 03              CMP byte ptr [SI + 0x2a],0x3
-// 1000:672b      77 0c                    JA 0x1000:6739
-// 1000:672d      8a 44 0b                 MOV AL,byte ptr [SI + 0xb]
-// 1000:6730      24 0f                    AND AL,0xf
-// 1000:6732      3c 03                    CMP AL,0x3
-// 1000:6734      76 03                    JBE 0x1000:6739
-// 1000:6736      fe 4c 0b                 DEC byte ptr [SI + 0xb]
-// 1000:6739  LAB_1000_6739:
-// 1000:6739      c3                       RET
-fun_6721 :: proc() {
-}
+// 1000:6721 drop_impulse is in ship.odin.
 
 // @proc 1000:673a
 // listing: FUN_1000_673a
