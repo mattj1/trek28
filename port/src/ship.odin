@@ -5424,3 +5424,113 @@ grant_planet_energy :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
 	planet[9] = roll + 1
 	planet[6] = 0x1E
 }
+
+// 1000:35fd balance_planet_energy.
+// The name is inferred. Planet nibble 14 of the CS:331B table. An
+// impulse nibble of 2 or more returns. Seek bit 4 returns. Energy at
+// or below 0x2710, or get_mine bit 0, takes the low path: planet byte
+// 9 of 0 returns, energy above 0xAFC8 skips the add, and otherwise
+// energy adds 0x3E8 and byte 9 decrements. The high path subtracts
+// 0x3E8 and increments byte 9 only when energy is at least 0x2EE0 and
+// byte 9 is below 0xFA. The base check then runs. A nonzero base state
+// returns. Byte 9 below 0x7D returns. Otherwise X and Y are swapped
+// with the base, base energy becomes byte 9 times 0x64, the base state
+// becomes 4, base byte 7 becomes byte 9 shifted right once, and the
+// planet's first byte ORs in 0x0F.
+
+// @proc 1000:35fd
+// status: tested
+// Odin: balance_planet_energy
+// 1000:35fd      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:3600      24 0f                    AND AL,0xf
+// 1000:3602      3c 02                    CMP AL,0x2
+// 1000:3604      73 7e                    JNC 0x1000:3684
+// 1000:3606      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:360a      75 78                    JNZ 0x1000:3684
+// 1000:360c      81 7d 08 10 27           CMP word ptr [DI + 0x8],0x2710
+// 1000:3611      77 17                    JA 0x1000:362a
+// 1000:3613      80 7c 09 00              CMP byte ptr [SI + 0x9],0x0
+// 1000:3617      74 6b                    JZ 0x1000:3684
+// 1000:3619      81 7d 08 c8 af           CMP word ptr [DI + 0x8],0xafc8
+// 1000:361e      77 25                    JA 0x1000:3645
+// 1000:3620      81 45 08 e8 03           ADD word ptr [DI + 0x8],0x3e8
+// 1000:3625      fe 4c 09                 DEC byte ptr [SI + 0x9]
+// 1000:3628      eb 1b                    JMP 0x1000:3645
+// 1000:362a      f6 45 22 01              TEST byte ptr [DI + 0x22],0x1
+// 1000:362e      75 e3                    JNZ 0x1000:3613
+// 1000:3630      81 7d 08 e0 2e           CMP word ptr [DI + 0x8],0x2ee0
+// 1000:3635      72 0e                    JC 0x1000:3645
+// 1000:3637      80 7c 09 fa              CMP byte ptr [SI + 0x9],0xfa
+// 1000:363b      73 08                    JNC 0x1000:3645
+// 1000:363d      81 6d 08 e8 03           SUB word ptr [DI + 0x8],0x3e8
+// 1000:3642      fe 44 09                 INC byte ptr [SI + 0x9]
+// 1000:3645      3e 80 7e 0d 00           CMP byte ptr DS:[BP + 0xd],0x0
+// 1000:364a      75 38                    JNZ 0x1000:3684
+// 1000:364c      80 7c 09 7d              CMP byte ptr [SI + 0x9],0x7d
+// 1000:3650      72 32                    JC 0x1000:3684
+// 1000:3652      3e 8b 46 01              MOV AX,word ptr DS:[BP + 0x1]
+// 1000:3656      87 44 01                 XCHG AX,word ptr [SI + 0x1]
+// 1000:3659      3e 89 46 01              MOV word ptr DS:[BP + 0x1],AX
+// 1000:365d      3e 8b 46 03              MOV AX,word ptr DS:[BP + 0x3]
+// 1000:3661      87 44 03                 XCHG AX,word ptr [SI + 0x3]
+// 1000:3664      3e 89 46 03              MOV word ptr DS:[BP + 0x3],AX
+// 1000:3668      8a 44 09                 MOV AL,byte ptr [SI + 0x9]
+// 1000:366b      b4 64                    MOV AH,0x64
+// 1000:366d      f6 e4                    MUL AH
+// 1000:366f      3e 89 46 08              MOV word ptr DS:[BP + 0x8],AX
+// 1000:3673      3e c6 46 0d 04           MOV byte ptr DS:[BP + 0xd],0x4
+// 1000:3678      8a 44 09                 MOV AL,byte ptr [SI + 0x9]
+// 1000:367b      d0 e8                    SHR AL,1
+// 1000:367d      3e 88 46 07              MOV byte ptr DS:[BP + 0x7],AL
+// 1000:3681      80 0c 0f                 OR byte ptr [SI],0xf
+// 1000:3684      c3                       RET
+
+balance_planet_energy :: proc(ship: ^Ship_Record, planet: ^[11]u8, base: ^[0x0E]u8) {
+	if ship.impulse & 0x0F >= 2 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	take_low := (ship.energy <= 0x2710) || ((ship.get_mine & 1) != 0)
+	if take_low {
+		if planet[9] == 0 {
+			return
+		}
+		if ship.energy <= 0xAFC8 {
+			energy, _ := intrinsics.overflow_add(ship.energy, 0x3E8)
+			ship.energy = energy
+			count, _ := intrinsics.overflow_sub(planet[9], 1)
+			planet[9] = count
+		}
+	} else if ship.energy >= 0x2EE0 && planet[9] < 0xFA {
+		energy, _ := intrinsics.overflow_sub(ship.energy, 0x3E8)
+		ship.energy = energy
+		count, _ := intrinsics.overflow_add(planet[9], 1)
+		planet[9] = count
+	}
+	if base[0x0D] != 0 {
+		return
+	}
+	if planet[9] < 0x7D {
+		return
+	}
+	px := u16(planet[1]) | u16(planet[2]) << 8
+	bx := u16(base[1]) | u16(base[2]) << 8
+	planet[1] = u8(bx)
+	planet[2] = u8(bx >> 8)
+	base[1] = u8(px)
+	base[2] = u8(px >> 8)
+	py := u16(planet[3]) | u16(planet[4]) << 8
+	by := u16(base[3]) | u16(base[4]) << 8
+	planet[3] = u8(by)
+	planet[4] = u8(by >> 8)
+	base[3] = u8(py)
+	base[4] = u8(py >> 8)
+	stock := u16(planet[9]) * 0x64
+	base[8] = u8(stock)
+	base[9] = u8(stock >> 8)
+	base[0x0D] = 4
+	base[7] = planet[9] >> 1
+	planet[0] |= 0x0F
+}

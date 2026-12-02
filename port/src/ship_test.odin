@@ -6661,3 +6661,136 @@ test_grant_planet_energy :: proc(t: ^testing.T) {
 	testing.expect_value(t, ship.seek, u8(0))
 	testing.expect_value(t, ds.rng_seed, u16(0))
 }
+
+@(test)
+test_balance_planet_energy :: proc(t: ^testing.T) {
+	ship: Ship_Record
+	planet: [11]u8
+	base: [0x0E]u8
+
+	ship.impulse = 2
+	ship.energy = 1
+	planet[9] = 4
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(1))
+	testing.expect_value(t, planet[9], u8(4))
+
+	ship.impulse = 0
+	ship.seek = 0x10
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(1))
+	testing.expect_value(t, planet[9], u8(4))
+
+	ship.seek = 0
+	ship.energy = 0x2710
+	planet[9] = 0
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2710))
+	testing.expect_value(t, planet[9], u8(0))
+
+	ship.energy = 0
+	planet[9] = 5
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x3E8))
+	testing.expect_value(t, planet[9], u8(4))
+	testing.expect_value(t, base[0x0D], u8(0))
+
+	// Above 0x2710 the low path is reached only through get-mine bit 0.
+	// Equal 0xAFC8 still adds. One above skips the add.
+	ship.get_mine = 1
+	ship.energy = 0xAFC8
+	planet[9] = 5
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0xB3B0))
+	testing.expect_value(t, planet[9], u8(4))
+
+	ship.energy = 0xAFC9
+	planet[9] = 5
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0xAFC9))
+	testing.expect_value(t, planet[9], u8(5))
+
+	ship.get_mine = 0
+	ship.energy = 0x2710
+	planet[9] = 1
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2AF8))
+	testing.expect_value(t, planet[9], u8(0))
+
+	ship.energy = 0x5000
+	ship.get_mine = 1
+	planet[9] = 3
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x53E8))
+	testing.expect_value(t, planet[9], u8(2))
+
+	ship.get_mine = 0
+	ship.energy = 0x2EDF
+	planet[9] = 6
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2EDF))
+	testing.expect_value(t, planet[9], u8(6))
+
+	ship.energy = 0x2EE0
+	planet[9] = 1
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2AF8))
+	testing.expect_value(t, planet[9], u8(2))
+
+	ship.energy = 0x2EE0
+	planet[9] = 0xFA
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2EE0))
+	testing.expect_value(t, planet[9], u8(0xFA))
+	testing.expect_value(t, base[0x0D], u8(4))
+	testing.expect_value(t, base[7], u8(0x7D))
+	testing.expect_value(t, base[8], u8(0xA8))
+	testing.expect_value(t, base[9], u8(0x61))
+
+	// 0xFA * 0x64 = 0x62D4, and the state is now 4, so a second call
+	// with a fresh base isolates the 0x7D boundary.
+	base = {}
+	planet[0] = 0xA0
+	planet[1] = 0x11
+	planet[2] = 0x11
+	planet[3] = 0x22
+	planet[4] = 0x22
+	planet[9] = 0x7D
+	base[1] = 0x33
+	base[2] = 0x33
+	base[3] = 0x44
+	base[4] = 0x44
+	ship.energy = 0x2711
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, ship.energy, u16(0x2711))
+	testing.expect_value(t, planet[9], u8(0x7D))
+	testing.expect_value(t, planet[0], u8(0xAF))
+	testing.expect_value(t, planet[1], u8(0x33))
+	testing.expect_value(t, planet[2], u8(0x33))
+	testing.expect_value(t, planet[3], u8(0x44))
+	testing.expect_value(t, planet[4], u8(0x44))
+	testing.expect_value(t, base[1], u8(0x11))
+	testing.expect_value(t, base[2], u8(0x11))
+	testing.expect_value(t, base[3], u8(0x22))
+	testing.expect_value(t, base[4], u8(0x22))
+	testing.expect_value(t, base[8], u8(0xD4))
+	testing.expect_value(t, base[9], u8(0x30))
+	testing.expect_value(t, base[7], u8(0x3E))
+	testing.expect_value(t, base[0x0D], u8(4))
+
+	base = {}
+	planet[9] = 0x7C
+	planet[0] = 0
+	ship.energy = 0x2711
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, planet[9], u8(0x7C))
+	testing.expect_value(t, planet[0], u8(0))
+	testing.expect_value(t, base[0x0D], u8(0))
+
+	base[0x0D] = 1
+	planet[9] = 0x7D
+	balance_planet_energy(&ship, &planet, &base)
+	testing.expect_value(t, base[0x0D], u8(1))
+	testing.expect_value(t, base[8], u8(0))
+	testing.expect_value(t, planet[0], u8(0))
+}
