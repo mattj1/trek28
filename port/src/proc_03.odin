@@ -32,25 +32,7 @@ package trek
 
 // 1000:382a step_position is in ship.odin.
 
-// @proc 1000:3974
-// listing: FUN_1000_3974
-// status: unread
-// 1000:3974  FUN_1000_3974:
-// 1000:3974      b0 00                    MOV AL,0x0
-// 1000:3976      b4 80                    MOV AH,0x80
-// 1000:3978      e8 16 00                 CALL 0x1000:3991
-// 1000:397b      b0 01                    MOV AL,0x1
-// 1000:397d      b4 40                    MOV AH,0x40
-// 1000:397f      e8 0f 00                 CALL 0x1000:3991
-// 1000:3982      b0 02                    MOV AL,0x2
-// 1000:3984      b4 20                    MOV AH,0x20
-// 1000:3986      e8 08 00                 CALL 0x1000:3991
-// 1000:3989      b0 03                    MOV AL,0x3
-// 1000:398b      b4 10                    MOV AH,0x10
-// 1000:398d      e8 01 00                 CALL 0x1000:3991
-// 1000:3990      c3                       RET
-fun_3974 :: proc() {
-}
+// 1000:3974 steer_every_side is in ship.odin.
 
 // 1000:3991 steer_side_ships is in ship.odin.
 

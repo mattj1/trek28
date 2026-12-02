@@ -7351,3 +7351,36 @@ steer_side_ships :: proc(m: ^Machine, side, team_tag: u8, bx: u16) -> u16 {
 	}
 	return left
 }
+
+// 1000:3974 steer_every_side.
+// The name is inferred. Sides 0 through 3 are steered with team tags
+// 0x80, 0x40, 0x20, and 0x10. BX is not loaded here. The word one
+// side leaves is the limit the next side sees. The returned word is
+// what side 3 left.
+
+// @proc 1000:3974
+// status: tested
+// Odin: steer_every_side
+// 1000:3974  FUN_1000_3974:
+// 1000:3974      b0 00                    MOV AL,0x0
+// 1000:3976      b4 80                    MOV AH,0x80
+// 1000:3978      e8 16 00                 CALL 0x1000:3991
+// 1000:397b      b0 01                    MOV AL,0x1
+// 1000:397d      b4 40                    MOV AH,0x40
+// 1000:397f      e8 0f 00                 CALL 0x1000:3991
+// 1000:3982      b0 02                    MOV AL,0x2
+// 1000:3984      b4 20                    MOV AH,0x20
+// 1000:3986      e8 08 00                 CALL 0x1000:3991
+// 1000:3989      b0 03                    MOV AL,0x3
+// 1000:398b      b4 10                    MOV AH,0x10
+// 1000:398d      e8 01 00                 CALL 0x1000:3991
+// 1000:3990      c3                       RET
+
+steer_every_side :: proc(m: ^Machine, bx: u16) -> u16 {
+	left := bx
+	left = steer_side_ships(m, 0, 0x80, left)
+	left = steer_side_ships(m, 1, 0x40, left)
+	left = steer_side_ships(m, 2, 0x20, left)
+	left = steer_side_ships(m, 3, 0x10, left)
+	return left
+}

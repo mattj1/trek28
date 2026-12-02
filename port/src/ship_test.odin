@@ -8813,3 +8813,118 @@ test_steer_side_ships :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.ships[0][3].seek, u8(0x01))
 	testing.expect_value(t, left, u16(0x9C40))
 }
+
+@(test)
+test_steer_every_side :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	reset :: proc(ds: ^DS_Segment) {
+		for side in 0 ..< 4 {
+			for index in 0 ..< 4 {
+				ds.ships[side][index] = {}
+			}
+		}
+		ds.objects_per_level = 0
+		ds.current_side = 0xAA
+		ds.team_tag = 0xFF
+		ds.byte_a281 = 0xFF
+		for index in 0 ..< 4 {
+			ds.planets[0][index] = {}
+			ds.bases[index] = {}
+		}
+	}
+
+	arm :: proc(ship: ^Ship_Record) {
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 0
+		ship.heading = 0x03
+		ship.impulse = 0xAB
+		ship.warp = 5
+		ship.team = 1
+		ship.own_side = 0
+		ship.fire_control = 0
+		ship.flags = 0x80
+		ship.energy = 0xFFFF
+	}
+
+	place_planet :: proc(planet: ^[11]u8, kind: u8, x, y: u16) {
+		planet^ = {}
+		planet[0] = kind
+		planet[1] = u8(x)
+		planet[2] = u8(x >> 8)
+		planet[3] = u8(y)
+		planet[4] = u8(y >> 8)
+		planet[5] = 0
+		planet[0x0A] = 0xFF
+	}
+
+	// Each side's tag matches one planet. A shared tag of 0x80 would
+	// pace the same-point planet and clear every warp. Side 1's gap of
+	// 0x200 keeps warp 5 and stores heading 8. Side 2's negative X is
+	// heading 4. Side 3's positive X is heading 0x0C.
+	reset(ds)
+	ds.objects_per_level = 4
+	place_planet(&ds.planets[0][0], 0x82, 0x1000, 0x1000)
+	place_planet(&ds.planets[0][1], 0x42, 0x1000, 0x0E00)
+	place_planet(&ds.planets[0][2], 0x22, 0x1200, 0x1000)
+	place_planet(&ds.planets[0][3], 0x12, 0x0E00, 0x1000)
+	for side in 0 ..< 4 {
+		arm(&ds.ships[side][0])
+		ds.ships[side][0].seek = 0x02
+	}
+	left := steer_every_side(m, 0xFFF1)
+	testing.expect_value(t, ds.current_side, u8(3))
+	testing.expect_value(t, ds.team_tag, u8(0xFF))
+	testing.expect_value(t, ds.ships[0][0].seek, u8(0x02))
+	testing.expect_value(t, ds.ships[0][0].seek_distance, u16(0))
+	testing.expect_value(t, ds.ships[0][0].warp, u8(0))
+	testing.expect_value(t, ds.ships[0][0].impulse, u8(0xA0))
+	testing.expect_value(t, ds.ships[0][0].heading, u8(0x03))
+	testing.expect_value(t, ds.ships[1][0].seek, u8(0x02))
+	testing.expect_value(t, ds.ships[1][0].seek_distance, u16(0x200))
+	testing.expect_value(t, ds.ships[1][0].warp, u8(5))
+	testing.expect_value(t, ds.ships[1][0].impulse, u8(0xAB))
+	testing.expect_value(t, ds.ships[1][0].heading, u8(0x83))
+	testing.expect_value(t, ds.ships[2][0].seek_distance, u16(0x200))
+	testing.expect_value(t, ds.ships[2][0].warp, u8(5))
+	testing.expect_value(t, ds.ships[2][0].heading, u8(0x43))
+	testing.expect_value(t, ds.ships[3][0].seek_distance, u16(0x200))
+	testing.expect_value(t, ds.ships[3][0].warp, u8(5))
+	testing.expect_value(t, ds.ships[3][0].heading, u8(0xC3))
+	testing.expect_value(t, left, u16(0x200))
+
+	// A shot of 4 with no enemy replaces BX. Side 3's homing seek was
+	// entered from 0xFFF1, and the replaced word is what makes it store.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].shot = 4
+	ds.ships[0][0].shot_x = 0x1000
+	ds.ships[0][0].shot_y = 0x1000
+	ds.ships[0][0].shot_heading = 0x0005
+	arm(&ds.ships[3][0])
+	ds.ships[3][0].seek = 0x0D
+	ds.ships[3][0].homing_x = 0x1000
+	ds.ships[3][0].homing_y = 0x1000
+	ds.ships[3][0].homing_level = 0
+	left = steer_every_side(m, 0xFFF1)
+	testing.expect_value(t, ds.byte_a281, u8(0x05))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0005))
+	testing.expect_value(t, ds.ships[3][0].seek, u8(0x80))
+	testing.expect_value(t, ds.ships[3][0].seek_distance, u16(0))
+	testing.expect_value(t, ds.ships[3][0].heading, u8(0x83))
+	testing.expect_value(t, ds.ships[3][0].impulse, u8(0))
+	testing.expect_value(t, ds.current_side, u8(3))
+	testing.expect_value(t, left, u16(0))
+
+	// No shot and no seek returns the incoming word. Side 3 still runs.
+	reset(ds)
+	left = steer_every_side(m, 0x1234)
+	testing.expect_value(t, left, u16(0x1234))
+	testing.expect_value(t, ds.current_side, u8(3))
+	testing.expect_value(t, ds.team_tag, u8(0xFF))
+	testing.expect_value(t, ds.byte_a281, u8(0xFF))
+}
