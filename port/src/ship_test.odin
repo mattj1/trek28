@@ -7746,3 +7746,207 @@ test_step_frame :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.current_side, u8(4))
 	testing.expect_value(t, ds.team_tag, u8(0x08))
 }
+
+@(test)
+test_steer_shot :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, ships))
+	ship := &ds.ships[0][0]
+	other := &ds.ships[1][0]
+
+	reset :: proc(ds: ^DS_Segment, ship, other: ^Ship_Record) {
+		ship^ = {}
+		other^ = {}
+		ds.ships[0][1] = {}
+		ds.bases[0] = {}
+		ds.bases[1] = {}
+		ds.bases[2] = {}
+		ds.bases[3] = {}
+		ds.frame_count = 0
+		ds.byte_a281 = 0xFF
+	}
+
+	arm :: proc(ship: ^Ship_Record, heading: u16, shot: u8) {
+		ship.team = 1
+		ship.own_side = 0
+		ship.fire_control = 0
+		ship.shot_x = 0x1000
+		ship.shot_y = 0x1000
+		ship.shot_level = 1
+		ship.shot_heading = heading
+		ship.shot = shot
+		ship.flags = 0x80
+	}
+
+	place_base :: proc(base: ^[0x0E]u8, x, y: u16, plane, side, team: u8, energy: u16) {
+		base[1] = u8(x)
+		base[2] = u8(x >> 8)
+		base[3] = u8(y)
+		base[4] = u8(y >> 8)
+		base[5] = plane
+		base[0x0B] = side
+		base[0x0C] = team
+		base[8] = u8(energy)
+		base[9] = u8(energy >> 8)
+	}
+
+	place_ship :: proc(target: ^Ship_Record, x, y: u16, plane, side, team, flags: u8) {
+		target.x = x
+		target.y = y
+		target.plane = plane
+		target.own_side = side
+		target.team = team
+		target.flags = flags
+	}
+
+	// Positive Y from the shot is heading 8. Positive X is heading 0x0C.
+	// A gap of 0x40 snaps. A gap of 0x200 is inside 0x0BB8 and past 0x190.
+	north := u16(0x0FC0)
+	east := u16(0x0FC0)
+	far_north := u16(0x0E00)
+	too_far := u16(0xF800)
+
+	// Same-team base, a dead enemy, a different plane, and an empty base
+	// leave a clean nibble alone. byte_a281 keeps that nibble.
+	reset(ds, ship, other)
+	arm(ship, 0xAB05, 4)
+	place_base(&ds.bases[0], 0x1000, north, 1, 0, 1, 1)
+	place_base(&ds.bases[1], 0x1000, north, 1, 0, 2, 0)
+	place_ship(&ds.ships[0][1], 0x1000, north, 2, 0, 2, 0x80)
+	place_ship(other, 0x1000, north, 1, 0, 2, 0x7F)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB05))
+	testing.expect_value(t, ds.byte_a281, u8(0x05))
+	testing.expect_value(t, ship.shot, u8(4))
+
+	// No target, and the heading byte is 0x15. The high bits make a gap
+	// of 0x10, so the low nibble steps to 4. byte_a281 stays 0x15.
+	reset(ds, ship, other)
+	arm(ship, 0xAB15, 4)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB04))
+	testing.expect_value(t, ds.byte_a281, u8(0x15))
+
+	// Enemy base, energy only in the high byte, due north. Snap to 8.
+	reset(ds, ship, other)
+	arm(ship, 0xAB03, 4)
+	place_base(&ds.bases[0], 0x1000, north, 1, 0, 2, 0x0100)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// The same base on this ship's team is ignored.
+	reset(ds, ship, other)
+	arm(ship, 0xAB03, 4)
+	place_base(&ds.bases[0], 0x1000, north, 1, 0, 1, 0x0100)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
+	testing.expect_value(t, ds.byte_a281, u8(0x03))
+
+	// Fire control 2 ignores a base whose side is 0, then takes side 2.
+	reset(ds, ship, other)
+	arm(ship, 0xAB03, 4)
+	ship.own_side = 1
+	ship.fire_control = 2
+	place_base(&ds.bases[0], 0x1000, north, 1, 0, 2, 1)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
+	testing.expect_value(t, ds.byte_a281, u8(0x03))
+	ds.bases[0][0x0B] = 2
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// Flag bit 4 hides a living enemy on an odd frame, including 0x101.
+	// Frame 0x100 is even in the low byte and the ship is taken.
+	reset(ds, ship, other)
+	arm(ship, 0xAB03, 4)
+	place_ship(other, 0x1000, north, 1, 0, 2, 0x90)
+	ds.frame_count = 1
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
+	testing.expect_value(t, ds.byte_a281, u8(0x03))
+	ds.frame_count = 0x101
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
+	ds.frame_count = 0x100
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// Fire control 2 ignores a ship of side 0 and takes a ship of side 2.
+	reset(ds, ship, other)
+	arm(ship, 0xAB03, 4)
+	ship.own_side = 1
+	ship.fire_control = 2
+	place_ship(other, 0x1000, north, 1, 0, 2, 0x80)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
+	other.own_side = 2
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// Equal distances: the base is heading 0x0C and the later ship is 8.
+	reset(ds, ship, other)
+	arm(ship, 0xAB00, 4)
+	place_base(&ds.bases[0], east, 0x1000, 1, 0, 2, 1)
+	place_ship(other, 0x1000, north, 1, 0, 2, 0x80)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// The nearer base stays. Shot 1 does not quarter, so the farther ship
+	// would slew toward 8 instead of leaving heading 0x0C.
+	reset(ds, ship, other)
+	arm(ship, 0xAB00, 1)
+	place_base(&ds.bases[0], east, 0x1000, 1, 0, 2, 1)
+	place_ship(other, 0x1000, far_north, 1, 0, 2, 0x80)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB0C))
+	testing.expect_value(t, ds.byte_a281, u8(0x0C))
+
+	// Shot 1 leaves the 0x200 distance intact, past 0x190, so heading 0
+	// steps twice toward 8. Shot 0x20 is outside the quarter mask. Shot
+	// 0x04 and shot 0x40 quarter 0x200 down to 0x80 and snap.
+	reset(ds, ship, other)
+	arm(ship, 0xAB00, 1)
+	place_ship(other, 0x1000, far_north, 1, 0, 2, 0x80)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB02))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+	ship.shot_heading = 0xAB00
+	ship.shot = 0x20
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB02))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+	ship.shot_heading = 0xAB00
+	ship.shot = 0x04
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+	ship.shot_heading = 0xAB00
+	ship.shot = 0x40
+	ds.byte_a281 = 0xFF
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
+	testing.expect_value(t, ds.byte_a281, u8(8))
+
+	// Past 0x0BB8 the target is not stored, and the nibble stays.
+	reset(ds, ship, other)
+	arm(ship, 0xAB05, 4)
+	place_ship(other, 0x1000, too_far, 1, 0, 2, 0x80)
+	place_base(&ds.bases[0], 0x1000, too_far, 1, 0, 2, 1)
+	steer_shot(m, si)
+	testing.expect_value(t, ship.shot_heading, u16(0xAB05))
+	testing.expect_value(t, ds.byte_a281, u8(0x05))
+}

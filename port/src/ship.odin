@@ -6146,3 +6146,200 @@ step_frame :: proc(m: ^Machine) {
 	walk_base_shots(m)
 	tend_extra_records(m)
 }
+
+// 1000:3e85 steer_shot.
+// The name is inferred. SI is one ship. The low byte of the shot heading
+// is saved at byte_a281. BX starts at 0x0BB8. Each base with a nonzero
+// energy word, a different team, and a matching fire-control side is
+// measured from the shot object at SI+0x19. Fire control matches when it
+// equals the ship's own side, or when it equals the base's side byte.
+// Each living ship of a different team is measured the same way. Flag bit
+// 4 on that ship skips it on an odd frame. Fire control matches when it
+// equals this ship's own side, or the target's own side. A distance at
+// or below BX replaces BX and stores that heading nibble at byte_a281.
+// A later equal distance replaces the earlier one. Bases are visited
+// before ships.
+//
+// Shot bits 0x44 then shift BX right twice. At 0x190 or below, the saved
+// heading replaces the current low byte before the step. Otherwise the
+// current low nibble steps toward the saved heading. The step is the same
+// gap rule as slew_heading, and only the low byte is stored. The high
+// byte of the shot heading stays. byte_a281 keeps the chosen heading,
+// not the stepped nibble.
+
+// @proc 1000:3e85
+// status: tested
+// Odin: steer_shot
+// 1000:3e85  FUN_1000_3e85:
+// 1000:3e85      8a 44 1f                 MOV AL,byte ptr [SI + 0x1f]
+// 1000:3e88      a2 81 a2                 MOV [0xa281],AL
+// 1000:3e8b      b9 04 00                 MOV CX,0x4
+// 1000:3e8e      bf 14 90                 MOV DI,0x9014
+// 1000:3e91      56                       PUSH SI
+// 1000:3e92      bb b8 0b                 MOV BX,0xbb8
+// 1000:3e95  LAB_1000_3e95:
+// 1000:3e95      83 7d 08 00              CMP word ptr [DI + 0x8],0x0
+// 1000:3e99      74 2b                    JZ 0x1000:3ec6
+// 1000:3e9b      8a 44 18                 MOV AL,byte ptr [SI + 0x18]
+// 1000:3e9e      38 45 0c                 CMP byte ptr [DI + 0xc],AL
+// 1000:3ea1      74 23                    JZ 0x1000:3ec6
+// 1000:3ea3      8a 44 2b                 MOV AL,byte ptr [SI + 0x2b]
+// 1000:3ea6      3a 44 17                 CMP AL,byte ptr [SI + 0x17]
+// 1000:3ea9      74 05                    JZ 0x1000:3eb0
+// 1000:3eab      3a 45 0b                 CMP AL,byte ptr [DI + 0xb]
+// 1000:3eae      75 16                    JNZ 0x1000:3ec6
+// 1000:3eb0  LAB_1000_3eb0:
+// 1000:3eb0      51                       PUSH CX
+// 1000:3eb1      56                       PUSH SI
+// 1000:3eb2      83 c6 19                 ADD SI,0x19
+// 1000:3eb5      53                       PUSH BX
+// 1000:3eb6      e8 6d eb                 CALL 0x1000:2a26
+// 1000:3eb9      5b                       POP BX
+// 1000:3eba      5e                       POP SI
+// 1000:3ebb      3b c3                    CMP AX,BX
+// 1000:3ebd      77 06                    JA 0x1000:3ec5
+// 1000:3ebf      8b d8                    MOV BX,AX
+// 1000:3ec1      88 2e 81 a2              MOV byte ptr [0xa281],CH
+// 1000:3ec5  LAB_1000_3ec5:
+// 1000:3ec5      59                       POP CX
+// 1000:3ec6  LAB_1000_3ec6:
+// 1000:3ec6      83 c7 0e                 ADD DI,0xe
+// 1000:3ec9      e2 ca                    LOOP 0x1000:3e95
+// 1000:3ecb      5e                       POP SI
+// 1000:3ecc      bf 64 8c                 MOV DI,0x8c64
+// 1000:3ecf      b9 10 00                 MOV CX,0x10
+// 1000:3ed2  LAB_1000_3ed2:
+// 1000:3ed2      8a 44 18                 MOV AL,byte ptr [SI + 0x18]
+// 1000:3ed5      38 45 18                 CMP byte ptr [DI + 0x18],AL
+// 1000:3ed8      74 34                    JZ 0x1000:3f0e
+// 1000:3eda      f6 05 80                 TEST byte ptr [DI],0x80
+// 1000:3edd      74 2f                    JZ 0x1000:3f0e
+// 1000:3edf      f6 05 10                 TEST byte ptr [DI],0x10
+// 1000:3ee2      74 07                    JZ 0x1000:3eeb
+// 1000:3ee4      f6 06 d2 89 01           TEST byte ptr [0x89d2],0x1
+// 1000:3ee9      75 23                    JNZ 0x1000:3f0e
+// 1000:3eeb  LAB_1000_3eeb:
+// 1000:3eeb      8a 44 2b                 MOV AL,byte ptr [SI + 0x2b]
+// 1000:3eee      3a 44 17                 CMP AL,byte ptr [SI + 0x17]
+// 1000:3ef1      74 05                    JZ 0x1000:3ef8
+// 1000:3ef3      3a 45 17                 CMP AL,byte ptr [DI + 0x17]
+// 1000:3ef6      75 16                    JNZ 0x1000:3f0e
+// 1000:3ef8  LAB_1000_3ef8:
+// 1000:3ef8      51                       PUSH CX
+// 1000:3ef9      56                       PUSH SI
+// 1000:3efa      83 c6 19                 ADD SI,0x19
+// 1000:3efd      53                       PUSH BX
+// 1000:3efe      e8 25 eb                 CALL 0x1000:2a26
+// 1000:3f01      5b                       POP BX
+// 1000:3f02      5e                       POP SI
+// 1000:3f03      3b c3                    CMP AX,BX
+// 1000:3f05      77 06                    JA 0x1000:3f0d
+// 1000:3f07      8b d8                    MOV BX,AX
+// 1000:3f09      88 2e 81 a2              MOV byte ptr [0xa281],CH
+// 1000:3f0d  LAB_1000_3f0d:
+// 1000:3f0d      59                       POP CX
+// 1000:3f0e  LAB_1000_3f0e:
+// 1000:3f0e      83 c7 3b                 ADD DI,0x3b
+// 1000:3f11      e2 bf                    LOOP 0x1000:3ed2
+// 1000:3f13      f6 44 19 44              TEST byte ptr [SI + 0x19],0x44
+// 1000:3f17      74 04                    JZ 0x1000:3f1d
+// 1000:3f19      d1 eb                    SHR BX,0x1
+// 1000:3f1b      d1 eb                    SHR BX,0x1
+// 1000:3f1d  LAB_1000_3f1d:
+// 1000:3f1d      8a 2e 81 a2              MOV CH,byte ptr [0xa281]
+// 1000:3f21      8a 4c 1f                 MOV CL,byte ptr [SI + 0x1f]
+// 1000:3f24      81 fb 90 01              CMP BX,0x190
+// 1000:3f28      77 02                    JA 0x1000:3f2c
+// 1000:3f2a      8a cd                    MOV CL,CH
+// 1000:3f2c  LAB_1000_3f2c:
+// 1000:3f2c      80 e1 0f                 AND CL,0xf
+// 1000:3f2f      2a e9                    SUB CH,CL
+// 1000:3f31      74 1d                    JZ 0x1000:3f50
+// 1000:3f33      79 03                    JNS 0x1000:3f38
+// 1000:3f35      80 c5 10                 ADD CH,0x10
+// 1000:3f38  LAB_1000_3f38:
+// 1000:3f38      fe c1                    INC CL
+// 1000:3f3a      80 fd 04                 CMP CH,0x4
+// 1000:3f3d      76 11                    JBE 0x1000:3f50
+// 1000:3f3f      fe c1                    INC CL
+// 1000:3f41      80 fd 08                 CMP CH,0x8
+// 1000:3f44      76 0a                    JBE 0x1000:3f50
+// 1000:3f46      80 e9 04                 SUB CL,0x4
+// 1000:3f49      80 fd 0b                 CMP CH,0xb
+// 1000:3f4c      76 02                    JBE 0x1000:3f50
+// 1000:3f4e      fe c1                    INC CL
+// 1000:3f50  LAB_1000_3f50:
+// 1000:3f50      80 e1 0f                 AND CL,0xf
+// 1000:3f53      88 4c 1f                 MOV byte ptr [SI + 0x1f],CL
+// 1000:3f56      c3                       RET
+
+steer_shot :: proc(m: ^Machine, si: u16) {
+	ds := transmute(^DS_Segment)&m.ds
+	ship := transmute(^Ship_Record)&m.ds[si]
+	ds.byte_a281 = u8(ship.shot_heading)
+	best: u16 = 0x0BB8
+	shot := add16(si, 0x19)
+
+	base_off := u16(offset_of(DS_Segment, bases))
+	for b in 0 ..< 4 {
+		base := &ds.bases[b]
+		energy := u16(base[8]) | u16(base[9]) << 8
+		if energy != 0 && base[0x0C] != ship.team {
+			if ship.fire_control == ship.own_side || ship.fire_control == base[0x0B] {
+				ax, cx := range_heading(m, shot, base_off)
+				if ax <= best {
+					best = ax
+					ds.byte_a281 = u8(cx >> 8)
+				}
+			}
+		}
+		base_off = add16(base_off, 0x0E)
+	}
+
+	di := u16(offset_of(DS_Segment, ships))
+	for _ in 0 ..< 16 {
+		target := transmute(^Ship_Record)&m.ds[di]
+		if target.team != ship.team && (target.flags & 0x80) != 0 {
+			odd_frame := (ds.frame_count & 1) != 0
+			if (target.flags & 0x10) == 0 || !odd_frame {
+				if ship.fire_control == ship.own_side || ship.fire_control == target.own_side {
+					ax, cx := range_heading(m, shot, di)
+					if ax <= best {
+						best = ax
+						ds.byte_a281 = u8(cx >> 8)
+					}
+				}
+			}
+		}
+		di = add16(di, 0x3B)
+	}
+
+	if (ship.shot & 0x44) != 0 {
+		best >>= 1
+		best >>= 1
+	}
+
+	ch := ds.byte_a281
+	cl := u8(ship.shot_heading)
+	if best <= 0x190 {
+		cl = ch
+	}
+	cl &= 0x0F
+	gap, _ := intrinsics.overflow_sub(ch, cl)
+	if gap != 0 {
+		if gap >= 0x80 {
+			gap, _ = intrinsics.overflow_add(gap, 0x10)
+		}
+		cl, _ = intrinsics.overflow_add(cl, 1)
+		if gap > 4 {
+			cl, _ = intrinsics.overflow_add(cl, 1)
+			if gap > 8 {
+				cl, _ = intrinsics.overflow_sub(cl, 4)
+				if gap > 0x0B {
+					cl, _ = intrinsics.overflow_add(cl, 1)
+				}
+			}
+		}
+	}
+	ship.shot_heading = (ship.shot_heading & 0xFF00) | u16(cl & 0x0F)
+}

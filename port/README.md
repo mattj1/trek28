@@ -128,6 +128,7 @@ odin run src
 | `1000:3247` | `scan_near_planets` | tested. The name is inferred. The ship plane selects the planet array. `objects_per_level` is halved, and a zero result visits nothing. An even frame starts on the second record and each step adds `0x16`. Distance above `0x190` only reaches the contact tail. Otherwise `team_tag` is ORed into the planet byte and the low nibble is read after that. Above `0xFA` skips the handler. Nibbles 0 and 15 call it with the distance. Other nibbles also require distance at most `0x46`, seek low bits other than 1, and `planet_team_flag`. Byte `0x29` of 3 stores the ship team for a nibble below `0x0A`, and for nibble `0x0E` when the base plane matches. The tail marks the contact when `planet_team_flag` is set |
 | `1000:31f0` | `scan_side_planets` | tested. The name is inferred. Four sides, four ships each. `team_tag` starts at `0x80` and `current_side` at 0. Flag bit 7 calls `scan_near_planets` with that side's base. Ships step by `0x3B` and bases by `0x0E`. After each side, `team_tag` shifts right and `current_side` increments |
 | `1000:2b5b` | `step_frame` | tested. The name is inferred. One frame calls `approach_bases`, `cancel_shots_between_sides`, `walk_shots`, `meet_ships_between_sides`, `scan_side_planets`, `sweep_ship_mines`, `walk_base_shots`, and `tend_extra_records`, in that order |
+| `1000:3e85` | `steer_shot` | tested. The name is inferred. The shot heading low byte is aimed at the nearest enemy base or ship inside `0x0BB8`. Fire control must match the ship's own side or the target's side. Flag bit 4 hides a ship on an odd frame. Shot bits `0x44` quarter the distance before the `0x190` snap. A farther heading steps by the same gap rule as `slew_heading` |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -137,6 +138,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:2b5b` is translated. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:3e85` is translated. `1000:3974` and `1000:3991` call `1000:39bf`, which is still unread. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

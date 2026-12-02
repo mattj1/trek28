@@ -71,7 +71,7 @@ Ship_Record :: struct #packed {
 	shot_y: u16,
 	// +1E. Shot galaxy level.
 	shot_level: u8,
-	// +1F. Shot heading word. The byte at +20 is the high half. 1000:37fb writes that byte on its own.
+	// +1F. Shot heading word. 1000:3e85 slews the low byte. The byte at +20 is the high half. 1000:37fb writes that byte on its own.
 	shot_heading: u16,
 	// +21. No direct operand.
 	pad_21: [1]u8,
@@ -401,7 +401,7 @@ DS_Segment :: struct #packed {
 	pad_a27e: [2]u8,
 	// A280. 1000:22a2 uses it while walking planets. 1000:22a8 stores 0, and 1000:22b7 compares it with 1. The rest of the scan is open.
 	byte_a280: u8,
-	// A281. 1000:3e88 stores AL. 1000:3ec1 and 1000:3f09 store CH. Role is open.
+	// A281. 1000:3e85 stores the shot heading byte, then the heading nibble of a closer base or ship. The stepped nibble is written to the shot. This byte stays the chosen heading.
 	byte_a281: u8,
 	// A282. Starts at 0. After each side it becomes the next side index, or 0x20 when the next id begins with 'm'. Copied to base +0C and ship +18.
 	team_tag: u8,
