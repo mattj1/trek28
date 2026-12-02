@@ -6116,3 +6116,33 @@ scan_side_planets :: proc(m: ^Machine) {
 		ds.current_side = side
 	}
 }
+
+// 1000:2b5b step_frame.
+// The name is inferred. One frame of world contact, in this order:
+// approach_bases, cancel_shots_between_sides, walk_shots,
+// meet_ships_between_sides, scan_side_planets, sweep_ship_mines,
+// walk_base_shots, and tend_extra_records.
+
+// @proc 1000:2b5b
+// status: tested
+// Odin: step_frame
+// 1000:2b5b      e8 c0 00                 CALL 0x1000:2c1e
+// 1000:2b5e      e8 92 03                 CALL 0x1000:2ef3
+// 1000:2b61      e8 9e 02                 CALL 0x1000:2e02
+// 1000:2b64      e8 fe 03                 CALL 0x1000:2f65
+// 1000:2b67      e8 86 06                 CALL 0x1000:31f0
+// 1000:2b6a      e8 7f 05                 CALL 0x1000:30ec
+// 1000:2b6d      e8 37 00                 CALL 0x1000:2ba7
+// 1000:2b70      e8 42 0b                 CALL 0x1000:36b5
+// 1000:2b73      c3                       RET
+
+step_frame :: proc(m: ^Machine) {
+	approach_bases(m)
+	cancel_shots_between_sides(m)
+	walk_shots(m)
+	meet_ships_between_sides(m)
+	scan_side_planets(m)
+	sweep_ship_mines(m)
+	walk_base_shots(m)
+	tend_extra_records(m)
+}

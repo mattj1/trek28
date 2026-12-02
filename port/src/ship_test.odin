@@ -7726,3 +7726,23 @@ test_scan_side_planets :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.current_side, u8(4))
 	testing.expect_value(t, ds.team_tag, u8(0x08))
 }
+
+@(test)
+test_step_frame :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ds.objects_per_level = 0
+	ds.ships[0][0].flags = 0x04
+	ds.extra_record_count = 1
+	ds.extra_records[0].energy = 5
+	step_frame(m)
+	// approach_bases clears bit 2, then bit 6. The later calls leave it.
+	testing.expect_value(t, ds.ships[0][0].flags, u8(0))
+	// tend_extra_records is last and decrements the extra energy.
+	testing.expect_value(t, ds.extra_records[0].energy, u16(4))
+	// scan_side_planets finishes at side 4 and tag 0x08, and that survives.
+	testing.expect_value(t, ds.current_side, u8(4))
+	testing.expect_value(t, ds.team_tag, u8(0x08))
+}

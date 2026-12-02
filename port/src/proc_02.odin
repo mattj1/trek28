@@ -70,21 +70,7 @@ fun_202f :: proc() {
 
 // 1000:2b52 abs_word is in ship.odin.
 
-// @proc 1000:2b5b
-// listing: FUN_1000_2b5b
-// status: unread
-// 1000:2b5b  FUN_1000_2b5b:
-// 1000:2b5b      e8 c0 00                 CALL 0x1000:2c1e
-// 1000:2b5e      e8 92 03                 CALL 0x1000:2ef3
-// 1000:2b61      e8 9e 02                 CALL 0x1000:2e02
-// 1000:2b64      e8 fe 03                 CALL 0x1000:2f65
-// 1000:2b67      e8 86 06                 CALL 0x1000:31f0
-// 1000:2b6a      e8 7f 05                 CALL 0x1000:30ec
-// 1000:2b6d      e8 37 00                 CALL 0x1000:2ba7
-// 1000:2b70      e8 42 0b                 CALL 0x1000:36b5
-// 1000:2b73      c3                       RET
-fun_2b5b :: proc() {
-}
+// 1000:2b5b step_frame is in ship.odin.
 
 // 1000:2b74 clear_frame_scratch is in ship.odin.
 
