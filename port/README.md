@@ -130,6 +130,7 @@ odin run src
 | `1000:2b5b` | `step_frame` | tested. The name is inferred. One frame calls `approach_bases`, `cancel_shots_between_sides`, `walk_shots`, `meet_ships_between_sides`, `scan_side_planets`, `sweep_ship_mines`, `walk_base_shots`, and `tend_extra_records`, in that order |
 | `1000:3e85` | `steer_shot` | tested. The name is inferred. The shot heading low byte is aimed at the nearest enemy base or ship inside `0x0BB8`. Fire control must match the ship's own side or the target's side. Flag bit 4 hides a ship on an odd frame. Shot bits `0x44` quarter the distance before the `0x190` snap. A farther heading steps by the same gap rule as `slew_heading` |
 | `1000:39bf` | `dispatch_seek` | tested. The name is inferred. Seek distance starts at `0xFFFF`. Kind 1 keeps the nearest untagged planet inside `0x270F`, and the first untagged planet drops the empty-walk sentinel. Kinds 2, 3, 5, 9, and `0x0A` pace one tagged nibble inside `0x3E80`, and a match shrinks that limit. Kind 4 reads this side's base, stores seek `0x80` when its energy is 0, and paces nibble 4 against the base distance. Kind 6 discounts the nearest enemy base and turns as it gets closer. Kind 7 pulls the actual impulse nibble down. Kind 8 offsets the heading by the ship's X. Kind `0x0B` paces nibble 7 only when energy is at most `0x0BB8`. Kind `0x0C` paces nibble `0x0A` through `0x0D` when that side's base has energy. Kind `0x0D` seeks the homing record. Bit `0x10` joins the ship in this side's slot, steps from the copied heading, and shares energy, torpedoes, and invisibility |
+| `1000:3991` | `steer_side_ships` | tested. The name is inferred. AL is stored as `current_side`. Slots 0 through 3 of that side are visited. A shot from 4 through `0x7F` is steered and replaces BX. Seek low 5 bits other than 0 call `dispatch_seek` with AH as the team tag and that BX. The returned word is the BX the last ship left |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -139,6 +140,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 `1000:1ee6` updates every side. It calls `walk_planets` and `1000:202f` before `update_side_ships`. `1000:202f` ages debris and, at expiry, calls `1000:ac37`. Those stay unported until `ac37` is an explicit decision: check the embedded COM, or a stub that returns.
 
-`1000:39bf` is translated. `1000:3991` walks one side's four ships: it stores `current_side`, steers a shot in `4`..`0x7F`, and calls `dispatch_seek` with the seek low 5 bits. `1000:3974` calls that once per side. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
+`1000:3991` is translated. `1000:3974` calls it once per side, with team tags `0x80`, `0x40`, `0x20`, and `0x10`. `1000:1ee6` and `1000:202f` stay unported until `1000:ac37` is an explicit decision.
 
 How to resume on another machine is in `RESUME.md`.

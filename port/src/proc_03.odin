@@ -52,37 +52,7 @@ package trek
 fun_3974 :: proc() {
 }
 
-// @proc 1000:3991
-// listing: FUN_1000_3991
-// status: unread
-// 1000:3991  FUN_1000_3991:
-// 1000:3991      a2 74 a2                 MOV [0xa274],AL
-// 1000:3994      b0 00                    MOV AL,0x0
-// 1000:3996  LAB_1000_3996:
-// 1000:3996      50                       PUSH AX
-// 1000:3997      e8 72 f0                 CALL 0x1000:2a0c
-// 1000:399a      58                       POP AX
-// 1000:399b      50                       PUSH AX
-// 1000:399c      80 7c 19 04              CMP byte ptr [SI + 0x19],0x4
-// 1000:39a0      72 0b                    JC 0x1000:39ad
-// 1000:39a2      80 7c 19 80              CMP byte ptr [SI + 0x19],0x80
-// 1000:39a6      73 05                    JNC 0x1000:39ad
-// 1000:39a8      e8 da 04                 CALL 0x1000:3e85
-// 1000:39ab      58                       POP AX
-// 1000:39ac      50                       PUSH AX
-// 1000:39ad  LAB_1000_39ad:
-// 1000:39ad      8a 44 11                 MOV AL,byte ptr [SI + 0x11]
-// 1000:39b0      24 1f                    AND AL,0x1f
-// 1000:39b2      74 03                    JZ 0x1000:39b7
-// 1000:39b4      e8 08 00                 CALL 0x1000:39bf
-// 1000:39b7  LAB_1000_39b7:
-// 1000:39b7      58                       POP AX
-// 1000:39b8      fe c0                    INC AL
-// 1000:39ba      3c 04                    CMP AL,0x4
-// 1000:39bc      72 d8                    JC 0x1000:3996
-// 1000:39be      c3                       RET
-fun_3991 :: proc() {
-}
+// 1000:3991 steer_side_ships is in ship.odin.
 
 // 1000:39bf dispatch_seek is in ship.odin.
 

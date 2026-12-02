@@ -7818,7 +7818,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	place_base(&ds.bases[1], 0x1000, north, 1, 0, 2, 0)
 	place_ship(&ds.ships[0][1], 0x1000, north, 2, 0, 2, 0x80)
 	place_ship(other, 0x1000, north, 1, 0, 2, 0x7F)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB05))
 	testing.expect_value(t, ds.byte_a281, u8(0x05))
 	testing.expect_value(t, ship.shot, u8(4))
@@ -7827,7 +7827,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	// of 0x10, so the low nibble steps to 4. byte_a281 stays 0x15.
 	reset(ds, ship, other)
 	arm(ship, 0xAB15, 4)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB04))
 	testing.expect_value(t, ds.byte_a281, u8(0x15))
 
@@ -7835,7 +7835,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	reset(ds, ship, other)
 	arm(ship, 0xAB03, 4)
 	place_base(&ds.bases[0], 0x1000, north, 1, 0, 2, 0x0100)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7843,7 +7843,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	reset(ds, ship, other)
 	arm(ship, 0xAB03, 4)
 	place_base(&ds.bases[0], 0x1000, north, 1, 0, 1, 0x0100)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
 	testing.expect_value(t, ds.byte_a281, u8(0x03))
 
@@ -7853,12 +7853,12 @@ test_steer_shot :: proc(t: ^testing.T) {
 	ship.own_side = 1
 	ship.fire_control = 2
 	place_base(&ds.bases[0], 0x1000, north, 1, 0, 2, 1)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
 	testing.expect_value(t, ds.byte_a281, u8(0x03))
 	ds.bases[0][0x0B] = 2
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7868,16 +7868,16 @@ test_steer_shot :: proc(t: ^testing.T) {
 	arm(ship, 0xAB03, 4)
 	place_ship(other, 0x1000, north, 1, 0, 2, 0x90)
 	ds.frame_count = 1
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
 	testing.expect_value(t, ds.byte_a281, u8(0x03))
 	ds.frame_count = 0x101
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
 	ds.frame_count = 0x100
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7887,11 +7887,11 @@ test_steer_shot :: proc(t: ^testing.T) {
 	ship.own_side = 1
 	ship.fire_control = 2
 	place_ship(other, 0x1000, north, 1, 0, 2, 0x80)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB03))
 	other.own_side = 2
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7900,7 +7900,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	arm(ship, 0xAB00, 4)
 	place_base(&ds.bases[0], east, 0x1000, 1, 0, 2, 1)
 	place_ship(other, 0x1000, north, 1, 0, 2, 0x80)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7910,7 +7910,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	arm(ship, 0xAB00, 1)
 	place_base(&ds.bases[0], east, 0x1000, 1, 0, 2, 1)
 	place_ship(other, 0x1000, far_north, 1, 0, 2, 0x80)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB0C))
 	testing.expect_value(t, ds.byte_a281, u8(0x0C))
 
@@ -7920,25 +7920,25 @@ test_steer_shot :: proc(t: ^testing.T) {
 	reset(ds, ship, other)
 	arm(ship, 0xAB00, 1)
 	place_ship(other, 0x1000, far_north, 1, 0, 2, 0x80)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB02))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 	ship.shot_heading = 0xAB00
 	ship.shot = 0x20
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB02))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 	ship.shot_heading = 0xAB00
 	ship.shot = 0x04
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 	ship.shot_heading = 0xAB00
 	ship.shot = 0x40
 	ds.byte_a281 = 0xFF
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB08))
 	testing.expect_value(t, ds.byte_a281, u8(8))
 
@@ -7947,7 +7947,7 @@ test_steer_shot :: proc(t: ^testing.T) {
 	arm(ship, 0xAB05, 4)
 	place_ship(other, 0x1000, too_far, 1, 0, 2, 0x80)
 	place_base(&ds.bases[0], 0x1000, too_far, 1, 0, 2, 1)
-	steer_shot(m, si)
+	_ = steer_shot(m, si)
 	testing.expect_value(t, ship.shot_heading, u16(0xAB05))
 	testing.expect_value(t, ds.byte_a281, u8(0x05))
 }
@@ -8606,4 +8606,210 @@ test_dispatch_seek :: proc(t: ^testing.T) {
 	target.flags = 0x80
 	left = dispatch_seek(m, seeker_off, 0x11, 0x80, 0)
 	testing.expect_value(t, left, u16(0x38CC))
+}
+
+@(test)
+test_steer_side_ships :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	reset :: proc(ds: ^DS_Segment) {
+		for side in 0 ..< 4 {
+			for index in 0 ..< 4 {
+				ds.ships[side][index] = {}
+			}
+		}
+		ds.objects_per_level = 0
+		ds.current_side = 0xAA
+		ds.team_tag = 0xFF
+		ds.byte_a281 = 0xFF
+		ds.planets[0][0] = {}
+		ds.bases[0] = {}
+		ds.bases[1] = {}
+		ds.bases[2] = {}
+		ds.bases[3] = {}
+	}
+
+	arm :: proc(ship: ^Ship_Record) {
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 0
+		ship.heading = 0x03
+		ship.impulse = 0xAB
+		ship.warp = 5
+		ship.team = 1
+		ship.own_side = 0
+		ship.fire_control = 0
+		ship.flags = 0x80
+		ship.energy = 0xFFFF
+	}
+
+	place_planet :: proc(planet: ^[11]u8, kind: u8) {
+		planet^ = {}
+		planet[0] = kind
+		planet[1] = 0x00
+		planet[2] = 0x10
+		planet[3] = 0x00
+		planet[4] = 0x10
+		planet[5] = 0
+		planet[0x0A] = 0xFF
+	}
+
+	// No seek and no shot stores the side and leaves BX alone.
+	reset(ds)
+	left := steer_side_ships(m, 2, 0x20, 0x1234)
+	testing.expect_value(t, left, u16(0x1234))
+	testing.expect_value(t, ds.current_side, u8(2))
+	testing.expect_value(t, ds.team_tag, u8(0xFF))
+	testing.expect_value(t, ds.byte_a281, u8(0xFF))
+
+	// Side 1 uses tag 0x40. Kind 2 paces the tagged planet. Kind 1 on a
+	// later slot sees that tag and stores seek 0x80. Side 0 is not visited.
+	reset(ds)
+	ds.objects_per_level = 1
+	place_planet(&ds.planets[0][0], 0x42)
+	arm(&ds.ships[1][0])
+	ds.ships[1][0].seek = 0x02
+	arm(&ds.ships[1][2])
+	ds.ships[1][2].seek = 0x01
+	ds.ships[0][0].seek = 0x02
+	left = steer_side_ships(m, 1, 0x40, 0)
+	testing.expect_value(t, ds.current_side, u8(1))
+	testing.expect_value(t, ds.ships[1][0].seek_distance, u16(0))
+	testing.expect_value(t, ds.ships[1][0].warp, u8(0))
+	testing.expect_value(t, ds.ships[1][0].impulse, u8(0xA0))
+	testing.expect_value(t, ds.ships[1][0].heading, u8(0x03))
+	testing.expect_value(t, ds.ships[1][2].seek, u8(0x80))
+	testing.expect_value(t, ds.ships[1][2].seek_distance, u16(0xFFFF))
+	testing.expect_value(t, ds.ships[0][0].seek, u8(0x02))
+	testing.expect_value(t, ds.team_tag, u8(0xFF))
+
+	// The wrong tag does not pace that planet.
+	reset(ds)
+	ds.objects_per_level = 1
+	place_planet(&ds.planets[0][0], 0x42)
+	arm(&ds.ships[1][0])
+	ds.ships[1][0].seek = 0x02
+	left = steer_side_ships(m, 1, 0x80, 0)
+	testing.expect_value(t, ds.ships[1][0].seek_distance, u16(0xFFFF))
+	testing.expect_value(t, ds.ships[1][0].warp, u8(5))
+	testing.expect_value(t, left, u16(0x3E80))
+
+	// Shot 3 and shot 0x80 are not steered. Shot 4 and shot 0x7F are.
+	// A same-point enemy snaps the low nibble to 8 and leaves BX 0.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].shot = 3
+	ds.ships[0][0].shot_x = 0x1000
+	ds.ships[0][0].shot_y = 0x1000
+	ds.ships[0][0].shot_heading = 0x0005
+	arm(&ds.ships[1][0])
+	ds.ships[1][0].team = 2
+	left = steer_side_ships(m, 0, 0x80, 0x1111)
+	testing.expect_value(t, ds.byte_a281, u8(0xFF))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0005))
+	testing.expect_value(t, left, u16(0x1111))
+
+	ds.ships[0][0].shot = 4
+	left = steer_side_ships(m, 0, 0x80, 0x1111)
+	testing.expect_value(t, ds.byte_a281, u8(8))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0008))
+	testing.expect_value(t, left, u16(0))
+
+	ds.byte_a281 = 0xFF
+	ds.ships[0][0].shot = 0x80
+	ds.ships[0][0].shot_heading = 0x0005
+	left = steer_side_ships(m, 0, 0x80, 0x1111)
+	testing.expect_value(t, ds.byte_a281, u8(0xFF))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0005))
+
+	ds.ships[0][0].shot = 0x7F
+	left = steer_side_ships(m, 0, 0x80, 0x1111)
+	testing.expect_value(t, ds.byte_a281, u8(8))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0008))
+	testing.expect_value(t, left, u16(0))
+
+	// Kind 2 with no planet leaves BX at 0x3E80. The next ship's homing
+	// seek sees that word, not the 0xFFF1 this call was entered with.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].seek = 0x02
+	arm(&ds.ships[0][1])
+	ds.ships[0][1].seek = 0x0D
+	ds.ships[0][1].homing_x = 0x1000
+	ds.ships[0][1].homing_y = 0x1000
+	ds.ships[0][1].homing_level = 0
+	left = steer_side_ships(m, 0, 0x80, 0xFFF1)
+	testing.expect_value(t, ds.ships[0][0].seek, u8(0x02))
+	testing.expect_value(t, ds.ships[0][0].seek_distance, u16(0xFFFF))
+	testing.expect_value(t, ds.ships[0][1].seek, u8(0x80))
+	testing.expect_value(t, ds.ships[0][1].seek_distance, u16(0))
+	testing.expect_value(t, ds.ships[0][1].heading, u8(0x83))
+	testing.expect_value(t, ds.ships[0][1].impulse, u8(0))
+	testing.expect_value(t, left, u16(0))
+
+	// No steer on the first ship, so 0xFFF1 still reaches the homing seek.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].shot = 3
+	arm(&ds.ships[0][1])
+	ds.ships[0][1].seek = 0x0D
+	ds.ships[0][1].homing_x = 0x1000
+	ds.ships[0][1].homing_y = 0x1000
+	ds.ships[0][1].homing_level = 0
+	left = steer_side_ships(m, 0, 0x80, 0xFFF1)
+	testing.expect_value(t, ds.ships[0][1].seek, u8(0x80))
+	testing.expect_value(t, ds.ships[0][1].heading, u8(0x03))
+	testing.expect_value(t, ds.ships[0][1].impulse, u8(0xAB))
+	testing.expect_value(t, ds.ships[0][1].seek_distance, u16(0xFFFF))
+	testing.expect_value(t, left, u16(0xFFF1))
+
+	// A steered shot with no target leaves BX at 0x0BB8, which is below
+	// 0xFFF0, so the next homing seek stores instead of bailing out.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].shot = 4
+	ds.ships[0][0].shot_x = 0x1000
+	ds.ships[0][0].shot_y = 0x1000
+	ds.ships[0][0].shot_heading = 0x0005
+	arm(&ds.ships[0][1])
+	ds.ships[0][1].seek = 0x0D
+	ds.ships[0][1].homing_x = 0x1000
+	ds.ships[0][1].homing_y = 0x1000
+	ds.ships[0][1].homing_level = 0
+	left = steer_side_ships(m, 0, 0x80, 0xFFF1)
+	testing.expect_value(t, ds.byte_a281, u8(0x05))
+	testing.expect_value(t, ds.ships[0][0].shot_heading, u16(0x0005))
+	testing.expect_value(t, ds.ships[0][1].heading, u8(0x83))
+	testing.expect_value(t, ds.ships[0][1].impulse, u8(0))
+	testing.expect_value(t, ds.ships[0][1].seek, u8(0x80))
+	testing.expect_value(t, left, u16(0))
+
+	// Seek 0xE0 has low 5 bits clear. Seek 0x21 is kind 1.
+	reset(ds)
+	arm(&ds.ships[0][0])
+	ds.ships[0][0].seek = 0xE0
+	ds.ships[0][0].seek_distance = 0x1111
+	left = steer_side_ships(m, 0, 0x80, 0x2222)
+	testing.expect_value(t, ds.ships[0][0].seek, u8(0xE0))
+	testing.expect_value(t, ds.ships[0][0].seek_distance, u16(0x1111))
+	testing.expect_value(t, left, u16(0x2222))
+	ds.ships[0][3].seek = 0x21
+	arm(&ds.ships[0][3])
+	ds.ships[0][3].seek = 0x21
+	left = steer_side_ships(m, 0, 0x80, 0)
+	testing.expect_value(t, ds.ships[0][3].seek, u8(0x80))
+	testing.expect_value(t, left, u16(0x9C40))
+
+	// Side 3 slot 3 is the last record. Side 0 slot 3 stays put.
+	reset(ds)
+	ds.ships[3][3].seek = 0x01
+	ds.ships[0][3].seek = 0x01
+	left = steer_side_ships(m, 3, 0x10, 0)
+	testing.expect_value(t, ds.current_side, u8(3))
+	testing.expect_value(t, ds.ships[3][3].seek, u8(0x80))
+	testing.expect_value(t, ds.ships[0][3].seek, u8(0x01))
+	testing.expect_value(t, left, u16(0x9C40))
 }

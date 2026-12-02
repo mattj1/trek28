@@ -6170,7 +6170,8 @@ step_frame :: proc(m: ^Machine) {
 // current low nibble steps toward the saved heading. The step is the same
 // gap rule as slew_heading, and only the low byte is stored. The high
 // byte of the shot heading stays. byte_a281 keeps the chosen heading,
-// not the stepped nibble.
+// not the stepped nibble. The returned word is the BX left for the
+// caller: the closest distance, quartered when shot bits 0x44 are set.
 
 // @proc 1000:3e85
 // status: tested
@@ -6278,7 +6279,7 @@ step_frame :: proc(m: ^Machine) {
 // 1000:3f53      88 4c 1f                 MOV byte ptr [SI + 0x1f],CL
 // 1000:3f56      c3                       RET
 
-steer_shot :: proc(m: ^Machine, si: u16) {
+steer_shot :: proc(m: ^Machine, si: u16) -> u16 {
 	ds := transmute(^DS_Segment)&m.ds
 	ship := transmute(^Ship_Record)&m.ds[si]
 	ds.byte_a281 = u8(ship.shot_heading)
@@ -6347,6 +6348,7 @@ steer_shot :: proc(m: ^Machine, si: u16) {
 		}
 	}
 	ship.shot_heading = (ship.shot_heading & 0xFF00) | u16(cl & 0x0F)
+	return best
 }
 
 // Not its own address. DI and CX as 1000:3225 leaves them: the planet
@@ -7286,4 +7288,66 @@ dispatch_seek :: proc(m: ^Machine, si: u16, kind, team_tag: u8, bx: u16) -> u16 
 	poor.invisibility = right
 	// 1000:382a leaves BX on the speed-0x0A row of the step table.
 	return 0x38CC + u16(step_heading & 3) * 2
+}
+
+// 1000:3991 steer_side_ships.
+// The name is inferred. AL is the side and is stored in current_side.
+// AH is the team tag passed to dispatch_seek. It is not ds.team_tag.
+// Slots 0 through 3 of that side are visited. A shot from 4 through 0x7F
+// is steered, and that replaces BX. Seek low 5 bits of 0 skip the
+// dispatch. Otherwise dispatch_seek sees the tag and the BX left by the
+// steer, or the BX this proc was entered with. The returned word is that
+// BX after the last ship. 1000:2a0c does not write BX.
+
+// @proc 1000:3991
+// status: tested
+// Odin: steer_side_ships
+// 1000:3991  FUN_1000_3991:
+// 1000:3991      a2 74 a2                 MOV [0xa274],AL
+// 1000:3994      b0 00                    MOV AL,0x0
+// 1000:3996  LAB_1000_3996:
+// 1000:3996      50                       PUSH AX
+// 1000:3997      e8 72 f0                 CALL 0x1000:2a0c
+// 1000:399a      58                       POP AX
+// 1000:399b      50                       PUSH AX
+// 1000:399c      80 7c 19 04              CMP byte ptr [SI + 0x19],0x4
+// 1000:39a0      72 0b                    JC 0x1000:39ad
+// 1000:39a2      80 7c 19 80              CMP byte ptr [SI + 0x19],0x80
+// 1000:39a6      73 05                    JNC 0x1000:39ad
+// 1000:39a8      e8 da 04                 CALL 0x1000:3e85
+// 1000:39ab      58                       POP AX
+// 1000:39ac      50                       PUSH AX
+// 1000:39ad  LAB_1000_39ad:
+// 1000:39ad      8a 44 11                 MOV AL,byte ptr [SI + 0x11]
+// 1000:39b0      24 1f                    AND AL,0x1f
+// 1000:39b2      74 03                    JZ 0x1000:39b7
+// 1000:39b4      e8 08 00                 CALL 0x1000:39bf
+// 1000:39b7  LAB_1000_39b7:
+// 1000:39b7      58                       POP AX
+// 1000:39b8      fe c0                    INC AL
+// 1000:39ba      3c 04                    CMP AL,0x4
+// 1000:39bc      72 d8                    JC 0x1000:3996
+// 1000:39be      c3                       RET
+
+steer_side_ships :: proc(m: ^Machine, side, team_tag: u8, bx: u16) -> u16 {
+	ds := transmute(^DS_Segment)&m.ds
+	ds.current_side = side
+	left := bx
+	for slot in 0 ..< 4 {
+		al := u8(slot)
+		_, _ = ship_ptr_from_al(ds, al)
+		// 1000:2a0c: low 2 bits of AL, current_side shifted left twice
+		// as a byte, times 0x3B, plus 0x8C64.
+		index := (al & 3) | u8(u16(ds.current_side) << 2)
+		si := add16(u16(offset_of(DS_Segment, ships)), u16(index) * 0x3B)
+		ship := transmute(^Ship_Record)&m.ds[si]
+		if ship.shot >= 4 && ship.shot < 0x80 {
+			left = steer_shot(m, si)
+		}
+		kind := ship.seek & 0x1F
+		if kind != 0 {
+			left = dispatch_seek(m, si, kind, team_tag, left)
+		}
+	}
+	return left
 }
