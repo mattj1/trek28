@@ -91,7 +91,7 @@ Ship_Record :: struct #packed {
 	byte_2a: u8,
 	// +2B. Fire-control side. F5 increments it and masks with 3.
 	fire_control: u8,
-	// +2C. Spawn stores 0. No other direct operand.
+	// +2C. Spawn stores 0. 1000:39bf aims range_heading here, one byte before homing X.
 	pad_2c: [1]u8,
 	// +2D. Homing X.
 	homing_x: u16,
@@ -99,9 +99,9 @@ Ship_Record :: struct #packed {
 	homing_y: u16,
 	// +31. Homing level. Spawn copies plane here.
 	homing_level: u8,
-	// +32. Formation link. Spawn stores 0. Who writes a nonzero link is open.
+	// +32. Formation link. Spawn stores 0. 1000:39bf stores the joiner's offset at the end of a chain of at most two hops, and stores 0 on the joiner.
 	formation: u16,
-	// +34. Spawn stores 0. Compared with 0 later. Not named.
+	// +34. Spawn stores 0. Compared with 0 later. 1000:39bf stores 1 on both ships when a join is inside 0xFA.
 	byte_34: u8,
 	// +35. Through +3A. No direct operand.
 	pad_35: [6]u8,
