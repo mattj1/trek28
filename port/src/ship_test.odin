@@ -9094,3 +9094,94 @@ test_checksum_a800 :: proc(t: ^testing.T) {
 	}
 	testing.expect_value(t, u16(sum), u16(0))
 }
+
+@(test)
+test_update_all_ships :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	// galaxy_levels 0 still enters level 0. Count 0 visits no planet,
+	// and that entry clears byte_a280.
+	ds.galaxy_levels = 0
+	ds.objects_per_level = 0
+	ds.byte_a280 = 0xFF
+	ds.planets[0][0][0] = 0x5A
+	ds.planets[0][0][6] = 0x3C
+
+	// Frame 4 ages debris. A lifetime of 2 becomes 1. A lifetime of 1
+	// becomes 0. An empty slot stays empty.
+	ds.frame_count = 4
+	ds.debris[0][0] = 2
+	ds.debris[0][1] = 0x11
+	ds.debris[47][0] = 1
+	ds.debris[47][6] = 0x22
+	ds.debris[1][0] = 0
+	ds.debris[1][3] = 0xEE
+
+	// A lifetime of 2 decrements on every call. Stock does not move,
+	// and the side-end tail does not wipe the base or the score.
+	for side in 0 ..< 4 {
+		for &mine in ds.mines[side] {
+			mine[0] = 0
+		}
+	}
+	ds.mines[0][0][0] = 2
+	ds.mines[0][0][1] = 0x44
+	ds.bases[0][6] = 9
+	ds.bases[0][8] = 0x34
+	ds.bases[0][9] = 0x12
+	ds.side_score[0] = 0x1234
+
+	// A nonzero side_end returns after the ship walk. Flag 0x04 is
+	// dead and nonzero, so each side decrements it once.
+	ds.current_side = 0xAA
+	ds.byte_a295 = 0xFF
+	for side in 0 ..< 4 {
+		ds.side_end[side] = 1
+		for ship in 0 ..< 4 {
+			ds.ships[side][ship].flags = 0x04
+		}
+	}
+	ds.ships[1][2].flags = 0x05
+	ds.ships[2][3].flags = 0x11
+	ds.ships[3][1].flags = 0x02
+	ds.ships[3][3].flags = 0x06
+
+	update_all_ships(m)
+
+	testing.expect_value(t, ds.byte_a280, u8(0))
+	testing.expect_value(t, ds.planets[0][0][0], u8(0x5A))
+	testing.expect_value(t, ds.planets[0][0][6], u8(0x3C))
+
+	testing.expect_value(t, ds.debris[0][0], u8(1))
+	testing.expect_value(t, ds.debris[0][1], u8(0x11))
+	testing.expect_value(t, ds.debris[47][0], u8(0))
+	testing.expect_value(t, ds.debris[47][6], u8(0x22))
+	testing.expect_value(t, ds.debris[1][0], u8(0))
+	testing.expect_value(t, ds.debris[1][3], u8(0xEE))
+
+	testing.expect_value(t, ds.mines[0][0][0], u8(1))
+	testing.expect_value(t, ds.mines[0][0][1], u8(0x44))
+	testing.expect_value(t, ds.bases[0][6], u8(9))
+	testing.expect_value(t, ds.bases[0][8], u8(0x34))
+	testing.expect_value(t, ds.bases[0][9], u8(0x12))
+	testing.expect_value(t, ds.side_score[0], u16(0x1234))
+
+	for side in 0 ..< 4 {
+		testing.expect_value(t, ds.side_end[side], u8(1))
+		for ship in 0 ..< 4 {
+			if side == 1 && ship == 2 do continue
+			if side == 2 && ship == 3 do continue
+			if side == 3 && (ship == 1 || ship == 3) do continue
+			testing.expect_value(t, ds.ships[side][ship].flags, u8(0x03))
+		}
+	}
+	testing.expect_value(t, ds.ships[1][2].flags, u8(0x04))
+	testing.expect_value(t, ds.ships[2][3].flags, u8(0x10))
+	testing.expect_value(t, ds.ships[3][1].flags, u8(0x01))
+	testing.expect_value(t, ds.ships[3][3].flags, u8(0x05))
+	testing.expect_value(t, ds.current_side, u8(3))
+	testing.expect_value(t, ds.byte_a295, u8(0))
+}

@@ -1432,6 +1432,44 @@ spawn_ship :: proc(ds: ^DS_Segment, ship: ^Ship_Record, index: u8) -> bool {
 	return false
 }
 
+// 1000:1ee6 update_all_ships.
+// The notes already use this name. It calls walk_planets, age_debris,
+// and tick_mine_lifetimes, then update_side_ships for sides 0 through 3.
+// current_side is stored before each side. DI is that side's four ships:
+// 0x8C64, 0x8D50, 0x8E3C, and 0x8F28.
+
+// @proc 1000:1ee6
+// status: tested
+// Odin: update_all_ships
+// 1000:1ee6  FUN_1000_1ee6:
+// 1000:1ee6      e8 b9 03                 CALL 0x1000:22a2
+// 1000:1ee9      e8 43 01                 CALL 0x1000:202f
+// 1000:1eec      e8 54 04                 CALL 0x1000:2343
+// 1000:1eef      bf 64 8c                 MOV DI,0x8c64
+// 1000:1ef2      c6 06 74 a2 00           MOV byte ptr [0xa274],0x0
+// 1000:1ef7      e8 22 00                 CALL 0x1000:1f1c
+// 1000:1efa      bf 50 8d                 MOV DI,0x8d50
+// 1000:1efd      c6 06 74 a2 01           MOV byte ptr [0xa274],0x1
+// 1000:1f02      e8 17 00                 CALL 0x1000:1f1c
+// 1000:1f05      bf 3c 8e                 MOV DI,0x8e3c
+// 1000:1f08      c6 06 74 a2 02           MOV byte ptr [0xa274],0x2
+// 1000:1f0d      e8 0c 00                 CALL 0x1000:1f1c
+// 1000:1f10      bf 28 8f                 MOV DI,0x8f28
+// 1000:1f13      c6 06 74 a2 03           MOV byte ptr [0xa274],0x3
+// 1000:1f18      e8 01 00                 CALL 0x1000:1f1c
+// 1000:1f1b      c3                       RET
+
+update_all_ships :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	walk_planets(m)
+	age_debris(ds)
+	tick_mine_lifetimes(ds)
+	for side in 0 ..< 4 {
+		ds.current_side = u8(side)
+		update_side_ships(ds, &ds.ships[side])
+	}
+}
+
 // 1000:1f1c update_side_ships.
 // The notes already use this name. DI is the four ship records of one side.
 // 1000:1ee6 stores current_side as 0..3 and points DI at that side.

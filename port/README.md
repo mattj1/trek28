@@ -137,6 +137,7 @@ odin run src
 | `1000:67ed` | `raise_ship_flags` | tested. The name is inferred. Invisibility of at least 1 sets flag bit 4. The word at DI+8 at or below `0x7530` sets flag bit 5. Other flag bits stay |
 | `1000:ac37` | `checksum_a800` | tested. The name is inferred. This port returns. The original subtracts `0x233` words at `CS:A800` from AX. A zero result returns. A nonzero result clears interrupts and `IRET`s to `FFFF:0000`. The embedded COM sums to 0 |
 | `1000:202f` | `age_debris` | tested. The low byte of `frame_count` must have its low 3 bits equal to 4. Each of the 48 slots with a nonzero lifetime counts down. A lifetime that hits zero calls `checksum_a800`. The other bytes of the slot stay |
+| `1000:1ee6` | `update_all_ships` | tested. Calls `walk_planets`, `age_debris`, and `tick_mine_lifetimes`, then `update_side_ships` for sides 0 through 3. `current_side` is stored before each side |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -144,6 +145,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 ## Next
 
-`1000:202f` is translated. `1000:1ee6` calls `walk_planets`, `age_debris`, and `tick_mine_lifetimes`, then `update_side_ships` for sides 0 through 3. `1000:673a` calls `raise_ship_flags` and returns BL. A nonzero BL is the carry the caller tests.
+`1000:1ee6` is translated. `1000:673a` calls `raise_ship_flags` and returns BL. A nonzero BL is the carry the caller tests.
 
 How to resume on another machine is in `RESUME.md`.

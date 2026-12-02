@@ -856,27 +856,5 @@ fun_1e92 :: proc() {
 fun_1ece :: proc() {
 }
 
-// @proc 1000:1ee6
-// listing: FUN_1000_1ee6
-// notes: update_all_ships
-// status: unread
-// 1000:1ee6  FUN_1000_1ee6:
-// 1000:1ee6      e8 b9 03                 CALL 0x1000:22a2
-// 1000:1ee9      e8 43 01                 CALL 0x1000:202f
-// 1000:1eec      e8 54 04                 CALL 0x1000:2343
-// 1000:1eef      bf 64 8c                 MOV DI,0x8c64
-// 1000:1ef2      c6 06 74 a2 00           MOV byte ptr [0xa274],0x0
-// 1000:1ef7      e8 22 00                 CALL 0x1000:1f1c
-// 1000:1efa      bf 50 8d                 MOV DI,0x8d50
-// 1000:1efd      c6 06 74 a2 01           MOV byte ptr [0xa274],0x1
-// 1000:1f02      e8 17 00                 CALL 0x1000:1f1c
-// 1000:1f05      bf 3c 8e                 MOV DI,0x8e3c
-// 1000:1f08      c6 06 74 a2 02           MOV byte ptr [0xa274],0x2
-// 1000:1f0d      e8 0c 00                 CALL 0x1000:1f1c
-// 1000:1f10      bf 28 8f                 MOV DI,0x8f28
-// 1000:1f13      c6 06 74 a2 03           MOV byte ptr [0xa274],0x3
-// 1000:1f18      e8 01 00                 CALL 0x1000:1f1c
-// 1000:1f1b      c3                       RET
-fun_1ee6 :: proc() {
-}
+// 1000:1ee6 update_all_ships is in ship.odin.
 
