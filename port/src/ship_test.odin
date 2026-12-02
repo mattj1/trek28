@@ -6175,3 +6175,74 @@ test_ignore_planet_kind :: proc(t: ^testing.T) {
 	}
 	ignore_planet_kind()
 }
+
+@(test)
+test_charge_invisibility :: proc(t: ^testing.T) {
+	ship: Ship_Record
+	planet: [11]u8
+
+	ship.impulse = 0x12
+	ship.invisibility = 1
+	planet[6] = 0x22
+	planet[9] = 3
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(1))
+	testing.expect_value(t, planet[9], u8(3))
+	testing.expect_value(t, planet[6], u8(0x22))
+
+	ship.impulse = 0x01
+	ship.seek = 0x10
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(1))
+	testing.expect_value(t, ship.seek, u8(0x10))
+
+	ship.seek = 0x0F
+	ship.invisibility = 0
+	planet[9] = 0
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(0x14))
+	testing.expect_value(t, planet[9], u8(1))
+	testing.expect_value(t, planet[6], u8(0x22))
+	testing.expect_value(t, ship.seek, u8(0x0F))
+
+	// 0x4F + 0x14 is 0x63, so the cap path runs and byte 9 is not incremented.
+	ship.invisibility = 0x4F
+	planet[9] = 4
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x14))
+	testing.expect_value(t, ship.seek, u8(0x80))
+
+	ship.seek = 0
+	ship.invisibility = 0x50
+	planet[9] = 7
+	planet[6] = 1
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x14))
+
+	// 0x4E + 0x14 is 0x62. Byte 9 reaches 0x0A and the tail still runs.
+	ship.seek = 0x01
+	ship.invisibility = 0x4E
+	planet[9] = 9
+	planet[6] = 1
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(0x62))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(0x14))
+	testing.expect_value(t, ship.seek, u8(0x80))
+
+	// The add wraps. 0x04 is below 0x63. Byte 9 wraps to 0 and that is
+	// still below 0x0A, so the tail does not run.
+	ship.seek = 2
+	ship.invisibility = 0xF0
+	planet[9] = 0xFF
+	planet[6] = 9
+	charge_invisibility(&ship, &planet)
+	testing.expect_value(t, ship.invisibility, u8(0x04))
+	testing.expect_value(t, planet[9], u8(0))
+	testing.expect_value(t, planet[6], u8(9))
+	testing.expect_value(t, ship.seek, u8(2))
+}

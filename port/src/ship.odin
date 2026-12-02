@@ -4976,3 +4976,56 @@ tend_extra_records :: proc(m: ^Machine) {
 
 ignore_planet_kind :: proc() {
 }
+
+// 1000:3352 charge_invisibility.
+// The name is inferred. Planet nibble 1 of the CS:331B table. An
+// impulse nibble of 2 or more returns. Seek bit 4 returns. Otherwise
+// invisibility adds 0x14, and the byte wraps. A sum below 0x63
+// increments planet byte 9. Byte 9 still below 0x0A returns. A sum of
+// 0x63 or more stores 0x63 and does not increment byte 9. The shared
+// tail stores byte 9 as 0, lifetime 0x14, and seek 0x80.
+
+// @proc 1000:3352
+// status: tested
+// Odin: charge_invisibility
+// 1000:3352      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:3355      24 0f                    AND AL,0xf
+// 1000:3357      3c 02                    CMP AL,0x2
+// 1000:3359      73 2b                    JNC 0x1000:3386
+// 1000:335b      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:335f      75 25                    JNZ 0x1000:3386
+// 1000:3361      80 45 0f 14              ADD byte ptr [DI + 0xf],0x14
+// 1000:3365      80 7d 0f 63              CMP byte ptr [DI + 0xf],0x63
+// 1000:3369      72 06                    JC 0x1000:3371
+// 1000:336b      c6 45 0f 63              MOV byte ptr [DI + 0xf],0x63
+// 1000:336f      eb 09                    JMP 0x1000:337a
+// 1000:3371      fe 44 09                 INC byte ptr [SI + 0x9]
+// 1000:3374      80 7c 09 0a              CMP byte ptr [SI + 0x9],0xa
+// 1000:3378      72 0c                    JC 0x1000:3386
+// 1000:337a      c6 44 09 00              MOV byte ptr [SI + 0x9],0x0
+// 1000:337e      c6 44 06 14              MOV byte ptr [SI + 0x6],0x14
+// 1000:3382      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:3386      c3                       RET
+
+charge_invisibility :: proc(ship: ^Ship_Record, planet: ^[11]u8) {
+	if ship.impulse & 0x0F >= 2 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	invis, _ := intrinsics.overflow_add(ship.invisibility, 0x14)
+	ship.invisibility = invis
+	if invis >= 0x63 {
+		ship.invisibility = 0x63
+	} else {
+		count, _ := intrinsics.overflow_add(planet[9], 1)
+		planet[9] = count
+		if count < 0x0A {
+			return
+		}
+	}
+	planet[9] = 0
+	planet[6] = 0x14
+	ship.seek = 0x80
+}
