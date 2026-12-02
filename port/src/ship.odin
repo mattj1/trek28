@@ -5604,3 +5604,255 @@ renew_ship :: proc(m: ^Machine, ship: ^Ship_Record, planet_si: u16) {
 		planet[8] = 0
 	}
 }
+
+// 1000:347b dispatch_planet_kind.
+// The name is inferred. Planet nibble 6 of the CS:331B table. An
+// impulse nibble of 3 or more returns. Seek bit 4 returns. The low 5
+// bits of seek must be 0 or 0x0A. mix_rng's low nibble then selects
+// the path.
+// 0 stocks the base when its state is 4. A matching local_side stores
+// 0x00F8 at sound_list. Any other state falls into the energy path.
+// 1 through 4 take the energy path. It clears the byte at SI+0x0E.
+// Packed planet records are 11 bytes, so that byte is the next
+// record's Y low byte. Energy adds 0x2710 and the word wraps. At
+// 0xC350 it clamps. Above 0x2EE0, or with bit 4 clear, the added
+// energy stays. Otherwise energy becomes 0x88B8, invisibility 0x63,
+// torpedoes 0x0F, byte 0x2A becomes 8, byte 0x29 becomes 1, damage
+// becomes 0, and cap_weapons_cooldown runs.
+// 5 through 7 store 0x14 torpedoes when the count is at most 0x0A.
+// More than 0x0A falls into the energy path.
+// 8 jumps to copy_base_position. That is a tail jump: the lifetime
+// and seek stores below do not run. Seek 0x0A makes
+// copy_base_position return immediately, because 0x0A is inside its
+// 0x1B mask.
+// 9 stores invisibility 0x63 when it is at most 0x5A. Above 0x5A
+// falls into the energy path.
+// 0x0A through 0x0D draw one X and one Y, each mix_rng masked with
+// 0x3FFF, and store that pair on this ship and each formation link.
+// Each ship then draws again. A low 3 bits of 0, with byte 0x29 bit 0
+// clear, stores 1. The tail still uses the ship that entered.
+// 0x0E and 0x0F store byte 0x2A as 0 when it was above 2, and as 0x0A
+// otherwise, then clear get-mine.
+// Every path except 8 sets the planet lifetime to 0x19 and seek to 0x80.
+
+// @proc 1000:347b
+// status: tested
+// Odin: dispatch_planet_kind
+// 1000:347b      8a 45 0b                 MOV AL,byte ptr [DI + 0xb]
+// 1000:347e      24 0f                    AND AL,0xf
+// 1000:3480      3c 03                    CMP AL,0x3
+// 1000:3482      73 11                    JNC 0x1000:3495
+// 1000:3484      f6 45 11 10              TEST byte ptr [DI + 0x11],0x10
+// 1000:3488      75 0b                    JNZ 0x1000:3495
+// 1000:348a      8a 45 11                 MOV AL,byte ptr [DI + 0x11]
+// 1000:348d      24 1f                    AND AL,0x1f
+// 1000:348f      74 05                    JZ 0x1000:3496
+// 1000:3491      3c 0a                    CMP AL,0xa
+// 1000:3493      74 01                    JZ 0x1000:3496
+// 1000:3495      c3                       RET
+// 1000:3496      e8 e1 0e                 CALL 0x1000:437a
+// 1000:3499      24 0f                    AND AL,0xf
+// 1000:349b      75 03                    JNZ 0x1000:34a0
+// 1000:349d      e9 c4 00                 JMP 0x1000:3564
+// 1000:34a0      3c 05                    CMP AL,0x5
+// 1000:34a2      72 65                    JC 0x1000:3509
+// 1000:34a4      3c 08                    CMP AL,0x8
+// 1000:34a6      73 03                    JNC 0x1000:34ab
+// 1000:34a8      e9 a1 00                 JMP 0x1000:354c
+// 1000:34ab      3c 09                    CMP AL,0x9
+// 1000:34ad      73 02                    JNC 0x1000:34b1
+// 1000:34af      eb 99                    JMP 0x1000:344a
+// 1000:34b1      3c 0a                    CMP AL,0xa
+// 1000:34b3      73 03                    JNC 0x1000:34b8
+// 1000:34b5      e9 a0 00                 JMP 0x1000:3558
+// 1000:34b8      3c 0e                    CMP AL,0xe
+// 1000:34ba      72 14                    JC 0x1000:34d0
+// 1000:34bc      80 7d 2a 02              CMP byte ptr [DI + 0x2a],0x2
+// 1000:34c0      b0 00                    MOV AL,0x0
+// 1000:34c2      77 02                    JA 0x1000:34c6
+// 1000:34c4      b0 0a                    MOV AL,0xa
+// 1000:34c6      88 45 2a                 MOV byte ptr [DI + 0x2a],AL
+// 1000:34c9      c6 45 22 00              MOV byte ptr [DI + 0x22],0x0
+// 1000:34cd      eb 31                    JMP 0x1000:3500
+// 1000:34cf      90                       NOP
+// 1000:34d0      e8 a7 0e                 CALL 0x1000:437a
+// 1000:34d3      25 ff 3f                 AND AX,0x3fff
+// 1000:34d6      8b d0                    MOV DX,AX
+// 1000:34d8      e8 9f 0e                 CALL 0x1000:437a
+// 1000:34db      25 ff 3f                 AND AX,0x3fff
+// 1000:34de      8b d8                    MOV BX,AX
+// 1000:34e0      57                       PUSH DI
+// 1000:34e1      89 55 01                 MOV word ptr [DI + 0x1],DX
+// 1000:34e4      89 5d 03                 MOV word ptr [DI + 0x3],BX
+// 1000:34e7      e8 90 0e                 CALL 0x1000:437a
+// 1000:34ea      24 07                    AND AL,0x7
+// 1000:34ec      75 0a                    JNZ 0x1000:34f8
+// 1000:34ee      f6 45 29 01              TEST byte ptr [DI + 0x29],0x1
+// 1000:34f2      75 04                    JNZ 0x1000:34f8
+// 1000:34f4      c6 45 29 01              MOV byte ptr [DI + 0x29],0x1
+// 1000:34f8      8b 7d 32                 MOV DI,word ptr [DI + 0x32]
+// 1000:34fb      23 ff                    AND DI,DI
+// 1000:34fd      75 e2                    JNZ 0x1000:34e1
+// 1000:34ff      5f                       POP DI
+// 1000:3500      c6 44 06 19              MOV byte ptr [SI + 0x6],0x19
+// 1000:3504      c6 45 11 80              MOV byte ptr [DI + 0x11],0x80
+// 1000:3508      c3                       RET
+// 1000:3509      c6 44 0e 00              MOV byte ptr [SI + 0xe],0x0
+// 1000:350d      81 45 08 10 27           ADD word ptr [DI + 0x8],0x2710
+// 1000:3512      81 7d 08 50 c3           CMP word ptr [DI + 0x8],0xc350
+// 1000:3517      72 07                    JC 0x1000:3520
+// 1000:3519      c7 45 08 50 c3           MOV word ptr [DI + 0x8],0xc350
+// 1000:351e      eb e0                    JMP 0x1000:3500
+// 1000:3520      81 7d 08 e0 2e           CMP word ptr [DI + 0x8],0x2ee0
+// 1000:3525      77 d9                    JA 0x1000:3500
+// 1000:3527      f7 45 08 10 00           TEST word ptr [DI + 0x8],0x10
+// 1000:352c      74 d2                    JZ 0x1000:3500
+// 1000:352e      c7 45 08 b8 88           MOV word ptr [DI + 0x8],0x88b8
+// 1000:3533      c6 45 0f 63              MOV byte ptr [DI + 0xf],0x63
+// 1000:3537      c6 45 07 0f              MOV byte ptr [DI + 0x7],0xf
+// 1000:353b      c6 45 2a 08              MOV byte ptr [DI + 0x2a],0x8
+// 1000:353f      c6 45 29 01              MOV byte ptr [DI + 0x29],0x1
+// 1000:3543      c6 45 0e 00              MOV byte ptr [DI + 0xe],0x0
+// 1000:3547      e8 57 02                 CALL 0x1000:37a1
+// 1000:354a      eb b4                    JMP 0x1000:3500
+// 1000:354c      80 7d 07 0a              CMP byte ptr [DI + 0x7],0xa
+// 1000:3550      77 b7                    JA 0x1000:3509
+// 1000:3552      c6 45 07 14              MOV byte ptr [DI + 0x7],0x14
+// 1000:3556      eb a8                    JMP 0x1000:3500
+// 1000:3558      80 7d 0f 5a              CMP byte ptr [DI + 0xf],0x5a
+// 1000:355c      77 ab                    JA 0x1000:3509
+// 1000:355e      c6 45 0f 63              MOV byte ptr [DI + 0xf],0x63
+// 1000:3562      eb 9c                    JMP 0x1000:3500
+// 1000:3564      3e 80 7e 0d 04           CMP byte ptr [BP + 0xd],0x4
+// 1000:3569      75 9e                    JNZ 0x1000:3509
+// 1000:356b      87 f5                    XCHG BP,SI
+// 1000:356d      fe 44 0a                 INC byte ptr [SI + 0xa]
+// 1000:3570      a0 6f a2                 MOV AL,byte ptr [0xa26f]
+// 1000:3573      3a 44 0b                 CMP AL,byte ptr [SI + 0xb]
+// 1000:3576      87 ee                    XCHG SI,BP
+// 1000:3578      75 06                    JNZ 0x1000:3580
+// 1000:357a      c7 06 62 a2 f8 00        MOV word ptr [0xa262],0xf8
+// 1000:3580      e9 7d ff                 JMP 0x1000:3500
+
+dispatch_planet_kind :: proc(m: ^Machine, ship: ^Ship_Record, planet_si: u16, base: ^[0x0E]u8) {
+	if ship.impulse & 0x0F >= 3 {
+		return
+	}
+	if ship.seek & 0x10 != 0 {
+		return
+	}
+	low := ship.seek & 0x1F
+	if low != 0 && low != 0x0A {
+		return
+	}
+	ds := transmute(^DS_Segment)&m.ds
+	planet := transmute(^[11]u8)&m.ds[planet_si]
+	roll := u8(mix_rng(ds)) & 0x0F
+	if roll == 0 {
+		if base[0x0D] == 4 {
+			stock, _ := intrinsics.overflow_add(base[0x0A], 1)
+			base[0x0A] = stock
+			if ds.local_side == base[0x0B] {
+				ds.sound_list = 0x00F8
+			}
+			finish_planet_dispatch(ship, planet)
+			return
+		}
+		add_planet_dispatch_energy(m, ship, planet, planet_si)
+		return
+	}
+	if roll < 5 {
+		add_planet_dispatch_energy(m, ship, planet, planet_si)
+		return
+	}
+	if roll < 8 {
+		if ship.torpedoes > 0x0A {
+			add_planet_dispatch_energy(m, ship, planet, planet_si)
+			return
+		}
+		ship.torpedoes = 0x14
+		finish_planet_dispatch(ship, planet)
+		return
+	}
+	if roll == 8 {
+		copy_base_position(m, ship, planet, base)
+		return
+	}
+	if roll == 9 {
+		if ship.invisibility > 0x5A {
+			add_planet_dispatch_energy(m, ship, planet, planet_si)
+			return
+		}
+		ship.invisibility = 0x63
+		finish_planet_dispatch(ship, planet)
+		return
+	}
+	if roll < 0x0E {
+		dispatch_planet_relocate(m, ship, planet)
+		return
+	}
+	value: u8 = 0
+	if ship.byte_2a <= 2 {
+		value = 0x0A
+	}
+	ship.byte_2a = value
+	ship.get_mine = 0
+	finish_planet_dispatch(ship, planet)
+}
+
+// 1000:3500. Shared tail of dispatch_planet_kind. Not its own address.
+finish_planet_dispatch :: proc(ship: ^Ship_Record, planet: ^[11]u8) {
+	planet[6] = 0x19
+	ship.seek = 0x80
+}
+
+// 1000:3509. Energy path of dispatch_planet_kind. Not its own address.
+// The byte at SI+0x0E is cleared before the add, including when a
+// torpedo, invisibility, or base path falls through to here.
+add_planet_dispatch_energy :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8, planet_si: u16) {
+	m.ds[add16(planet_si, 0x0E)] = 0
+	energy, _ := intrinsics.overflow_add(ship.energy, 0x2710)
+	ship.energy = energy
+	if energy >= 0xC350 {
+		ship.energy = 0xC350
+		finish_planet_dispatch(ship, planet)
+		return
+	}
+	if energy > 0x2EE0 {
+		finish_planet_dispatch(ship, planet)
+		return
+	}
+	if (energy & 0x10) == 0 {
+		finish_planet_dispatch(ship, planet)
+		return
+	}
+	ship.energy = 0x88B8
+	ship.invisibility = 0x63
+	ship.torpedoes = 0x0F
+	ship.byte_2a = 8
+	ship.byte_29 = 1
+	ship.damage = 0
+	cap_weapons_cooldown(ship)
+	finish_planet_dispatch(ship, planet)
+}
+
+// 1000:34d0. Relocate path of dispatch_planet_kind. Not its own address.
+// X and Y are drawn once and shared. Each ship draws its own flag.
+dispatch_planet_relocate :: proc(m: ^Machine, ship: ^Ship_Record, planet: ^[11]u8) {
+	ds := transmute(^DS_Segment)&m.ds
+	x := mix_rng(ds) & 0x3FFF
+	y := mix_rng(ds) & 0x3FFF
+	cur := ship
+	for {
+		cur.x = x
+		cur.y = y
+		if (u8(mix_rng(ds)) & 7) == 0 && (cur.byte_29 & 1) == 0 {
+			cur.byte_29 = 1
+		}
+		if cur.formation == 0 {
+			break
+		}
+		cur = transmute(^Ship_Record)&m.ds[cur.formation]
+	}
+	finish_planet_dispatch(ship, planet)
+}

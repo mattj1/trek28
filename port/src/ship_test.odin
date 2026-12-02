@@ -6871,3 +6871,442 @@ test_renew_ship :: proc(t: ^testing.T) {
 	testing.expect_value(t, planet[0x0A], u8(0xFF))
 	testing.expect_value(t, ship.energy, u16(0x7530))
 }
+
+@(test)
+test_dispatch_planet_kind :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+	ds.frame_count = 0
+	si := u16(offset_of(DS_Segment, planets))
+	planet := &ds.planets[0][0]
+	ship := &ds.ships[0][0]
+	next := &ds.ships[0][1]
+	other := &ds.ships[0][2]
+	base := &ds.bases[0]
+	form := u16(offset_of(DS_Segment, ships)) + 0x3B
+	next.formation = 0
+	other.x = 7
+	other.y = 8
+	other.byte_29 = 0x55
+
+	// Impulse 3, seek bit 4, and any other low 5 bits return before
+	// the draw. Seed 0x1800 would add energy if the gate failed.
+	ship.impulse = 3
+	ship.seek = 0
+	ship.energy = 0x1111
+	planet[6] = 7
+	ds.rng_seed = 0x1800
+	m.ds[add16(si, 0x0E)] = 0xCD
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x1111))
+	testing.expect_value(t, planet[6], u8(7))
+	testing.expect_value(t, ds.rng_seed, u16(0x1800))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+
+	ship.impulse = 0
+	ship.seek = 0x10
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x1111))
+	testing.expect_value(t, ds.rng_seed, u16(0x1800))
+
+	ship.seek = 0x0B
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.seek, u8(0x0B))
+	testing.expect_value(t, ds.rng_seed, u16(0x1800))
+
+	// Nibble 1. Energy 0 adds to 0x2710. That sum is at most 0x2EE0
+	// and its bit 4 is set, so the ship is repaired. SI+0x0E, the
+	// next packed record's Y low byte, is cleared first.
+	ship.seek = 0
+	ship.energy = 0
+	ship.invisibility = 4
+	ship.torpedoes = 2
+	ship.byte_2a = 3
+	ship.byte_29 = 2
+	ship.damage = 5
+	ship.weapons_cooldown = 0x20
+	ship.formation = 0
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	m.ds[add16(si, 0x0F)] = 0xAB
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x88B8))
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ship.torpedoes, u8(0x0F))
+	testing.expect_value(t, ship.byte_2a, u8(8))
+	testing.expect_value(t, ship.byte_29, u8(1))
+	testing.expect_value(t, ship.damage, u8(0))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+	testing.expect_value(t, m.ds[add16(si, 0x0F)], u8(0xAB))
+	testing.expect_value(t, ds.rng_seed, u16(0xC071))
+
+	// 0x10 + 0x2710 = 0x2720. Bit 4 is clear, so the added energy stays.
+	ship.seek = 0
+	ship.energy = 0x10
+	ship.invisibility = 4
+	ship.torpedoes = 2
+	ship.byte_2a = 3
+	ship.byte_29 = 2
+	ship.damage = 5
+	ship.weapons_cooldown = 0x20
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x2720))
+	testing.expect_value(t, ship.invisibility, u8(4))
+	testing.expect_value(t, ship.torpedoes, u8(2))
+	testing.expect_value(t, ship.byte_2a, u8(3))
+	testing.expect_value(t, ship.byte_29, u8(2))
+	testing.expect_value(t, ship.damage, u8(5))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x20))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+
+	// 0x7CF + 0x2710 = 0x2EDF. That is at most 0x2EE0 and bit 4 is
+	// set, so the ship is repaired and weapons are capped.
+	ship.seek = 0
+	ship.energy = 0x7CF
+	ship.invisibility = 4
+	ship.torpedoes = 2
+	ship.byte_2a = 3
+	ship.byte_29 = 0x22
+	ship.damage = 5
+	ship.weapons_cooldown = 0x20
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x88B8))
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ship.torpedoes, u8(0x0F))
+	testing.expect_value(t, ship.byte_2a, u8(8))
+	testing.expect_value(t, ship.byte_29, u8(1))
+	testing.expect_value(t, ship.damage, u8(0))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+
+	// 0x7D0 lands on 0x2EE0. Equal is not above, and bit 4 is clear.
+	ship.seek = 0x0A
+	ship.energy = 0x7D0
+	ship.invisibility = 4
+	ship.weapons_cooldown = 0x20
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x2EE0))
+	testing.expect_value(t, ship.invisibility, u8(4))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x20))
+	testing.expect_value(t, ship.seek, u8(0x80))
+
+	// 0x7D1 lands on 0x2EE1, which stays.
+	ship.seek = 0
+	ship.energy = 0x7D1
+	ship.invisibility = 4
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x2EE1))
+	testing.expect_value(t, ship.invisibility, u8(4))
+
+	// 0x9C3F lands on 0xC34F, just below the clamp.
+	ship.seek = 0
+	ship.energy = 0x9C3F
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0xC34F))
+
+	// 0xA000 lands on 0xC710 and clamps. The repair stores do not run.
+	ship.seek = 0
+	ship.energy = 0xA000
+	ship.invisibility = 4
+	ship.weapons_cooldown = 0x20
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0xC350))
+	testing.expect_value(t, ship.invisibility, u8(4))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x20))
+
+	// 0xD900 + 0x2710 wraps to 0x0010, and bit 4 repairs.
+	ship.seek = 0
+	ship.energy = 0xD900
+	ship.invisibility = 1
+	ship.damage = 9
+	ship.weapons_cooldown = 0x20
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x88B8))
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ship.damage, u8(0))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x0C))
+
+	// 0xD910 + 0x2710 wraps to 0x0020. Bit 4 is clear, so it stays.
+	ship.seek = 0
+	ship.energy = 0xD910
+	ship.invisibility = 4
+	ship.weapons_cooldown = 0x20
+	ds.rng_seed = 0x1800
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x0020))
+	testing.expect_value(t, ship.invisibility, u8(4))
+	testing.expect_value(t, ship.weapons_cooldown, u8(0x20))
+
+	// Nibble 5. Torpedoes of 0x0A become 0x14. Seek 0x8A is allowed
+	// and the tail replaces it. SI+0x0E is left alone.
+	ship.seek = 0x8A
+	ship.impulse = 2
+	ship.energy = 5
+	ship.torpedoes = 0x0A
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1600
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.torpedoes, u8(0x14))
+	testing.expect_value(t, ship.energy, u16(5))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+	testing.expect_value(t, ds.rng_seed, u16(0x41B5))
+
+	// Torpedoes above 0x0A fall into the energy add. 0x10 keeps the
+	// sum, so the torpedo count is not replaced by the repair.
+	ship.seek = 0
+	ship.energy = 0x10
+	ship.torpedoes = 0x0B
+	ship.invisibility = 4
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1600
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.torpedoes, u8(0x0B))
+	testing.expect_value(t, ship.energy, u16(0x2720))
+	testing.expect_value(t, ship.invisibility, u8(4))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+
+	// Nibble 9. Invisibility of 0x5A becomes 0x63.
+	ship.seek = 0
+	ship.energy = 7
+	ship.invisibility = 0x5A
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x0600
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.invisibility, u8(0x63))
+	testing.expect_value(t, ship.energy, u16(7))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, ds.rng_seed, u16(0x4079))
+
+	// Invisibility above 0x5A falls into the energy add.
+	ship.seek = 0
+	ship.energy = 0x10
+	ship.invisibility = 0x5B
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x0600
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.invisibility, u8(0x5B))
+	testing.expect_value(t, ship.energy, u16(0x2720))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+
+	// Nibble 0. A base state other than 4 takes the energy path and
+	// does not stock ships or retune the sound list.
+	ship.seek = 0
+	ship.energy = 0x10
+	base[0x0D] = 0
+	base[0x0A] = 5
+	base[0x0B] = 0
+	ds.local_side = 0
+	ds.sound_list = 0x1111
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1A00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.energy, u16(0x2720))
+	testing.expect_value(t, base[0x0A], u8(5))
+	testing.expect_value(t, base[0x0D], u8(0))
+	testing.expect_value(t, ds.sound_list, u16(0x1111))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0))
+	testing.expect_value(t, ds.rng_seed, u16(0x41B0))
+
+	// State 4 increments ships and, on a matching side, stores 0x00F8.
+	// Energy and SI+0x0E stay.
+	ship.seek = 0
+	ship.energy = 3
+	base[0x0D] = 4
+	base[0x0A] = 5
+	base[0x0B] = 1
+	ds.local_side = 1
+	ds.sound_list = 0x1111
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x1A00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, base[0x0A], u8(6))
+	testing.expect_value(t, ds.sound_list, u16(0x00F8))
+	testing.expect_value(t, ship.energy, u16(3))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+
+	// The ship count wraps, and a different side leaves the sound list.
+	ship.seek = 0
+	ship.energy = 3
+	base[0x0A] = 0xFF
+	base[0x0B] = 1
+	ds.local_side = 0
+	ds.sound_list = 0x2222
+	ds.rng_seed = 0x1A00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, base[0x0A], u8(0))
+	testing.expect_value(t, ds.sound_list, u16(0x2222))
+	testing.expect_value(t, ship.energy, u16(3))
+
+	// Nibble 8 with seek 0 tail-jumps into copy_base_position. Lifetime
+	// becomes 0x0F there, and seek is not rewritten.
+	ship.seek = 0
+	ship.energy = 9
+	ship.x = 1
+	ship.y = 2
+	ship.plane = 9
+	ship.formation = form
+	next.x = 4
+	next.y = 5
+	next.plane = 6
+	next.seek = 0x22
+	base[1] = 0x34
+	base[2] = 0x12
+	base[3] = 0x78
+	base[4] = 0x56
+	base[5] = 3
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x0400
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.x, u16(0x1234))
+	testing.expect_value(t, ship.y, u16(0x5678))
+	testing.expect_value(t, ship.plane, u8(3))
+	testing.expect_value(t, ship.seek, u8(0))
+	testing.expect_value(t, ship.energy, u16(9))
+	testing.expect_value(t, next.x, u16(0x1234))
+	testing.expect_value(t, next.y, u16(0x5678))
+	testing.expect_value(t, next.plane, u8(3))
+	testing.expect_value(t, next.seek, u8(0x22))
+	testing.expect_value(t, other.x, u16(7))
+	testing.expect_value(t, planet[6], u8(0x0F))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+	testing.expect_value(t, ds.rng_seed, u16(0xC1B8))
+
+	// Seek 0x0A is allowed in, and copy_base_position then returns
+	// because 0x0A is inside the 0x1B mask. The dispatch tail does not
+	// run either.
+	ship.seek = 0x0A
+	ship.x = 1
+	ship.y = 2
+	ship.plane = 9
+	next.x = 4
+	next.y = 5
+	next.plane = 6
+	planet[6] = 1
+	ds.rng_seed = 0x0400
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.x, u16(1))
+	testing.expect_value(t, ship.y, u16(2))
+	testing.expect_value(t, ship.plane, u8(9))
+	testing.expect_value(t, ship.seek, u8(0x0A))
+	testing.expect_value(t, next.x, u16(4))
+	testing.expect_value(t, next.plane, u8(6))
+	testing.expect_value(t, planet[6], u8(1))
+
+	// Nibble 0x0A. Frame 0 seed 0x0200 draws X 0x3A4B and Y 0x0AC8.
+	// Both flag draws are nonzero, so byte 0x29 stays. The follower's
+	// seek stays. The chain stops before the third ship.
+	ship.seek = 0
+	ship.formation = form
+	ship.x = 1
+	ship.y = 2
+	ship.byte_29 = 0x02
+	next.x = 4
+	next.y = 5
+	next.byte_29 = 0x04
+	next.seek = 0x22
+	other.x = 7
+	planet[6] = 1
+	ds.rng_seed = 0x0200
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.x, u16(0x3A4B))
+	testing.expect_value(t, ship.y, u16(0x0AC8))
+	testing.expect_value(t, next.x, u16(0x3A4B))
+	testing.expect_value(t, next.y, u16(0x0AC8))
+	testing.expect_value(t, ship.byte_29, u8(0x02))
+	testing.expect_value(t, next.byte_29, u8(0x04))
+	testing.expect_value(t, next.seek, u8(0x22))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, other.x, u16(7))
+	testing.expect_value(t, other.byte_29, u8(0x55))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, ds.rng_seed, u16(0xBC1D))
+
+	// Seed 0x0815 draws flags of 0 for both ships. Bit 0 already set
+	// keeps the caller's byte. The follower's clear bit stores 1.
+	ship.seek = 0
+	ship.byte_29 = 0x03
+	next.byte_29 = 0
+	next.seek = 0x22
+	ds.rng_seed = 0x0815
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.x, u16(0x3D24))
+	testing.expect_value(t, ship.y, u16(0x245A))
+	testing.expect_value(t, next.x, u16(0x3D24))
+	testing.expect_value(t, next.y, u16(0x245A))
+	testing.expect_value(t, ship.byte_29, u8(0x03))
+	testing.expect_value(t, next.byte_29, u8(1))
+	testing.expect_value(t, next.seek, u8(0x22))
+	testing.expect_value(t, ds.rng_seed, u16(0x2010))
+
+	// Nibble 0x0E. Byte 0x2A above 2 becomes 0. Get-mine clears.
+	// Impulse nibble 2 is allowed through.
+	ship.formation = 0
+	ship.seek = 0
+	ship.impulse = 2
+	ship.energy = 9
+	ship.byte_2a = 3
+	ship.get_mine = 0xFF
+	planet[6] = 1
+	m.ds[add16(si, 0x0E)] = 0xCD
+	ds.rng_seed = 0x0C00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.byte_2a, u8(0))
+	testing.expect_value(t, ship.get_mine, u8(0))
+	testing.expect_value(t, ship.energy, u16(9))
+	testing.expect_value(t, ship.seek, u8(0x80))
+	testing.expect_value(t, planet[6], u8(0x19))
+	testing.expect_value(t, m.ds[add16(si, 0x0E)], u8(0xCD))
+	testing.expect_value(t, ds.rng_seed, u16(0xC07E))
+
+	// Byte 0x2A of 2 and of 0 both become 0x0A.
+	ship.seek = 0
+	ship.byte_2a = 2
+	ship.get_mine = 5
+	ds.rng_seed = 0x0C00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.byte_2a, u8(0x0A))
+	testing.expect_value(t, ship.get_mine, u8(0))
+
+	ship.seek = 0
+	ship.byte_2a = 0
+	ship.get_mine = 1
+	ds.rng_seed = 0x0C00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.byte_2a, u8(0x0A))
+	testing.expect_value(t, ship.get_mine, u8(0))
+
+	// Nibble 0x0F takes the same rewrite.
+	ship.seek = 0
+	ship.byte_2a = 9
+	ship.get_mine = 0x7F
+	ds.rng_seed = 0x0E00
+	dispatch_planet_kind(m, ship, si, base)
+	testing.expect_value(t, ship.byte_2a, u8(0))
+	testing.expect_value(t, ship.get_mine, u8(0))
+	testing.expect_value(t, ds.rng_seed, u16(0x41BF))
+}
