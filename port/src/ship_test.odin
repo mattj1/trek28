@@ -5830,3 +5830,326 @@ test_meet_ships_between_sides :: proc(t: ^testing.T) {
 	testing.expect_value(t, ds.ships[0][1].flags, u8(0))
 	testing.expect_value(t, ds.ships[3][2].flags, u8(0))
 }
+
+@(test)
+test_tend_extra_records :: proc(t: ^testing.T) {
+	m := new(Machine)
+	defer free(m)
+	load_embedded(m)
+	ds := transmute(^DS_Segment)&m.ds
+
+	// The image count is 6. Every case sets the count itself. The first
+	// ship sits on the extra record. Kind is the low two bits of flags.
+	reset :: proc(ds: ^DS_Segment) {
+		ds.extra_records = {}
+		ds.ships = {}
+		ds.side_score = {}
+		ds.extra_record_count = 1
+		ds.mode_bits = 0
+		rec := &ds.extra_records[0]
+		rec.flags = 0x80
+		rec.x = 0x1000
+		rec.y = 0x1000
+		rec.plane = 1
+		rec.energy = 6
+		rec.seek_distance = 0x1111
+		ds.extra_records[1].energy = 0x2222
+		ds.extra_records[1].heading = 0x22
+		ship := &ds.ships[0][0]
+		ship.flags = 0x80
+		ship.x = 0x1000
+		ship.y = 0x1000
+		ship.plane = 1
+		ship.energy = 0x258
+		ship.own_side = 0
+	}
+
+	// A count of 0 does not decrement and does not slew.
+	reset(ds)
+	ds.extra_record_count = 0
+	ds.extra_records[0].energy = 5
+	ds.extra_records[0].heading = 0x10
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+	testing.expect_value(t, ds.extra_records[0].heading, u8(0x10))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+
+	// Energy 0 wraps to 0xFFFF and does not refill. The ship is dead, so
+	// the wrapped record does not engage. Heading 0x10 still slews to 0x11.
+	reset(ds)
+	ds.extra_records[0].energy = 0
+	ds.extra_records[0].flags = 0
+	ds.extra_records[0].heading = 0x10
+	ds.ships[0][0].flags = 0
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(0xFFFF))
+	testing.expect_value(t, ds.extra_records[0].flags, u8(0))
+	testing.expect_value(t, ds.extra_records[0].heading, u8(0x11))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.extra_records[1].energy, u16(0x2222))
+
+	// Energy 1 refills. Mode bit 1 is clear, so the plane draw is skipped.
+	// Ships are dead, so the new record does not engage.
+	reset(ds)
+	ds.extra_records[0].energy = 1
+	ds.ships[0][0].flags = 0
+	tend_extra_records(m)
+	filled := ds.extra_records[0].flags
+	testing.expect_value(t, filled == 0x80 || filled == 0x81 || filled == 0x82, true)
+	testing.expect_value(t, ds.extra_records[0].energy >= 0x64, true)
+	testing.expect_value(t, ds.extra_records[1].energy, u16(0x2222))
+	testing.expect_value(t, ds.extra_records[1].heading, u8(0x22))
+
+	// Two counted records both decrement and slew. The third stays.
+	reset(ds)
+	ds.extra_record_count = 2
+	ds.ships = {}
+	ds.extra_records[0].energy = 10
+	ds.extra_records[0].heading = 0x10
+	ds.extra_records[1].energy = 10
+	ds.extra_records[1].heading = 0x10
+	ds.extra_records[2].energy = 0x3333
+	ds.extra_records[2].heading = 0x44
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(9))
+	testing.expect_value(t, ds.extra_records[1].energy, u16(9))
+	testing.expect_value(t, ds.extra_records[0].heading, u8(0x11))
+	testing.expect_value(t, ds.extra_records[1].heading, u8(0x11))
+	testing.expect_value(t, ds.extra_records[2].energy, u16(0x3333))
+	testing.expect_value(t, ds.extra_records[2].heading, u8(0x44))
+
+	// A dead ship and flag bits 0x44 never engage. The seek word stays.
+	reset(ds)
+	ds.ships[0][0].flags = 0
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+	reset(ds)
+	ds.ships[0][0].flags = 0xC4
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+
+	// Kind 0 at the same point. 0x258 / 0x3C is 10. Energy 6 becomes 5,
+	// then loses 3. Desired heading 8 slews its actual nibble from 0 to 2.
+	reset(ds)
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0))
+	testing.expect_value(t, ds.extra_records[0].heading, u8(0x82))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(2))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(10))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x258))
+	testing.expect_value(t, ds.side_score[0], u16(0))
+
+	// A nonzero byte 0x34 quarters that charge. 10 becomes 2.
+	reset(ds)
+	ds.ships[0][0].byte_34 = 1
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(2))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(2))
+
+	// Shot bit 7 with energy still at least 0x15 subtracts 0x14, then the
+	// charge and the loss of 3. Start 0x20, after the decrement 0x1F.
+	reset(ds)
+	ds.extra_records[0].energy = 0x20
+	ds.ships[0][0].shot = 0x80
+	ds.ships[0][0].energy = 0
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(0x08))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+
+	// Below 0x15 the same bit stores 1 and skips the charge.
+	reset(ds)
+	ds.extra_records[0].energy = 0x10
+	ds.ships[0][0].shot = 0x80
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(1))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+
+	// A Y gap of 0x100 is inside 0x15E and above 0x64, so byte 0x16 is set
+	// and the charge is skipped. 0x200 is above 0x15E: the seek is stored
+	// and the ship is left alone.
+	reset(ds)
+	ds.ships[0][0].y = 0x1100
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x100))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+	reset(ds)
+	ds.ships[0][0].y = 0x1200
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x200))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x258))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+
+	// Flag bit 4 with a clear shot high nibble does not engage. A shot
+	// high nibble engages anyway.
+	reset(ds)
+	ds.ships[0][0].flags = 0x90
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+	reset(ds)
+	ds.ships[0][0].flags = 0x90
+	ds.ships[0][0].shot = 0x10
+	ds.ships[0][0].energy = 0x3C
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(1))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(2))
+
+	// A different plane is 0xFFFF, so nothing is stored and the ship is
+	// not charged. The heading still slews.
+	reset(ds)
+	ds.extra_records[0].heading = 0x10
+	ds.ships[0][0].plane = 2
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	testing.expect_value(t, ds.extra_records[0].heading, u8(0x11))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+
+	// Kind 1 at the same point adds 2 to the weapon byte, including a wrap.
+	// 0x56 sets the bit and does not add. 0x55 still adds.
+	reset(ds)
+	ds.extra_records[0].flags = 0x81
+	ds.ships[0][0].weapons_cooldown = 0xFF
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(1))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x08))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(2))
+	reset(ds)
+	ds.extra_records[0].flags = 0x81
+	ds.ships[0][0].y = 0x1056
+	ds.ships[0][0].weapons_cooldown = 5
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x56))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(5))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x08))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(5))
+	reset(ds)
+	ds.extra_records[0].flags = 0x81
+	ds.ships[0][0].y = 0x1055
+	ds.ships[0][0].weapons_cooldown = 5
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x55))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(7))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(2))
+
+	// Kind 2 repairs at the same point. Energy 0xBB8 qualifies. Damage
+	// below 9 with energy above that does not. Damage 9 does. A gap of
+	// 0x100 stores the seek and does not repair.
+	reset(ds)
+	ds.extra_records[0].flags = 0x82
+	ds.extra_records[0].energy = 50
+	ds.ships[0][0].energy = 0xBB8
+	ds.ships[0][0].damage = 5
+	ds.ships[0][0].weapons_cooldown = 0x20
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x88B8))
+	testing.expect_value(t, ds.ships[0][0].torpedoes, u8(0x14))
+	testing.expect_value(t, ds.ships[0][0].invisibility, u8(0x63))
+	testing.expect_value(t, ds.ships[0][0].byte_2a, u8(8))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(0))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0x0C))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(1))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0))
+	reset(ds)
+	ds.extra_records[0].flags = 0x82
+	ds.extra_records[0].energy = 50
+	ds.ships[0][0].energy = 0xBB9
+	ds.ships[0][0].damage = 8
+	ds.ships[0][0].weapons_cooldown = 0x20
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0xBB9))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0x20))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(49))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	reset(ds)
+	ds.extra_records[0].flags = 0x82
+	ds.extra_records[0].energy = 50
+	ds.ships[0][0].energy = 0xBB9
+	ds.ships[0][0].damage = 9
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x88B8))
+	testing.expect_value(t, ds.ships[0][0].damage, u8(0))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(1))
+	reset(ds)
+	ds.extra_records[0].flags = 0x82
+	ds.extra_records[0].energy = 50
+	ds.ships[0][0].energy = 0xBB8
+	ds.ships[0][0].y = 0x1100
+	ds.ships[0][0].torpedoes = 3
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x100))
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0xBB8))
+	testing.expect_value(t, ds.ships[0][0].torpedoes, u8(3))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(49))
+
+	// Kind 3 repairs when flag bit 4 is clear. Bit 4 alone skips it. A
+	// shot high nibble engages past that bit.
+	reset(ds)
+	ds.extra_records[0].flags = 0x83
+	ds.extra_records[0].energy = 40
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x88B8))
+	testing.expect_value(t, ds.ships[0][0].torpedoes, u8(0x14))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(1))
+	reset(ds)
+	ds.extra_records[0].flags = 0x83
+	ds.ships[0][0].flags = 0x90
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x258))
+	testing.expect_value(t, ds.extra_records[0].seek_distance, u16(0x1111))
+	reset(ds)
+	ds.extra_records[0].flags = 0x83
+	ds.ships[0][0].flags = 0x90
+	ds.ships[0][0].shot = 0x20
+	tend_extra_records(m)
+	testing.expect_value(t, ds.ships[0][0].energy, u16(0x88B8))
+	testing.expect_value(t, ds.extra_records[0].energy, u16(1))
+
+	// Both ships share the extra energy. 8 becomes 7, the first loss of 3
+	// leaves 4, and 4 does not lose another 3.
+	reset(ds)
+	ds.extra_records[0].energy = 8
+	ds.ships[0][0].energy = 0
+	ds.ships[0][1].flags = 0x80
+	ds.ships[0][1].x = 0x1000
+	ds.ships[0][1].y = 0x1000
+	ds.ships[0][1].plane = 1
+	tend_extra_records(m)
+	testing.expect_value(t, ds.extra_records[0].energy, u16(4))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0x10))
+	testing.expect_value(t, ds.ships[0][1].byte_16, u8(0x10))
+	testing.expect_value(t, ds.ships[0][0].pending_charge, u16(0))
+
+	// The sixteenth ship is reached. The first ship is dead.
+	reset(ds)
+	ds.extra_records[0].flags = 0x81
+	ds.ships[0][0].flags = 0
+	last := &ds.ships[3][3]
+	last.flags = 0x80
+	last.x = 0x1000
+	last.y = 0x1000
+	last.plane = 1
+	last.weapons_cooldown = 4
+	tend_extra_records(m)
+	testing.expect_value(t, last.weapons_cooldown, u8(6))
+	testing.expect_value(t, last.byte_16, u8(0x08))
+	testing.expect_value(t, ds.ships[0][0].weapons_cooldown, u8(0))
+	testing.expect_value(t, ds.ships[0][0].byte_16, u8(0))
+}

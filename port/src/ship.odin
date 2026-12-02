@@ -4750,3 +4750,216 @@ meet_ships_between_sides :: proc(m: ^Machine) {
 		cx -= 4
 	}
 }
+
+// 1000:36b5 tend_extra_records.
+// The name is inferred. CL is the byte at DS:0001. A count of 0 runs
+// zero times. The original DEC/JNZ would wrap that count. Each counted
+// record at extra_records decrements its energy word. A result of 0
+// calls fill_extra_record. Energy 0 wraps to 0xFFFF and does not.
+//
+// The 16 ships at 8C64 are then considered. Flag bit 7 clear, or flag
+// bits 0x44 set, skips the ship. Kind 2, the low two bits of the extra
+// record's flags, engages when the ship's energy is at most 0xBB8 or
+// its damage is at least 9. Any other kind engages when the shot high
+// nibble is set, or when flag bit 4 is clear.
+//
+// The call at 3700 is seek_in_range with BX 0x3E80. That procedure does
+// not return AX, and the next compare needs it, so this stores the seek
+// the same way and keeps the distance. Above 0x15E the ship is left
+// alone. Kind 0 sets byte 0x16 bit 4. A shot with bit 7 and extra energy
+// below 0x15 stores energy 1 and stops. Otherwise that bit subtracts
+// 0x14. At 0x64 and below, the ship is charged its energy divided by
+// 0x3C, then energy above 4 loses 3. Kind 1 sets byte 0x16 bit 3, and
+// at 0x55 and below adds 2 to the weapon byte before the same loss of 3.
+// Kinds 2 and 3 at 0x64 and below repair the ship and store extra energy
+// 1. slew_heading then runs on the extra record, including when every
+// ship was skipped.
+
+// @proc 1000:36b5
+// status: tested
+// Odin: tend_extra_records
+// 1000:36b5  FUN_1000_36b5:
+// 1000:36b5      be 8c 8a                 MOV SI,0x8a8c
+// 1000:36b8      8a 0e 01 00              MOV CL,byte ptr [0x1]
+// 1000:36bc      32 ed                    XOR CH,CH
+// 1000:36be  LAB_1000_36be:
+// 1000:36be      ff 4c 08                 DEC word ptr [SI + 0x8]
+// 1000:36c1      75 03                    JNZ 0x1000:36c6
+// 1000:36c3      e8 4c 0c                 CALL 0x1000:4312
+// 1000:36c6  LAB_1000_36c6:
+// 1000:36c6      56                       PUSH SI
+// 1000:36c7      51                       PUSH CX
+// 1000:36c8      bb 80 3e                 MOV BX,0x3e80
+// 1000:36cb      b9 10 00                 MOV CX,0x10
+// 1000:36ce      bf 64 8c                 MOV DI,0x8c64
+// 1000:36d1  LAB_1000_36d1:
+// 1000:36d1      51                       PUSH CX
+// 1000:36d2      8a 05                    MOV AL,byte ptr [DI]
+// 1000:36d4      a8 80                    TEST AL,0x80
+// 1000:36d6      74 1b                    JZ 0x1000:36f3
+// 1000:36d8      a8 44                    TEST AL,0x44
+// 1000:36da      75 17                    JNZ 0x1000:36f3
+// 1000:36dc      8a 0c                    MOV CL,byte ptr [SI]
+// 1000:36de      80 e1 03                 AND CL,0x3
+// 1000:36e1      80 f9 02                 CMP CL,0x2
+// 1000:36e4      75 10                    JNZ 0x1000:36f6
+// 1000:36e6      81 7d 08 b8 0b           CMP word ptr [DI + 0x8],0xbb8
+// 1000:36eb      76 13                    JBE 0x1000:3700
+// 1000:36ed      80 7d 0e 09              CMP byte ptr [DI + 0xe],0x9
+// 1000:36f1      73 0d                    JNC 0x1000:3700
+// 1000:36f3  LAB_1000_36f3:
+// 1000:36f3      e9 90 00                 JMP 0x1000:3786
+// 1000:36f6  LAB_1000_36f6:
+// 1000:36f6      f6 45 19 f0              TEST byte ptr [DI + 0x19],0xf0
+// 1000:36fa      75 04                    JNZ 0x1000:3700
+// 1000:36fc      a8 10                    TEST AL,0x10
+// 1000:36fe      75 f3                    JNZ 0x1000:36f3
+// 1000:3700  LAB_1000_3700:
+// 1000:3700      e8 b0 08                 CALL 0x1000:3fb3
+// 1000:3703      3d 5e 01                 CMP AX,0x15e
+// 1000:3706      77 eb                    JA 0x1000:36f3
+// 1000:3708      8a 0c                    MOV CL,byte ptr [SI]
+// 1000:370a      80 e1 03                 AND CL,0x3
+// 1000:370d      80 f9 00                 CMP CL,0x0
+// 1000:3710      75 33                    JNZ 0x1000:3745
+// 1000:3712      80 4d 16 10              OR byte ptr [DI + 0x16],0x10
+// 1000:3716      f6 45 19 80              TEST byte ptr [DI + 0x19],0x80
+// 1000:371a      74 0a                    JZ 0x1000:3726
+// 1000:371c      83 7c 08 15              CMP word ptr [SI + 0x8],0x15
+// 1000:3720      72 1b                    JC 0x1000:373d
+// 1000:3722      83 6c 08 14              SUB word ptr [SI + 0x8],0x14
+// 1000:3726  LAB_1000_3726:
+// 1000:3726      3d 64 00                 CMP AX,0x64
+// 1000:3729      77 5b                    JA 0x1000:3786
+// 1000:372b      52                       PUSH DX
+// 1000:372c      b9 3c 00                 MOV CX,0x3c
+// 1000:372f      8b 45 08                 MOV AX,word ptr [DI + 0x8]
+// 1000:3732      33 d2                    XOR DX,DX
+// 1000:3734      f7 f1                    DIV CX
+// 1000:3736      e8 42 ec                 CALL 0x1000:237b
+// 1000:3739      5a                       POP DX
+// 1000:373a      eb 1b                    JMP 0x1000:3757
+// 1000:373d  LAB_1000_373d:
+// 1000:373d      c7 44 08 01 00           MOV word ptr [SI + 0x8],0x1
+// 1000:3742      eb 42                    JMP 0x1000:3786
+// 1000:3745  LAB_1000_3745:
+// 1000:3745      80 f9 01                 CMP CL,0x1
+// 1000:3748      75 1a                    JNZ 0x1000:3764
+// 1000:374a      80 4d 16 08              OR byte ptr [DI + 0x16],0x8
+// 1000:374e      3d 55 00                 CMP AX,0x55
+// 1000:3751      77 33                    JA 0x1000:3786
+// 1000:3753      80 45 15 02              ADD byte ptr [DI + 0x15],0x2
+// 1000:3757  LAB_1000_3757:
+// 1000:3757      83 7c 08 04              CMP word ptr [SI + 0x8],0x4
+// 1000:375b      76 29                    JBE 0x1000:3786
+// 1000:375d      83 6c 08 03              SUB word ptr [SI + 0x8],0x3
+// 1000:3761      eb 23                    JMP 0x1000:3786
+// 1000:3764  LAB_1000_3764:
+// 1000:3764      3d 64 00                 CMP AX,0x64
+// 1000:3767      77 1d                    JA 0x1000:3786
+// 1000:3769      c7 45 08 b8 88           MOV word ptr [DI + 0x8],0x88b8
+// 1000:376e      c6 45 07 14              MOV byte ptr [DI + 0x7],0x14
+// 1000:3772      c6 45 0f 63              MOV byte ptr [DI + 0xf],0x63
+// 1000:3776      c6 45 2a 08              MOV byte ptr [DI + 0x2a],0x8
+// 1000:377a      c6 45 0e 00              MOV byte ptr [DI + 0xe],0x0
+// 1000:377e      e8 20 00                 CALL 0x1000:37a1
+// 1000:3781      c7 44 08 01 00           MOV word ptr [SI + 0x8],0x1
+// 1000:3786  LAB_1000_3786:
+// 1000:3786      83 c7 3b                 ADD DI,0x3b
+// 1000:3789      59                       POP CX
+// 1000:378a      49                       DEC CX
+// 1000:378b      74 03                    JZ 0x1000:3790
+// 1000:378d      e9 41 ff                 JMP 0x1000:36d1
+// 1000:3790  LAB_1000_3790:
+// 1000:3790      8b fe                    MOV DI,SI
+// 1000:3792      e8 89 ea                 CALL 0x1000:221e
+// 1000:3795      59                       POP CX
+// 1000:3796      5e                       POP SI
+// 1000:3797      83 c6 3b                 ADD SI,0x3b
+// 1000:379a      49                       DEC CX
+// 1000:379b      74 03                    JZ 0x1000:37a0
+// 1000:379d      e9 1e ff                 JMP 0x1000:36be
+// 1000:37a0  LAB_1000_37a0:
+// 1000:37a0      c3                       RET
+
+tend_extra_records :: proc(m: ^Machine) {
+	// 1000:3757. Extra energy above 4 loses 3. Equal stops.
+	drain3 :: proc(rec: ^Ship_Record) {
+		if rec.energy > 4 {
+			left, _ := intrinsics.overflow_sub(rec.energy, 3)
+			rec.energy = left
+		}
+	}
+
+	ds := transmute(^DS_Segment)&m.ds
+	si := u16(offset_of(DS_Segment, extra_records))
+	// A zero count must not wrap into 65536 passes.
+	for _ in 0 ..< int(ds.extra_record_count) {
+		rec := transmute(^Ship_Record)&m.ds[si]
+		energy, _ := intrinsics.overflow_sub(rec.energy, 1)
+		rec.energy = energy
+		if energy == 0 {
+			fill_extra_record(m, si)
+		}
+		di := u16(offset_of(DS_Segment, ships))
+		for _ in 0 ..< 16 {
+			ship := transmute(^Ship_Record)&m.ds[di]
+			if (ship.flags & 0x80) != 0 && (ship.flags & 0x44) == 0 {
+				kind := rec.flags & 3
+				engage := false
+				if kind == 2 {
+					if ship.energy <= 0xBB8 || ship.damage >= 9 {
+						engage = true
+					}
+				} else if (ship.shot & 0xF0) != 0 || (ship.flags & 0x10) == 0 {
+					engage = true
+				}
+				if engage {
+					ax, cx := range_heading(m, si, di)
+					if ax <= 0x3E80 {
+						rec.seek_distance = ax
+						store_desired_heading(rec, u8(cx >> 8))
+					}
+					if ax <= 0x15E {
+						kind = rec.flags & 3
+						if kind == 0 {
+							ship.byte_16 |= 0x10
+							stop := false
+							if (ship.shot & 0x80) != 0 {
+								if rec.energy < 0x15 {
+									rec.energy = 1
+									stop = true
+								} else {
+									spent, _ := intrinsics.overflow_sub(rec.energy, 0x14)
+									rec.energy = spent
+								}
+							}
+							if !stop && ax <= 0x64 {
+								add_scaled_charge(ship, ship.energy / 0x3C)
+								drain3(rec)
+							}
+						} else if kind == 1 {
+							ship.byte_16 |= 0x08
+							if ax <= 0x55 {
+								cool, _ := intrinsics.overflow_add(ship.weapons_cooldown, 2)
+								ship.weapons_cooldown = cool
+								drain3(rec)
+							}
+						} else if ax <= 0x64 {
+							ship.energy = 0x88B8
+							ship.torpedoes = 0x14
+							ship.invisibility = 0x63
+							ship.byte_2a = 8
+							ship.damage = 0
+							cap_weapons_cooldown(ship)
+							rec.energy = 1
+						}
+					}
+				}
+			}
+			di = add16(di, 0x3B)
+		}
+		slew_heading(rec)
+		si = add16(si, 0x3B)
+	}
+}
