@@ -816,6 +816,494 @@ fill_extra_record :: proc(m: ^Machine, si: u16) {
 	}
 }
 
+// The accepting reject_near_base inside place_planet_coords leaves AX
+// as its last measurement. place_planet_coords does not return that
+// word. Multi-plane always measures DS:0100 at shift 5 before the
+// bases, so the entry AX is gone. BP at that call is 0x3E8, and the
+// 0x157C shrink does not apply. The last live base, shift 4, replaces
+// AX. With no live base, the DS:0100 distance remains.
+@(private)
+accepted_place_distance :: proc(m: ^Machine, si: u16) -> u16 {
+	ax, _ := toroidal_distance(m, si, 0x0100, 5)
+	di := u16(0x9014)
+	for _ in 0 ..< 4 {
+		if si != di && read_u16(&m.ds, add16(di, 8)) != 0 {
+			ax, _ = toroidal_distance(m, si, di, 4)
+		}
+		di = add16(di, 0x0E)
+	}
+	return ax
+}
+
+// 1000:3fd1 build_universe.
+// Save rng_seed, clear clear_length bytes at that address, and store
+// the seed back. ES is DS, as startup set it. A clear_length of 0
+// stores nothing.
+//
+// Each side reads its id and its base through the tables pick_ptr
+// would use. Those four call sites are inlined. A nonzero id places
+// the base and, while reject_near_base carries, places it again. The
+// low byte of frame_count counts every try. Handicap below 3 stores
+// energy 0x4E20 and torpedo stock 0x7D. Handicap 3 and above store
+// 0x61A8 and 0xAF. Mine stock is 0x14. Ships remaining is the handicap
+// shifted left one, plus 4, in a byte. Every side, including an empty
+// id, stores the team tag, the side, and 4. Multi-plane stores the
+// side as the base plane. Twenty mine slots store lifetime 0, the
+// side, and the team tag. The other mine bytes stay.
+// After the side, an id byte of 0x6D on the next side stores team tag
+// 0x20. Otherwise the tag becomes that next side. Side 0 keeps the
+// initial tag of 0. After side 3, current_side is 4 and the tag stays.
+//
+// demo_flag of exactly 1 returns before planets. The placement count
+// stays in the low byte of frame_count.
+//
+// Levels run while the level is below galaxy_levels. Zero does not
+// enter. Record 0 is type 0x07. Records 1 and 2 are type 0x0E. A later
+// record calls satellite_level when multi-plane is set, and a carry
+// uses that type. Otherwise a mix_rng low 5 bits of 0x0F stays 0x0F,
+// a value whose low 2 bits are 0 stays 0, and any other value comes
+// from random_planet_type. timed_type runs on every type. A low nibble
+// of 0 stores a lifetime in [0x28, 0xFA] and may append one or two
+// satellites. A satellite that would pass objects_per_level is not
+// written, and the level ends. The index compare is a byte, so a count
+// of 0 walks until that byte wraps.
+// Multi-plane calls place_planet_coords again while the AX above is at
+// most 0x0BB8 and the record index is below 6. 0x0BB8 itself retries.
+//
+// extra_record_count of 0 visits nothing. Four side_flags bytes are
+// the next mix_rng low 2 bits ORed with 0x50. The low byte of
+// frame_count becomes 0. The high byte stays.
+
+// @proc 1000:3fd1
+// status: tested
+// Odin: build_universe
+// 1000:3fd1  FUN_1000_3fd1:
+// 1000:3fd1      ff 36 d0 89              PUSH word ptr [0x89d0]
+// 1000:3fd5      bf d0 89                 MOV DI,0x89d0
+// 1000:3fd8      8b 0e d1 00              MOV CX,word ptr [0xd1]
+// 1000:3fdc      b0 00                    MOV AL,0x0
+// 1000:3fde      f3 aa                    STOSB.REP ES:DI
+// 1000:3fe0      8f 06 d0 89              POP word ptr [0x89d0]
+// 1000:3fe4      c6 06 74 a2 00           MOV byte ptr [0xa274],0x0
+// 1000:3fe9      c6 06 82 a2 00           MOV byte ptr [0xa282],0x0
+// 1000:3fee  LAB_1000_3fee:
+// 1000:3fee      e8 dd de                 CALL 0x1000:1ece
+//                 ; ptr table -> 1000:3ff9  [ptr] 1000:a226 1000:a231 1000:a23c 1000:a247
+// 1000:3ff9  LAB_1000_3ff9:
+// 1000:3ff9      8a 07                    MOV AL,byte ptr [BX]
+// 1000:3ffb      50                       PUSH AX
+// 1000:3ffc      e8 cf de                 CALL 0x1000:1ece
+//                 ; ptr table -> 1000:4007  [ptr] 1000:9014 1000:9022 1000:9030 1000:903e
+// 1000:4007  LAB_1000_4007:
+// 1000:4007      8b f3                    MOV SI,BX
+// 1000:4009      58                       POP AX
+// 1000:400a      22 c0                    AND AL,AL
+// 1000:400c      74 36                    JZ 0x1000:4044
+// 1000:400e      e8 6c 02                 CALL 0x1000:427d
+// 1000:4011      fe 06 d2 89              INC byte ptr [0x89d2]
+// 1000:4015      bd 7c 15                 MOV BP,0x157c
+// 1000:4018      ba d0 07                 MOV DX,0x7d0
+// 1000:401b      e8 f9 01                 CALL 0x1000:4217
+// 1000:401e      72 ce                    JC 0x1000:3fee
+// 1000:4020      e8 90 e3                 CALL 0x1000:23b3
+// 1000:4023      c7 44 08 a8 61           MOV word ptr [SI + 0x8],0x61a8
+// 1000:4028      c6 44 07 af              MOV byte ptr [SI + 0x7],0xaf
+// 1000:402c      3c 03                    CMP AL,0x3
+// 1000:402e      73 09                    JNC 0x1000:4039
+// 1000:4030      c7 44 08 20 4e           MOV word ptr [SI + 0x8],0x4e20
+// 1000:4035      c6 44 07 7d              MOV byte ptr [SI + 0x7],0x7d
+// 1000:4039  LAB_1000_4039:
+// 1000:4039      c6 44 06 14              MOV byte ptr [SI + 0x6],0x14
+// 1000:403d      d0 e0                    SHL AL,0x1
+// 1000:403f      04 04                    ADD AL,0x4
+// 1000:4041      88 44 0a                 MOV byte ptr [SI + 0xa],AL
+// 1000:4044  LAB_1000_4044:
+// 1000:4044      a0 82 a2                 MOV AL,[0xa282]
+// 1000:4047      88 44 0c                 MOV byte ptr [SI + 0xc],AL
+// 1000:404a      a0 74 a2                 MOV AL,[0xa274]
+// 1000:404d      88 44 0b                 MOV byte ptr [SI + 0xb],AL
+// 1000:4050      c6 44 0d 04              MOV byte ptr [SI + 0xd],0x4
+// 1000:4054      f6 06 12 00 02           TEST byte ptr [0x12],0x2
+// 1000:4059      74 03                    JZ 0x1000:405e
+// 1000:405b      88 44 05                 MOV byte ptr [SI + 0x5],AL
+// 1000:405e  LAB_1000_405e:
+// 1000:405e      e8 6d de                 CALL 0x1000:1ece
+//                 ; ptr table -> 1000:4069  [ptr] 1000:904c 1000:90ec 1000:918c 1000:922c
+// 1000:4069  LAB_1000_4069:
+// 1000:4069      8b fb                    MOV DI,BX
+// 1000:406b      b9 14 00                 MOV CX,0x14
+// 1000:406e      a0 82 a2                 MOV AL,[0xa282]
+// 1000:4071      8a 26 74 a2              MOV AH,byte ptr [0xa274]
+// 1000:4075  LAB_1000_4075:
+// 1000:4075      c6 05 00                 MOV byte ptr [DI],0x0
+// 1000:4078      88 65 06                 MOV byte ptr [DI + 0x6],AH
+// 1000:407b      88 45 07                 MOV byte ptr [DI + 0x7],AL
+// 1000:407e      83 c7 08                 ADD DI,0x8
+// 1000:4081      e2 f2                    LOOP 0x1000:4075
+// 1000:4083      fe 06 74 a2              INC byte ptr [0xa274]
+// 1000:4087      80 3e 74 a2 04           CMP byte ptr [0xa274],0x4
+// 1000:408c      73 1e                    JNC 0x1000:40ac
+// 1000:408e      e8 3d de                 CALL 0x1000:1ece
+//                 ; ptr table -> 1000:4099  [ptr] 1000:a226 1000:a231 1000:a23c 1000:a247
+// 1000:4099  LAB_1000_4099:
+// 1000:4099      8a 26 74 a2              MOV AH,byte ptr [0xa274]
+// 1000:409d      8a 07                    MOV AL,byte ptr [BX]
+// 1000:409f      3c 6d                    CMP AL,0x6d
+// 1000:40a1      75 02                    JNZ 0x1000:40a5
+// 1000:40a3      b4 20                    MOV AH,0x20
+// 1000:40a5  LAB_1000_40a5:
+// 1000:40a5      88 26 82 a2              MOV byte ptr [0xa282],AH
+// 1000:40a9      e9 42 ff                 JMP 0x1000:3fee
+// 1000:40ac  LAB_1000_40ac:
+// 1000:40ac      80 3e 71 a2 01           CMP byte ptr [0xa271],0x1
+// 1000:40b1      75 01                    JNZ 0x1000:40b4
+// 1000:40b3      c3                       RET
+// 1000:40b4  LAB_1000_40b4:
+// 1000:40b4      b0 00                    MOV AL,0x0
+// 1000:40b6  LAB_1000_40b6:
+// 1000:40b6      50                       PUSH AX
+// 1000:40b7      e8 6e f1                 CALL 0x1000:3228
+// 1000:40ba      8b f7                    MOV SI,DI
+// 1000:40bc      b9 00 00                 MOV CX,0x0
+// 1000:40bf  LAB_1000_40bf:
+// 1000:40bf      58                       POP AX
+// 1000:40c0      50                       PUSH AX
+// 1000:40c1      88 44 05                 MOV byte ptr [SI + 0x5],AL
+// 1000:40c4      51                       PUSH CX
+// 1000:40c5  LAB_1000_40c5:
+// 1000:40c5      e8 32 01                 CALL 0x1000:41fa
+// 1000:40c8      f6 06 12 00 02           TEST byte ptr [0x12],0x2
+// 1000:40cd      74 0c                    JZ 0x1000:40db
+// 1000:40cf      3d b8 0b                 CMP AX,0xbb8
+// 1000:40d2      77 07                    JA 0x1000:40db
+// 1000:40d4      59                       POP CX
+// 1000:40d5      51                       PUSH CX
+// 1000:40d6      83 f9 06                 CMP CX,0x6
+// 1000:40d9      72 ea                    JC 0x1000:40c5
+// 1000:40db  LAB_1000_40db:
+// 1000:40db      59                       POP CX
+// 1000:40dc      51                       PUSH CX
+// 1000:40dd      b0 07                    MOV AL,0x7
+// 1000:40df      e3 27                    JCXZ 0x1000:4108
+// 1000:40e1      b0 0e                    MOV AL,0xe
+// 1000:40e3      83 f9 02                 CMP CX,0x2
+// 1000:40e6      76 20                    JBE 0x1000:4108
+// 1000:40e8      f6 06 12 00 02           TEST byte ptr [0x12],0x2
+// 1000:40ed      74 05                    JZ 0x1000:40f4
+// 1000:40ef      e8 eb 01                 CALL 0x1000:42dd
+// 1000:40f2      72 14                    JC 0x1000:4108
+// 1000:40f4  LAB_1000_40f4:
+// 1000:40f4      e8 83 02                 CALL 0x1000:437a
+// 1000:40f7      24 1f                    AND AL,0x1f
+// 1000:40f9      3c 0f                    CMP AL,0xf
+// 1000:40fb      8a d0                    MOV DL,AL
+// 1000:40fd      74 09                    JZ 0x1000:4108
+// 1000:40ff      b2 00                    MOV DL,0x0
+// 1000:4101      24 03                    AND AL,0x3
+// 1000:4103      74 03                    JZ 0x1000:4108
+// 1000:4105      e8 a4 01                 CALL 0x1000:42ac
+// 1000:4108  LAB_1000_4108:
+// 1000:4108      e8 e5 00                 CALL 0x1000:41f0
+// 1000:410b      88 04                    MOV byte ptr [SI],AL
+// 1000:410d      c6 44 07 00              MOV byte ptr [SI + 0x7],0x0
+// 1000:4111      c6 44 08 00              MOV byte ptr [SI + 0x8],0x0
+// 1000:4115      c6 44 06 00              MOV byte ptr [SI + 0x6],0x0
+// 1000:4119      c6 44 0a ff              MOV byte ptr [SI + 0xa],0xff
+// 1000:411d      24 0f                    AND AL,0xf
+// 1000:411f      74 03                    JZ 0x1000:4124
+// 1000:4121      e9 89 00                 JMP 0x1000:41ad
+// 1000:4124  LAB_1000_4124:
+// 1000:4124      8b fe                    MOV DI,SI
+// 1000:4126      e8 51 02                 CALL 0x1000:437a
+// 1000:4129      25 03 00                 AND AX,0x3
+// 1000:412c      ba 00 00                 MOV DX,0x0
+// 1000:412f      74 0f                    JZ 0x1000:4140
+// 1000:4131      b2 01                    MOV DL,0x1
+// 1000:4133      fe c8                    DEC AL
+// 1000:4135      74 09                    JZ 0x1000:4140
+// 1000:4137      b2 02                    MOV DL,0x2
+// 1000:4139      fe c8                    DEC AL
+// 1000:413b      74 03                    JZ 0x1000:4140
+// 1000:413d      ba 01 02                 MOV DX,0x201
+// 1000:4140  LAB_1000_4140:
+// 1000:4140      e8 37 02                 CALL 0x1000:437a
+// 1000:4143      3c fa                    CMP AL,0xfa
+// 1000:4145      77 f9                    JA 0x1000:4140
+// 1000:4147      3c 28                    CMP AL,0x28
+// 1000:4149      72 f5                    JC 0x1000:4140
+// 1000:414b      88 44 06                 MOV byte ptr [SI + 0x6],AL
+// 1000:414e  LAB_1000_414e:
+// 1000:414e      59                       POP CX
+// 1000:414f      80 fa 00                 CMP DL,0x0
+// 1000:4152      74 56                    JZ 0x1000:41aa
+// 1000:4154      41                       INC CX
+// 1000:4155      3a 0e 00 00              CMP CL,byte ptr [0x0]
+// 1000:4159      74 60                    JZ 0x1000:41bb
+// 1000:415b      51                       PUSH CX
+// 1000:415c      83 c7 0b                 ADD DI,0xb
+// 1000:415f      8a 44 05                 MOV AL,byte ptr [SI + 0x5]
+// 1000:4162      88 45 05                 MOV byte ptr [DI + 0x5],AL
+// 1000:4165      8b 44 01                 MOV AX,word ptr [SI + 0x1]
+// 1000:4168      89 45 01                 MOV word ptr [DI + 0x1],AX
+// 1000:416b      8b 44 03                 MOV AX,word ptr [SI + 0x3]
+// 1000:416e      05 c8 00                 ADD AX,0xc8
+// 1000:4171      80 fa 01                 CMP DL,0x1
+// 1000:4174      74 03                    JZ 0x1000:4179
+// 1000:4176      05 c8 00                 ADD AX,0xc8
+// 1000:4179  LAB_1000_4179:
+// 1000:4179      89 45 03                 MOV word ptr [DI + 0x3],AX
+// 1000:417c      c6 45 06 00              MOV byte ptr [DI + 0x6],0x0
+// 1000:4180      c6 45 07 00              MOV byte ptr [DI + 0x7],0x0
+// 1000:4184      88 55 08                 MOV byte ptr [DI + 0x8],DL
+// 1000:4187      c6 45 0a ff              MOV byte ptr [DI + 0xa],0xff
+// 1000:418b  LAB_1000_418b:
+// 1000:418b      e8 1e 01                 CALL 0x1000:42ac
+// 1000:418e      3c 0e                    CMP AL,0xe
+// 1000:4190      74 f9                    JZ 0x1000:418b
+// 1000:4192      e8 5b 00                 CALL 0x1000:41f0
+// 1000:4195      88 05                    MOV byte ptr [DI],AL
+// 1000:4197      e8 e0 01                 CALL 0x1000:437a
+// 1000:419a      25 3f 00                 AND AX,0x3f
+// 1000:419d      8b c8                    MOV CX,AX
+// 1000:419f  LAB_1000_419f:
+// 1000:419f      e8 0f 02                 CALL 0x1000:43b1
+// 1000:41a2      e2 fb                    LOOP 0x1000:419f
+// 1000:41a4      8a d6                    MOV DL,DH
+// 1000:41a6      b6 00                    MOV DH,0x0
+// 1000:41a8      eb a4                    JMP 0x1000:414e
+// 1000:41aa  LAB_1000_41aa:
+// 1000:41aa      51                       PUSH CX
+// 1000:41ab      8b f7                    MOV SI,DI
+// 1000:41ad  LAB_1000_41ad:
+// 1000:41ad      59                       POP CX
+// 1000:41ae      83 c6 0b                 ADD SI,0xb
+// 1000:41b1      41                       INC CX
+// 1000:41b2      3a 0e 00 00              CMP CL,byte ptr [0x0]
+// 1000:41b6      74 03                    JZ 0x1000:41bb
+// 1000:41b8      e9 04 ff                 JMP 0x1000:40bf
+// 1000:41bb  LAB_1000_41bb:
+// 1000:41bb      58                       POP AX
+// 1000:41bc      fe c0                    INC AL
+// 1000:41be      3a 06 02 00              CMP AL,byte ptr [0x2]
+// 1000:41c2      73 03                    JNC 0x1000:41c7
+// 1000:41c4      e9 ef fe                 JMP 0x1000:40b6
+// 1000:41c7  LAB_1000_41c7:
+// 1000:41c7      be 8c 8a                 MOV SI,0x8a8c
+// 1000:41ca      8a 0e 01 00              MOV CL,byte ptr [0x1]
+// 1000:41ce      32 ed                    XOR CH,CH
+// 1000:41d0  LAB_1000_41d0:
+// 1000:41d0      e8 3f 01                 CALL 0x1000:4312
+// 1000:41d3      83 c6 3b                 ADD SI,0x3b
+// 1000:41d6      e2 f8                    LOOP 0x1000:41d0
+// 1000:41d8      bb d4 89                 MOV BX,0x89d4
+// 1000:41db      b9 04 00                 MOV CX,0x4
+// 1000:41de  LAB_1000_41de:
+// 1000:41de      e8 99 01                 CALL 0x1000:437a
+// 1000:41e1      24 03                    AND AL,0x3
+// 1000:41e3      0c 50                    OR AL,0x50
+// 1000:41e5      88 07                    MOV byte ptr [BX],AL
+// 1000:41e7      43                       INC BX
+// 1000:41e8      e2 f4                    LOOP 0x1000:41de
+// 1000:41ea      c6 06 d2 89 00           MOV byte ptr [0x89d2],0x0
+// 1000:41ef      c3                       RET
+
+build_universe :: proc(m: ^Machine) {
+	ds := transmute(^DS_Segment)&m.ds
+	seed := ds.rng_seed
+	di := u16(0x89D0)
+	for _ in 0 ..< ds.clear_length {
+		write_u8(&m.ds, di, 0)
+		di = add16(di, 1)
+	}
+	ds.rng_seed = seed
+	ds.current_side = 0
+	ds.team_tag = 0
+
+	for {
+		side := ds.current_side & 3
+		id_byte := ds.ids[side][0]
+		base := u16(offset_of(DS_Segment, bases)) + u16(side) * 0x0E
+		if id_byte != 0 {
+			place_base_coords(ds, base)
+			low, _ := intrinsics.overflow_add(u8(ds.frame_count), 1)
+			ds.frame_count = ds.frame_count & 0xFF00 | u16(low)
+			if reject_near_base(m, base, 0x157C, 0x07D0) {
+				continue
+			}
+			handicap := read_handicap(ds)
+			energy: u16 = 0x61A8
+			torpedoes: u8 = 0xAF
+			if handicap < 3 {
+				energy = 0x4E20
+				torpedoes = 0x7D
+			}
+			write_u16(&m.ds, add16(base, 8), energy)
+			write_u8(&m.ds, add16(base, 7), torpedoes)
+			write_u8(&m.ds, add16(base, 6), 0x14)
+			ships, _ := intrinsics.overflow_add(handicap << 1, 4)
+			write_u8(&m.ds, add16(base, 0x0A), ships)
+		}
+		write_u8(&m.ds, add16(base, 0x0C), ds.team_tag)
+		write_u8(&m.ds, add16(base, 0x0B), ds.current_side)
+		write_u8(&m.ds, add16(base, 0x0D), 4)
+		if ds.mode_bits & 2 != 0 {
+			write_u8(&m.ds, add16(base, 5), ds.current_side)
+		}
+		tag := ds.team_tag
+		owner := ds.current_side
+		for slot in 0 ..< 20 {
+			mine := &ds.mines[side][slot]
+			mine[0] = 0
+			mine[6] = owner
+			mine[7] = tag
+		}
+		next_side, _ := intrinsics.overflow_add(ds.current_side, 1)
+		ds.current_side = next_side
+		if ds.current_side >= 4 {
+			break
+		}
+		if ds.ids[ds.current_side & 3][0] == 0x6D {
+			ds.team_tag = 0x20
+		} else {
+			ds.team_tag = ds.current_side
+		}
+	}
+
+	if ds.demo_flag == 1 {
+		return
+	}
+
+	level: u8 = 0
+	for level < ds.galaxy_levels {
+		array, _ := planet_array_for_level(ds, level)
+		si := planet_array_offset(ds, array)
+		cx: u16 = 0
+		done_level := false
+		for !done_level {
+			write_u8(&m.ds, add16(si, 5), level)
+			for {
+				place_planet_coords(m, si)
+				if ds.mode_bits & 2 == 0 {
+					break
+				}
+				ax := accepted_place_distance(m, si)
+				if ax > 0x0BB8 || cx >= 6 {
+					break
+				}
+			}
+			al: u8 = 0
+			if cx == 0 {
+				al = 0x07
+			} else if cx <= 2 {
+				al = 0x0E
+			} else {
+				carried := false
+				if ds.mode_bits & 2 != 0 {
+					sat_al, sat_carry := satellite_level(m, si, cx)
+					if sat_carry {
+						al = sat_al
+						carried = true
+					}
+				}
+				if !carried {
+					roll := u8(mix_rng(ds)) & 0x1F
+					if roll == 0x0F {
+						al = 0x0F
+					} else {
+						al = roll & 3
+						if al != 0 {
+							al = random_planet_type(m)
+						}
+					}
+				}
+			}
+			al = timed_type(ds, al)
+			write_u8(&m.ds, si, al)
+			write_u8(&m.ds, add16(si, 7), 0)
+			write_u8(&m.ds, add16(si, 8), 0)
+			write_u8(&m.ds, add16(si, 6), 0)
+			write_u8(&m.ds, add16(si, 0x0A), 0xFF)
+			if al & 0x0F != 0 {
+				si = add16(si, 0x0B)
+				cx += 1
+				if u8(cx) == ds.objects_per_level {
+					done_level = true
+				}
+				continue
+			}
+			di = si
+			kind := mix_rng(ds) & 3
+			dl: u8 = 0
+			dh: u8 = 0
+			if kind == 1 {
+				dl = 1
+			} else if kind == 2 {
+				dl = 2
+			} else if kind == 3 {
+				dl = 1
+				dh = 2
+			}
+			for {
+				life := u8(mix_rng(ds))
+				if life >= 0x28 && life <= 0xFA {
+					write_u8(&m.ds, add16(si, 6), life)
+					break
+				}
+			}
+			for {
+				if dl == 0 {
+					si = add16(di, 0x0B)
+					cx += 1
+					if u8(cx) == ds.objects_per_level {
+						done_level = true
+					}
+					break
+				}
+				cx += 1
+				if u8(cx) == ds.objects_per_level {
+					done_level = true
+					break
+				}
+				di = add16(di, 0x0B)
+				write_u8(&m.ds, add16(di, 5), read_u8(&m.ds, add16(si, 5)))
+				write_u16(&m.ds, add16(di, 1), read_u16(&m.ds, add16(si, 1)))
+				y := add16(read_u16(&m.ds, add16(si, 3)), 0xC8)
+				if dl != 1 {
+					y = add16(y, 0xC8)
+				}
+				write_u16(&m.ds, add16(di, 3), y)
+				write_u8(&m.ds, add16(di, 6), 0)
+				write_u8(&m.ds, add16(di, 7), 0)
+				write_u8(&m.ds, add16(di, 8), dl)
+				write_u8(&m.ds, add16(di, 0x0A), 0xFF)
+				sat_type := random_planet_type(m)
+				for sat_type == 0x0E {
+					sat_type = random_planet_type(m)
+				}
+				sat_type = timed_type(ds, sat_type)
+				write_u8(&m.ds, di, sat_type)
+				steps := mix_rng(ds) & 0x3F
+				for _ in 0 ..< steps {
+					step_orbit(m, di)
+				}
+				dl = dh
+				dh = 0
+			}
+		}
+		level += 1
+	}
+
+	si := u16(offset_of(DS_Segment, extra_records))
+	for _ in 0 ..< ds.extra_record_count {
+		fill_extra_record(m, si)
+		si = add16(si, 0x3B)
+	}
+	for i in 0 ..< 4 {
+		ds.side_flags[i] = (u8(mix_rng(ds)) & 3) | 0x50
+	}
+	ds.frame_count &= 0xFF00
+}
+
 @(private)
 rcr8 :: proc(v: u8, carry: bool) -> (u8, bool) {
 	out_carry := v & 1 == 1

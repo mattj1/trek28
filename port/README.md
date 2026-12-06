@@ -143,6 +143,7 @@ odin run src
 | `1000:1c41` | `fire_torpedo` | tested. The name is inferred. A cooldown or a shot already in flight beeps. Otherwise the heading word is stored. Flag bit 2 forces the high byte to `0x18`. A carried torpedo becomes shot `0x26` with cooldown 6 and copies X, Y, and plane. Zero torpedoes beep after the heading store |
 | `1000:1da5` | `fire_forward_phasers` | tested. The name is inferred. A cooldown or shot bit 7 beeps. Otherwise `add_pending_charge` receives `0xC8`, the heading word is stored, shot becomes `0x8C`, and cooldown becomes `0x0C`. Flag bit 2 does not replace the high byte. A torpedo already in flight is replaced. Torpedoes stay |
 | `1000:1e06` | `fire_aft_phasers` | tested. The name is inferred. A cooldown or shot bit 7 beeps. Otherwise `add_pending_charge` receives `0x64`. An impulse nibble of at least 9 stores that nibble minus 9. A smaller nibble stores 9 minus the nibble and flips heading bit 3. Shot becomes `0xCA` and cooldown `0x0A`. There is no warp add |
+| `1000:3fd1` | `build_universe` | tested. Saves `rng_seed`, clears `clear_length` bytes there, and stores the seed. A nonzero id places that side's base and stocks it. Handicap below 3 uses energy `0x4E20` and torpedo stock `0x7D`. An id of `0x6D` on the next side stores team tag `0x20`. `demo_flag` of 1 returns before planets. Record 0 is type `0x07` and the next two are `0x0E`. A low nibble of 0 can append satellites. Multi-plane retries a planet while the accepting distance is at most `0x0BB8` and the index is below 6 |
 
 `Ship_Record` in `src/ds.odin` is one ship. `DS_Segment.ships` is `[4][4]Ship_Record` and `extra_records` is `[8]Ship_Record`. `Machine.ds` stays a raw segment for the image copy and for an offset that is only known at runtime.
 
@@ -150,6 +151,6 @@ Word arithmetic wraps through `intrinsics.overflow_add` and `overflow_sub` in `s
 
 ## Next
 
-`1000:1e06` is translated. The notes name `1000:3fd1` `build_universe`. It calls `pick_ptr` four times, and those sites have to be inlined. The other calls are `427d`, `4217`, `23b3`, `3228`, `41fa`, `42dd`, `437a`, `42ac`, `41f0`, `43b1`, and `4312`. Drawing from `4530` stays out.
+`1000:3fd1` is translated. Drawing from `4530` stays out. `1000:6310` continues the serial packet path and calls `634b`. `634b` calls `pick_ptr` and `63ec`. `63ec` calls through the ship word at +24. `6455` calls `pick_ptr`, stores `649a`, and jumps to `666c`. None of those is a closed leaf.
 
 How to resume on another machine is in `RESUME.md`.
