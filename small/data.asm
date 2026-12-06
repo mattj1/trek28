@@ -1,6 +1,9 @@
 ; data.asm
 ; Initialized game data for the Small-model EXE.
 ; The first byte is DS:0000. Offsets in trek.asm match this image.
+; LABEL BYTE names a byte and adds none. A colon is a code label
+; and does not assemble here. A byte inserted ahead of a numeric
+; DS offset still moves every later cell.
 ; 1000:cfa0 through 1000:d0d7 is data, written as the instructions
 ; the disassembler produced. ASSUME lets those lines assemble.
 ;
@@ -13,13 +16,15 @@ PUBLIC data_end
         DB  00h, 20h, 20h, 20h, 01h, 00h, 00h, 00h      ; 1000:ac76  .   ....
         DB  00h, 00h, 04h, 04h, 00h, 00h, 03h, 00h      ; 1000:ac7e  ........
         DB  0CDh, 28h, 00h, 00h, 00h, 00h, 00h, 00h     ; 1000:ac86  .(......
-        DB  00h, 00h, 00h, 00h, 52h, 65h, 71h, 75h      ; 1000:ac8e  ....Requ
-        DB  69h, 72h, 65h, 73h, 20h, 44h, 4Fh, 53h      ; 1000:ac96  ires DOS
-        DB  20h, 32h, 2Eh, 30h, 20h, 6Fh, 72h, 20h      ; 1000:ac9e   2.0 or 
-        DB  48h, 69h, 67h, 68h, 65h, 72h, 2Eh, 0Dh      ; 1000:aca6  Higher..
-        DB  0Ah, 00h, 4Eh, 6Fh, 74h, 20h, 45h, 6Eh      ; 1000:acae  ..Not En
-        DB  6Fh, 75h, 67h, 68h, 20h, 4Dh, 65h, 6Dh      ; 1000:acb6  ough Mem
-        DB  6Fh, 72h, 79h, 0Dh, 0Ah, 00h, 0Bh, 07h      ; 1000:acbe  ory.....
+        DB  00h, 00h, 00h, 00h                          ; 1000:ac8e
+; Printed by the startup check. Each ends with CR, LF, and a zero.
+PUBLIC dos_version_msg
+dos_version_msg LABEL BYTE
+        DB  'Requires DOS 2.0 or Higher.', 0Dh, 0Ah, 0 ; 1000:ac92
+PUBLIC memory_msg
+memory_msg LABEL BYTE
+        DB  'Not Enough Memory', 0Dh, 0Ah, 0           ; 1000:acb0
+        DB  0Bh, 07h                                    ; 1000:acc4
         DB  00h, 3Fh, 00h, 0FFh, 00h, 0F0h, 00h, 0FCh   ; 1000:acc6  .?......
         DB  00h, 0FFh, 00h, 3Ch, 00h, 0F0h, 00h, 0FFh   ; 1000:acce  ...<....
         DB  00h, 3Ch, 00h, 0C0h, 00h, 00h, 00h, 3Ch     ; 1000:acd6  .<.....<
@@ -1989,8 +1994,11 @@ FUN_1000_cfa0:
         DB  09h, 0Dh, 30h, 00h, 07h, 0Ah, 18h, 00h      ; 1000:e5f8  ..0.....
         DB  04h, 08h, 0Ch, 00h, 04h, 08h, 00h, 00h      ; 1000:e600  ........
         DB  00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h      ; 1000:e608  ........
-        DB  54h, 52h, 45h, 4Bh, 32h, 38h, 2Eh, 53h      ; 1000:e610  TREK28.S
-        DB  43h, 4Fh, 00h, 00h, 00h, 00h, 00h, 00h      ; 1000:e618  CO......
+; DOS ASCIIZ path. open and write pass OFFSET score_filename in DX.
+PUBLIC score_filename
+score_filename LABEL BYTE
+        DB  'TREK28.SCO', 0                             ; 1000:e610
+        DB  00h, 00h, 00h, 00h, 00h                     ; 1000:e61b
         DB  00h, 00h, 04h, 7Dh, 1Fh, 1Eh, 00h, 1Eh      ; 1000:e620  ...}....
         DB  00h, 0FFh, 00h, 00h, 00h, 00h, 00h, 00h     ; 1000:e628  ........
         DB  40h, 00h, 00h, 00h, 00h, 00h, 00h, 00h      ; 1000:e630  @.......

@@ -29,6 +29,7 @@
 .8086
 .DATA
 EXTRN data_end:BYTE
+EXTRN dos_version_msg:BYTE, memory_msg:BYTE, score_filename:BYTE
 .CODE
 ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 
@@ -378,7 +379,7 @@ FUN_1000_0113:
         DB  05h, 32h, 00h                               ; 1000:0115
         CMP AX, BP                                      ; 1000:0118
         JC SHORT LAB_1000_0122                          ; 1000:011a
-        MOV SI, 40h                                     ; 1000:011c
+        MOV SI, OFFSET memory_msg                       ; 1000:011c
         JMP SHORT LAB_1000_014b                         ; 1000:011f
 ; 1000:0121
         DB  90h                                         ; 1000:0121  .
@@ -391,7 +392,7 @@ LAB_1000_0122:
         DB  86h, 0C4h                                   ; 1000:0126
         CMP AX, WORD PTR 200h                           ; 1000:0128
         JNC SHORT LAB_1000_0133                         ; 1000:012b
-        MOV SI, 22h                                     ; 1000:012d
+        MOV SI, OFFSET dos_version_msg                   ; 1000:012d
         JMP SHORT LAB_1000_014b                         ; 1000:0130
 ; 1000:0132
         DB  90h                                         ; 1000:0132  .
@@ -13528,11 +13529,11 @@ LAB_1000_698d:
         MOV WORD PTR ES:[92h], CS                       ; 1000:6999
         MOV AX, DS                                      ; 1000:699e
         MOV ES, AX                                      ; 1000:69a0
-        MOV DX, 39A0h                                   ; 1000:69a2
+        MOV DX, OFFSET score_filename                    ; 1000:69a2
         MOV AX, 3D02h                                   ; 1000:69a5
         INT 21h                                         ; 1000:69a8
         JNC SHORT LAB_1000_69cd                         ; 1000:69aa
-        MOV DX, 39A0h                                   ; 1000:69ac
+        MOV DX, OFFSET score_filename                    ; 1000:69ac
         MOV AX, 3C00h                                   ; 1000:69af
         MOV CX, 0                                       ; 1000:69b2
         INT 21h                                         ; 1000:69b5
@@ -13999,7 +14000,7 @@ LAB_1000_6d1d:
 ; ------------------------------------------------------------
 ; 1000:6d27
 FUN_1000_6d27:
-        MOV DX, 39A0h                                   ; 1000:6d27
+        MOV DX, OFFSET score_filename                    ; 1000:6d27
         MOV AX, 3D02h                                   ; 1000:6d2a
         INT 21h                                         ; 1000:6d2d
         MOV DS:[0A4ABh], AX                             ; 1000:6d2f
