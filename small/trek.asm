@@ -3,13 +3,14 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship
+;   TLINK /x trek data palette ship side
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
-; behind gate_1000_1cc3 and gate_1000_1ccd. BCC -c does not link the C startup.
+; behind gate_1000_1cc3 and gate_1000_1ccd. side.c is the body
+; of FUN_1000_1ec1. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
 ; The C files add no initialized bytes.
@@ -42,6 +43,25 @@ ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 EXTRN _set_palette:NEAR
 EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
+EXTRN _side_flag_ptr:NEAR
+
+; cdecl near call. arg is the one register argument; leave it blank
+; when the C function takes none. retreg receives AX; leave it blank
+; when the C function is void. A pushed argument is popped into CX
+; so that register still holds its caller value.
+cdecl_gate MACRO fn, arg, retreg
+        IFNB <arg>
+            PUSH arg
+        ENDIF
+        CALL fn
+        IFNB <arg>
+            POP CX
+        ENDIF
+        IFNB <retreg>
+            MOV retreg, AX
+        ENDIF
+        RET
+ENDM
 
 ; ------------------------------------------------------------
 ; Names. Each EQU is a number, and each structure field is the
@@ -82,6 +102,7 @@ key_read              EQU 0E1h    ; DS word 0E1h. Read pointer into the key ring
 key_write             EQU 0E3h    ; DS word 0E3h. Write pointer into the key ring.
 rng_seed              EQU 89D0h   ; DS word 89D0h. Universe id and RNG seed.
 frame_count           EQU 89D2h   ; DS word 89D2h. Frame counter during play.
+side_flags            EQU 89D4h   ; DS byte 89D4h. One flag byte per side.
 pic_mask              EQU 0A200h  ; DS byte 0A200h. Saved port 21h mask.
 clock_enable          EQU 0A203h  ; DS byte 0A203h. 1 while the clock runs.
 clock_ticks           EQU 0A204h  ; DS byte 0A204h. Counts 18 timer ticks.
@@ -3735,13 +3756,10 @@ LAB_1000_1cb5:
 
 ; ------------------------------------------------------------
 ; 1000:1cc3
-; Gate to arm_invisible. SI is the ship. The stack copy is discarded
-; so the formation walk still reads this ship's link.
+; SI is the ship. cdecl_gate pops the argument into CX, so SI
+; stays this ship for the formation link.
 gate_1000_1cc3:
-        PUSH SI
-        CALL _arm_invisible
-        POP CX
-        RET
+        cdecl_gate _arm_invisible, SI
 ; 1000:1ccd
 ; W command. FUN_1000_1e92 stays the direct call. warp_ship is one
 ; ship; SI is kept so the formation link is still this ship.
@@ -3992,12 +4010,10 @@ LAB_1000_1ec0:
 
 ; ------------------------------------------------------------
 ; 1000:1ec1
+; BX comes back as side_flags + (current_side & 3).
+; side_flag_ptr returns that pointer in AX.
 FUN_1000_1ec1:
-        MOV BL, BYTE PTR DS:[current_side]              ; 1000:1ec1
-; AND BX, WORD PTR 3h  (opcode 81, which TASM SMART shortens to 83)
-        DB  81h, 0E3h, 03h, 00h                         ; 1000:1ec5
-        ADD BX, WORD PTR 89D4h                          ; 1000:1ec9
-        RET                                             ; 1000:1ecd
+        cdecl_gate _side_flag_ptr, , BX
 ; 1000:1ece
 pick_ptr:
         POP BX                                          ; 1000:1ece
@@ -8066,7 +8082,7 @@ LAB_1000_41d0:
         CALL FUN_1000_4312                              ; 1000:41d0
         ADD SI, 3Bh                                     ; 1000:41d3
         LOOP LAB_1000_41d0                              ; 1000:41d6
-        MOV BX, 89D4h                                   ; 1000:41d8
+        MOV BX, side_flags                                   ; 1000:41d8
         MOV CX, 4h                                      ; 1000:41db
 ; 1000:41de
 LAB_1000_41de:
@@ -14072,7 +14088,7 @@ LAB_1000_6e02:
         POP CX                                          ; 1000:6e06
         LOOP LAB_1000_6e02                              ; 1000:6e07
         MOV BYTE PTR DS:[local_side], 0                 ; 1000:6e09
-        MOV BYTE PTR DS:[89D4h], 40h                    ; 1000:6e0e
+        MOV BYTE PTR DS:[side_flags], 40h                    ; 1000:6e0e
         MOV SI, ships                                   ; 1000:6e13
         MOV BYTE PTR [SI + 0Ah], 20h                    ; 1000:6e16
         MOV BYTE PTR [SI + 0Bh], 20h                    ; 1000:6e1a
@@ -14205,7 +14221,7 @@ instr_pages:
 ; ------------------------------------------------------------
 ; 1000:6f19
 FUN_1000_6f19:
-        MOV BYTE PTR DS:[89D4h], 40h                    ; 1000:6f19
+        MOV BYTE PTR DS:[side_flags], 40h                    ; 1000:6f19
         MOV BYTE PTR DS:[39B1h], 2h                     ; 1000:6f1e
         CALL print_inline                               ; 1000:6f23
         ; inline script -> 1000:6fb7  <c3><clear>                INSTRUCTIONS   <c1>    USE PgUp AND PgDn
@@ -16468,7 +16484,7 @@ LAB_1000_a322:
 LAB_1000_a35c:
         MOV WORD PTR DS:[39B5h], 0D7h                   ; 1000:a35c
         MOV WORD PTR DS:[39B7h], 3h                     ; 1000:a362
-        MOV BYTE PTR DS:[89D4h], 40h                    ; 1000:a368
+        MOV BYTE PTR DS:[side_flags], 40h                    ; 1000:a368
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a36d
 LAB_1000_a370:
         CALL print_inline                               ; 1000:a370
@@ -16526,7 +16542,7 @@ LAB_1000_a40a:
 LAB_1000_a458:
         MOV WORD PTR DS:[39B5h], 0B8h                   ; 1000:a458
         MOV WORD PTR DS:[39B7h], 1Eh                    ; 1000:a45e
-        MOV BYTE PTR DS:[89D4h], 50h                    ; 1000:a464
+        MOV BYTE PTR DS:[side_flags], 50h                    ; 1000:a464
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a469
 LAB_1000_a46c:
         CALL print_inline                               ; 1000:a46c

@@ -29,6 +29,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The I command (`LAB_1000_1cb5`) calls the command gate, then this gate, then follows `ship_formation`.
 - Sets `ship_flags` bit `0x10` when `ship_invisibility` is at least 1.
 
+`_side_flag_ptr` in `side.c`, called from `FUN_1000_1ec1`.
+
+- `unsigned char * cdecl side_flag_ptr(void)`
+- Returns `side_flags + (current_side & 3)`. `cdecl_gate` copies AX into BX.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -785,7 +790,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: none
 - returns: BX
 - called from `FUN_1000_1837`, `LAB_1000_1ae5`, `FUN_1000_1b78`, `LAB_1000_1bb0`, `FUN_1000_1e92`
-- BX comes back as 89D4h + (current_side & 3). That byte is the side's flag, not a ship, base, mine, wreck, or planet.
+- BX comes back as `side_flags` (`89D4h`) + (current_side & 3). The body is `_side_flag_ptr`. That byte is the side's flag, not a ship, base, mine, wreck, or planet.
 
 ### `1000:1ece` `pick_ptr` — pick_ptr
 

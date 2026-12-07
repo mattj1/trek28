@@ -1,0 +1,497 @@
+# Port order
+
+Bottom-up order for moving `small/trek.asm` procedures into C. A function is ready when every procedure it calls is already in C, or is one of the four call-shape routines left in asm. Port the level-0 rows first, then the next level, walking back toward `start` and `play_game`.
+
+An edge is a `CALL`, a tail `JMP`, a conditional branch to another procedure, or a fall-through into the next procedure. `INT` does not count. Calls to `_set_palette`, `_arm_invisible`, and `_warp_ship` are already satisfied. There is no mutual recursion. `FUN_1000_666c` calls itself, so it can be ported once its other callees are in C.
+
+Instruction counts are assembly lines. `DB` bytes are not counted. Arguments come from `small/FUNCTIONS.md`. `key` in the callers column means the command table jumps there; that jump is indirect, so it is not a porting edge.
+
+## Already in C
+
+- `FUN_1000_0baf` is `_set_palette` in `palette.c`. The asm wrapper saves AX and BX.
+- `gate_1000_1cc3` is `_arm_invisible` in `ship.c`.
+- `_warp_ship` in `ship.c` is the old body of the W command. `gate_1000_1ccd` still calls `FUN_1000_1e92` and then `_warp_ship`, and it stays in asm until that gate is ported.
+- `FUN_1000_1ec1` is `_side_flag_ptr` in `side.c`. `cdecl_gate` copies the returned pointer from AX to BX.
+
+## Leave these call shapes in asm
+
+These are not ordinary near calls. Porting the body first would rewrite every caller. C code can keep calling the asm symbol.
+
+- `pick_ptr` pops the return address, reads one of four CS words after the `CALL`, and returns past those 8 bytes.
+- `print_inline`, `print_encoded`, and `print_cstr` read the bytes after the `CALL` and return past them.
+- `FUN_1000_1e92` (`command_gate`) is level 1, not a leaf. On refusal it pops the return address. It has to stay the direct call in a command walker.
+
+## Graph
+
+The caller sits above the procedure it waits on. Port the bottom row first. `pick_ptr` is on this graph and stays in asm, so a caller that uses it can still be ported.
+
+```mermaid
+flowchart TB
+  pending["239b add_pending_charge"]
+  heading["221e slew_heading"]
+  debris["2002 spawn_debris"]
+  hurt["20e3 damage and flags"]
+  mine["1d64 mine slot"]
+  store["1a97 store_if_local"]
+  flag["1ec1 side_flag_ptr"]
+  sqrt["2470 distance_sqrt"]
+  parr["3228 planet array"]
+  orbit["43b1 step_orbit"]
+  rng["437a rng_seed"]
+  pick["pick_ptr stays in asm"]
+  charge["2055 charge_impulse"]
+  nibble["21af impulse nibble"]
+  hand["23b3 read_handicap"]
+  dist["23cc toroidal_distance"]
+  gate["1e92 command_gate stays direct"]
+  slew["218b slew_impulse"]
+  invis["226c drain_invisibility"]
+  energy["210a apply_energy_charge"]
+  spawn["4459 spawn_ship"]
+  side["1f1c update_side_ships"]
+  planets["22a2 planet tick"]
+  allships["1ee6 update_all_ships"]
+  charge --> pending
+  nibble --> pending
+  slew --> nibble
+  slew --> heading
+  invis --> hand
+  hand --> pick
+  energy --> mine
+  energy --> hand
+  spawn --> hand
+  dist --> sqrt
+  gate --> store
+  gate --> flag
+  side --> charge
+  side --> slew
+  side --> invis
+  side --> energy
+  side --> spawn
+  side --> debris
+  side --> hurt
+  side --> pick
+  planets --> parr
+  planets --> orbit
+  planets --> rng
+  allships --> side
+  allships --> planets
+```
+
+`FUN_1000_23c4` falls into `FUN_1000_23cc`, so port `23cc` and then `23c4` calls it. `FUN_1000_3225` falls into `FUN_1000_3228` the same way: `3225` only loads the level byte, and `3228` returns the planet array.
+
+`play_game` (`FUN_1000_1473`) and `start` are level 8. They become ready last.
+
+## First ports
+
+These are ordinary level-0 functions on the graph above, smallest useful ones first. Each one is a near call. The asm caller keeps `PUSH` / `CALL _name` / pop into a spare register when the register must survive, the same shape as `gate_1000_1cc3`.
+
+| Order | Procedure | Why this one is next |
+| --- | --- | --- |
+| 1 | `FUN_1000_1ec1` side_flag_ptr | Done. The body is `_side_flag_ptr`. `command_gate` still calls this label. |
+| 2 | `FUN_1000_1a97` store_if_local | 8 instructions. Writes AX through BX when the ship is local. 8 callers, including `command_gate`. |
+| 3 | `FUN_1000_239b` add_pending_charge | 11 instructions. DI is the ship, AX is the charge. 7 callers. Unblocks impulse charge and the impulse nibble. |
+| 4 | `FUN_1000_2a0c` ship_ptr_from_al | 12 instructions. AL & 3 and current_side become SI, a SHIP *. 8 callers. |
+| 5 | `FUN_1000_3228` planet_array_for_level | 13 instructions. AL is the level. Returns DI, the planet array, and CX, the count. Then `FUN_1000_3225` is the fall-through that loads SI+5. |
+| 6 | `FUN_1000_20e3` | 15 instructions. DI is the ship. Damage, flags, seek, cooldown. |
+| 7 | `FUN_1000_2002` spawn_debris | 17 instructions. DI is the ship that was destroyed. |
+| 8 | `FUN_1000_221e` slew_heading | 31 instructions. DI is the ship. Together with `21af` (after `239b`) this unblocks `218b` slew_impulse. |
+| 9 | `FUN_1000_437a` | 28 instructions. Mixes `rng_seed` and returns the next value in AX. 9 callers. |
+| 10 | `FUN_1000_2470` distance_sqrt | 67 instructions. AX and an XLAT table in BX. Unblocks `FUN_1000_23cc` and the fall-through entry `FUN_1000_23c4`. |
+| 11 | `FUN_1000_1d64` | 19 instructions. SI is a mine, DI is a ship. Unblocks `FUN_1000_210a`. |
+
+After those, the next layer back on the same graph is `FUN_1000_2055`, `FUN_1000_21af`, `FUN_1000_23b3` (`pick_ptr` stays in asm), and `FUN_1000_23cc`. `FUN_1000_218b` waits on `21af` and `221e`. `FUN_1000_226c` and `FUN_1000_4459` wait on `23b3`. `FUN_1000_210a` waits on `1d64` and `23b3`. Then `FUN_1000_1f1c`, then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
+
+Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
+
+## Fall-through entries
+
+Port the target first. The upper entry then calls it. Both entries share one straight-line body today.
+
+| Upper entry | Falls into |
+| --- | --- |
+| `FUN_1000_0bbe` | `FUN_1000_0bee` |
+| `FUN_1000_0c52` | `thunk_FUN_1000_5577` |
+| `LAB_1000_1b45` | `LAB_1000_1b47` |
+| `FUN_1000_237b` | `FUN_1000_239b` |
+| `FUN_1000_23c4` | `FUN_1000_23cc` |
+| `FUN_1000_3225` | `FUN_1000_3228` |
+| `FUN_1000_3fb3` | `FUN_1000_3fc1` |
+| `FUN_1000_54ea` | `FUN_1000_54ed` |
+| `FUN_1000_5577` | `FUN_1000_557b` |
+| `FUN_1000_580c` | `exec_script` |
+| `FUN_1000_6d27` | `FUN_1000_6d4c` |
+
+## Levels
+
+Level 0 calls no other procedure. Level N calls something in level N−1 and nothing higher. Counts: level 0 = 96, level 1 = 53, level 2 = 53, level 3 = 51, level 4 = 28, level 5 = 13, level 6 = 5, level 7 = 5, level 8 = 2. Rows in a level are grouped by record type, then by address. The first-ports table is the order to follow on the ship-update graph.
+
+### Level 0
+
+96 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 1a71 | `LAB_1000_1a71` message window | SI: SHIP *; DI: pointer (byte at +0) | 3 | key | — |
+| 1a78 | `LAB_1000_1a78` scan short | SI: SHIP * | 2 | key | — |
+| 1a7c | `LAB_1000_1a7c` scan medium | SI: SHIP * | 2 | key | — |
+| 1a80 | `LAB_1000_1a80` scan long | SI: SHIP * | 2 | key | — |
+| 1a84 | `LAB_1000_1a84` scan map | SI: SHIP * | 7 | key | — |
+| 1aa7 | `LAB_1000_1aa7` pause this ship | SI: SHIP * | 16 | key | — |
+| 1ad9 | `LAB_1000_1ad9` select ship 1 | SI: SHIP * | 2 | key | — |
+| 1add | `LAB_1000_1add` select ship 2 | SI: SHIP * | 2 | key | — |
+| 1ae1 | `LAB_1000_1ae1` select ship 3 | SI: SHIP * | 2 | key | — |
+| 1d64 | `FUN_1000_1d64` | SI: MINE * (mine_lifetime, mine_x, mine_y, mine_level, mine_team, mine_side); DI: SHIP ... | 19 | 2 calls | — |
+| 1e8c | `LAB_1000_1e8c` mark game over | SI: SHIP * | 2 | key | — |
+| 2002 | `FUN_1000_2002` spawn_debris | DI: SHIP * (ship_x, ship_y, ship_team, ship_plane) | 17 | 1 calls | — |
+| 20e3 | `FUN_1000_20e3` | DI: SHIP * (ship_damage, ship_flags, ship_seek, ship_weapons_cooldown, ship_byte_2a, sh... | 15 | 1 calls | — |
+| 221e | `FUN_1000_221e` slew_heading | DI: SHIP * (ship_heading, ship_seek, ship_seek_distance) | 31 | 2 calls | — |
+| 239b | `FUN_1000_239b` add_pending_charge | DI: SHIP * (ship_pending_charge, ship_damage); AX | 11 | 7 calls | — |
+| 31d1 | `FUN_1000_31d1` | DI: SHIP * (ship_seek, ship_byte_16, ship_byte_2a, ship_impulse) | 12 | 1 calls | — |
+| 32e5 | `FUN_1000_32e5` | SI: pointer (byte at +0); DI: SHIP * (ship_byte_28); AX | 13 | 1 calls | — |
+| 37a1 | `FUN_1000_37a1` | DI: SHIP * (ship_weapons_cooldown) | 4 | 1 calls | — |
+| 4b83 | `FUN_1000_4b83` | SI: SHIP * (ship_seek) | 4 | 2 calls | indirect |
+| 4cc6 | `FUN_1000_4cc6` | DI: SHIP * (ship_own_side) | 15 | 1 calls | — |
+| 6721 | `FUN_1000_6721` | SI: SHIP * (ship_byte_16, ship_byte_2a, ship_impulse) | 10 | 1 calls | — |
+| 43b1 | `FUN_1000_43b1` step_orbit | DI: PLANET * (planet_orbit, planet_phase, planet_x, planet_y) | 37 | 2 calls | — |
+| 4e30 | `FUN_1000_4e30` | SI; DI: PLANET * (planet_byte_09) | 23 | 1 calls | — |
+| 382a | `FUN_1000_382a` step_position | DI: position record (x +1, y +3, level +5); AX | 36 | 2 calls | — |
+| 42dd | `FUN_1000_42dd` | SI: position record (x +1, y +3, level +5); CX | 15 | 1 calls | — |
+| 2d70 | `FUN_1000_2d70` | SI: SHIP * or BASE *; DI: SHIP * or BASE * | 44 | 1 calls | — |
+| 3e2a | `FUN_1000_3e2a` | SI: SHIP * or BASE *; AX | 31 | 1 calls | — |
+| 3f57 | `FUN_1000_3f57` | SI: SHIP * (ship_team); DI: SHIP * or BASE * or PLANET * | 7 | 2 calls | — |
+| 3fc1 | `FUN_1000_3fc1` | SI: SHIP * or BASE * or PLANET *; CH | 7 | 3 calls | — |
+| 67ed | `FUN_1000_67ed` | SI: SHIP * (ship_invisibility, ship_flags); DI: SHIP * or BASE * | 7 | 1 calls | — |
+| 0efb | `FUN_1000_0efb` | BX: terminal cursor (column +0, row +1, limit +2, video word +3) | 36 | 1 calls | — |
+| 0f40 | `FUN_1000_0f40` | BX: terminal cursor (column +0, row +1, limit +2, video word +3) | 15 | 2 calls | — |
+| 0b07 | `FUN_1000_0b07` key_is_down | AL | 4 | 3 calls | — |
+| 0b0e | `FUN_1000_0b0e` key_is_up | AL | 4 | 3 calls | — |
+| 0b15 | `FUN_1000_0b15` toggle_player_count | none | 6 | 2 calls | — |
+| 0b28 | `FUN_1000_0b28` cycle_computer_count | none | 11 | 1 calls | — |
+| 0c7c | `FUN_1000_0c7c` reload_pic_mask | none | 3 | 1 calls | — |
+| 11eb | `FUN_1000_11eb` | SI: DS bytes; DI: bytes (ES:DI); AL | 23 | 1 calls | — |
+| 1696 | `FUN_1000_1696` | none | 39 | 1 calls | — |
+| 16e9 | `FUN_1000_16e9` | none | 6 | 1 calls | — |
+| 16fe | `FUN_1000_16fe` update_pause | none | 32 | 1 calls | — |
+| 1759 | `FUN_1000_1759` drain_key_ring | DI: DS bytes | 22 | 1 calls | — |
+| 1970 | `FUN_1000_1970` to_upper | AL | 6 | 1 calls | — |
+| 1a4d | `FUN_1000_1a4d` | none | 15 | 2 calls | — |
+| 1a97 | `FUN_1000_1a97` store_if_local | BX: pointer (+0 word); AX | 8 | 8 calls | — |
+| 1ec1 | `FUN_1000_1ec1` side_flag_ptr | none | 3 | 5 calls | — |
+| 1ece | `pick_ptr` pick_ptr | none | 11 | 18 calls | — |
+| 2343 | `FUN_1000_2343` | none | 24 | 1 calls | — |
+| 2470 | `FUN_1000_2470` distance_sqrt | BX: xlat base; AX | 67 | 3 calls | — |
+| 2a0c | `FUN_1000_2a0c` ship_ptr_from_al | AL | 12 | 8 calls | — |
+| 2b36 | `FUN_1000_2b36` | BX; flags SF | 11 | 1 calls | — |
+| 2b52 | `FUN_1000_2b52` | BX | 4 | 1 calls | — |
+| 2b74 | `FUN_1000_2b74` | none | 17 | 1 calls | — |
+| 2ed4 | `FUN_1000_2ed4` add_score_div100 | AX; BL | 16 | 5 calls | — |
+| 3228 | `FUN_1000_3228` planet_array_for_level | AL | 13 | 3 calls | — |
+| 41f0 | `FUN_1000_41f0` | AL | 4 | 2 calls | — |
+| 437a | `FUN_1000_437a` | none | 28 | 9 calls | — |
+| 4649 | `FUN_1000_4649` cga_blink_tick | none | 17 | 1 calls | — |
+| 4c80 | `FUN_1000_4c80` | AL | 21 | 1 calls | — |
+| 51dd | `FUN_1000_51dd` | DI: pointer (byte at +0) | 39 | 2 calls | — |
+| 53ef | `FUN_1000_53ef` | BX; CX; DX | 17 | 1 calls | — |
+| 540e | `FUN_1000_540e` | AX | 3 | 3 calls | — |
+| 5415 | `FUN_1000_5415` | AX | 3 | 3 calls | — |
+| 541c | `FUN_1000_541c` | AL; BL | 3 | 1 calls | — |
+| 5450 | `FUN_1000_5450` | none | 13 | 2 calls | — |
+| 5464 | `FUN_1000_5464` | AL | 25 | 1 calls | — |
+| 54b0 | `blit_screen` blit_screen | none | 27 | 2 calls | — |
+| 54ed | `FUN_1000_54ed` | SI: pointer (+0 word); BX; CX; DL | 54 | 2 calls | — |
+| 5669 | `FUN_1000_5669` move_cursor | CX; AH; DL | 8 | 6 calls | — |
+| 596c | `decode_script_byte` decode_script_byte | BX; AL | 11 | 3 calls | — |
+| 5cfb | `FUN_1000_5cfb` | none | 5 | 1 calls | — |
+| 5e0e | `FUN_1000_5e0e` | none | 53 | 1 calls | — |
+| 5e7f | `FUN_1000_5e7f` | none | 7 | 1 calls | — |
+| 5e92 | `FUN_1000_5e92` | SI: DS bytes | 17 | 2 calls | — |
+| 5ebe | `FUN_1000_5ebe` | AL | 15 | 2 calls | — |
+| 5ed7 | `FUN_1000_5ed7` | none | 12 | 2 calls | — |
+| 5eea | `serial_isr` serial_isr | none | 70 | — | — |
+| 5f7b | `FUN_1000_5f7b` | none | 15 | 2 calls | — |
+| 62cf | `FUN_1000_62cf` | none | 4 | 1 calls | — |
+| 62e9 | `FUN_1000_62e9` | BX; AL | 21 | 4 calls | — |
+| 684b | `int03_break` int03_break | none | 10 | — | — |
+| 686d | `FUN_1000_686d` | none | 13 | 1 calls | — |
+| 688e | `FUN_1000_688e` sound_tick | none | 39 | 1 calls | — |
+| 6903 | `FUN_1000_6903` clock_tick | none | 32 | 1 calls | — |
+| 6b1d | `FUN_1000_6b1d` | none | 62 | 1 calls | — |
+| 6c9d | `FUN_1000_6c9d` load_settings | none | 6 | — | — |
+| ac37 | `FUN_1000_ac37` checksum_stub | none | 1 | 1 calls | — |
+| ac56 | `FUN_1000_ac56` | none | 7 | 1 calls | — |
+| 0158 | `FUN_1000_0158` puts_dos | SI: DS bytes | 8 | 1 calls | — |
+| 0c5f | `thunk_FUN_1000_5577` | SI: DS bytes; AL | 6 | 1 calls | indirect |
+| 535c | `thunk_FUN_1000_1ec1` | none | 1 | 4 calls | indirect |
+| 557b | `FUN_1000_557b` draw_glyph | SI: DS bytes; AX | 115 | 8 calls | indirect |
+| 5fa0 | `FUN_1000_5fa0` start_two_player_link | none | 20 | 1 calls | indirect |
+| 6d17 | `FUN_1000_6d17` | none | 4 | — | indirect |
+| 0baf | `FUN_1000_0baf` set_palette (in C) | none | 6 | 3 calls | — |
+| 1cc3 | `gate_1000_1cc3` arm_invisible gate (in C) | SI: SHIP * | 4 | 1 calls | — |
+
+### Level 1
+
+53 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 1ae5 | `LAB_1000_1ae5` select ship 4 | SI: SHIP * | 12 | key | FUN_1000_1ec1, FUN_1000_2a0c |
+| 1b78 | `FUN_1000_1b78` base view | SI: SHIP * | 3 | key, 2 calls | FUN_1000_1ec1 |
+| 1bb0 | `LAB_1000_1bb0` change ship id | SI: SHIP * | 3 | key | FUN_1000_1ec1 |
+| 1c41 | `FUN_1000_1c41` | SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_flags, ship_shot_headi... | 34 | 1 calls | FUN_1000_1a97 |
+| 1d0f | `FUN_1000_1d0f` | SI: SHIP * (ship_impulse, ship_warp) | 10 | 1 calls | FUN_1000_239b |
+| 1da5 | `FUN_1000_1da5` | SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_warp, ship_shot_headin... | 29 | 1 calls | FUN_1000_1a97, FUN_1000_239b |
+| 1e06 | `FUN_1000_1e06` | SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_shot_heading, ship_x, ... | 28 | 1 calls | FUN_1000_1a97, FUN_1000_239b |
+| 1e7d | `LAB_1000_1e7d` set side bit 0 | SI: SHIP * | 3 | key | pick_ptr |
+| 1e92 | `FUN_1000_1e92` command_gate | SI: SHIP * (ship_flags) | 19 | 21 calls | FUN_1000_1a97, FUN_1000_1ec1 |
+| 2055 | `FUN_1000_2055` charge_impulse_and_heal | DI: SHIP * (ship_energy, ship_weapons_cooldown, ship_warp, ship_impulse, ship_flags, sh... | 54 | 1 calls | FUN_1000_239b |
+| 21af | `FUN_1000_21af` | DI: SHIP * (ship_impulse_wait); AL | 52 | 1 calls | FUN_1000_239b |
+| 237b | `FUN_1000_237b` | DI: SHIP * (ship_byte_34, ship_flags, ship_shot, ship_pending_charge, ship_damage); AX | 15 | 6 calls | FUN_1000_239b (falls through) |
+| 2cfa | `FUN_1000_2cfa` | SI: BASE * (base_alive, base_hud); DI: SHIP * (ship_flags, ship_pending_charge, ship_fo... | 41 | 1 calls | FUN_1000_2d70 |
+| 4b93 | `FUN_1000_4b93` | SI: SHIP * (ship_flags, ship_damage, ship_byte_16) | 42 | 1 calls | FUN_1000_557b, indirect |
+| 666c | `FUN_1000_666c` | SI: SHIP * (ship_warp, ship_impulse); AL | 60 | 1 calls | pick_ptr, calls itself, indirect |
+| 673a | `FUN_1000_673a` | SI: SHIP * (ship_byte_16, ship_energy, ship_byte_29, ship_seek, ship_seek_distance, shi... | 69 | 1 calls | FUN_1000_67ed |
+| 23cc | `FUN_1000_23cc` toroidal_distance | SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL | 34 | 2 calls | FUN_1000_2470 |
+| 241a | `FUN_1000_241a` | SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL | 40 | 1 calls | FUN_1000_2470 |
+| 3225 | `FUN_1000_3225` | SI: position record (x +1, y +3, level +5) | 1 | 5 calls | FUN_1000_3228 (falls through) |
+| 536e | `FUN_1000_536e` | SI: pointer (+0 byte, +1 byte); DI: position record (x +1, y +3, level +5); BP | 50 | 2 calls | FUN_1000_53ef |
+| 2be8 | `FUN_1000_2be8` | SI: SHIP * or BASE *; DI: SHIP * (ship_shot, ship_own_side); AX | 17 | 1 calls | FUN_1000_2ed4 |
+| 0b45 | `FUN_1000_0b45` poll_key | none | 39 | 14 calls | FUN_1000_0baf, indirect |
+| 0c4c | `FUN_1000_0c4c` serial_cli_call | none | 4 | 1 calls | FUN_1000_5f7b |
+| 0c52 | `FUN_1000_0c52` print_al_hex | SI: DS bytes; AL | 7 | 1 calls | thunk_FUN_1000_5577 (falls through) |
+| 0f5c | `FUN_1000_0f5c` | BX | 17 | 2 calls | FUN_1000_0f40 |
+| 17c1 | `FUN_1000_17c1` | none | 44 | 1 calls | FUN_1000_0baf |
+| 197b | `FUN_1000_197b` | none | 9 | 1 calls | FUN_1000_1a4d |
+| 1998 | `FUN_1000_1998` | DI: pointer (+1 byte, +2 byte, +3 byte, +1 byte, +1 byte) | 79 | 1 calls | FUN_1000_1a4d |
+| 1a68 | `FUN_1000_1a68` | none | 3 | — | FUN_1000_1a97 (tail) |
+| 202f | `FUN_1000_202f` age_debris | none | 19 | 1 calls | FUN_1000_ac37 |
+| 23b3 | `FUN_1000_23b3` read_handicap | none | 5 | 4 calls | pick_ptr |
+| 37ac | `FUN_1000_37ac` move_ships_and_shots | none | 52 | 2 calls | FUN_1000_239b, FUN_1000_382a |
+| 428a | `FUN_1000_428a` | none | 7 | 1 calls | FUN_1000_437a |
+| 429b | `FUN_1000_429b` | none | 7 | 2 calls | FUN_1000_437a |
+| 42ac | `FUN_1000_42ac` | none | 7 | 1 calls | FUN_1000_437a |
+| 50a9 | `FUN_1000_50a9` | SI: DS bytes | 39 | 1 calls | FUN_1000_557b, FUN_1000_5669 |
+| 5236 | `FUN_1000_5236` | none | 35 | 1 calls | pick_ptr, FUN_1000_2a0c, thunk_FUN_1000_1ec1 |
+| 54e5 | `FUN_1000_54e5` | SI: pointer (+0 word); CX; DL | 2 | 7 calls | FUN_1000_54ed (tail) |
+| 54ea | `FUN_1000_54ea` | SI: pointer (+0 word); CX; DL | 1 | 2 calls | FUN_1000_54ed (falls through) |
+| 5554 | `print_cstr` print_cstr | none | 18 | 3 calls | FUN_1000_557b |
+| 5577 | `FUN_1000_5577` | SI: DS bytes; AL | 1 | 9 calls | FUN_1000_557b (falls through) |
+| 58ff | `FUN_1000_58ff` | none | 6 | 2 calls | FUN_1000_1a97 |
+| 5d0c | `FUN_1000_5d0c` | none | 4 | 1 calls | FUN_1000_62e9, indirect |
+| 5dd6 | `FUN_1000_5dd6` | none | 20 | 1 calls | FUN_1000_5e0e, FUN_1000_5f7b |
+| 5e8c | `FUN_1000_5e8c` | none | 4 | 3 calls | FUN_1000_5e92 |
+| 5eb8 | `FUN_1000_5eb8` | none | 3 | 2 calls | FUN_1000_5ebe |
+| 62dd | `FUN_1000_62dd` | none | 4 | 1 calls | FUN_1000_62e9 |
+| 63ec | `FUN_1000_63ec` | CH | 36 | 1 calls | pick_ptr, FUN_1000_437a, FUN_1000_6721, indirect |
+| 6820 | `int1c_timer` int1c_timer | none | 29 | — | FUN_1000_4649, FUN_1000_686d, FUN_1000_688e, FUN_1000_6903 |
+| 6d0f | `FUN_1000_6d0f` | none | 5 | 1 calls | FUN_1000_557b |
+| a899 | `FUN_1000_a899` | SI: DS bytes; DI: bytes (ES:DI); BX: bytes (CS:BX) | 24 | 1 calls | decode_script_byte |
+| 0113 | `FUN_1000_0113` check_dos_and_memory | BP | 21 | 1 calls | FUN_1000_0158, indirect |
+| 0496 | `FUN_1000_0496` quit_to_dos | none | 16 | — | FUN_1000_5e7f, indirect |
+
+### Level 2
+
+53 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 1b47 | `LAB_1000_1b47` set_seek; set seek | SI: SHIP * (ship_seek, ship_impulse); AL | 19 | 19 calls | FUN_1000_1e92, FUN_1000_2a0c, indirect |
+| 1b7f | `LAB_1000_1b7f` drop homing device | SI: SHIP * (ship_own_side, ship_homing_level, ship_x, ship_homing_x, ship_y, ship_homin... | 11 | key | FUN_1000_1e92, pick_ptr |
+| 1ba5 | `LAB_1000_1ba5` select enemy | SI: SHIP * (ship_fire_control) | 4 | key | FUN_1000_1e92 |
+| 1bb7 | `LAB_1000_1bb7` super shields | SI: SHIP * (ship_flags, ship_formation) | 6 | key | FUN_1000_1e92 |
+| 1bc5 | `LAB_1000_1bc5` drop super shields | SI: SHIP * (ship_flags, ship_formation) | 6 | key | FUN_1000_1e92 |
+| 1bd3 | `LAB_1000_1bd3` turn clockwise | SI: SHIP * (ship_seek, ship_heading) | 4 | key | FUN_1000_1e92 |
+| 1bdf | `LAB_1000_1bdf` turn counterclockwise | SI: SHIP * (ship_seek, ship_heading) | 4 | key | FUN_1000_1e92 |
+| 1beb | `LAB_1000_1beb` impulse up | SI: SHIP * (ship_seek, ship_impulse) | 8 | key | FUN_1000_1e92 |
+| 1c00 | `LAB_1000_1c00` impulse down | SI: SHIP * (ship_seek, ship_impulse, ship_warp) | 8 | key | FUN_1000_1e92 |
+| 1c17 | `LAB_1000_1c17` cancel torpedo | SI: SHIP * (ship_shot, ship_formation) | 12 | key | FUN_1000_1e92 |
+| 1c33 | `LAB_1000_1c33` fire torpedo | SI: SHIP * (ship_formation) | 6 | key | FUN_1000_1c41, FUN_1000_1e92 |
+| 1c9f | `LAB_1000_1c9f` get mine | SI: SHIP * (ship_byte_2a, ship_get_mine) | 5 | key | FUN_1000_1e92 |
+| 1cad | `LAB_1000_1cad` flag planet | SI: SHIP * (ship_byte_29) | 3 | key | FUN_1000_1e92 |
+| 1cb5 | `LAB_1000_1cb5` invisible | SI: SHIP * (ship_formation) | 6 | key | gate_1000_1cc3, FUN_1000_1e92 |
+| 1ccd | `gate_1000_1ccd` warp gate; warp (body in C) | SI: SHIP * (ship_formation) | 8 | key | FUN_1000_1e92 |
+| 1d01 | `LAB_1000_1d01` emergency stop | SI: SHIP * (ship_formation) | 6 | key | FUN_1000_1d0f, FUN_1000_1e92 |
+| 1d2f | `LAB_1000_1d2f` drop mine | SI: SHIP * (ship_get_mine, ship_weapons_cooldown, ship_formation) | 15 | key | FUN_1000_1a97, FUN_1000_1d64 (branch), FUN_1000_1e92, pick_ptr |
+| 1d97 | `LAB_1000_1d97` forward phasers | SI: SHIP * (ship_formation) | 6 | key | FUN_1000_1da5, FUN_1000_1e92 |
+| 1df8 | `LAB_1000_1df8` aft phasers | SI: SHIP * (ship_formation) | 6 | key | FUN_1000_1e06, FUN_1000_1e92 |
+| 1e54 | `LAB_1000_1e54` visible | SI: SHIP * (ship_flags, ship_formation) | 6 | key | FUN_1000_1e92 |
+| 1e62 | `LAB_1000_1e62` destruct | SI: SHIP * (ship_energy, ship_pending_charge) | 10 | key | FUN_1000_1a97, FUN_1000_1e92 |
+| 210a | `FUN_1000_210a` apply_energy_charge | DI: SHIP * (ship_pending_charge, ship_energy, ship_flags, ship_mines) | 46 | 1 calls | FUN_1000_1d64, pick_ptr, FUN_1000_23b3 |
+| 218b | `FUN_1000_218b` slew_impulse | DI: SHIP * (ship_warp, ship_impulse) | 13 | 1 calls | FUN_1000_21af, FUN_1000_221e |
+| 226c | `FUN_1000_226c` drain_invisibility | DI: SHIP * (ship_shot, ship_flags, ship_invisibility) | 22 | 1 calls | FUN_1000_23b3 |
+| 2c6d | `FUN_1000_2c6d` | SI: BASE * (base_energy, base_hud, base_alive); DI: SHIP * (ship_flags, ship_byte_16, s... | 55 | 1 calls | FUN_1000_237b, FUN_1000_2ed4 |
+| 30a4 | `FUN_1000_30a4` | SI: SHIP * (ship_flags, ship_own_side); AX | 22 | 1 calls | FUN_1000_237b, FUN_1000_2470, FUN_1000_2ed4 |
+| 4459 | `FUN_1000_4459` spawn_ship | DI: SHIP * (ship_formation, ship_byte_34, ship_seek, ship_own_side, ship_fire_control, ... | 69 | 2 calls | pick_ptr, FUN_1000_23b3 |
+| 23c4 | `FUN_1000_23c4` distance_or_far | SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL | 3 | 8 calls | FUN_1000_23cc (falls through) |
+| 2a26 | `FUN_1000_2a26` | SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5) | 92 | 4 calls | FUN_1000_241a, FUN_1000_2b36, FUN_1000_2b52, indirect |
+| 427d | `FUN_1000_427d` | SI: position record (x +1, y +3, level +5) | 5 | 1 calls | FUN_1000_428a |
+| 0e91 | `FUN_1000_0e91` terminal_putc | BX: terminal cursor (column +0, row +1, limit +2, video word +3); AL | 41 | 3 calls | FUN_1000_0efb, FUN_1000_0f40, FUN_1000_0f5c, FUN_1000_11eb |
+| 0393 | `FUN_1000_0393` menu_row_from_index | none | 22 | 1 calls | FUN_1000_0b45 |
+| 1449 | `FUN_1000_1449` | AX | 23 | 1 calls | FUN_1000_5577 |
+| 178f | `FUN_1000_178f` | none | 21 | 2 calls | FUN_1000_17c1 |
+| 1884 | `FUN_1000_1884` lookup_key | none | 26 | key, 1 calls | FUN_1000_1970, FUN_1000_1998, indirect |
+| 4217 | `FUN_1000_4217` | SI; BP; DX | 32 | 4 calls | FUN_1000_23cc |
+| 496e | `FUN_1000_496e` | none | 73 | 1 calls | pick_ptr, FUN_1000_4b83, FUN_1000_4b93, FUN_1000_540e, FUN_1000_557b, FUN_1000_5669, indirect |
+| 52a4 | `FUN_1000_52a4` | AL | 77 | 1 calls | FUN_1000_536e, FUN_1000_54ea |
+| 535f | `FUN_1000_535f` | none | 6 | 8 calls | FUN_1000_536e, FUN_1000_54ea |
+| 5423 | `FUN_1000_5423` | AL; BL | 24 | 3 calls | FUN_1000_5577 |
+| 5678 | `FUN_1000_5678` | none | 7 | 1 calls | FUN_1000_54e5 |
+| 568c | `FUN_1000_568c` | none | 12 | 1 calls | FUN_1000_54e5 |
+| 56b0 | `FUN_1000_56b0` draw_impulse_gauge | AX | 45 | 1 calls | FUN_1000_54e5 |
+| 5711 | `FUN_1000_5711` draw_heading_gauge | AX | 37 | 1 calls | FUN_1000_54e5 |
+| 575e | `FUN_1000_575e` draw_mine_icons | AL | 12 | 1 calls | FUN_1000_54e5 |
+| 5778 | `FUN_1000_5778` draw_torpedo_icons | AL | 25 | 1 calls | FUN_1000_54e5 |
+| 57af | `FUN_1000_57af` draw_bar_meter | DX; AL | 38 | 1 calls | FUN_1000_54e5 |
+| 5815 | `exec_script` exec_script | BX: bytes (ES:BX) | 82 | 2 calls | FUN_1000_5450, blit_screen, FUN_1000_557b, FUN_1000_5669, FUN_1000_58ff, decode_script_byte, indirect |
+| 5d14 | `FUN_1000_5d14` | none | 7 | 1 calls | FUN_1000_0b45, FUN_1000_5e8c, FUN_1000_62e9 |
+| 5fe3 | `int01_trap` int01_resume | none | 226 | — | FUN_1000_5e92, FUN_1000_5ebe, FUN_1000_62cf, FUN_1000_62dd, FUN_1000_62e9, indirect |
+| 634b | `FUN_1000_634b` | BL | 62 | 1 calls | pick_ptr, FUN_1000_2a0c, FUN_1000_63ec, FUN_1000_673a |
+| 6801 | `FUN_1000_6801` | none | 13 | 1 calls | FUN_1000_3225 |
+| a874 | `FUN_1000_a874` | none | 13 | 1 calls | FUN_1000_a899 |
+
+### Level 3
+
+51 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 1afd | `LAB_1000_1afd` seek type 0 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b01 | `LAB_1000_1b01` seek type 1 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b05 | `LAB_1000_1b05` seek type 2 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b09 | `LAB_1000_1b09` seek type 3 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b0d | `LAB_1000_1b0d` seek type 4 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b11 | `LAB_1000_1b11` seek type 5 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b15 | `LAB_1000_1b15` seek type 6 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b19 | `LAB_1000_1b19` seek type 7 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b1d | `LAB_1000_1b1d` seek type 8 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b21 | `LAB_1000_1b21` seek type 9 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b25 | `LAB_1000_1b25` seek type 10 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b29 | `LAB_1000_1b29` seek type 11 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b2d | `LAB_1000_1b2d` seek type 12 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b31 | `LAB_1000_1b31` seek type 13 | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b35 | `LAB_1000_1b35` seek mini-base | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b39 | `LAB_1000_1b39` seek own ship | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b3d | `LAB_1000_1b3d` seek own ship | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b41 | `LAB_1000_1b41` seek own ship | SI: SHIP * (ship_seek, ship_impulse) | 2 | key | LAB_1000_1b47 (tail) |
+| 1b45 | `LAB_1000_1b45` seek own ship | SI: SHIP * (ship_seek, ship_impulse) | 1 | key | LAB_1000_1b47 (falls through) |
+| 1f1c | `FUN_1000_1f1c` update_side_ships | DI: SHIP * (ship_flags) | 73 | 1 calls | pick_ptr, FUN_1000_2002, FUN_1000_2055, FUN_1000_20e3, FUN_1000_210a, FUN_1000_218b, FUN_1000_226c, FUN_1000_4459 |
+| 2e3d | `FUN_1000_2e3d` | SI: SHIP * (ship_team, ship_shot, ship_own_side); DI: SHIP * (ship_flags, ship_team, sh... | 61 | 1 calls | FUN_1000_237b, FUN_1000_23c4, FUN_1000_2ed4 |
+| 2f24 | `FUN_1000_2f24` | SI: SHIP * (ship_shot); DI: SHIP * (ship_shot) | 28 | 1 calls | FUN_1000_23c4 |
+| 3066 | `FUN_1000_3066` | SI: SHIP *; DI: SHIP *; AX | 20 | 1 calls | FUN_1000_237b, FUN_1000_30a4 |
+| 3109 | `FUN_1000_3109` | DI: SHIP * (ship_flags, ship_team, ship_own_side, ship_byte_2a, ship_get_mine, ship_min... | 71 | 1 calls | FUN_1000_237b, FUN_1000_23c4, FUN_1000_2ed4, FUN_1000_31d1, indirect |
+| 3e85 | `FUN_1000_3e85` | SI: SHIP * (ship_shot_heading, ship_team, ship_fire_control, ship_own_side, ship_shot) | 88 | 1 calls | FUN_1000_2a26 |
+| 3f6a | `FUN_1000_3f6a` | SI: SHIP * (ship_seek_distance, ship_warp, ship_impulse, ship_heading); BX | 32 | 1 calls | FUN_1000_2a26, FUN_1000_3fc1 (branch) |
+| 3fb3 | `FUN_1000_3fb3` | SI: SHIP * (ship_seek_distance, ship_heading); BX | 7 | 1 calls | FUN_1000_2a26, FUN_1000_3fc1 (falls through) |
+| 6455 | `FUN_1000_6455` | SI: SHIP * (ship_seek, ship_energy, ship_word_26, ship_byte_23, ship_word_24, ship_warp... | 159 | — | pick_ptr, FUN_1000_437a, FUN_1000_666c (tail), FUN_1000_6801, indirect |
+| 3247 | `FUN_1000_3247` | SI; DI; BP: position record (x +1, y +3, level +5) | 57 | 1 calls | FUN_1000_23c4, FUN_1000_3225, FUN_1000_32e5, FUN_1000_3f57, indirect |
+| 4312 | `FUN_1000_4312` | SI: SHIP * or BASE * | 38 | 2 calls | FUN_1000_4217, FUN_1000_437a |
+| 0e70 | `print_encoded` print_encoded | none | 15 | 2 calls | FUN_1000_0e91, decode_script_byte |
+| 1837 | `FUN_1000_1837` dispatch_ship_keys | SI | 33 | 1 calls | FUN_1000_1884, FUN_1000_1b78, FUN_1000_1ec1, FUN_1000_2a0c |
+| 2310 | `FUN_1000_2310` | SI; DI | 18 | 1 calls | FUN_1000_41f0, FUN_1000_4217, FUN_1000_429b |
+| 2ba7 | `FUN_1000_2ba7` | none | 28 | 1 calls | FUN_1000_23c4, FUN_1000_2be8 |
+| 2c1e | `FUN_1000_2c1e` | none | 33 | 1 calls | FUN_1000_23c4, FUN_1000_2c6d, FUN_1000_2cfa |
+| 425b | `FUN_1000_425b` | SI | 17 | 1 calls | FUN_1000_23c4, FUN_1000_3225 |
+| 491f | `FUN_1000_491f` | none | 25 | 1 calls | FUN_1000_5423, print_cstr, FUN_1000_5669 |
+| 4a3f | `FUN_1000_4a3f` | SI: DS bytes | 113 | 1 calls | FUN_1000_540e, FUN_1000_5423, print_cstr, FUN_1000_5577, FUN_1000_5669, indirect |
+| 4c33 | `FUN_1000_4c33` | none | 34 | 1 calls | FUN_1000_4c80, FUN_1000_4cc6, FUN_1000_535f |
+| 4ceb | `FUN_1000_4ceb` | none | 57 | 1 calls | FUN_1000_535f, indirect |
+| 4d83 | `FUN_1000_4d83` | none | 66 | 1 calls | FUN_1000_3225, FUN_1000_4e30, FUN_1000_535f, indirect |
+| 4ea6 | `FUN_1000_4ea6` | none | 29 | 1 calls | FUN_1000_535f |
+| 4eea | `FUN_1000_4eea` | AH | 65 | 1 calls | pick_ptr, FUN_1000_51dd, FUN_1000_52a4, thunk_FUN_1000_1ec1, FUN_1000_535f, indirect |
+| 4f8e | `FUN_1000_4f8e` | AH | 58 | 1 calls | FUN_1000_51dd, FUN_1000_535f, indirect |
+| 5026 | `FUN_1000_5026` | none | 21 | 1 calls | FUN_1000_535f |
+| 5058 | `FUN_1000_5058` | none | 32 | 1 calls | FUN_1000_535f |
+| 57fb | `print_inline` print_inline | none | 9 | 24 calls | exec_script |
+| 580c | `FUN_1000_580c` | BX: bytes (ES:BX) | 3 | 5 calls | exec_script (falls through) |
+| 6310 | `FUN_1000_6310` | DI: DS bytes | 30 | — | FUN_1000_634b |
+| a800 | `FUN_1000_a800` | none | 46 | 1 calls | FUN_1000_0b45, FUN_1000_437a, FUN_1000_a874 |
+| 6d4c | `FUN_1000_6d4c` | none | 83 | 2 calls | FUN_1000_0b45, FUN_1000_37ac, FUN_1000_4459, FUN_1000_58ff, indirect |
+
+### Level 4
+
+28 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 2f9d | `FUN_1000_2f9d` | SI: SHIP * (ship_flags, ship_team, ship_weapons_cooldown); DI: SHIP * (ship_team, ship_... | 85 | 1 calls | FUN_1000_23c4, FUN_1000_3066 |
+| 39bf | `FUN_1000_39bf` seek_steering | SI: SHIP * (ship_seek_distance, ship_seek, ship_team, ship_fire_control, ship_own_side,... | 474 | 1 calls | pick_ptr, FUN_1000_2a26, FUN_1000_3225, FUN_1000_382a, FUN_1000_3e2a, FUN_1000_3f57, FUN_1000_3f6a, FUN_1000_3fc1, indirect |
+| 41fa | `FUN_1000_41fa` | SI: position record (x +1, y +3, level +5) | 11 | 1 calls | FUN_1000_4217, FUN_1000_425b, FUN_1000_429b |
+| 6cae | `FUN_1000_6cae` print_score_row | SI: SHIP * or BASE * or PLANET * | 28 | 1 calls | FUN_1000_5415, print_inline, FUN_1000_6d0f |
+| 07ef | `FUN_1000_07ef` print_speed_name | AL | 14 | 3 calls | print_inline |
+| 0830 | `FUN_1000_0830` print_game_mode | none | 13 | 2 calls | print_inline |
+| 0882 | `FUN_1000_0882` print_handicap | AL | 14 | 2 calls | print_inline |
+| 0bee | `FUN_1000_0bee` | AL | 10 | 2 calls | print_inline |
+| 0c6a | `FUN_1000_0c6a` print_baud | none | 8 | 2 calls | FUN_1000_580c |
+| 0dbd | `FUN_1000_0dbd` draw_terminal_screen | none | 29 | — | print_encoded, FUN_1000_0e91, FUN_1000_0f5c |
+| 0f85 | `FUN_1000_0f85` | none | 26 | 1 calls | print_encoded, FUN_1000_5ed7, indirect |
+| 140e | `FUN_1000_140e` | AL | 14 | 1 calls | print_inline |
+| 22a2 | `FUN_1000_22a2` | none | 42 | 1 calls | FUN_1000_2310, FUN_1000_3228, FUN_1000_437a, FUN_1000_43b1 |
+| 2e02 | `FUN_1000_2e02` | none | 25 | 1 calls | FUN_1000_2e3d |
+| 2ef3 | `FUN_1000_2ef3` | none | 24 | 1 calls | FUN_1000_2f24 |
+| 30ec | `FUN_1000_30ec` | none | 14 | 1 calls | FUN_1000_3109 |
+| 31f0 | `FUN_1000_31f0` | none | 20 | 1 calls | FUN_1000_3247 |
+| 36b5 | `FUN_1000_36b5` | none | 85 | 1 calls | FUN_1000_221e, FUN_1000_237b, FUN_1000_37a1, FUN_1000_3fb3, FUN_1000_4312, indirect |
+| 466f | `FUN_1000_466f` draw_status_text | none | 163 | 1 calls | pick_ptr, FUN_1000_2a0c, FUN_1000_491f, FUN_1000_496e, FUN_1000_4a3f, FUN_1000_4b83, thunk_FUN_1000_1ec1, FUN_1000_540e, FUN_1000_5415, FUN_1000_541c, FUN_1000_5423, print_cstr, FUN_1000_5577, FUN_1000_557b, FUN_1000_5669, indirect |
+| 4c17 | `FUN_1000_4c17` | none | 10 | 1 calls | FUN_1000_4c33, FUN_1000_4ceb, FUN_1000_4d83, FUN_1000_4ea6, FUN_1000_4eea, FUN_1000_4f8e, FUN_1000_5026, FUN_1000_5058, FUN_1000_5236 |
+| 5188 | `FUN_1000_5188` | none | 2 | 2 calls | print_inline |
+| 59a0 | `FUN_1000_59a0` | SI: DS bytes; DI: DS bytes | 138 | 1 calls | FUN_1000_0b45, FUN_1000_0c4c, print_inline, FUN_1000_5cfb, FUN_1000_5d0c, FUN_1000_5d14, FUN_1000_5e8c, FUN_1000_5eb8, indirect |
+| 5d22 | `FUN_1000_5d22` | DI: DS bytes | 24 | 1 calls | FUN_1000_0b45, FUN_1000_178f, print_inline |
+| 6a0c | `int24_criterr` | DI; BX; CX; DX | 44 | — | FUN_1000_0b45, print_inline |
+| 6f19 | `FUN_1000_6f19` | none | 11 | — | print_inline |
+| a93e | `FUN_1000_a93e` | none | 5 | 1 calls | print_inline |
+| 6980 | `FUN_1000_6980` open_score_file | none | 46 | 1 calls | FUN_1000_6d4c, indirect |
+| 6d27 | `FUN_1000_6d27` write_score_file | none | 14 | 3 calls | FUN_1000_6d4c (falls through) |
+
+### Level 5
+
+13 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 0bbe | `FUN_1000_0bbe` | none | 2 | 2 calls | FUN_1000_0bee (falls through), print_inline |
+| 0d60 | `FUN_1000_0d60` apply_serial_if_dirty | none | 25 | 1 calls | FUN_1000_0b45, FUN_1000_0e91, FUN_1000_0f85, FUN_1000_5dd6, FUN_1000_5e8c, FUN_1000_5eb8, FUN_1000_5ed7 |
+| 1220 | `FUN_1000_1220` | DI: DS bytes | 118 | 1 calls | FUN_1000_140e, print_inline, FUN_1000_59a0 |
+| 15b4 | `FUN_1000_15b4` send_command_packet | DI: DS bytes | 11 | 1 calls | FUN_1000_5d22, indirect |
+| 1ee6 | `FUN_1000_1ee6` update_all_ships | none | 16 | 1 calls | FUN_1000_1f1c, FUN_1000_202f, FUN_1000_22a2, FUN_1000_2343 |
+| 2f65 | `FUN_1000_2f65` | none | 28 | 1 calls | FUN_1000_2f9d |
+| 3991 | `FUN_1000_3991` | AL | 22 | 1 calls | FUN_1000_2a0c, FUN_1000_39bf, FUN_1000_3e85 |
+| 3fd1 | `FUN_1000_3fd1` build_universe | none | 192 | 1 calls | pick_ptr, FUN_1000_23b3, FUN_1000_3228, FUN_1000_41f0, FUN_1000_41fa, FUN_1000_4217, FUN_1000_427d, FUN_1000_42ac, FUN_1000_42dd, FUN_1000_4312, FUN_1000_437a, FUN_1000_43b1, indirect |
+| 5102 | `FUN_1000_5102` | none | 3 | 1 calls | FUN_1000_5188, print_inline |
+| 511b | `FUN_1000_511b` | none | 16 | 1 calls | FUN_1000_5188, print_inline |
+| 6acb | `FUN_1000_6acb` | none | 38 | 1 calls | FUN_1000_6b1d, FUN_1000_6d27 |
+| 6bc5 | `FUN_1000_6bc5` show_statistics | DI: DS bytes | 46 | — | FUN_1000_0b45, FUN_1000_5415, print_inline, FUN_1000_6cae, FUN_1000_6d27, indirect |
+| 6c8c | `FUN_1000_6c8c` save_settings | none | 6 | — | FUN_1000_6d27, indirect |
+
+### Level 6
+
+5 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 0562 | `FUN_1000_0562` print_initials | none | 9 | 2 calls | FUN_1000_0d60, FUN_1000_5577, indirect |
+| 0585 | `FUN_1000_0585` find_com_port | none | 105 | 2 calls | FUN_1000_07ef, FUN_1000_0830, FUN_1000_0882, FUN_1000_0b07, FUN_1000_0b0e, FUN_1000_0b15, FUN_1000_0b45, FUN_1000_0bbe, FUN_1000_5577, print_inline, FUN_1000_580c, indirect |
+| 2b5b | `FUN_1000_2b5b` | none | 9 | 1 calls | FUN_1000_2ba7, FUN_1000_2c1e, FUN_1000_2e02, FUN_1000_2ef3, FUN_1000_2f65, FUN_1000_30ec, FUN_1000_31f0, FUN_1000_36b5 |
+| 3974 | `FUN_1000_3974` | none | 13 | 1 calls | FUN_1000_3991 |
+| 4530 | `FUN_1000_4530` draw_hud | none | 76 | 3 calls | pick_ptr, FUN_1000_2a0c, FUN_1000_466f, FUN_1000_4c17, FUN_1000_50a9, FUN_1000_511b, thunk_FUN_1000_1ec1, FUN_1000_5450, FUN_1000_5464, blit_screen, FUN_1000_5678, FUN_1000_568c, FUN_1000_56b0, FUN_1000_5711, FUN_1000_575e, FUN_1000_5778, FUN_1000_57af |
+
+### Level 7
+
+5 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 0166 | `FUN_1000_0166` primary_menu | none | 75 | 1 calls | FUN_1000_0393, FUN_1000_0562, FUN_1000_07ef, FUN_1000_0b07, FUN_1000_0b0e, FUN_1000_0b45, FUN_1000_0bee, FUN_1000_0c6a, FUN_1000_0c7c, FUN_1000_5577, print_inline, FUN_1000_580c, FUN_1000_6980, indirect |
+| 04cd | `FUN_1000_04cd` edit_initials | none | 32 | — | FUN_1000_0562, FUN_1000_0b45, print_inline, indirect |
+| 08c8 | `FUN_1000_08c8` | none | 107 | — | FUN_1000_0585, FUN_1000_07ef, FUN_1000_0830, FUN_1000_0882, FUN_1000_0b07, FUN_1000_0b0e, FUN_1000_0b15, FUN_1000_0b28, FUN_1000_0b45, FUN_1000_0bbe, FUN_1000_0c52, FUN_1000_0c6a, FUN_1000_5577, print_inline, FUN_1000_580c, indirect |
+| 15d2 | `FUN_1000_15d2` check_game_over | DI: DS bytes | 60 | 1 calls | FUN_1000_1696, FUN_1000_16e9, FUN_1000_1b78, FUN_1000_4530, FUN_1000_5102, print_inline, FUN_1000_6acb, FUN_1000_ac56, indirect |
+| 7079 | `FUN_1000_7079` | none | 58 | — | FUN_1000_4530, print_inline, FUN_1000_580c |
+
+### Level 8
+
+2 procedures.
+
+| Address | Procedure | Args | Ins | Callers | Port after |
+| --- | --- | --- | --- | --- | --- |
+| 1473 | `FUN_1000_1473` play_game | none | 79 | — | FUN_1000_1220, FUN_1000_1449, FUN_1000_15b4, FUN_1000_15d2, FUN_1000_16fe, FUN_1000_1759, FUN_1000_178f, FUN_1000_1837, FUN_1000_197b, FUN_1000_1ee6, FUN_1000_2b5b, FUN_1000_2b74, FUN_1000_37ac, FUN_1000_3974, FUN_1000_3fd1, FUN_1000_4530, FUN_1000_5577, print_inline, FUN_1000_5fa0 |
+| 0018 | `start` start | none | 79 | — | FUN_1000_0113, FUN_1000_0166 (tail), FUN_1000_0585, FUN_1000_0b45, FUN_1000_0baf, FUN_1000_a800, FUN_1000_a93e |
+

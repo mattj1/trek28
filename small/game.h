@@ -55,6 +55,7 @@
 #define key_write           0x00E3 /* DS word. Write pointer into the key ring. */
 #define rng_seed            0x89D0 /* DS word. Universe id and RNG seed. */
 #define frame_count         0x89D2 /* DS word. Frame counter during play. */
+#define side_flags          0x89D4 /* DS byte. One flag byte per side. */
 #define pic_mask            0xA200 /* DS byte. Saved port 21h mask. */
 #define clock_enable        0xA203 /* DS byte. 1 while the clock runs. */
 #define clock_ticks         0xA204 /* DS byte. Counts 18 timer ticks. */
