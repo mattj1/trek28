@@ -3,15 +3,16 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette
+;   TLINK /x trek data palette ship
 ;
-; palette.c is the body of FUN_1000_0baf. BCC -c does not link the
-; C startup. Turbo C's TCC takes the same arguments. Link trek
-; first so the entry stays start and the data image stays first
-; in DGROUP. palette.c adds no initialized bytes.
+; palette.c is the body of FUN_1000_0baf. ship.c is the body
+; behind gate_1000_1cc3. BCC -c does not link the C startup.
+; Turbo C's TCC takes the same arguments. Link trek first so the
+; entry stays start and the data image stays first in DGROUP.
+; The C files add no initialized bytes.
 ;
 ; DOS enters at start with DS and ES equal to the PSP. start saves
 ; that segment in psp_seg and stores 0 in exit_vector. Those two
@@ -39,6 +40,7 @@ EXTRN dos_version_msg:BYTE, memory_msg:BYTE, score_filename:BYTE
 .CODE
 ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 EXTRN _set_palette:NEAR
+EXTRN _arm_invisible:NEAR
 
 ; ------------------------------------------------------------
 ; Names. Each EQU is a number, and each structure field is the
@@ -3724,7 +3726,7 @@ LAB_1000_1cad:
 ; 1000:1cb5
 LAB_1000_1cb5:
         CALL FUN_1000_1e92                              ; 1000:1cb5
-        CALL FUN_1000_1cc3                              ; 1000:1cb8
+        CALL gate_1000_1cc3                             ; 1000:1cb8
         MOV SI, WORD PTR [SI].ship_formation            ; 1000:1cbb
         AND SI, SI                                      ; 1000:1cbe
         JNZ SHORT LAB_1000_1cb5                         ; 1000:1cc0
@@ -3732,13 +3734,13 @@ LAB_1000_1cb5:
 
 ; ------------------------------------------------------------
 ; 1000:1cc3
-FUN_1000_1cc3:
-        CMP BYTE PTR [SI].ship_invisibility, 1h         ; 1000:1cc3
-        JC SHORT LAB_1000_1ccc                          ; 1000:1cc7
-        OR BYTE PTR [SI].ship_flags, 10h                ; 1000:1cc9
-; 1000:1ccc
-LAB_1000_1ccc:
-        RET                                             ; 1000:1ccc
+; Gate to arm_invisible. SI is the ship. The stack copy is discarded
+; so the formation walk still reads this ship's link.
+gate_1000_1cc3:
+        PUSH SI
+        CALL _arm_invisible
+        POP CX
+        RET
 ; 1000:1ccd
 LAB_1000_1ccd:
         CALL FUN_1000_1e92                              ; 1000:1ccd
