@@ -1,0 +1,1907 @@
+# TREK28 function arguments
+
+Register arguments for the Small-model procedures in `small/trek.asm`, plus the three C functions linked with that file. A near pointer is a DS offset.
+
+## Calling shapes
+
+- Command handlers are reached by `JMP WORD PTR` from `cmd_dispatch` or `cmd_dispatch_tail`. The dispatcher has already selected a ship. SI is that ship, including when the handler body does not read SI. The saved copy is DS:A350h.
+- `FUN_1000_1ee6` walks the four sides and passes each side's first ship in DI. `FUN_1000_1f1c` then steps DI by `0x3B`, four ships per side. Helpers on that path (`FUN_1000_218b`, `FUN_1000_221e`, `FUN_1000_21af`, `FUN_1000_239b`, and the others it calls) take the ship in DI.
+- `sizeof(SHIP)` is `0x3B`. The next ship on the same side is one record ahead. The next side is `0xEC` ahead (`8C64`, `8D50`, `8E3C`, `8F28`). Bases are `0x0E` bytes at `9014`. Mines are 8 bytes, 20 per side, from `904C`. Wrecks are 7 bytes at `A08C`. Planets are `0x0B` bytes from `92CC`. The same layouts are `SHIP`, `BASE`, `MINE`, `WRECK`, and `PLANET` in `small/game.h`.
+- A position record means the shared header: a word at +1 (x), a word at +3 (y), and a byte at +5 (level or plane). Ship, base, mine, wreck, and planet all use that header. `SHIP or BASE` means the bytes that were read fit both records. The body does not touch a field that belongs to only one of them.
+- A terminal cursor is the screen cell used by `terminal_putc`: column at +0, row at +1, row limit at +2, and a video word at +3. That layout is not a ship.
+- `FUN_1000_1e92` (command_gate) has to stay the direct call in a command walker. If the ship is dead, paused, or in base view, it beeps and pops the return address, so the body is skipped. Do not call it from C. The extra pop would leave the C frame.
+- C functions are near cdecl. The pointer is pushed, and the caller pops it. Borland keeps SI, DI, and BP. The asm gates push SI and pop into CX so the formation walk still sees the same ship. `_set_palette` has no arguments; its wrapper saves AX and BX because the palette call uses both.
+- `pick_ptr` pops the return address, reads one of the four CS words after the CALL (indexed by `current_side`), and returns past those 8 bytes with the pointer in BX.
+- `print_inline`, `print_encoded`, and `print_cstr` consume the bytes after the CALL and return past them.
+
+An argument is a register the body reads before it writes it. `XOR` or `SUB` of a register with itself is a clear. `PUSH` and `POP` of the same register are a save, not an argument. `PUSH SI` / `POP CX` passes SI. A return is a register the procedure writes, does not restore, and a caller then reads. Where the body only touches the first byte, the record type comes from a stride (`0x3B`, `0x0E`, 8, 7, `0x0B`), from the address loaded at the call, or from the command convention.
+
+## C functions
+
+`_set_palette` in `palette.c`, called from `FUN_1000_0baf`.
+
+- args: none. Reads `DS:[palette]` (`0015h`) and programs the CGA palette.
+- The wrapper saves AX and BX.
+
+`_arm_invisible` in `ship.c`, called from `gate_1000_1cc3`.
+
+- `void cdecl arm_invisible(SHIP near *ship)`
+- The I command (`LAB_1000_1cb5`) calls the command gate, then this gate, then follows `ship_formation`.
+- Sets `ship_flags` bit `0x10` when `ship_invisibility` is at least 1.
+
+`_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
+
+- `void cdecl warp_ship(SHIP near *ship)`
+- The W command calls the command gate, then this function, then follows `ship_formation`.
+- Clears seek bit 7. The desired impulse nibble becomes 11. The actual nibble becomes 11 when `ship_flags & 0x44` is set. The warp timer gains `0x0A` while it is `0x5A` or below, and becomes `0x64` above that.
+
+## Command handlers
+
+The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are reached while a message is being entered; flight keys are not.
+
+| Key | Handler | What it receives |
+| --- | --- | --- |
+| `+` / `2Bh` | `LAB_1000_1beb` impulse up | SI: SHIP * [selected ship] |
+| `D0h` | `LAB_1000_1beb` impulse up | SI: SHIP * [selected ship] |
+| `-` / `2Dh` | `LAB_1000_1c00` impulse down | SI: SHIP * [selected ship] |
+| `C8h` | `LAB_1000_1c00` impulse down | SI: SHIP * [selected ship] |
+| `space` / `20h` | `LAB_1000_1c33` fire torpedo | SI: SHIP * [selected ship] |
+| `C` / `43h` | `LAB_1000_1c17` cancel torpedo | SI: SHIP * [selected ship] |
+| `M` / `4Dh` | `LAB_1000_1d2f` drop mine | SI: SHIP * [selected ship] |
+| `P` / `50h` | `LAB_1000_1d97` forward phasers | SI: SHIP * [selected ship] |
+| `A` / `41h` | `LAB_1000_1df8` aft phasers | SI: SHIP * [selected ship] |
+| `S` / `53h` | `LAB_1000_1bb7` super shields | SI: SHIP * [selected ship] |
+| `I` / `49h` | `LAB_1000_1cb5` invisible | SI: SHIP * [selected ship] |
+| `V` / `56h` | `LAB_1000_1e54` visible | SI: SHIP * [selected ship] |
+| `Z` / `5Ah` | `LAB_1000_1e62` destruct | SI: SHIP * [selected ship] |
+| `D` / `44h` | `LAB_1000_1bc5` drop super shields | SI: SHIP * [selected ship] |
+| `1` / `31h` | `LAB_1000_1a78` scan short | SI: SHIP * [selected ship] |
+| `2` / `32h` | `LAB_1000_1a7c` scan medium | SI: SHIP * [selected ship] |
+| `3` / `33h` | `LAB_1000_1a80` scan long | SI: SHIP * [selected ship] |
+| `4` / `34h` | `LAB_1000_1a84` scan map | SI: SHIP * [selected ship] |
+| `H` / `48h` | `LAB_1000_1b7f` drop homing device | SI: SHIP * [selected ship] |
+| `W` / `57h` | `gate_1000_1ccd` warp | SI: SHIP * [selected ship] |
+| `E` / `45h` | `LAB_1000_1d01` emergency stop | SI: SHIP * [selected ship] |
+| `G` / `47h` | `LAB_1000_1c9f` get mine | SI: SHIP * [selected ship] |
+| `F` / `46h` | `LAB_1000_1cad` flag planet | SI: SHIP * [selected ship] |
+| `BBh` | `LAB_1000_1ad9` select ship 1 | SI: SHIP * [selected ship] |
+| `BCh` | `LAB_1000_1add` select ship 2 | SI: SHIP * [selected ship] |
+| `BDh` | `LAB_1000_1ae1` select ship 3 | SI: SHIP * [selected ship] |
+| `BEh` | `LAB_1000_1ae5` select ship 4 | SI: SHIP * [selected ship] |
+| `BFh` | `LAB_1000_1ba5` select enemy | SI: SHIP * [selected ship] |
+| `C3h` | `FUN_1000_1b78` base view | SI: SHIP * [selected ship] |
+| `C4h` | `LAB_1000_1bb0` change ship id | SI: SHIP * [selected ship] |
+| `D2h` | `LAB_1000_1bdf` turn counterclockwise | SI: SHIP * [selected ship] |
+| `CBh` | `LAB_1000_1bdf` turn counterclockwise | SI: SHIP * [selected ship] |
+| `D3h` | `LAB_1000_1bd3` turn clockwise | SI: SHIP * [selected ship] |
+| `CDh` | `LAB_1000_1bd3` turn clockwise | SI: SHIP * [selected ship] |
+| `85h` | `LAB_1000_1e7d` set side bit 0 | SI: SHIP * [selected ship] |
+| `86h` | `LAB_1000_1e8c` mark game over | SI: SHIP * [selected ship] |
+| `09h` | `LAB_1000_1a71` message window | SI: SHIP * [selected ship]; DI: pointer |
+| `AEh` | `LAB_1000_1afd` seek type 0 | SI: SHIP * [selected ship] |
+| `9Eh` | `LAB_1000_1b01` seek type 1 | SI: SHIP * [selected ship] |
+| `92h` | `LAB_1000_1b05` seek type 2 | SI: SHIP * [selected ship] |
+| `B2h` | `LAB_1000_1b09` seek type 3 | SI: SHIP * [selected ship] |
+| `A0h` | `LAB_1000_1b0d` seek type 4 | SI: SHIP * [selected ship] |
+| `97h` | `LAB_1000_1b11` seek type 5 | SI: SHIP * [selected ship] |
+| `B0h` | `LAB_1000_1b15` seek type 6 | SI: SHIP * [selected ship] |
+| `9Fh` | `LAB_1000_1b19` seek type 7 | SI: SHIP * [selected ship] |
+| `AFh` | `LAB_1000_1b1d` seek type 8 | SI: SHIP * [selected ship] |
+| `94h` | `LAB_1000_1b21` seek type 9 | SI: SHIP * [selected ship] |
+| `ADh` | `LAB_1000_1b25` seek type 10 | SI: SHIP * [selected ship] |
+| `90h` | `LAB_1000_1b29` seek type 11 | SI: SHIP * [selected ship] |
+| `A2h` | `LAB_1000_1b2d` seek type 12 | SI: SHIP * [selected ship] |
+| `A3h` | `LAB_1000_1b31` seek type 13 | SI: SHIP * [selected ship] |
+| `E8h` | `LAB_1000_1b39` seek own ship | SI: SHIP * [selected ship] |
+| `E9h` | `LAB_1000_1b3d` seek own ship | SI: SHIP * [selected ship] |
+| `EAh` | `LAB_1000_1b41` seek own ship | SI: SHIP * [selected ship] |
+| `EBh` | `LAB_1000_1b45` seek own ship | SI: SHIP * [selected ship] |
+| `F0h` | `LAB_1000_1b35` seek mini-base | SI: SHIP * [selected ship] |
+| `1Bh` | `LAB_1000_1aa7` pause this ship | SI: SHIP * [selected ship] |
+
+## Procedures
+
+306 procedures. Address order follows the `1000:` comments in `small/trek.asm`.
+
+### `1000:0018` `start` — start
+
+- args: none
+- calls: `FUN_1000_0113`, `FUN_1000_0baf`, `FUN_1000_a800`, `FUN_1000_a93e`, `FUN_1000_0585`, `FUN_1000_0b45`, `FUN_1000_0c7c`, `FUN_1000_6980` (+10 more)
+
+### `1000:0113` `FUN_1000_0113` — check_dos_and_memory
+
+- args: BP
+- calls: `FUN_1000_0158`
+- only called from `start`
+
+### `1000:0158` `FUN_1000_0158` — puts_dos
+
+- args: SI: DS bytes
+- only called from `FUN_1000_0113`
+
+### `1000:0166` `FUN_1000_0166` — primary_menu
+
+- args: none
+- calls: `FUN_1000_0c7c`, `FUN_1000_6980`, `FUN_1000_0393`, `print_inline`, `FUN_1000_07ef`, `FUN_1000_5577`, `FUN_1000_580c`, `FUN_1000_0bee` (+5 more)
+
+### `1000:0393` `FUN_1000_0393` — menu_row_from_index
+
+- args: none
+- only called from `FUN_1000_0166`
+
+### `1000:0496` `FUN_1000_0496` — quit_to_dos
+
+- args: none
+- calls: `FUN_1000_5e7f`
+
+### `1000:04cd` `FUN_1000_04cd` — edit_initials
+
+- args: none
+- calls: `print_inline`, `FUN_1000_0562`, `FUN_1000_0b45`, `FUN_1000_0c7c`, `FUN_1000_6980`, `FUN_1000_0393`, `FUN_1000_07ef`, `FUN_1000_5577` (+5 more)
+
+### `1000:0562` `FUN_1000_0562` — print_initials
+
+- args: none
+- calls: `FUN_1000_5577`
+- called from `FUN_1000_0166`, `FUN_1000_04cd`
+
+### `1000:0585` `FUN_1000_0585` — find_com_port
+
+- args: none
+- called from `start`, `FUN_1000_08c8`
+
+### `1000:07ef` `FUN_1000_07ef` — print_speed_name
+
+- args: AL
+- calls: `print_inline`
+- called from `FUN_1000_0166`, `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0830` `FUN_1000_0830` — print_game_mode
+
+- args: none
+- calls: `print_inline`
+- called from `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0882` `FUN_1000_0882` — print_handicap
+
+- args: AL
+- calls: `print_inline`
+- called from `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:08c8` `FUN_1000_08c8`
+
+- args: none
+- calls: `print_inline`, `FUN_1000_0830`, `FUN_1000_0882`, `FUN_1000_0c6a`, `FUN_1000_5577`, `FUN_1000_0c52`, `FUN_1000_07ef`, `FUN_1000_580c` (+7 more)
+
+### `1000:0b07` `FUN_1000_0b07` — key_is_down
+
+- args: AL
+- returns: flags ZF
+- called from `FUN_1000_0166`, `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0b0e` `FUN_1000_0b0e` — key_is_up
+
+- args: AL
+- returns: flags ZF
+- called from `FUN_1000_0166`, `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0b15` `FUN_1000_0b15` — toggle_player_count
+
+- args: none
+- called from `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0b28` `FUN_1000_0b28` — cycle_computer_count
+
+- args: none
+- only called from `FUN_1000_08c8`
+
+### `1000:0b45` `FUN_1000_0b45` — poll_key
+
+- args: none
+- returns: AL, flags ZF
+- calls: `FUN_1000_0baf`
+- called from 14 places
+
+### `1000:0baf` `FUN_1000_0baf` — set_palette
+
+- args: none
+- calls: `_set_palette`
+- called from `start`, `FUN_1000_0b45`, `FUN_1000_17c1`
+- Saves AX and BX around _set_palette. The C function reads DS:[palette] and calls INT 10h AH=0Bh, BH=1.
+
+### `1000:0bbe` `FUN_1000_0bbe`
+
+- args: none
+- calls: `print_inline`
+- called from `FUN_1000_0585`, `FUN_1000_08c8`
+
+### `1000:0bee` `FUN_1000_0bee`
+
+- args: AL
+- calls: `print_inline`
+- only called from `FUN_1000_0166`
+
+### `1000:0c4c` `FUN_1000_0c4c` — serial_cli_call
+
+- args: none
+- calls: `FUN_1000_5f7b`
+- called from `FUN_1000_0d60`, `FUN_1000_59a0`
+
+### `1000:0c52` `FUN_1000_0c52` — print_al_hex
+
+- args: SI: DS bytes; AL
+- calls: `thunk_FUN_1000_5577`, `FUN_1000_5e7f`
+- only called from `FUN_1000_08c8`
+
+### `1000:0c5f` `thunk_FUN_1000_5577`
+
+- args: SI: DS bytes; AL
+- calls: `FUN_1000_5e7f`
+- only called from `FUN_1000_0c52`
+
+### `1000:0c6a` `FUN_1000_0c6a` — print_baud
+
+- args: none
+- calls: `FUN_1000_580c`
+- called from `FUN_1000_0166`, `FUN_1000_08c8`
+
+### `1000:0c7c` `FUN_1000_0c7c` — reload_pic_mask
+
+- args: none
+- only called from `FUN_1000_0166`
+- Small-model stub. Reloads port 21h from DS:[pic_mask] and returns.
+
+### `1000:0d60` `FUN_1000_0d60` — apply_serial_if_dirty
+
+- args: none
+- calls: `FUN_1000_5dd6`
+- only called from `FUN_1000_0562`
+
+### `1000:0dbd` `FUN_1000_0dbd` — draw_terminal_screen
+
+- args: none
+- calls: `FUN_1000_0e91`, `print_encoded`, `FUN_1000_0f5c`
+- only called from `FUN_1000_0d60`
+
+### `1000:0e70` `print_encoded` — print_encoded
+
+- args: none
+- calls: `decode_script_byte`, `FUN_1000_0e91`
+- called from `FUN_1000_0dbd`, `FUN_1000_0f85`
+- Pops the return address and prints the ciphered CS string. A decoded 0 jumps to the byte after the terminator.
+
+### `1000:0e91` `FUN_1000_0e91` — terminal_putc
+
+- args: BX: terminal cursor (column +0, row +1, limit +2, video word +3); AL
+- calls: `FUN_1000_0f5c`, `FUN_1000_0f40`, `FUN_1000_0efb`, `FUN_1000_11eb`
+- called from `FUN_1000_0d60`, `FUN_1000_0dbd`, `print_encoded`
+- BX is the terminal cursor, not a ship. +0 is the column, +1 the row, +2 the row limit, and the word at +3 is the CGA offset.
+
+### `1000:0efb` `FUN_1000_0efb`
+
+- args: BX: terminal cursor (column +0, row +1, limit +2, video word +3)
+- only called from `FUN_1000_0e91`
+- BX is the terminal cursor. The word at +3 is the CGA row offset used to scroll video memory.
+
+### `1000:0f40` `FUN_1000_0f40`
+
+- args: BX: terminal cursor (column +0, row +1, limit +2, video word +3)
+- returns: DI
+- called from `FUN_1000_0e91`, `FUN_1000_0f5c`
+- BX is the terminal cursor. DI comes back as the CGA offset of that column and row.
+
+### `1000:0f5c` `FUN_1000_0f5c`
+
+- args: BX
+- calls: `FUN_1000_0f40`
+- called from `FUN_1000_0dbd`, `FUN_1000_0e91`
+
+### `1000:0f85` `FUN_1000_0f85`
+
+- args: none
+- calls: `FUN_1000_5ed7`, `print_encoded`
+- only called from `FUN_1000_0d60`
+
+### `1000:11eb` `FUN_1000_11eb`
+
+- args: SI: DS bytes; DI: bytes (ES:DI); AL
+- only called from `FUN_1000_0e91`
+
+### `1000:1220` `FUN_1000_1220`
+
+- args: DI: DS bytes
+- calls: `print_inline`, `FUN_1000_140e`, `FUN_1000_59a0`
+- only called from `FUN_1000_1473`
+
+### `1000:140e` `FUN_1000_140e`
+
+- args: AL
+- calls: `print_inline`
+- only called from `FUN_1000_1220`
+
+### `1000:1449` `FUN_1000_1449`
+
+- args: AX
+- calls: `FUN_1000_5577`
+- only called from `FUN_1000_1473`
+
+### `1000:1473` `FUN_1000_1473` — play_game
+
+- args: none
+- calls: `FUN_1000_1220`, `print_inline`, `FUN_1000_5577`, `FUN_1000_1449`, `FUN_1000_3fd1`, `FUN_1000_5fa0`, `BX`, `FUN_1000_1759` (+12 more)
+
+### `1000:15b4` `FUN_1000_15b4` — send_command_packet
+
+- args: DI: DS bytes
+- calls: `FUN_1000_634b`, `FUN_1000_5d22`
+- only called from `FUN_1000_1473`
+
+### `1000:15d2` `FUN_1000_15d2` — check_game_over
+
+- args: DI: DS bytes
+- calls: `FUN_1000_16e9`, `FUN_1000_1b78`, `FUN_1000_1696`, `FUN_1000_4530`, `FUN_1000_5102`, `FUN_1000_6acb`, `print_inline`, `FUN_1000_ac56` (+15 more)
+- only called from `FUN_1000_1473`
+
+### `1000:1696` `FUN_1000_1696`
+
+- args: none
+- only called from `FUN_1000_15d2`
+
+### `1000:16e9` `FUN_1000_16e9`
+
+- args: none
+- only called from `FUN_1000_15d2`
+
+### `1000:16fe` `FUN_1000_16fe` — update_pause
+
+- args: none
+- only called from `FUN_1000_1473`
+
+### `1000:1759` `FUN_1000_1759` — drain_key_ring
+
+- args: DI: DS bytes
+- only called from `FUN_1000_1473`
+
+### `1000:178f` `FUN_1000_178f`
+
+- args: none
+- calls: `FUN_1000_17c1`
+- called from `FUN_1000_1473`, `FUN_1000_5d22`
+
+### `1000:17c1` `FUN_1000_17c1`
+
+- args: none
+- returns: AL
+- calls: `FUN_1000_0baf`
+- only called from `FUN_1000_178f`
+
+### `1000:1837` `FUN_1000_1837` — dispatch_ship_keys
+
+- args: SI
+- calls: `FUN_1000_1ec1`, `FUN_1000_2a0c`, `FUN_1000_1b78`, `FUN_1000_1884`
+- only called from `FUN_1000_1473`
+
+### `1000:1884` `FUN_1000_1884` — lookup_key
+
+- args: none
+- calls: `FUN_1000_1998`, `FUN_1000_1970`
+- only called from `FUN_1000_1837`
+
+### `1000:1970` `FUN_1000_1970` — to_upper
+
+- args: AL
+- returns: AL
+- only called from `FUN_1000_1884`
+
+### `1000:197b` `FUN_1000_197b`
+
+- args: none
+- calls: `FUN_1000_1a4d`
+- only called from `FUN_1000_1473`
+
+### `1000:1998` `FUN_1000_1998`
+
+- args: DI: pointer (+1 byte, +2 byte, +3 byte, +1 byte, +1 byte)
+- returns: AL, flags CF
+- calls: `FUN_1000_1a4d`
+- only called from `FUN_1000_1884`
+
+### `1000:1a4d` `FUN_1000_1a4d`
+
+- args: none
+- called from `FUN_1000_197b`, `FUN_1000_1998`
+
+### `1000:1a68` `FUN_1000_1a68`
+
+- args: none
+
+### `1000:1a71` `LAB_1000_1a71` — message window
+
+- args: SI: SHIP * [selected ship]; DI: pointer (byte at +0)
+- reached from the command table, not by CALL
+
+### `1000:1a78` `LAB_1000_1a78` — scan short
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1a7c` `LAB_1000_1a7c` — scan medium
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1a80` `LAB_1000_1a80` — scan long
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1a84` `LAB_1000_1a84` — scan map
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1a97` `FUN_1000_1a97` — store_if_local
+
+- args: BX: pointer (+0 word); AX
+- called from 7 places
+
+### `1000:1aa7` `LAB_1000_1aa7` — pause this ship
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1ad9` `LAB_1000_1ad9` — select ship 1
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_2a0c`, `FUN_1000_1ec1`
+- reached from the command table, not by CALL
+
+### `1000:1add` `LAB_1000_1add` — select ship 2
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_2a0c`, `FUN_1000_1ec1`
+- reached from the command table, not by CALL
+
+### `1000:1ae1` `LAB_1000_1ae1` — select ship 3
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_2a0c`, `FUN_1000_1ec1`
+- reached from the command table, not by CALL
+
+### `1000:1ae5` `LAB_1000_1ae5` — select ship 4
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_2a0c`, `FUN_1000_1ec1`
+- reached from the command table, not by CALL
+
+### `1000:1afd` `LAB_1000_1afd` — seek type 0
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b01` `LAB_1000_1b01` — seek type 1
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b05` `LAB_1000_1b05` — seek type 2
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b09` `LAB_1000_1b09` — seek type 3
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b0d` `LAB_1000_1b0d` — seek type 4
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b11` `LAB_1000_1b11` — seek type 5
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b15` `LAB_1000_1b15` — seek type 6
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b19` `LAB_1000_1b19` — seek type 7
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b1d` `LAB_1000_1b1d` — seek type 8
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b21` `LAB_1000_1b21` — seek type 9
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b25` `LAB_1000_1b25` — seek type 10
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b29` `LAB_1000_1b29` — seek type 11
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b2d` `LAB_1000_1b2d` — seek type 12
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b31` `LAB_1000_1b31` — seek type 13
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b35` `LAB_1000_1b35` — seek mini-base
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b39` `LAB_1000_1b39` — seek own ship
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b3d` `LAB_1000_1b3d` — seek own ship
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b41` `LAB_1000_1b41` — seek own ship
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b45` `LAB_1000_1b45` — seek own ship
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+- reached from the command table, not by CALL
+
+### `1000:1b47` `LAB_1000_1b47` — set_seek; set seek
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]; AL
+- calls: `FUN_1000_1e92`, `FUN_1000_2a0c`
+
+### `1000:1b78` `FUN_1000_1b78` — base view
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_1ec1`
+- called from `FUN_1000_15d2`, `FUN_1000_1837`
+
+### `1000:1b7f` `LAB_1000_1b7f` — drop homing device
+
+- args: SI: SHIP * (ship_own_side, ship_homing_level, ship_x, ship_homing_x, ship_y, ship_homing_y) [selected ship]
+- calls: `FUN_1000_1e92`, `pick_ptr`
+- reached from the command table, not by CALL
+
+### `1000:1ba5` `LAB_1000_1ba5` — select enemy
+
+- args: SI: SHIP * (ship_fire_control) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1bb0` `LAB_1000_1bb0` — change ship id
+
+- args: SI: SHIP * [selected ship]
+- calls: `FUN_1000_1ec1`
+- reached from the command table, not by CALL
+
+### `1000:1bb7` `LAB_1000_1bb7` — super shields
+
+- args: SI: SHIP * (ship_flags, ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1bc5` `LAB_1000_1bc5` — drop super shields
+
+- args: SI: SHIP * (ship_flags, ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1bd3` `LAB_1000_1bd3` — turn clockwise
+
+- args: SI: SHIP * (ship_seek, ship_heading) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1bdf` `LAB_1000_1bdf` — turn counterclockwise
+
+- args: SI: SHIP * (ship_seek, ship_heading) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1beb` `LAB_1000_1beb` — impulse up
+
+- args: SI: SHIP * (ship_seek, ship_impulse) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1c00` `LAB_1000_1c00` — impulse down
+
+- args: SI: SHIP * (ship_seek, ship_impulse, ship_warp) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1c17` `LAB_1000_1c17` — cancel torpedo
+
+- args: SI: SHIP * (ship_shot, ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1c33` `LAB_1000_1c33` — fire torpedo
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_1c41`
+- reached from the command table, not by CALL
+
+### `1000:1c41` `FUN_1000_1c41`
+
+- args: SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_flags, ship_shot_heading, ship_torpedoes, ship_x, ship_shot_x)
+- calls: `FUN_1000_1a97`
+- only called from `LAB_1000_1c33`
+
+### `1000:1c9f` `LAB_1000_1c9f` — get mine
+
+- args: SI: SHIP * (ship_byte_2a, ship_get_mine) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1cad` `LAB_1000_1cad` — flag planet
+
+- args: SI: SHIP * (ship_byte_29) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1cb5` `LAB_1000_1cb5` — invisible
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `gate_1000_1cc3`
+- reached from the command table, not by CALL
+
+### `1000:1cc3` `gate_1000_1cc3` — arm_invisible gate
+
+- args: SI: SHIP *
+- calls: `_arm_invisible`
+- only called from `LAB_1000_1cb5`
+- Pushes SI as the cdecl argument to _arm_invisible and pops it into CX, so SI stays this ship for the formation link.
+
+### `1000:1ccd` `gate_1000_1ccd` — warp gate; warp
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `_warp_ship`
+- reached from the command table, not by CALL
+- Calls command_gate, pushes SI for _warp_ship, pops the argument into CX, then follows ship_formation. The gate stays the direct call.
+
+### `1000:1d01` `LAB_1000_1d01` — emergency stop
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_1d0f`
+- reached from the command table, not by CALL
+
+### `1000:1d0f` `FUN_1000_1d0f`
+
+- args: SI: SHIP * (ship_impulse, ship_warp)
+- calls: `FUN_1000_239b`
+- only called from `LAB_1000_1d01`
+
+### `1000:1d2f` `LAB_1000_1d2f` — drop mine
+
+- args: SI: SHIP * (ship_get_mine, ship_weapons_cooldown, ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `pick_ptr`, `FUN_1000_1a97`
+- reached from the command table, not by CALL
+
+### `1000:1d64` `FUN_1000_1d64`
+
+- args: SI: MINE * (mine_lifetime, mine_x, mine_y, mine_level, mine_team, mine_side); DI: SHIP * (ship_mines, ship_x, ship_y, ship_plane, ship_team, ship_own_side)
+- only called from `FUN_1000_210a`
+
+### `1000:1d97` `LAB_1000_1d97` — forward phasers
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_1da5`
+- reached from the command table, not by CALL
+
+### `1000:1da5` `FUN_1000_1da5`
+
+- args: SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_warp, ship_shot_heading, ship_x, ship_shot_x, ship_y)
+- calls: `FUN_1000_239b`, `FUN_1000_1a97`
+- only called from `LAB_1000_1d97`
+
+### `1000:1df8` `LAB_1000_1df8` — aft phasers
+
+- args: SI: SHIP * (ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_1e06`
+- reached from the command table, not by CALL
+
+### `1000:1e06` `FUN_1000_1e06`
+
+- args: SI: SHIP * (ship_weapons_cooldown, ship_shot, ship_heading, ship_shot_heading, ship_x, ship_shot_x, ship_y, ship_shot_y)
+- calls: `FUN_1000_239b`, `FUN_1000_1a97`
+- only called from `LAB_1000_1df8`
+
+### `1000:1e54` `LAB_1000_1e54` — visible
+
+- args: SI: SHIP * (ship_flags, ship_formation) [selected ship]
+- calls: `FUN_1000_1e92`
+- reached from the command table, not by CALL
+
+### `1000:1e62` `LAB_1000_1e62` — destruct
+
+- args: SI: SHIP * (ship_energy, ship_pending_charge) [selected ship]
+- calls: `FUN_1000_1e92`, `FUN_1000_1a97`
+- reached from the command table, not by CALL
+
+### `1000:1e7d` `LAB_1000_1e7d` — set side bit 0
+
+- args: SI: SHIP * [selected ship]
+- calls: `pick_ptr`
+- reached from the command table, not by CALL
+
+### `1000:1e8c` `LAB_1000_1e8c` — mark game over
+
+- args: SI: SHIP * [selected ship]
+- reached from the command table, not by CALL
+
+### `1000:1e92` `FUN_1000_1e92` — command_gate
+
+- args: SI: SHIP * (ship_flags)
+- calls: `FUN_1000_1ec1`, `FUN_1000_1a97`
+- called from 21 places
+- On refusal (ship not alive, a pause bit, or base view) it beeps and pops the return address, so the command body does not run and the walker returns to the dispatcher. Keep this the direct call in the walker.
+
+### `1000:1ec1` `FUN_1000_1ec1` — side_flag_ptr
+
+- args: none
+- returns: BX
+- called from `FUN_1000_1837`, `LAB_1000_1ae5`, `FUN_1000_1b78`, `LAB_1000_1bb0`, `FUN_1000_1e92`
+- BX comes back as 89D4h + (current_side & 3). That byte is the side's flag, not a ship, base, mine, wreck, or planet.
+
+### `1000:1ece` `pick_ptr` — pick_ptr
+
+- args: none
+- returns: BX
+- called from 18 places
+- Pops the return address, indexes the four CS words that follow the CALL by current_side, and returns 8 bytes past the CALL with that pointer in BX.
+
+### `1000:1ee6` `FUN_1000_1ee6` — update_all_ships
+
+- args: none
+- calls: `FUN_1000_22a2`, `FUN_1000_202f`, `FUN_1000_2343`, `FUN_1000_1f1c`
+- only called from `FUN_1000_1473`
+
+### `1000:1f1c` `FUN_1000_1f1c` — update_side_ships
+
+- args: DI: SHIP * (ship_flags)
+- calls: `FUN_1000_2055`, `FUN_1000_218b`, `FUN_1000_226c`, `FUN_1000_20e3`, `FUN_1000_210a`, `FUN_1000_4459`, `pick_ptr`, `FUN_1000_2002`
+- only called from `FUN_1000_1ee6`
+
+### `1000:2002` `FUN_1000_2002` — spawn_debris
+
+- args: DI: SHIP * (ship_x, ship_y, ship_team, ship_plane)
+- only called from `FUN_1000_1f1c`
+
+### `1000:202f` `FUN_1000_202f` — age_debris
+
+- args: none
+- calls: `FUN_1000_ac37`
+- only called from `FUN_1000_1ee6`
+
+### `1000:2055` `FUN_1000_2055` — charge_impulse_and_heal
+
+- args: DI: SHIP * (ship_energy, ship_weapons_cooldown, ship_warp, ship_impulse, ship_flags, ship_damage)
+- calls: `FUN_1000_239b`
+- only called from `FUN_1000_1f1c`
+
+### `1000:20e3` `FUN_1000_20e3`
+
+- args: DI: SHIP * (ship_damage, ship_flags, ship_seek, ship_weapons_cooldown, ship_byte_2a, ship_get_mine)
+- only called from `FUN_1000_1f1c`
+
+### `1000:210a` `FUN_1000_210a` — apply_energy_charge
+
+- args: DI: SHIP * (ship_pending_charge, ship_energy, ship_flags, ship_mines)
+- calls: `FUN_1000_23b3`, `pick_ptr`, `FUN_1000_1d64`
+- only called from `FUN_1000_1f1c`
+
+### `1000:218b` `FUN_1000_218b` — slew_impulse
+
+- args: DI: SHIP * (ship_warp, ship_impulse)
+- calls: `FUN_1000_221e`, `FUN_1000_21af`
+- only called from `FUN_1000_1f1c`
+
+### `1000:21af` `FUN_1000_21af`
+
+- args: DI: SHIP * (ship_impulse_wait); AL
+- returns: BL
+- calls: `FUN_1000_239b`
+- only called from `FUN_1000_218b`
+- AL is the impulse byte. BL comes back as the actual nibble. BH is not an input; the caller keeps the desired nibble in BH across the call.
+
+### `1000:221e` `FUN_1000_221e` — slew_heading
+
+- args: DI: SHIP * (ship_heading, ship_seek, ship_seek_distance)
+- called from `FUN_1000_218b`, `FUN_1000_36b5`
+
+### `1000:226c` `FUN_1000_226c` — drain_invisibility
+
+- args: DI: SHIP * (ship_shot, ship_flags, ship_invisibility)
+- calls: `FUN_1000_23b3`
+- only called from `FUN_1000_1f1c`
+
+### `1000:22a2` `FUN_1000_22a2`
+
+- args: none
+- calls: `FUN_1000_3228`, `FUN_1000_437a`, `FUN_1000_2310`, `FUN_1000_43b1`
+- only called from `FUN_1000_1ee6`
+
+### `1000:2310` `FUN_1000_2310`
+
+- args: SI; DI
+- calls: `FUN_1000_429b`, `FUN_1000_4217`, `FUN_1000_41f0`
+- only called from `FUN_1000_22a2`
+
+### `1000:2343` `FUN_1000_2343`
+
+- args: none
+- only called from `FUN_1000_1ee6`
+
+### `1000:237b` `FUN_1000_237b`
+
+- args: DI: SHIP * (ship_byte_34, ship_flags, ship_shot, ship_pending_charge, ship_damage); AX
+- called from 6 places
+
+### `1000:239b` `FUN_1000_239b` — add_pending_charge
+
+- args: DI: SHIP * (ship_pending_charge, ship_damage); AX
+- called from 6 places
+- AX is added to ship_pending_charge and then restored. A large add also increases ship_damage.
+
+### `1000:23b3` `FUN_1000_23b3` — read_handicap
+
+- args: none
+- returns: AL
+- calls: `pick_ptr`
+- called from `FUN_1000_210a`, `FUN_1000_226c`, `FUN_1000_3fd1`, `FUN_1000_4459`
+
+### `1000:23c4` `FUN_1000_23c4` — distance_or_far
+
+- args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
+- returns: AX
+- calls: `FUN_1000_2470`
+- called from 8 places
+- SI and DI are position records (x word at +1, y word at +3, level byte at +5). CL is the shift applied before the distance square. Different levels return AX=0FFFEh with CF set.
+
+### `1000:23cc` `FUN_1000_23cc` — toroidal_distance
+
+- args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
+- returns: AX
+- calls: `FUN_1000_2470`
+- only called from `FUN_1000_4217`
+- Same distance body as the fall-through of FUN_1000_23c4. SI and DI are position records. CL is the shift. AX is the distance, or 0FFFFh with CF set when it does not fit.
+
+### `1000:241a` `FUN_1000_241a`
+
+- args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
+- returns: AX
+- calls: `FUN_1000_2470`
+- only called from `FUN_1000_2a26`
+
+### `1000:2470` `FUN_1000_2470` — distance_sqrt
+
+- args: BX: xlat base; AX
+- returns: AX
+- called from `FUN_1000_23cc`, `FUN_1000_241a`, `FUN_1000_30a4`
+
+### `1000:2a0c` `FUN_1000_2a0c` — ship_ptr_from_al
+
+- args: AL
+- returns: SI: SHIP *, flags ZF
+- called from 8 places
+- AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). ZF is set from ship_flags bit 7 (alive).
+
+### `1000:2a26` `FUN_1000_2a26`
+
+- args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5)
+- returns: AX, BX, CH
+- calls: `FUN_1000_2b36`, `FUN_1000_2b52`, `FUN_1000_241a`
+- called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`, `FUN_1000_3fb3`
+
+### `1000:2b36` `FUN_1000_2b36`
+
+- args: BX; flags SF
+- returns: BX
+- only called from `FUN_1000_2a26`
+
+### `1000:2b52` `FUN_1000_2b52`
+
+- args: BX
+- returns: BX
+- only called from `FUN_1000_2a26`
+
+### `1000:2b5b` `FUN_1000_2b5b`
+
+- args: none
+- calls: `FUN_1000_2c1e`, `FUN_1000_2ef3`, `FUN_1000_2e02`, `FUN_1000_2f65`, `FUN_1000_31f0`, `FUN_1000_30ec`, `FUN_1000_2ba7`, `FUN_1000_36b5`
+- only called from `FUN_1000_1473`
+
+### `1000:2b74` `FUN_1000_2b74`
+
+- args: none
+- only called from `FUN_1000_1473`
+
+### `1000:2ba7` `FUN_1000_2ba7`
+
+- args: none
+- calls: `FUN_1000_23c4`, `FUN_1000_2be8`
+- only called from `FUN_1000_2b5b`
+
+### `1000:2be8` `FUN_1000_2be8`
+
+- args: SI: SHIP * or BASE *; DI: SHIP * (ship_shot, ship_own_side); AX
+- calls: `FUN_1000_2ed4`
+- only called from `FUN_1000_2ba7`
+
+### `1000:2c1e` `FUN_1000_2c1e`
+
+- args: none
+- calls: `FUN_1000_23c4`, `FUN_1000_2c6d`, `FUN_1000_2cfa`
+- only called from `FUN_1000_2b5b`
+
+### `1000:2c6d` `FUN_1000_2c6d`
+
+- args: SI: BASE * (base_energy, base_hud, base_alive); DI: SHIP * (ship_flags, ship_byte_16, ship_weapons_cooldown, ship_own_side); AX
+- calls: `FUN_1000_2ed4`, `FUN_1000_237b`
+- only called from `FUN_1000_2c1e`
+
+### `1000:2cfa` `FUN_1000_2cfa`
+
+- args: SI: BASE * (base_alive, base_hud); DI: SHIP * (ship_flags, ship_pending_charge, ship_formation, ship_seek, ship_impulse, ship_own_side, ship_fire_control, ship_damage); AX
+- calls: `FUN_1000_2d70`
+- only called from `FUN_1000_2c1e`
+
+### `1000:2d70` `FUN_1000_2d70`
+
+- args: SI: SHIP * or BASE *; DI: SHIP * or BASE *
+- only called from `FUN_1000_2cfa`
+
+### `1000:2e02` `FUN_1000_2e02`
+
+- args: none
+- calls: `FUN_1000_2e3d`
+- only called from `FUN_1000_2b5b`
+
+### `1000:2e3d` `FUN_1000_2e3d`
+
+- args: SI: SHIP * (ship_team, ship_shot, ship_own_side); DI: SHIP * (ship_flags, ship_team, ship_byte_16)
+- calls: `FUN_1000_23c4`, `FUN_1000_237b`, `FUN_1000_2ed4`
+- only called from `FUN_1000_2e02`
+
+### `1000:2ed4` `FUN_1000_2ed4` — add_score_div100
+
+- args: AX; BL
+- called from `FUN_1000_2be8`, `FUN_1000_2c6d`, `FUN_1000_2e3d`, `FUN_1000_30a4`, `FUN_1000_3109`
+
+### `1000:2ef3` `FUN_1000_2ef3`
+
+- args: none
+- calls: `FUN_1000_2f24`
+- only called from `FUN_1000_2b5b`
+
+### `1000:2f24` `FUN_1000_2f24`
+
+- args: SI: SHIP * (ship_shot); DI: SHIP * (ship_shot)
+- calls: `FUN_1000_23c4`
+- only called from `FUN_1000_2ef3`
+
+### `1000:2f65` `FUN_1000_2f65`
+
+- args: none
+- calls: `FUN_1000_2f9d`
+- only called from `FUN_1000_2b5b`
+
+### `1000:2f9d` `FUN_1000_2f9d`
+
+- args: SI: SHIP * (ship_flags, ship_team, ship_weapons_cooldown); DI: SHIP * (ship_team, ship_flags, ship_weapons_cooldown, ship_impulse)
+- returns: SI, DI
+- calls: `FUN_1000_23c4`, `FUN_1000_3066`
+- only called from `FUN_1000_2f65`
+
+### `1000:3066` `FUN_1000_3066`
+
+- args: SI: SHIP *; DI: SHIP *; AX
+- returns: SI: SHIP *, DI: SHIP *
+- calls: `FUN_1000_30a4`, `FUN_1000_237b`
+- only called from `FUN_1000_2f9d`
+
+### `1000:30a4` `FUN_1000_30a4`
+
+- args: SI: SHIP * (ship_flags, ship_own_side); AX
+- calls: `FUN_1000_2470`, `FUN_1000_237b`, `FUN_1000_2ed4`
+- only called from `FUN_1000_3066`
+
+### `1000:30ec` `FUN_1000_30ec`
+
+- args: none
+- calls: `FUN_1000_3109`
+- only called from `FUN_1000_2b5b`
+
+### `1000:3109` `FUN_1000_3109`
+
+- args: DI: SHIP * (ship_flags, ship_team, ship_own_side, ship_byte_2a, ship_get_mine, ship_mines, ship_byte_16, ship_impulse)
+- calls: `FUN_1000_23c4`, `FUN_1000_31d1`, `FUN_1000_237b`, `FUN_1000_2ed4`
+- only called from `FUN_1000_30ec`
+
+### `1000:31d1` `FUN_1000_31d1`
+
+- args: DI: SHIP * (ship_seek, ship_byte_16, ship_byte_2a, ship_impulse)
+- only called from `FUN_1000_3109`
+
+### `1000:31f0` `FUN_1000_31f0`
+
+- args: none
+- calls: `FUN_1000_3247`
+- only called from `FUN_1000_2b5b`
+
+### `1000:3225` `FUN_1000_3225`
+
+- args: SI: position record (x +1, y +3, level +5)
+- returns: CX, AL, DI: PLANET *
+- called from `FUN_1000_3247`, `FUN_1000_39bf`, `FUN_1000_425b`, `FUN_1000_4d83`, `FUN_1000_6801`
+- Reads the level at SI+5, then falls through into FUN_1000_3228. DI comes back as that level's planet array. CX is the object count.
+
+### `1000:3228` `FUN_1000_3228` — planet_array_for_level
+
+- args: AL
+- returns: CX, DI: PLANET *
+- called from `FUN_1000_22a2`, `FUN_1000_3fd1`
+- AL is the level, 0 through 3. DI comes back as 92CCh, 963Ch, 99ACh, or 9D1Ch. CX is the object count for that level.
+
+### `1000:3247` `FUN_1000_3247`
+
+- args: SI; DI; BP: position record (x +1, y +3, level +5)
+- returns: DI
+- calls: `FUN_1000_3225`, `FUN_1000_23c4`, `FUN_1000_3f57`, `indirect`, `FUN_1000_32e5`
+- only called from `FUN_1000_31f0`
+
+### `1000:32e5` `FUN_1000_32e5`
+
+- args: SI: pointer (byte at +0); DI: SHIP * (ship_byte_28); AX
+- only called from `FUN_1000_3247`
+
+### `1000:36b5` `FUN_1000_36b5`
+
+- args: none
+- calls: `FUN_1000_4312`, `FUN_1000_3fb3`, `FUN_1000_221e`, `FUN_1000_237b`, `FUN_1000_37a1`
+- only called from `FUN_1000_2b5b`
+
+### `1000:37a1` `FUN_1000_37a1`
+
+- args: DI: SHIP * (ship_weapons_cooldown)
+- only called from `FUN_1000_36b5`
+
+### `1000:37ac` `FUN_1000_37ac` — move_ships_and_shots
+
+- args: none
+- calls: `FUN_1000_239b`, `FUN_1000_382a`
+- called from `FUN_1000_1473`, `FUN_1000_6d4c`
+
+### `1000:382a` `FUN_1000_382a` — step_position
+
+- args: DI: position record (x +1, y +3, level +5); AX
+- called from `FUN_1000_37ac`, `FUN_1000_39bf`
+
+### `1000:3974` `FUN_1000_3974`
+
+- args: none
+- calls: `FUN_1000_3991`
+- only called from `FUN_1000_1473`
+
+### `1000:3991` `FUN_1000_3991`
+
+- args: AL
+- calls: `FUN_1000_2a0c`, `FUN_1000_3e85`, `FUN_1000_39bf`
+- only called from `FUN_1000_3974`
+
+### `1000:39bf` `FUN_1000_39bf` — seek_steering
+
+- args: SI: SHIP * (ship_seek_distance, ship_seek, ship_team, ship_fire_control, ship_own_side, ship_energy, ship_x, ship_impulse); AX
+- calls: `FUN_1000_3225`, `FUN_1000_2a26`, `FUN_1000_3fc1`, `FUN_1000_3f57`, `FUN_1000_3f6a`, `pick_ptr`, `FUN_1000_3e2a`, `FUN_1000_382a`
+- only called from `FUN_1000_3991`
+
+### `1000:3e2a` `FUN_1000_3e2a`
+
+- args: SI: SHIP * or BASE *; AX
+- returns: AX
+- only called from `FUN_1000_39bf`
+
+### `1000:3e85` `FUN_1000_3e85`
+
+- args: SI: SHIP * (ship_shot_heading, ship_team, ship_fire_control, ship_own_side, ship_shot)
+- calls: `FUN_1000_2a26`
+- only called from `FUN_1000_3991`
+
+### `1000:3f57` `FUN_1000_3f57`
+
+- args: SI: SHIP * (ship_team); DI: SHIP * or BASE * or PLANET *
+- returns: flags ZF
+- called from `FUN_1000_3247`, `FUN_1000_39bf`
+
+### `1000:3f6a` `FUN_1000_3f6a`
+
+- args: SI: SHIP * (ship_seek_distance, ship_warp, ship_impulse, ship_heading); BX
+- calls: `FUN_1000_2a26`
+- only called from `FUN_1000_39bf`
+
+### `1000:3fb3` `FUN_1000_3fb3`
+
+- args: SI: SHIP * (ship_seek_distance, ship_heading); BX
+- returns: AX, DX
+- calls: `FUN_1000_2a26`
+- only called from `FUN_1000_36b5`
+
+### `1000:3fc1` `FUN_1000_3fc1`
+
+- args: SI: SHIP * or BASE * or PLANET *; CH
+- only called from `FUN_1000_39bf`
+
+### `1000:3fd1` `FUN_1000_3fd1` — build_universe
+
+- args: none
+- returns: CH
+- calls: `pick_ptr`, `FUN_1000_427d`, `FUN_1000_4217`, `FUN_1000_23b3`, `FUN_1000_3228`, `FUN_1000_41fa`, `FUN_1000_42dd`, `FUN_1000_437a` (+4 more)
+- called from `FUN_1000_1473`, `FUN_1000_6d4c`
+
+### `1000:41f0` `FUN_1000_41f0`
+
+- args: AL
+- returns: AL
+- called from `FUN_1000_2310`, `FUN_1000_3fd1`
+
+### `1000:41fa` `FUN_1000_41fa`
+
+- args: SI: position record (x +1, y +3, level +5)
+- returns: AX
+- calls: `FUN_1000_429b`, `FUN_1000_425b`, `FUN_1000_4217`
+- only called from `FUN_1000_3fd1`
+
+### `1000:4217` `FUN_1000_4217`
+
+- args: SI; BP; DX
+- returns: flags CF
+- calls: `FUN_1000_23cc`
+- called from `FUN_1000_2310`, `FUN_1000_3fd1`, `FUN_1000_41fa`, `FUN_1000_4312`
+
+### `1000:425b` `FUN_1000_425b`
+
+- args: SI
+- returns: flags CF
+- calls: `FUN_1000_3225`, `FUN_1000_23c4`
+- only called from `FUN_1000_41fa`
+
+### `1000:427d` `FUN_1000_427d`
+
+- args: SI: position record (x +1, y +3, level +5)
+- calls: `FUN_1000_428a`
+- only called from `FUN_1000_3fd1`
+
+### `1000:428a` `FUN_1000_428a`
+
+- args: none
+- returns: AX
+- calls: `FUN_1000_437a`
+- only called from `FUN_1000_427d`
+
+### `1000:429b` `FUN_1000_429b`
+
+- args: none
+- returns: AX
+- calls: `FUN_1000_437a`
+- called from `FUN_1000_2310`, `FUN_1000_41fa`
+
+### `1000:42ac` `FUN_1000_42ac`
+
+- args: none
+- returns: AL
+- calls: `FUN_1000_437a`
+- only called from `FUN_1000_3fd1`
+
+### `1000:42dd` `FUN_1000_42dd`
+
+- args: SI: position record (x +1, y +3, level +5); CX
+- returns: flags CF
+- only called from `FUN_1000_3fd1`
+
+### `1000:4312` `FUN_1000_4312`
+
+- args: SI: SHIP * or BASE *
+- calls: `FUN_1000_437a`, `FUN_1000_4217`
+- called from `FUN_1000_36b5`, `FUN_1000_3fd1`
+
+### `1000:437a` `FUN_1000_437a`
+
+- args: none
+- returns: AX
+- called from 9 places
+
+### `1000:43b1` `FUN_1000_43b1` — step_orbit
+
+- args: DI: PLANET * (planet_orbit, planet_phase, planet_x, planet_y)
+- called from `FUN_1000_22a2`, `FUN_1000_3fd1`
+
+### `1000:4459` `FUN_1000_4459` — spawn_ship
+
+- args: DI: SHIP * (ship_formation, ship_byte_34, ship_seek, ship_own_side, ship_fire_control, ship_team, ship_plane, ship_homing_level); CL
+- returns: flags CF
+- calls: `pick_ptr`, `FUN_1000_23b3`
+- called from `FUN_1000_1f1c`, `FUN_1000_6d4c`
+
+### `1000:4530` `FUN_1000_4530` — draw_hud
+
+- args: none
+- calls: `FUN_1000_5450`, `thunk_FUN_1000_1ec1`, `pick_ptr`, `FUN_1000_5464`, `FUN_1000_466f`, `FUN_1000_4c17`, `FUN_1000_50a9`, `FUN_1000_511b` (+9 more)
+- called from `FUN_1000_1473`, `FUN_1000_15d2`, `FUN_1000_7079`
+
+### `1000:4649` `FUN_1000_4649` — cga_blink_tick
+
+- args: none
+- only called from `int1c_timer`
+
+### `1000:466f` `FUN_1000_466f` — draw_status_text
+
+- args: none
+- calls: `thunk_FUN_1000_1ec1`, `FUN_1000_5669`, `pick_ptr`, `print_cstr`, `FUN_1000_4a3f`, `FUN_1000_496e`, `FUN_1000_491f`, `FUN_1000_540e` (+7 more)
+- only called from `FUN_1000_4530`
+
+### `1000:491f` `FUN_1000_491f`
+
+- args: none
+- calls: `FUN_1000_5669`, `FUN_1000_5423`, `print_cstr`
+- only called from `FUN_1000_466f`
+
+### `1000:496e` `FUN_1000_496e`
+
+- args: none
+- calls: `pick_ptr`, `FUN_1000_5669`, `FUN_1000_557b`, `FUN_1000_540e`, `FUN_1000_4b83`, `FUN_1000_4b93`
+- only called from `FUN_1000_466f`
+
+### `1000:4a3f` `FUN_1000_4a3f`
+
+- args: SI: DS bytes
+- calls: `FUN_1000_5669`, `FUN_1000_5577`, `print_cstr`, `FUN_1000_540e`, `FUN_1000_5423`
+- only called from `FUN_1000_466f`
+
+### `1000:4b83` `FUN_1000_4b83`
+
+- args: SI: SHIP * (ship_seek)
+- calls: `FUN_1000_5e7f`
+- called from `FUN_1000_466f`, `FUN_1000_496e`
+
+### `1000:4b93` `FUN_1000_4b93`
+
+- args: SI: SHIP * (ship_flags, ship_damage, ship_byte_16)
+- calls: `FUN_1000_557b`, `FUN_1000_5e7f`
+- only called from `FUN_1000_496e`
+
+### `1000:4c17` `FUN_1000_4c17`
+
+- args: none
+- calls: `FUN_1000_5236`, `FUN_1000_5026`, `FUN_1000_4d83`, `FUN_1000_4ea6`, `FUN_1000_4ceb`, `FUN_1000_4c33`, `FUN_1000_4eea`, `FUN_1000_4f8e` (+1 more)
+- only called from `FUN_1000_4530`
+
+### `1000:4c33` `FUN_1000_4c33`
+
+- args: none
+- calls: `FUN_1000_4c80`, `FUN_1000_535f`, `FUN_1000_4cc6`
+- only called from `FUN_1000_4c17`
+
+### `1000:4c80` `FUN_1000_4c80`
+
+- args: AL
+- only called from `FUN_1000_4c33`
+
+### `1000:4cc6` `FUN_1000_4cc6`
+
+- args: DI: SHIP * (ship_own_side)
+- only called from `FUN_1000_4c33`
+
+### `1000:4ceb` `FUN_1000_4ceb`
+
+- args: none
+- calls: `FUN_1000_535f`
+- only called from `FUN_1000_4c17`
+
+### `1000:4d83` `FUN_1000_4d83`
+
+- args: none
+- calls: `FUN_1000_3225`, `FUN_1000_535f`, `FUN_1000_4e30`
+- only called from `FUN_1000_4c17`
+
+### `1000:4e30` `FUN_1000_4e30`
+
+- args: SI; DI: PLANET * (planet_byte_09)
+- only called from `FUN_1000_4d83`
+
+### `1000:4ea6` `FUN_1000_4ea6`
+
+- args: none
+- calls: `FUN_1000_535f`
+- only called from `FUN_1000_4c17`
+
+### `1000:4eea` `FUN_1000_4eea`
+
+- args: AH
+- calls: `pick_ptr`, `FUN_1000_51dd`, `thunk_FUN_1000_1ec1`, `FUN_1000_535f`, `FUN_1000_52a4`
+- only called from `FUN_1000_4c17`
+
+### `1000:4f8e` `FUN_1000_4f8e`
+
+- args: AH
+- calls: `FUN_1000_51dd`, `FUN_1000_535f`
+- only called from `FUN_1000_4c17`
+
+### `1000:5026` `FUN_1000_5026`
+
+- args: none
+- calls: `FUN_1000_535f`
+- only called from `FUN_1000_4c17`
+
+### `1000:5058` `FUN_1000_5058`
+
+- args: none
+- calls: `FUN_1000_535f`
+- only called from `FUN_1000_4c17`
+
+### `1000:50a9` `FUN_1000_50a9`
+
+- args: SI: DS bytes
+- calls: `FUN_1000_5669`, `FUN_1000_557b`
+- only called from `FUN_1000_4530`
+
+### `1000:5102` `FUN_1000_5102`
+
+- args: none
+- calls: `FUN_1000_5188`, `print_inline`
+- only called from `FUN_1000_15d2`
+
+### `1000:511b` `FUN_1000_511b`
+
+- args: none
+- calls: `FUN_1000_5188`, `print_inline`
+- only called from `FUN_1000_4530`
+
+### `1000:5188` `FUN_1000_5188`
+
+- args: none
+- calls: `print_inline`
+- called from `FUN_1000_5102`, `FUN_1000_511b`
+
+### `1000:51dd` `FUN_1000_51dd`
+
+- args: DI: pointer (byte at +0)
+- returns: flags ZF
+- called from `FUN_1000_4eea`, `FUN_1000_4f8e`
+
+### `1000:5236` `FUN_1000_5236`
+
+- args: none
+- calls: `thunk_FUN_1000_1ec1`, `pick_ptr`, `FUN_1000_2a0c`
+- only called from `FUN_1000_4c17`
+
+### `1000:52a4` `FUN_1000_52a4`
+
+- args: AL
+- calls: `FUN_1000_536e`, `FUN_1000_54ea`
+- only called from `FUN_1000_4eea`
+
+### `1000:535c` `thunk_FUN_1000_1ec1`
+
+- args: none
+- returns: BX
+- called from `FUN_1000_4530`, `FUN_1000_466f`, `FUN_1000_4eea`, `FUN_1000_5236`
+
+### `1000:535f` `FUN_1000_535f`
+
+- args: none
+- calls: `FUN_1000_536e`, `FUN_1000_54ea`
+- called from 8 places
+
+### `1000:536e` `FUN_1000_536e`
+
+- args: SI: pointer (+0 byte, +1 byte); DI: position record (x +1, y +3, level +5); BP
+- returns: CX, DX, SI, flags CF
+- calls: `FUN_1000_53ef`
+- called from `FUN_1000_52a4`, `FUN_1000_535f`
+
+### `1000:53ef` `FUN_1000_53ef`
+
+- args: BX; CX; DX
+- returns: flags CF
+- only called from `FUN_1000_536e`
+
+### `1000:540e` `FUN_1000_540e`
+
+- args: AX
+- calls: `FUN_1000_5577`
+- called from `FUN_1000_466f`, `FUN_1000_496e`, `FUN_1000_4a3f`
+
+### `1000:5415` `FUN_1000_5415`
+
+- args: AX
+- calls: `FUN_1000_5577`
+- called from `FUN_1000_466f`, `FUN_1000_6bc5`, `FUN_1000_6cae`
+
+### `1000:541c` `FUN_1000_541c`
+
+- args: AL; BL
+- calls: `FUN_1000_5577`
+- only called from `FUN_1000_466f`
+
+### `1000:5423` `FUN_1000_5423`
+
+- args: AL; BL
+- calls: `FUN_1000_5577`
+- called from `FUN_1000_466f`, `FUN_1000_491f`, `FUN_1000_4a3f`
+
+### `1000:5450` `FUN_1000_5450`
+
+- args: none
+- called from `FUN_1000_4530`, `exec_script`
+
+### `1000:5464` `FUN_1000_5464`
+
+- args: AL
+- only called from `FUN_1000_4530`
+
+### `1000:54b0` `blit_screen` — blit_screen
+
+- args: none
+- called from `FUN_1000_4530`, `exec_script`
+
+### `1000:54e5` `FUN_1000_54e5`
+
+- args: SI: pointer (+0 word); CX; DL
+- called from 7 places
+
+### `1000:54ea` `FUN_1000_54ea`
+
+- args: SI: pointer (+0 word); CX; DL
+- called from `FUN_1000_52a4`, `FUN_1000_535f`
+
+### `1000:54ed` `FUN_1000_54ed`
+
+- args: SI: pointer (+0 word); BX; CX; DL
+- only called from `exec_script`
+
+### `1000:5554` `print_cstr` — print_cstr
+
+- args: none
+- calls: `FUN_1000_557b`
+- called from `FUN_1000_466f`, `FUN_1000_491f`, `FUN_1000_4a3f`
+- Prints the CS bytes that follow the CALL. 0 ends the string, 1 to 3 set the color, and the return resumes after the 0.
+
+### `1000:5577` `FUN_1000_5577`
+
+- args: SI: DS bytes; AL
+- returns: AH
+- calls: `FUN_1000_5e7f`
+- called from 9 places
+
+### `1000:557b` `FUN_1000_557b` — draw_glyph
+
+- args: SI: DS bytes; AX
+- calls: `FUN_1000_5e7f`
+- called from 7 places
+
+### `1000:5669` `FUN_1000_5669` — move_cursor
+
+- args: CX; AH; DL
+- called from 6 places
+
+### `1000:5678` `FUN_1000_5678`
+
+- args: none
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:568c` `FUN_1000_568c`
+
+- args: none
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:56b0` `FUN_1000_56b0` — draw_impulse_gauge
+
+- args: AX
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:5711` `FUN_1000_5711` — draw_heading_gauge
+
+- args: AX
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:575e` `FUN_1000_575e` — draw_mine_icons
+
+- args: AL
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:5778` `FUN_1000_5778` — draw_torpedo_icons
+
+- args: AL
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:57af` `FUN_1000_57af` — draw_bar_meter
+
+- args: DX; AL
+- calls: `FUN_1000_54e5`
+- only called from `FUN_1000_4530`
+
+### `1000:57fb` `print_inline` — print_inline
+
+- args: none
+- returns: AX, flags ZF
+- calls: `exec_script`
+- called from 26 places
+- The ciphered script follows the CALL. This pops the return address, runs the script with ES = CS, and returns after the script.
+
+### `1000:580c` `FUN_1000_580c`
+
+- args: BX: bytes (ES:BX)
+- calls: `decode_script_byte`, `blit_screen`, `FUN_1000_557b`, `FUN_1000_54ed`, `FUN_1000_5669`, `FUN_1000_58ff`, `FUN_1000_5450`
+- called from `FUN_1000_0166`, `FUN_1000_0585`, `FUN_1000_08c8`, `FUN_1000_0c6a`, `FUN_1000_7079`
+
+### `1000:5815` `exec_script` — exec_script
+
+- args: BX: bytes (ES:BX)
+- returns: BX
+- calls: `decode_script_byte`, `blit_screen`, `FUN_1000_557b`, `FUN_1000_54ed`, `FUN_1000_5669`, `FUN_1000_58ff`, `FUN_1000_5450`
+- only called from `print_inline`
+- ES:BX points at the script bytes. BX is left past the bytes that were consumed.
+
+### `1000:58ff` `FUN_1000_58ff`
+
+- args: none
+- calls: `FUN_1000_1a97`
+- called from `exec_script`, `FUN_1000_6d4c`
+
+### `1000:596c` `decode_script_byte` — decode_script_byte
+
+- args: BX; AL
+- returns: BX, AL
+- called from `print_encoded`, `exec_script`, `FUN_1000_a899`
+- AL is the cipher byte on later bytes of a script. On the first byte, BX is the CS cursor: the header word is skipped and the key is set to 0A9h. Mode 2 returns AL unchanged.
+
+### `1000:59a0` `FUN_1000_59a0`
+
+- args: SI: DS bytes; DI: DS bytes
+- returns: AX
+- calls: `print_inline`, `FUN_1000_5cfb`, `FUN_1000_0c4c`, `FUN_1000_0b45`, `FUN_1000_5eb8`, `FUN_1000_5e8c`, `FUN_1000_5d0c`, `FUN_1000_5d14`
+- only called from `FUN_1000_1220`
+
+### `1000:5cfb` `FUN_1000_5cfb`
+
+- args: none
+- only called from `FUN_1000_59a0`
+
+### `1000:5d0c` `FUN_1000_5d0c`
+
+- args: none
+- returns: BL
+- calls: `FUN_1000_62e9`, `FUN_1000_5ebe`
+- only called from `FUN_1000_59a0`
+
+### `1000:5d14` `FUN_1000_5d14`
+
+- args: none
+- returns: BX, AL
+- calls: `FUN_1000_0b45`, `FUN_1000_5e8c`, `FUN_1000_62e9`
+- only called from `FUN_1000_59a0`
+
+### `1000:5d22` `FUN_1000_5d22`
+
+- args: DI: DS bytes
+- calls: `FUN_1000_178f`, `print_inline`, `FUN_1000_0b45`
+- only called from `FUN_1000_15b4`
+
+### `1000:5dd6` `FUN_1000_5dd6`
+
+- args: none
+- calls: `FUN_1000_5e0e`, `FUN_1000_5f7b`
+- only called from `FUN_1000_0d60`
+
+### `1000:5e0e` `FUN_1000_5e0e`
+
+- args: none
+- only called from `FUN_1000_5dd6`
+
+### `1000:5e7f` `FUN_1000_5e7f`
+
+- args: none
+- only called from `FUN_1000_0496`
+
+### `1000:5e8c` `FUN_1000_5e8c`
+
+- args: none
+- returns: AL, flags CF
+- calls: `FUN_1000_5e92`
+- called from `FUN_1000_0d60`, `FUN_1000_59a0`, `FUN_1000_5d14`
+
+### `1000:5e92` `FUN_1000_5e92`
+
+- args: SI: DS bytes
+- returns: AL, flags CF
+- called from `FUN_1000_5e8c`, `int01_trap`
+
+### `1000:5eb8` `FUN_1000_5eb8`
+
+- args: none
+- calls: `FUN_1000_5ebe`
+- called from `FUN_1000_0d60`, `FUN_1000_59a0`
+
+### `1000:5ebe` `FUN_1000_5ebe`
+
+- args: AL
+- returns: flags CF
+- called from `FUN_1000_5eb8`, `int01_trap`
+
+### `1000:5ed7` `FUN_1000_5ed7`
+
+- args: none
+- returns: flags CF
+- called from `FUN_1000_0d60`, `FUN_1000_0f85`
+
+### `1000:5eea` `serial_isr` — serial_isr
+
+- args: none
+
+### `1000:5f7b` `FUN_1000_5f7b`
+
+- args: none
+- called from `FUN_1000_0c4c`, `FUN_1000_5dd6`
+
+### `1000:5fa0` `FUN_1000_5fa0` — start_two_player_link
+
+- args: none
+- calls: `FUN_1000_5e92`, `FUN_1000_62cf`, `FUN_1000_62e9`, `FUN_1000_5ebe`, `FUN_1000_62dd`
+- only called from `FUN_1000_1473`
+
+### `1000:5fe3` `int01_trap` — int01_resume
+
+- args: none
+- calls: `BX`
+
+### `1000:62cf` `FUN_1000_62cf`
+
+- args: none
+- only called from `int01_trap`
+
+### `1000:62dd` `FUN_1000_62dd`
+
+- args: none
+- calls: `FUN_1000_62e9`
+- only called from `int01_trap`
+
+### `1000:62e9` `FUN_1000_62e9`
+
+- args: BX; AL
+- returns: BX
+- called from `FUN_1000_5d0c`, `FUN_1000_5d14`, `int01_trap`, `FUN_1000_62dd`
+
+### `1000:6310` `FUN_1000_6310`
+
+- args: DI: DS bytes
+- calls: `FUN_1000_634b`
+
+### `1000:634b` `FUN_1000_634b`
+
+- args: BL
+- returns: AL
+- calls: `pick_ptr`, `FUN_1000_63ec`, `FUN_1000_2a0c`, `FUN_1000_673a`
+- only called from `FUN_1000_6310`
+
+### `1000:63ec` `FUN_1000_63ec`
+
+- args: CH
+- returns: flags ZF
+- calls: `pick_ptr`, `FUN_1000_437a`, `indirect`, `FUN_1000_6721`
+- only called from `FUN_1000_634b`
+
+### `1000:6455` `FUN_1000_6455`
+
+- args: SI: SHIP * (ship_seek, ship_energy, ship_word_26, ship_byte_23, ship_word_24, ship_warp, ship_impulse)
+- calls: `pick_ptr`, `FUN_1000_6801`, `FUN_1000_437a`
+
+### `1000:666c` `FUN_1000_666c`
+
+- args: SI: SHIP * (ship_warp, ship_impulse); AL
+
+### `1000:6721` `FUN_1000_6721`
+
+- args: SI: SHIP * (ship_byte_16, ship_byte_2a, ship_impulse)
+- only called from `FUN_1000_63ec`
+
+### `1000:673a` `FUN_1000_673a`
+
+- args: SI: SHIP * (ship_byte_16, ship_energy, ship_byte_29, ship_seek, ship_seek_distance, ship_torpedoes, ship_shot, ship_weapons_cooldown)
+- returns: BX, flags CF
+- calls: `FUN_1000_67ed`
+- only called from `FUN_1000_634b`
+
+### `1000:67ed` `FUN_1000_67ed`
+
+- args: SI: SHIP * (ship_invisibility, ship_flags); DI: SHIP * or BASE *
+- only called from `FUN_1000_673a`
+
+### `1000:6801` `FUN_1000_6801`
+
+- args: none
+- returns: AL
+- calls: `FUN_1000_3225`
+- only called from `FUN_1000_6455`
+
+### `1000:6820` `int1c_timer` — int1c_timer
+
+- args: none
+- calls: `FUN_1000_688e`, `FUN_1000_4649`, `FUN_1000_6903`, `FUN_1000_686d`
+
+### `1000:684b` `int03_break` — int03_break
+
+- args: none
+
+### `1000:686d` `FUN_1000_686d`
+
+- args: none
+- only called from `int1c_timer`
+
+### `1000:688e` `FUN_1000_688e` — sound_tick
+
+- args: none
+- only called from `int1c_timer`
+
+### `1000:6903` `FUN_1000_6903` — clock_tick
+
+- args: none
+- only called from `int1c_timer`
+
+### `1000:6980` `FUN_1000_6980` — open_score_file
+
+- args: none
+- calls: `FUN_1000_6d4c`, `FUN_1000_6d27`, `FUN_1000_0c7c`, `FUN_1000_6980`, `FUN_1000_0393`, `print_inline`, `FUN_1000_07ef`, `FUN_1000_5577` (+7 more)
+- only called from `FUN_1000_0166`
+
+### `1000:6a0c` `int24_criterr`
+
+- args: DI; BX; CX; DX
+- calls: `print_inline`, `FUN_1000_0b45`
+
+### `1000:6acb` `FUN_1000_6acb`
+
+- args: none
+- calls: `FUN_1000_6b1d`, `FUN_1000_6d27`
+- only called from `FUN_1000_15d2`
+
+### `1000:6b1d` `FUN_1000_6b1d`
+
+- args: none
+- returns: AX
+- only called from `FUN_1000_6acb`
+
+### `1000:6bc5` `FUN_1000_6bc5` — show_statistics
+
+- args: DI: DS bytes
+- calls: `print_inline`, `FUN_1000_5415`, `FUN_1000_6cae`, `FUN_1000_0b45`, `FUN_1000_6d27`, `FUN_1000_0c7c`, `FUN_1000_6980`, `FUN_1000_0393` (+8 more)
+
+### `1000:6c8c` `FUN_1000_6c8c` — save_settings
+
+- args: none
+- calls: `FUN_1000_6d27`, `FUN_1000_0c7c`, `FUN_1000_6980`, `FUN_1000_0393`, `print_inline`, `FUN_1000_07ef`, `FUN_1000_5577`, `FUN_1000_580c` (+6 more)
+
+### `1000:6c9d` `FUN_1000_6c9d` — load_settings
+
+- args: none
+
+### `1000:6cae` `FUN_1000_6cae` — print_score_row
+
+- args: SI: SHIP * or BASE * or PLANET *
+- calls: `FUN_1000_6d0f`, `FUN_1000_5415`, `print_inline`
+- only called from `FUN_1000_6bc5`
+
+### `1000:6d0f` `FUN_1000_6d0f`
+
+- args: none
+- calls: `FUN_1000_557b`
+- only called from `FUN_1000_6cae`
+
+### `1000:6d17` `FUN_1000_6d17`
+
+- args: none
+- calls: `FUN_1000_5e7f`
+
+### `1000:6d27` `FUN_1000_6d27` — write_score_file
+
+- args: none
+- called from `FUN_1000_6acb`, `FUN_1000_6bc5`, `FUN_1000_6c8c`
+
+### `1000:6d4c` `FUN_1000_6d4c`
+
+- args: none
+- only called from `FUN_1000_6980`
+
+### `1000:6f19` `FUN_1000_6f19`
+
+- args: none
+- calls: `print_inline`
+
+### `1000:7079` `FUN_1000_7079`
+
+- args: none
+- calls: `print_inline`
+
+### `1000:a800` `FUN_1000_a800`
+
+- args: none
+- calls: `FUN_1000_437a`, `FUN_1000_a874`, `FUN_1000_0b45`
+- only called from `start`
+
+### `1000:a874` `FUN_1000_a874`
+
+- args: none
+- calls: `FUN_1000_a899`
+- only called from `FUN_1000_a800`
+
+### `1000:a899` `FUN_1000_a899`
+
+- args: SI: DS bytes; DI: bytes (ES:DI); BX: bytes (CS:BX)
+- calls: `decode_script_byte`
+- only called from `FUN_1000_a874`
+
+### `1000:a93e` `FUN_1000_a93e`
+
+- args: none
+- calls: `print_inline`
+- only called from `start`
+
+### `1000:ac37` `FUN_1000_ac37` — checksum_stub
+
+- args: none
+- only called from `FUN_1000_202f`
+- Small-model stub. Returns immediately. The COM wreck-path checksum is not in this file.
+
+### `1000:ac56` `FUN_1000_ac56`
+
+- args: none
+- only called from `FUN_1000_15d2`
