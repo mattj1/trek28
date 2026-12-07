@@ -3,9 +3,15 @@
 ;
 ; From this directory:
 ;
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data
+;   TLINK /x trek data palette
+;
+; palette.c is the body of FUN_1000_0baf. BCC -c does not link the
+; C startup. Turbo C's TCC takes the same arguments. Link trek
+; first so the entry stays start and the data image stays first
+; in DGROUP. palette.c adds no initialized bytes.
 ;
 ; DOS enters at start with DS and ES equal to the PSP. start saves
 ; that segment in psp_seg and stores 0 in exit_vector. Those two
@@ -32,6 +38,7 @@ EXTRN data_end:BYTE
 EXTRN dos_version_msg:BYTE, memory_msg:BYTE, score_filename:BYTE
 .CODE
 ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
+EXTRN _set_palette:NEAR
 
 ; ------------------------------------------------------------
 ; Names. Each EQU is a number, and each structure field is the
@@ -39,7 +46,7 @@ ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 ; picks an encoding, so the object has no relocation for them.
 ; .ERRE requires the offsets below. MASM mode publishes field
 ; names for the whole assembly, so each record prefixes its
-; members.
+; members. game.h repeats this list for the C files.
 
 ; Distance from DS to the paragraph where the stack lives.
 stack_paragraphs      EQU 0A6Bh   ; SS = DS + this. SS:0 is DS:A6B0.
@@ -1614,16 +1621,15 @@ LAB_1000_0bae:
 
 ; ------------------------------------------------------------
 ; 1000:0baf
+; CGA palette. The body is _set_palette in palette.c.
+; AX and BX are restored for the three callers.
 FUN_1000_0baf:
-        PUSH AX                                         ; 1000:0baf
-        PUSH BX                                         ; 1000:0bb0
-        MOV AH, 0Bh                                     ; 1000:0bb1
-        MOV BL, BYTE PTR DS:[palette]                   ; 1000:0bb3
-        MOV BH, 1h                                      ; 1000:0bb7
-        INT 10h                                         ; 1000:0bb9
-        POP BX                                          ; 1000:0bbb
-        POP AX                                          ; 1000:0bbc
-        RET                                             ; 1000:0bbd
+        PUSH AX
+        PUSH BX
+        CALL _set_palette
+        POP BX
+        POP AX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:0bbe
