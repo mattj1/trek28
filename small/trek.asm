@@ -9,7 +9,7 @@
 ;   TLINK /x trek data palette ship
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
-; behind gate_1000_1cc3. BCC -c does not link the C startup.
+; behind gate_1000_1cc3 and gate_1000_1ccd. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
 ; The C files add no initialized bytes.
@@ -41,6 +41,7 @@ EXTRN dos_version_msg:BYTE, memory_msg:BYTE, score_filename:BYTE
 ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 EXTRN _set_palette:NEAR
 EXTRN _arm_invisible:NEAR
+EXTRN _warp_ship:NEAR
 
 ; ------------------------------------------------------------
 ; Names. Each EQU is a number, and each structure field is the
@@ -3147,7 +3148,7 @@ cmd_dispatch:
         DB  48h                                    ; 1000:18fa
         DW  OFFSET LAB_1000_1b7f
         DB  57h                                    ; 1000:18fd
-        DW  OFFSET LAB_1000_1ccd
+        DW  OFFSET gate_1000_1ccd
         DB  45h                                    ; 1000:1900
         DW  OFFSET LAB_1000_1d01
         DB  47h                                    ; 1000:1903
@@ -3742,36 +3743,18 @@ gate_1000_1cc3:
         POP CX
         RET
 ; 1000:1ccd
-LAB_1000_1ccd:
-        CALL FUN_1000_1e92                              ; 1000:1ccd
-        CALL FUN_1000_1cdb                              ; 1000:1cd0
-        MOV SI, WORD PTR [SI].ship_formation            ; 1000:1cd3
-        AND SI, SI                                      ; 1000:1cd6
-        JNZ SHORT LAB_1000_1ccd                         ; 1000:1cd8
-        RET                                             ; 1000:1cda
+; W command. FUN_1000_1e92 stays the direct call. warp_ship is one
+; ship; SI is kept so the formation link is still this ship.
+gate_1000_1ccd:
+        CALL FUN_1000_1e92
+        PUSH SI
+        CALL _warp_ship
+        POP CX
+        MOV SI, WORD PTR [SI].ship_formation
+        AND SI, SI
+        JNZ SHORT gate_1000_1ccd
+        RET
 
-; ------------------------------------------------------------
-; 1000:1cdb
-FUN_1000_1cdb:
-        AND BYTE PTR [SI].ship_seek, 7Fh                ; 1000:1cdb
-        MOV AL, BYTE PTR [SI].ship_impulse              ; 1000:1cdf
-        AND AL, 0Fh                                     ; 1000:1ce2
-        TEST BYTE PTR [SI].ship_flags, 44h              ; 1000:1ce4
-        JZ SHORT LAB_1000_1ceb                          ; 1000:1ce7
-        MOV AL, 0Bh                                     ; 1000:1ce9
-; 1000:1ceb
-LAB_1000_1ceb:
-        OR AL, 0B0h                                     ; 1000:1ceb
-        MOV BYTE PTR [SI].ship_impulse, AL              ; 1000:1ced
-        MOV AL, BYTE PTR [SI].ship_warp                 ; 1000:1cf0
-        CMP AL, 5Ah                                     ; 1000:1cf3
-        JA SHORT LAB_1000_1cfc                          ; 1000:1cf5
-        ADD BYTE PTR [SI].ship_warp, 0Ah                ; 1000:1cf7
-        RET                                             ; 1000:1cfb
-; 1000:1cfc
-LAB_1000_1cfc:
-        MOV BYTE PTR [SI].ship_warp, 64h                ; 1000:1cfc
-        RET                                             ; 1000:1d00
 ; 1000:1d01
 LAB_1000_1d01:
         CALL FUN_1000_1e92                              ; 1000:1d01
