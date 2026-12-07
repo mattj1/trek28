@@ -12,6 +12,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `gate_1000_1cc3` is `_arm_invisible` in `ship.c`.
 - `_warp_ship` in `ship.c` is the old body of the W command. `gate_1000_1ccd` still calls `FUN_1000_1e92` and then `_warp_ship`, and it stays in asm until that gate is ported.
 - `FUN_1000_1ec1` is `_side_flag_ptr` in `side.c`. `cdecl_gate` copies the returned pointer from AX to BX.
+- `FUN_1000_1a97` is `_store_if_local` in `side.c`. BX is the word pointer and AX is the value. The store happens when `(current_side ^ local_side) & 3` is 0.
 
 ## Leave these call shapes in asm
 
@@ -89,7 +90,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | Order | Procedure | Why this one is next |
 | --- | --- | --- |
 | 1 | `FUN_1000_1ec1` side_flag_ptr | Done. The body is `_side_flag_ptr`. `command_gate` still calls this label. |
-| 2 | `FUN_1000_1a97` store_if_local | 8 instructions. Writes AX through BX when the ship is local. 8 callers, including `command_gate`. |
+| 2 | `FUN_1000_1a97` store_if_local | Done. The body is `_store_if_local`. `command_gate` still calls this label to beep. |
 | 3 | `FUN_1000_239b` add_pending_charge | 11 instructions. DI is the ship, AX is the charge. 7 callers. Unblocks impulse charge and the impulse nibble. |
 | 4 | `FUN_1000_2a0c` ship_ptr_from_al | 12 instructions. AL & 3 and current_side become SI, a SHIP *. 8 callers. |
 | 5 | `FUN_1000_3228` planet_array_for_level | 13 instructions. AL is the level. Returns DI, the planet array, and CX, the count. Then `FUN_1000_3225` is the fall-through that loads SI+5. |

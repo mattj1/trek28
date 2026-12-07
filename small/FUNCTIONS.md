@@ -34,6 +34,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned char * cdecl side_flag_ptr(void)`
 - Returns `side_flags + (current_side & 3)`. `cdecl_gate` copies AX into BX.
 
+`_store_if_local` in `side.c`, called from `FUN_1000_1a97`.
+
+- `void cdecl store_if_local(unsigned short *cell, unsigned short value)`
+- Writes `value` through `cell` when `(current_side ^ local_side) & 3` is 0. The wrapper passes BX as `cell` and AX as `value`.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -449,6 +454,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: BX: pointer (+0 word); AX
 - called from 7 places
+- The body is `_store_if_local`. AX is stored through BX when `(current_side ^ local_side) & 3` is 0.
 
 ### `1000:1aa7` `LAB_1000_1aa7` — pause this ship
 

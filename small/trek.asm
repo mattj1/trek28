@@ -10,7 +10,8 @@
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. side.c is the body
-; of FUN_1000_1ec1. BCC -c does not link the C startup.
+; of FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
+; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
 ; The C files add no initialized bytes.
@@ -44,17 +45,25 @@ EXTRN _set_palette:NEAR
 EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
 EXTRN _side_flag_ptr:NEAR
+EXTRN _store_if_local:NEAR
 
-; cdecl near call. arg is the one register argument; leave it blank
-; when the C function takes none. retreg receives AX; leave it blank
-; when the C function is void. A pushed argument is popped into CX
-; so that register still holds its caller value.
-cdecl_gate MACRO fn, arg, retreg
+; cdecl near call. arg is the first C parameter and is pushed last.
+; arg2 is the second C parameter and is pushed first. Leave either
+; blank. retreg receives AX; leave it blank when the function is
+; void. Each pushed argument is popped into CX, so the register
+; that was pushed still holds the caller's value.
+cdecl_gate MACRO fn, arg, retreg, arg2
+        IFNB <arg2>
+            PUSH arg2
+        ENDIF
         IFNB <arg>
             PUSH arg
         ENDIF
         CALL fn
         IFNB <arg>
+            POP CX
+        ENDIF
+        IFNB <arg2>
             POP CX
         ENDIF
         IFNB <retreg>
@@ -3439,17 +3448,9 @@ LAB_1000_1a96:
 
 ; ------------------------------------------------------------
 ; 1000:1a97
+; AX is stored through BX when (current_side ^ local_side) & 3 is 0.
 FUN_1000_1a97:
-        PUSH AX                                         ; 1000:1a97
-        MOV AL, DS:[current_side]                       ; 1000:1a98
-        XOR AL, BYTE PTR DS:[local_side]                ; 1000:1a9b
-        AND AL, 3h                                      ; 1000:1a9f
-        POP AX                                          ; 1000:1aa1
-        JNZ SHORT LAB_1000_1aa6                         ; 1000:1aa2
-        MOV WORD PTR [BX], AX                           ; 1000:1aa4
-; 1000:1aa6
-LAB_1000_1aa6:
-        RET                                             ; 1000:1aa6
+        cdecl_gate _store_if_local, BX, , AX
 LAB_1000_1aa7:
         MOV AL, 1h                                      ; 1000:1aa7
         MOV CL, BYTE PTR DS:[current_side]              ; 1000:1aa9
