@@ -78,7 +78,7 @@ ENDM
 ; picks an encoding, so the object has no relocation for them.
 ; .ERRE requires the offsets below. MASM mode publishes field
 ; names for the whole assembly, so each record prefixes its
-; members. game.h repeats this list for the C files.
+; members. game.h repeats this list as the fields of GAME.
 
 ; Distance from DS to the paragraph where the stack lives.
 stack_paragraphs      EQU 0A6Bh   ; SS = DS + this. SS:0 is DS:A6B0.

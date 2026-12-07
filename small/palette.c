@@ -11,7 +11,7 @@
  * which would reference the C runtime. This file has no globals
  * and no string literals, so it adds no initialized bytes.
  *
- * DS is already DGROUP. palette in game.h is that byte.
+ * DS is already DGROUP. game.palette is that byte.
  * INT 10h with AH=0Bh and BH=1 uses BL as the palette.
  */
 
@@ -21,7 +21,7 @@ void cdecl set_palette(void)
 {
     unsigned char color;
 
-    color = DS_BYTE(palette);
+    color = game.palette;
     asm {
         mov bl, byte ptr color
         mov bh, 1

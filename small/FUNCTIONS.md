@@ -20,7 +20,7 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 `_set_palette` in `palette.c`, called from `FUN_1000_0baf`.
 
-- args: none. Reads `DS:[palette]` (`0015h`) and programs the CGA palette.
+- args: none. Reads `game.palette` (`0015h`) and programs the CGA palette.
 - The wrapper saves AX and BX.
 
 `_arm_invisible` in `ship.c`, called from `gate_1000_1cc3`.
@@ -32,7 +32,7 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 `_side_flag_ptr` in `side.c`, called from `FUN_1000_1ec1`.
 
 - `unsigned char * cdecl side_flag_ptr(void)`
-- Returns `side_flags + (current_side & 3)`. `cdecl_gate` copies AX into BX.
+- Returns `&game.side_flags[game.current_side & 3]`. `cdecl_gate` copies AX into BX.
 
 `_store_if_local` in `side.c`, called from `FUN_1000_1a97`.
 
@@ -217,7 +217,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: none
 - calls: `_set_palette`
 - called from `start`, `FUN_1000_0b45`, `FUN_1000_17c1`
-- Saves AX and BX around _set_palette. The C function reads DS:[palette] and calls INT 10h AH=0Bh, BH=1.
+- Saves AX and BX around _set_palette. The C function reads game.palette and calls INT 10h AH=0Bh, BH=1.
 
 ### `1000:0bbe` `FUN_1000_0bbe`
 
@@ -796,7 +796,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: none
 - returns: BX
 - called from `FUN_1000_1837`, `LAB_1000_1ae5`, `FUN_1000_1b78`, `LAB_1000_1bb0`, `FUN_1000_1e92`
-- BX comes back as `side_flags` (`89D4h`) + (current_side & 3). The body is `_side_flag_ptr`. That byte is the side's flag, not a ship, base, mine, wreck, or planet.
+- BX comes back as `&game.side_flags[current_side & 3]` (`89D4h` plus the side). The body is `_side_flag_ptr`. That byte is the side's flag, not a ship, base, mine, wreck, or planet.
 
 ### `1000:1ece` `pick_ptr` — pick_ptr
 

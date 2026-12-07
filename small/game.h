@@ -1,25 +1,30 @@
 /* game.h
  * C copy of the EQUs and STRUCs in trek.asm.
  *
- * Each macro is the same number as the EQU of that name. A struct
- * field is the same byte offset as the STRUC field of that name.
- * The checks below fail the compile when a field moves. trek.asm
- * remains the copy the assembler uses. Changing a number here does
- * not move the data image.
+ * GAME is a packed view of the data image at DS:0. The type
+ * allocates no storage. In the Small EXE, DGROUP begins at that
+ * image, so a near pointer of 0 is the first byte. game.palette
+ * is the same cell as palette EQU 15h. The checks fail the
+ * compile when a field moves. trek.asm remains the copy the
+ * assembler uses. Changing a field here leaves the data image
+ * where data.asm placed it.
  *
- * Words are 16 bits and several of them sit at odd offsets, so the
- * records are packed to the byte. Including this file selects byte
- * alignment for the rest of the C file.
+ * Words are 16 bits and several of them sit at odd offsets, so
+ * the records are packed to the byte. Including this file selects
+ * byte alignment for the rest of the C file.
  *
- * The macros are C constants. An asm block should not paste one
- * into an instruction: the preprocessor would leave a 0x literal,
- * which the assembler does not accept. DS_BYTE and DS_WORD read
- * the cell through a near pointer. That pointer is the game data
- * once start has set DS to DGROUP.
+ * DS_BYTE and DS_WORD read a cell by its numeric offset. A cell
+ * with no field yet still uses them. Copy a cell into a C local
+ * before an asm block. Borland's assembler rejects a substituted
+ * 0x literal.
  *
- * sizeof(SHIP) is 0x3B. The ship array stride is 0xEC, from the
- * comment on the ships EQU. A SHIP pointer advances by the record
- * size, not by that stride.
+ * The gap from key_write to rng_seed is split so each member
+ * stays within 32767 bytes. sizeof(GAME) is 0xA345, under the
+ * 64KB struct limit.
+ *
+ * sizeof(SHIP) is 0x3B. Sixteen ships sit at 0x8C64, four per
+ * side. The side stride 0xEC is 4 * 0x3B. Bases, mines, planets,
+ * and wrecks follow in the same image.
  */
 
 #ifndef GAME_H
@@ -29,63 +34,6 @@
 #pragma option -a-
 #endif
 #pragma pack(1)
-
-#define objects_per_level   0x0000 /* DS byte. Objects placed on a level. */
-#define extra_record_count  0x0001 /* DS byte. Extra 0x3B records to build. */
-#define galaxy_levels       0x0002 /* DS byte. Valid once DS is the game segment. */
-#define serial_dirty        0x0003 /* DS byte. Baud or COM port changed. */
-#define initials            0x0007 /* DS bytes 7..9. Three player initials. */
-#define player_count        0x000A /* DS byte. 1 or 2. */
-#define baud_index          0x000B /* DS byte. 0..7 into the baud table. */
-#define com_index           0x000C /* DS byte. 0..3, COM1..COM4. */
-#define playing_speed       0x000D /* DS byte. 0 slow .. 3 maximum. */
-#define link_type           0x000E /* DS byte. 0 acoustic, nonzero smart. */
-#define computer_speed      0x000F /* DS byte. Same scale as playing speed. */
-#define player_handicap     0x0010 /* DS byte. 1 expert .. 4 beginner. */
-#define computer_handicap   0x0011 /* DS byte. Same scale. */
-#define mode_bits           0x0012 /* DS byte. Timed, multi-plane, computers. */
-#define computer_bases      0x0013 /* DS byte. Stored 0..2, shown as 1..3. */
-#define speaker             0x0014 /* DS byte. Speaker bits for port 61h. */
-#define palette             0x0015 /* DS byte. CGA palette bit 0. */
-#define font_pointer        0x0016 /* DS word. DS offset of the glyph table. */
-#define jump_target         0x00A5 /* DS word. Esc jump offset. */
-#define uart_base           0x00A7 /* DS word. UART I/O base. */
-#define clear_length        0x00D1 /* DS word. Bytes cleared at rng_seed. */
-#define key_read            0x00E1 /* DS word. Read pointer into the key ring. */
-#define key_write           0x00E3 /* DS word. Write pointer into the key ring. */
-#define rng_seed            0x89D0 /* DS word. Universe id and RNG seed. */
-#define frame_count         0x89D2 /* DS word. Frame counter during play. */
-#define side_flags          0x89D4 /* DS byte. One flag byte per side. */
-#define pic_mask            0xA200 /* DS byte. Saved port 21h mask. */
-#define clock_enable        0xA203 /* DS byte. 1 while the clock runs. */
-#define clock_ticks         0xA204 /* DS byte. Counts 18 timer ticks. */
-#define clock_fifths        0xA205 /* DS byte. Counts five of those. */
-#define clock_seconds       0xA206 /* DS byte. */
-#define clock_minutes       0xA207 /* DS byte. Timed game starts at 0x1E. */
-#define clock_hours         0xA208 /* DS byte. */
-#define link_resume         0xA209 /* DS word. Modem-pump resume offset. */
-#define wait_byte           0xA254 /* DS byte. INT 3 decrements it. */
-#define wait_word           0xA255 /* DS word. INT 3 decrements it. */
-#define frame_delay         0xA257 /* DS word. Frame pacing counter. */
-#define sound_beep          0xA25A /* DS word. Beep countdown. */
-#define sound_mid           0xA25C /* DS word. Mid-tone countdown. */
-#define sound_long          0xA25E /* DS word. Long-tone countdown. */
-#define sound_list          0xA262 /* DS word. Pointer to divisor words. */
-#define menu_index          0xA267 /* DS byte. Primary menu row, 0..7. */
-#define pause_mask          0xA26C /* DS byte. Per-ship bits, bit 7 pauses. */
-#define pause_delay         0xA26D /* DS byte. Pause arming delay. */
-#define local_side          0xA26F /* DS byte. Local player, 0 or 1. */
-#define scanner             0xA270 /* DS byte. Short, med, long, or map. */
-#define demo_flag           0xA271 /* DS byte. */
-#define instructions_seen   0xA272 /* DS byte. Esc sets this. */
-#define current_side        0xA274 /* DS byte. Side being updated, 0..3. */
-#define saved_int1c_offset  0xA27A /* DS word. Previous INT 1Ch offset. */
-#define saved_int1c_segment 0xA27C /* DS word. Previous INT 1Ch segment. */
-#define team_tag            0xA282 /* DS byte. Copied into bases and ships. */
-#define setup_cursor        0xA33E /* DS byte. Setup menu row. */
-#define menu_handler        0xA341 /* DS word. Menu handler offset. */
-#define saved_sp            0xA343 /* DS word. SP saved across the menus. */
-#define ships               0x8C64 /* DS offset of side 0, ship 0. */
 
 /* SS = DS + this many paragraphs. SS:0 is DS:A6B0. */
 #define stack_paragraphs    0x0A6B
@@ -186,6 +134,94 @@ typedef struct PLANET {
     unsigned char  planet_byte_0a;
 } PLANET;
 
+/* Data image from DS:0 through saved_sp. Offsets match the EQUs. */
+typedef struct GAME {
+    unsigned char  objects_per_level;   /* 0x0000 Objects placed on a level. */
+    unsigned char  extra_record_count;  /* 0x0001 Extra 0x3B records to build. */
+    unsigned char  galaxy_levels;       /* 0x0002 Valid once DS is the game segment. */
+    unsigned char  serial_dirty;        /* 0x0003 Baud or COM port changed. */
+    unsigned char  pad_0004[3];         /* 0x0004 through 0x0006. */
+    unsigned char  initials[3];         /* 0x0007 Three player initials. */
+    unsigned char  player_count;        /* 0x000A 1 or 2. */
+    unsigned char  baud_index;          /* 0x000B 0..7 into the baud table. */
+    unsigned char  com_index;           /* 0x000C 0..3, COM1..COM4. */
+    unsigned char  playing_speed;       /* 0x000D 0 slow .. 3 maximum. */
+    unsigned char  link_type;           /* 0x000E 0 acoustic, nonzero smart. */
+    unsigned char  computer_speed;      /* 0x000F Same scale as playing speed. */
+    unsigned char  player_handicap;     /* 0x0010 1 expert .. 4 beginner. */
+    unsigned char  computer_handicap;   /* 0x0011 Same scale. */
+    unsigned char  mode_bits;           /* 0x0012 Timed, multi-plane, computers. */
+    unsigned char  computer_bases;      /* 0x0013 Stored 0..2, shown as 1..3. */
+    unsigned char  speaker;             /* 0x0014 Speaker bits for port 61h. */
+    unsigned char  palette;             /* 0x0015 CGA palette bit 0. */
+    unsigned short font_pointer;        /* 0x0016 DS offset of the glyph table. */
+    unsigned char  pad_0018[0x8D];      /* 0x0018 through 0x00A4. */
+    unsigned short jump_target;         /* 0x00A5 Esc jump offset. */
+    unsigned short uart_base;           /* 0x00A7 UART I/O base. */
+    unsigned char  pad_00a9[0x28];      /* 0x00A9 through 0x00D0. */
+    unsigned short clear_length;        /* 0x00D1 Bytes cleared at rng_seed. */
+    unsigned char  pad_00d3[0x0E];      /* 0x00D3 through 0x00E0. */
+    unsigned short key_read;            /* 0x00E1 Read pointer into the key ring. */
+    unsigned short key_write;           /* 0x00E3 Write pointer into the key ring. */
+    unsigned char  pad_00e5[0x4000];    /* 0x00E5 through 0x40E4. */
+    unsigned char  pad_40e5[0x4000];    /* 0x40E5 through 0x80E4. */
+    unsigned char  pad_80e5[0x8EB];     /* 0x80E5 through 0x89CF. */
+    unsigned short rng_seed;            /* 0x89D0 Universe id and RNG seed. */
+    unsigned short frame_count;         /* 0x89D2 Frame counter during play. */
+    unsigned char  side_flags[4];       /* 0x89D4 One flag byte per side. */
+    unsigned char  pad_89d8[0x28C];     /* 0x89D8 through 0x8C63. */
+    SHIP           ships[16];           /* 0x8C64 Four sides, four ships. */
+    BASE           bases[4];            /* 0x9014 One base per side. */
+    MINE           mines[80];           /* 0x904C Twenty slots per side. */
+    PLANET         planets[4][80];      /* 0x92CC Four levels, 80 planets. */
+    WRECK          wrecks[48];          /* 0xA08C */
+    unsigned char  pad_a1dc[0x24];      /* 0xA1DC through 0xA1FF. */
+    unsigned char  pic_mask;            /* 0xA200 Saved port 21h mask. */
+    unsigned char  pad_a201[2];         /* 0xA201 through 0xA202. */
+    unsigned char  clock_enable;        /* 0xA203 1 while the clock runs. */
+    unsigned char  clock_ticks;         /* 0xA204 Counts 18 timer ticks. */
+    unsigned char  clock_fifths;        /* 0xA205 Counts five of those. */
+    unsigned char  clock_seconds;       /* 0xA206 */
+    unsigned char  clock_minutes;       /* 0xA207 Timed game starts at 0x1E. */
+    unsigned char  clock_hours;         /* 0xA208 */
+    unsigned short link_resume;         /* 0xA209 Modem-pump resume offset. */
+    unsigned char  pad_a20b[0x49];      /* 0xA20B through 0xA253. */
+    unsigned char  wait_byte;           /* 0xA254 INT 3 decrements it. */
+    unsigned short wait_word;           /* 0xA255 INT 3 decrements it. */
+    unsigned short frame_delay;         /* 0xA257 Frame pacing counter. */
+    unsigned char  pad_a259[1];         /* 0xA259 */
+    unsigned short sound_beep;          /* 0xA25A Beep countdown. */
+    unsigned short sound_mid;           /* 0xA25C Mid-tone countdown. */
+    unsigned short sound_long;          /* 0xA25E Long-tone countdown. */
+    unsigned char  pad_a260[2];         /* 0xA260 through 0xA261. */
+    unsigned short sound_list;          /* 0xA262 Pointer to divisor words. */
+    unsigned char  pad_a264[3];         /* 0xA264 through 0xA266. A264h is the script mode. */
+    unsigned char  menu_index;          /* 0xA267 Primary menu row, 0..7. */
+    unsigned char  pad_a268[4];         /* 0xA268 through 0xA26B. */
+    unsigned char  pause_mask;          /* 0xA26C Per-ship bits, bit 7 pauses. */
+    unsigned char  pause_delay;         /* 0xA26D Pause arming delay. */
+    unsigned char  pad_a26e[1];         /* 0xA26E Unnamed byte the game writes. */
+    unsigned char  local_side;          /* 0xA26F Local player, 0 or 1. */
+    unsigned char  scanner;             /* 0xA270 Short, med, long, or map. */
+    unsigned char  demo_flag;           /* 0xA271 */
+    unsigned char  instructions_seen;   /* 0xA272 Esc sets this. */
+    unsigned char  pad_a273[1];         /* 0xA273 */
+    unsigned char  current_side;        /* 0xA274 Side being updated, 0..3. */
+    unsigned char  pad_a275[5];         /* 0xA275 through 0xA279. */
+    unsigned short saved_int1c_offset;  /* 0xA27A Previous INT 1Ch offset. */
+    unsigned short saved_int1c_segment; /* 0xA27C Previous INT 1Ch segment. */
+    unsigned char  pad_a27e[4];         /* 0xA27E through 0xA281. */
+    unsigned char  team_tag;            /* 0xA282 Copied into bases and ships. */
+    unsigned char  pad_a283[0xBB];      /* 0xA283 through 0xA33D. */
+    unsigned char  setup_cursor;        /* 0xA33E Setup menu row. */
+    unsigned char  pad_a33f[2];         /* 0xA33F through 0xA340. */
+    unsigned short menu_handler;        /* 0xA341 Menu handler offset. */
+    unsigned short saved_sp;            /* 0xA343 SP saved across the menus. */
+} GAME;
+
+/* Near overlay. DS is DGROUP, and DGROUP begins at this image. */
+#define game (*(GAME *)0)
+
 #include <stddef.h>
 
 #define CHECK_AT(type, field, value) \
@@ -276,5 +312,88 @@ CHECK_AT(PLANET, planet_orbit, 8);
 CHECK_AT(PLANET, planet_byte_09, 9);
 CHECK_AT(PLANET, planet_byte_0a, 0x0A);
 CHECK_SIZE(PLANET, 0x0B);
+
+CHECK_AT(GAME, objects_per_level, 0x0000);
+CHECK_AT(GAME, extra_record_count, 0x0001);
+CHECK_AT(GAME, galaxy_levels, 0x0002);
+CHECK_AT(GAME, serial_dirty, 0x0003);
+CHECK_AT(GAME, pad_0004, 0x0004);
+CHECK_AT(GAME, initials, 0x0007);
+CHECK_AT(GAME, player_count, 0x000A);
+CHECK_AT(GAME, baud_index, 0x000B);
+CHECK_AT(GAME, com_index, 0x000C);
+CHECK_AT(GAME, playing_speed, 0x000D);
+CHECK_AT(GAME, link_type, 0x000E);
+CHECK_AT(GAME, computer_speed, 0x000F);
+CHECK_AT(GAME, player_handicap, 0x0010);
+CHECK_AT(GAME, computer_handicap, 0x0011);
+CHECK_AT(GAME, mode_bits, 0x0012);
+CHECK_AT(GAME, computer_bases, 0x0013);
+CHECK_AT(GAME, speaker, 0x0014);
+CHECK_AT(GAME, palette, 0x0015);
+CHECK_AT(GAME, font_pointer, 0x0016);
+CHECK_AT(GAME, pad_0018, 0x0018);
+CHECK_AT(GAME, jump_target, 0x00A5);
+CHECK_AT(GAME, uart_base, 0x00A7);
+CHECK_AT(GAME, pad_00a9, 0x00A9);
+CHECK_AT(GAME, clear_length, 0x00D1);
+CHECK_AT(GAME, pad_00d3, 0x00D3);
+CHECK_AT(GAME, key_read, 0x00E1);
+CHECK_AT(GAME, key_write, 0x00E3);
+CHECK_AT(GAME, pad_00e5, 0x00E5);
+CHECK_AT(GAME, pad_40e5, 0x40E5);
+CHECK_AT(GAME, pad_80e5, 0x80E5);
+CHECK_AT(GAME, rng_seed, 0x89D0);
+CHECK_AT(GAME, frame_count, 0x89D2);
+CHECK_AT(GAME, side_flags, 0x89D4);
+CHECK_AT(GAME, pad_89d8, 0x89D8);
+CHECK_AT(GAME, ships, 0x8C64);
+CHECK_AT(GAME, bases, 0x9014);
+CHECK_AT(GAME, mines, 0x904C);
+CHECK_AT(GAME, planets, 0x92CC);
+CHECK_AT(GAME, wrecks, 0xA08C);
+CHECK_AT(GAME, pad_a1dc, 0xA1DC);
+CHECK_AT(GAME, pic_mask, 0xA200);
+CHECK_AT(GAME, pad_a201, 0xA201);
+CHECK_AT(GAME, clock_enable, 0xA203);
+CHECK_AT(GAME, clock_ticks, 0xA204);
+CHECK_AT(GAME, clock_fifths, 0xA205);
+CHECK_AT(GAME, clock_seconds, 0xA206);
+CHECK_AT(GAME, clock_minutes, 0xA207);
+CHECK_AT(GAME, clock_hours, 0xA208);
+CHECK_AT(GAME, link_resume, 0xA209);
+CHECK_AT(GAME, pad_a20b, 0xA20B);
+CHECK_AT(GAME, wait_byte, 0xA254);
+CHECK_AT(GAME, wait_word, 0xA255);
+CHECK_AT(GAME, frame_delay, 0xA257);
+CHECK_AT(GAME, pad_a259, 0xA259);
+CHECK_AT(GAME, sound_beep, 0xA25A);
+CHECK_AT(GAME, sound_mid, 0xA25C);
+CHECK_AT(GAME, sound_long, 0xA25E);
+CHECK_AT(GAME, pad_a260, 0xA260);
+CHECK_AT(GAME, sound_list, 0xA262);
+CHECK_AT(GAME, pad_a264, 0xA264);
+CHECK_AT(GAME, menu_index, 0xA267);
+CHECK_AT(GAME, pad_a268, 0xA268);
+CHECK_AT(GAME, pause_mask, 0xA26C);
+CHECK_AT(GAME, pause_delay, 0xA26D);
+CHECK_AT(GAME, pad_a26e, 0xA26E);
+CHECK_AT(GAME, local_side, 0xA26F);
+CHECK_AT(GAME, scanner, 0xA270);
+CHECK_AT(GAME, demo_flag, 0xA271);
+CHECK_AT(GAME, instructions_seen, 0xA272);
+CHECK_AT(GAME, pad_a273, 0xA273);
+CHECK_AT(GAME, current_side, 0xA274);
+CHECK_AT(GAME, pad_a275, 0xA275);
+CHECK_AT(GAME, saved_int1c_offset, 0xA27A);
+CHECK_AT(GAME, saved_int1c_segment, 0xA27C);
+CHECK_AT(GAME, pad_a27e, 0xA27E);
+CHECK_AT(GAME, team_tag, 0xA282);
+CHECK_AT(GAME, pad_a283, 0xA283);
+CHECK_AT(GAME, setup_cursor, 0xA33E);
+CHECK_AT(GAME, pad_a33f, 0xA33F);
+CHECK_AT(GAME, menu_handler, 0xA341);
+CHECK_AT(GAME, saved_sp, 0xA343);
+CHECK_SIZE(GAME, 0xA345);
 
 #endif

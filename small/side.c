@@ -1,14 +1,14 @@
 /* side.c
  * Side helpers.
  *
- * side_flag_ptr is FUN_1000_1ec1. The four bytes at side_flags
- * are one per side. Callers read and write that byte through BX.
- * The asm wrapper copies AX to BX.
+ * side_flag_ptr is FUN_1000_1ec1. The four bytes at
+ * game.side_flags are one per side. Callers read and write that
+ * byte through BX. The asm wrapper copies AX to BX.
  *
  * store_if_local is FUN_1000_1a97. BX points at a word and AX is
- * the value stored there when the low two bits of current_side
- * and local_side match. Callers use it to start a beep on the
- * local side.
+ * the value stored there when the low two bits of
+ * game.current_side and game.local_side match. Callers use it
+ * to start a beep on the local side.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -25,11 +25,11 @@
 
 unsigned char * cdecl side_flag_ptr(void)
 {
-    return (unsigned char *)(unsigned)(side_flags + (DS_BYTE(current_side) & 3));
+    return &game.side_flags[game.current_side & 3];
 }
 
 void cdecl store_if_local(unsigned short *cell, unsigned short value)
 {
-    if (((DS_BYTE(current_side) ^ DS_BYTE(local_side)) & 3) == 0)
+    if (((game.current_side ^ game.local_side) & 3) == 0)
         *cell = value;
 }
