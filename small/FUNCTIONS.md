@@ -63,6 +63,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Reads `ship_damage` once. Damage of `8` or more clears `ship_flags` bits `0x30`. `0x0C` or more also clears `ship_seek`. `0x10` or more also sets `ship_weapons_cooldown` to `0x18`. `0x14` or more also clears `ship_byte_2a` and `ship_get_mine`.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_spawn_debris` in `ship.c`, called from `FUN_1000_2002`.
+
+- `void cdecl spawn_debris(SHIP near *ship)`
+- Finds the first of the 48 wrecks whose lifetime is 0. That slot gets lifetime `0xC8`, the ship's position, `ship_team`, and `ship_plane` stored in `wreck_level`. A full list leaves the wrecks unchanged.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -845,6 +851,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: SHIP * (ship_x, ship_y, ship_team, ship_plane)
 - only called from `FUN_1000_1f1c`
+- The body is `_spawn_debris`. The first empty wreck gets lifetime 0xC8, the ship position, ship_team, and ship_plane in wreck_level. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:202f` `FUN_1000_202f` — age_debris
 

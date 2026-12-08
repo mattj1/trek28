@@ -20,6 +20,9 @@
  * enforce_damage is FUN_1000_20e3. DI is the ship. Rising
  * damage clears flags and seek, sets the weapon cooldown,
  * then clears the mine bytes.
+ *
+ * spawn_debris is FUN_1000_2002. DI is the destroyed ship.
+ * The first empty wreck slot takes its position, team, and plane.
  */
 
 #include "game.h"
@@ -86,4 +89,20 @@ void cdecl enforce_damage(SHIP *ship)
         return;
     ship->ship_byte_2a = 0;
     ship->ship_get_mine = 0;
+}
+
+void cdecl spawn_debris(SHIP *ship)
+{
+    int i;
+
+    for (i = 0; i < 48; i++) {
+        if (game.wrecks[i].wreck_lifetime != 0)
+            continue;
+        game.wrecks[i].wreck_lifetime = 0xc8;
+        game.wrecks[i].wreck_x = ship->ship_x;
+        game.wrecks[i].wreck_y = ship->ship_y;
+        game.wrecks[i].wreck_team = ship->ship_team;
+        game.wrecks[i].wreck_level = ship->ship_plane;
+        return;
+    }
 }

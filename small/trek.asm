@@ -12,7 +12,8 @@
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
 ; _add_pending_charge in that file. FUN_1000_2a0c is
 ; _ship_ptr_from_al in that file. FUN_1000_20e3 is
-; _enforce_damage in that file. FUN_1000_3228 is
+; _enforce_damage in that file. FUN_1000_2002 is
+; _spawn_debris in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
@@ -51,6 +52,7 @@ EXTRN _warp_ship:NEAR
 EXTRN _add_pending_charge:NEAR
 EXTRN _ship_ptr_from_al:NEAR
 EXTRN _enforce_damage:NEAR
+EXTRN _spawn_debris:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
@@ -4179,28 +4181,9 @@ LAB_1000_2001:
 
 ; ------------------------------------------------------------
 ; 1000:2002
+; DI is the destroyed ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_2002:
-        MOV SI, 0A08Ch                                  ; 1000:2002
-        MOV CX, 30h                                     ; 1000:2005
-; 1000:2008
-LAB_1000_2008:
-        CMP BYTE PTR [SI], 0                            ; 1000:2008
-        JZ SHORT LAB_1000_2013                          ; 1000:200b
-        ADD SI, 7h                                      ; 1000:200d
-        LOOP LAB_1000_2008                              ; 1000:2010
-        RET                                             ; 1000:2012
-; 1000:2013
-LAB_1000_2013:
-        MOV BYTE PTR [SI], 0C8h                         ; 1000:2013
-        MOV AX, WORD PTR [DI + 1h]                      ; 1000:2016
-        MOV WORD PTR [SI + 1h], AX                      ; 1000:2019
-        MOV AX, WORD PTR [DI + 3h]                      ; 1000:201c
-        MOV WORD PTR [SI + 3h], AX                      ; 1000:201f
-        MOV AL, BYTE PTR [DI + 18h]                     ; 1000:2022
-        MOV BYTE PTR [SI + 6h], AL                      ; 1000:2025
-        MOV AL, BYTE PTR [DI + 5h]                      ; 1000:2028
-        MOV BYTE PTR [SI + 5h], AL                      ; 1000:202b
-        RET                                             ; 1000:202e
+        cdecl_gate _spawn_debris, DI
 
 ; ------------------------------------------------------------
 ; 1000:202f
