@@ -11,7 +11,8 @@
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
 ; _add_pending_charge in that file. FUN_1000_2a0c is
-; _ship_ptr_from_al in that file. FUN_1000_3228 is
+; _ship_ptr_from_al in that file. FUN_1000_20e3 is
+; _enforce_damage in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
@@ -49,6 +50,7 @@ EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
 EXTRN _add_pending_charge:NEAR
 EXTRN _ship_ptr_from_al:NEAR
+EXTRN _enforce_damage:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
@@ -4305,24 +4307,9 @@ LAB_1000_20e2:
 
 ; ------------------------------------------------------------
 ; 1000:20e3
+; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_20e3:
-        MOV AL, BYTE PTR [DI + 0Eh]                     ; 1000:20e3
-        CMP AL, 8h                                      ; 1000:20e6
-        JC SHORT LAB_1000_2109                          ; 1000:20e8
-        AND BYTE PTR [DI], 0CFh                         ; 1000:20ea
-        CMP AL, 0Ch                                     ; 1000:20ed
-        JC SHORT LAB_1000_2109                          ; 1000:20ef
-        MOV BYTE PTR [DI + 11h], 0                      ; 1000:20f1
-        CMP AL, 10h                                     ; 1000:20f5
-        JC SHORT LAB_1000_2109                          ; 1000:20f7
-        MOV BYTE PTR [DI + 15h], 18h                    ; 1000:20f9
-        CMP AL, 14h                                     ; 1000:20fd
-        JC SHORT LAB_1000_2109                          ; 1000:20ff
-        MOV BYTE PTR [DI + 2Ah], 0                      ; 1000:2101
-        MOV BYTE PTR [DI + 22h], 0                      ; 1000:2105
-; 1000:2109
-LAB_1000_2109:
-        RET                                             ; 1000:2109
+        cdecl_gate _enforce_damage, DI
 
 ; ------------------------------------------------------------
 ; 1000:210a

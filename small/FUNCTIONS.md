@@ -57,6 +57,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Levels 0, 1, and 2 select `game.planets[level]`. Any other level selects `game.planets[3]`.
 - The wrapper copies the pointer from AX to DI, restores AX, and loads `objects_per_level` into CX. `FUN_1000_3225` still falls into this label.
 
+`_enforce_damage` in `ship.c`, called from `FUN_1000_20e3`.
+
+- `void cdecl enforce_damage(SHIP near *ship)`
+- Reads `ship_damage` once. Damage of `8` or more clears `ship_flags` bits `0x30`. `0x0C` or more also clears `ship_seek`. `0x10` or more also sets `ship_weapons_cooldown` to `0x18`. `0x14` or more also clears `ship_byte_2a` and `ship_get_mine`.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -852,10 +858,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_239b`
 - only called from `FUN_1000_1f1c`
 
-### `1000:20e3` `FUN_1000_20e3`
+### `1000:20e3` `FUN_1000_20e3` — enforce_damage
 
 - args: DI: SHIP * (ship_damage, ship_flags, ship_seek, ship_weapons_cooldown, ship_byte_2a, ship_get_mine)
 - only called from `FUN_1000_1f1c`
+- The body is `_enforce_damage`. Damage of 8 or more clears ship_flags bits 0x30, 0x0C or more clears ship_seek, 0x10 or more sets ship_weapons_cooldown to 0x18, and 0x14 or more clears ship_byte_2a and ship_get_mine. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:210a` `FUN_1000_210a` — apply_energy_charge
 

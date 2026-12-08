@@ -16,6 +16,10 @@
  * ship_ptr_from_al is FUN_1000_2a0c. AL & 3 is the ship on
  * current_side. The gate copies the pointer to SI and tests
  * ship_flags bit 7.
+ *
+ * enforce_damage is FUN_1000_20e3. DI is the ship. Rising
+ * damage clears flags and seek, sets the weapon cooldown,
+ * then clears the mine bytes.
  */
 
 #include "game.h"
@@ -62,4 +66,24 @@ SHIP * cdecl ship_ptr_from_al(unsigned char index)
 
     slot = (unsigned char)((index & 3) | (game.current_side << 2));
     return &game.ships[slot];
+}
+
+void cdecl enforce_damage(SHIP *ship)
+{
+    unsigned char damage;
+
+    damage = ship->ship_damage;
+    if (damage < 8)
+        return;
+    ship->ship_flags &= 0xcf;
+    if (damage < 0x0c)
+        return;
+    ship->ship_seek = 0;
+    if (damage < 0x10)
+        return;
+    ship->ship_weapons_cooldown = 0x18;
+    if (damage < 0x14)
+        return;
+    ship->ship_byte_2a = 0;
+    ship->ship_get_mine = 0;
 }
