@@ -39,6 +39,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl store_if_local(unsigned short *cell, unsigned short value)`
 - Writes `value` through `cell` when `(current_side ^ local_side) & 3` is 0. The wrapper passes BX as `cell` and AX as `value`.
 
+`_add_pending_charge` in `ship.c`, called from `FUN_1000_239b`.
+
+- `void cdecl add_pending_charge(SHIP near *ship, unsigned short charge)`
+- Adds `charge` to `ship_pending_charge` and stops at `0xFFFF`. When `charge >> 10` is nonzero, that byte is added to `ship_damage`.
+- The wrapper passes DI as `ship` and AX as `charge`, then restores AX and BX.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -896,7 +902,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: SHIP * (ship_pending_charge, ship_damage); AX
 - called from 6 places
-- AX is added to ship_pending_charge and then restored. A large add also increases ship_damage.
+- The body is `_add_pending_charge`. AX is added to ship_pending_charge, which stops at `0xFFFF`, and then AX is restored. When `charge >> 10` is nonzero that byte is added to ship_damage. The wrapper also restores BX.
 
 ### `1000:23b3` `FUN_1000_23b3` — read_handicap
 

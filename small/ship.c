@@ -9,6 +9,9 @@
  * becomes 11 when ship_flags & 0x44 is already set. The warp
  * timer gains 10 while it is 0x5A or below, and becomes 0x64
  * above that.
+ *
+ * add_pending_charge is FUN_1000_239b. DI is the ship and AX
+ * is the charge. The gate restores both, and BX as well.
  */
 
 #include "game.h"
@@ -32,4 +35,19 @@ void cdecl warp_ship(SHIP *ship)
         ship->ship_warp = 0x64;
     else
         ship->ship_warp += 0x0a;
+}
+
+void cdecl add_pending_charge(SHIP *ship, unsigned short charge)
+{
+    unsigned short pending;
+    unsigned char damage;
+
+    pending = ship->ship_pending_charge;
+    ship->ship_pending_charge += charge;
+    if (ship->ship_pending_charge < pending)
+        ship->ship_pending_charge = 0xffff;
+
+    damage = (unsigned char)(charge >> 10);
+    if (damage != 0)
+        ship->ship_damage += damage;
 }

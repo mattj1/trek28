@@ -9,8 +9,9 @@
 ;   TLINK /x trek data palette ship side
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
-; behind gate_1000_1cc3 and gate_1000_1ccd. side.c is the body
-; of FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
+; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
+; _add_pending_charge in that file. side.c is the body of
+; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
@@ -44,6 +45,7 @@ ASSUME CS:_TEXT, DS:DGROUP, SS:NOTHING, ES:NOTHING
 EXTRN _set_palette:NEAR
 EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
+EXTRN _add_pending_charge:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 
@@ -4706,22 +4708,17 @@ LAB_1000_2385:
 
 ; ------------------------------------------------------------
 ; 1000:239b
+; DI is the ship and AX is the charge. Both come back.
+; BX comes back too: FUN_1000_21af returns into OR BL, BH.
 FUN_1000_239b:
-        ADD WORD PTR [DI + 0Ch], AX                     ; 1000:239b
-        JNC SHORT LAB_1000_23a5                         ; 1000:239e
-        MOV WORD PTR [DI + 0Ch], 0FFFFh                 ; 1000:23a0
-; 1000:23a5
-LAB_1000_23a5:
-        PUSH AX                                         ; 1000:23a5
-        SHR AX, 1h                                      ; 1000:23a6
-        SHR AX, 1h                                      ; 1000:23a8
-        AND AH, AH                                      ; 1000:23aa
-        JZ SHORT LAB_1000_23b1                          ; 1000:23ac
-        ADD BYTE PTR [DI + 0Eh], AH                     ; 1000:23ae
-; 1000:23b1
-LAB_1000_23b1:
-        POP AX                                          ; 1000:23b1
-        RET                                             ; 1000:23b2
+        PUSH BX
+        PUSH AX
+        PUSH DI
+        CALL _add_pending_charge
+        POP CX
+        POP AX
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:23b3
