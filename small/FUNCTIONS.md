@@ -69,6 +69,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Finds the first of the 48 wrecks whose lifetime is 0. That slot gets lifetime `0xC8`, the ship's position, `ship_team`, and `ship_plane` stored in `wreck_level`. A full list leaves the wrecks unchanged.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_slew_heading` in `ship.c`, called from `FUN_1000_221e`.
+
+- `void cdecl slew_heading(SHIP near *ship)`
+- The high nibble of `ship_heading` is the desired heading and the low nibble is the actual heading. When `ship_seek & 0x1F` is nonzero and `ship_seek_distance` is `0xFA` or less, the actual heading becomes the desired heading. Otherwise the forward distance picks the step: `1..4` moves `+1`, `5..8` moves `+2`, `9..0x0B` moves `-2`, and `12..15` moves `-1`.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -895,6 +901,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: SHIP * (ship_heading, ship_seek, ship_seek_distance)
 - called from `FUN_1000_218b`, `FUN_1000_36b5`
+- The body is `_slew_heading`. The high nibble is the desired heading. A close seek copies it into the low nibble. Otherwise the low nibble steps toward it by +1, +2, -2, or -1. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:226c` `FUN_1000_226c` — drain_invisibility
 

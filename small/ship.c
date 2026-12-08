@@ -23,6 +23,10 @@
  *
  * spawn_debris is FUN_1000_2002. DI is the destroyed ship.
  * The first empty wreck slot takes its position, team, and plane.
+ *
+ * slew_heading is FUN_1000_221e. DI is the ship. The high
+ * nibble of ship_heading is the desired heading and the low
+ * nibble steps toward it.
  */
 
 #include "game.h"
@@ -105,4 +109,33 @@ void cdecl spawn_debris(SHIP *ship)
         game.wrecks[i].wreck_level = ship->ship_plane;
         return;
     }
+}
+
+void cdecl slew_heading(SHIP *ship)
+{
+    unsigned char desired;
+    unsigned char actual;
+    unsigned char delta;
+
+    desired = (unsigned char)(ship->ship_heading >> 4);
+    actual = (unsigned char)(ship->ship_heading & 0x0f);
+    ship->ship_heading &= 0xf0;
+    if ((ship->ship_seek & 0x1f) != 0 && ship->ship_seek_distance <= 0xfa)
+        actual = desired;
+
+    delta = (unsigned char)(desired - actual);
+    if ((signed char)delta < 0)
+        delta = (unsigned char)(delta + 16);
+    if (delta != 0) {
+        actual++;
+        if (delta > 4) {
+            actual++;
+            if (delta > 8) {
+                actual -= 4;
+                if (delta > 0x0b)
+                    actual++;
+            }
+        }
+    }
+    ship->ship_heading |= (unsigned char)(actual & 0x0f);
 }

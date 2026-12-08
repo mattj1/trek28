@@ -13,7 +13,8 @@
 ; _add_pending_charge in that file. FUN_1000_2a0c is
 ; _ship_ptr_from_al in that file. FUN_1000_20e3 is
 ; _enforce_damage in that file. FUN_1000_2002 is
-; _spawn_debris in that file. FUN_1000_3228 is
+; _spawn_debris in that file. FUN_1000_221e is
+; _slew_heading in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
@@ -53,6 +54,7 @@ EXTRN _add_pending_charge:NEAR
 EXTRN _ship_ptr_from_al:NEAR
 EXTRN _enforce_damage:NEAR
 EXTRN _spawn_debris:NEAR
+EXTRN _slew_heading:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
@@ -4461,44 +4463,9 @@ LAB_1000_2210:
 
 ; ------------------------------------------------------------
 ; 1000:221e
+; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_221e:
-        MOV AL, BYTE PTR [DI + 0Ah]                     ; 1000:221e
-        SHR AL, 1h                                      ; 1000:2221
-        SHR AL, 1h                                      ; 1000:2223
-        SHR AL, 1h                                      ; 1000:2225
-        SHR AL, 1h                                      ; 1000:2227
-        MOV CH, AL                                      ; 1000:2229
-        MOV CL, BYTE PTR [DI + 0Ah]                     ; 1000:222b
-        AND BYTE PTR [DI + 0Ah], 0F0h                   ; 1000:222e
-        AND CL, 0Fh                                     ; 1000:2232
-        TEST BYTE PTR [DI + 11h], 1Fh                   ; 1000:2235
-        JZ SHORT LAB_1000_2244                          ; 1000:2239
-        CMP WORD PTR [DI + 12h], WORD PTR 0FAh          ; 1000:223b
-        JA SHORT LAB_1000_2244                          ; 1000:2240
-        MOV CL, CH                                      ; 1000:2242
-; 1000:2244
-LAB_1000_2244:
-        SUB CH, CL                                      ; 1000:2244
-        JZ SHORT LAB_1000_2265                          ; 1000:2246
-        JNS SHORT LAB_1000_224d                         ; 1000:2248
-        ADD CH, 10h                                     ; 1000:224a
-; 1000:224d
-LAB_1000_224d:
-        INC CL                                          ; 1000:224d
-        CMP CH, 4h                                      ; 1000:224f
-        JBE SHORT LAB_1000_2265                         ; 1000:2252
-        INC CL                                          ; 1000:2254
-        CMP CH, 8h                                      ; 1000:2256
-        JBE SHORT LAB_1000_2265                         ; 1000:2259
-        SUB CL, 4h                                      ; 1000:225b
-        CMP CH, 0Bh                                     ; 1000:225e
-        JBE SHORT LAB_1000_2265                         ; 1000:2261
-        INC CL                                          ; 1000:2263
-; 1000:2265
-LAB_1000_2265:
-        AND CL, 0Fh                                     ; 1000:2265
-        OR BYTE PTR [DI + 0Ah], CL                      ; 1000:2268
-        RET                                             ; 1000:226b
+        cdecl_gate _slew_heading, DI
 
 ; ------------------------------------------------------------
 ; 1000:226c
