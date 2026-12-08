@@ -19,6 +19,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_20e3` is `_enforce_damage` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship.
 - `FUN_1000_2002` is `_spawn_debris` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship.
 - `FUN_1000_221e` is `_slew_heading` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship.
+- `FUN_1000_437a` is `_next_random` in `rng.c`. AX comes back as the new rng_seed. The wrapper restores BX, CX, DX, and ES.
 
 ## Leave these call shapes in asm
 
@@ -103,7 +104,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 6 | `FUN_1000_20e3` enforce_damage | Done. The body is `_enforce_damage`. `cdecl_gate` passes DI and leaves that register as the ship. |
 | 7 | `FUN_1000_2002` spawn_debris | Done. The body is `_spawn_debris`. `cdecl_gate` passes DI and leaves that register as the ship. |
 | 8 | `FUN_1000_221e` slew_heading | Done. The body is `_slew_heading`. `cdecl_gate` passes DI and leaves that register as the ship. |
-| 9 | `FUN_1000_437a` | 28 instructions. Mixes `rng_seed` and returns the next value in AX. 9 callers. |
+| 9 | `FUN_1000_437a` next_random | Done. The body is `_next_random`. AX comes back as the new rng_seed. The wrapper restores BX, CX, DX, and ES. |
 | 10 | `FUN_1000_2470` distance_sqrt | 67 instructions. AX and an XLAT table in BX. Unblocks `FUN_1000_23cc` and the fall-through entry `FUN_1000_23c4`. |
 | 11 | `FUN_1000_1d64` | 19 instructions. SI is a mine, DI is a ship. Unblocks `FUN_1000_210a`. |
 

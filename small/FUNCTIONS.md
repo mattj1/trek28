@@ -75,6 +75,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The high nibble of `ship_heading` is the desired heading and the low nibble is the actual heading. When `ship_seek & 0x1F` is nonzero and `ship_seek_distance` is `0xFA` or less, the actual heading becomes the desired heading. Otherwise the forward distance picks the step: `1..4` moves `+1`, `5..8` moves `+2`, `9..0x0B` moves `-2`, and `12..15` moves `-1`.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_next_random` in `rng.c`, called from `FUN_1000_437a`.
+
+- `unsigned short cdecl next_random(void)`
+- Mixes the low byte of `frame_count` with `rng_seed` and stores the new seed. The wrapper leaves that word in AX and restores BX, CX, DX, and ES.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -1298,11 +1303,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_437a`, `FUN_1000_4217`
 - called from `FUN_1000_36b5`, `FUN_1000_3fd1`
 
-### `1000:437a` `FUN_1000_437a`
+### `1000:437a` `FUN_1000_437a` — next_random
 
 - args: none
 - returns: AX
-- called from 9 places
+- The body is `_next_random`. AX comes back as the new `rng_seed`. The wrapper restores BX, CX, DX, and ES.
 
 ### `1000:43b1` `FUN_1000_43b1` — step_orbit
 

@@ -3,10 +3,10 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship side planet
+;   TLINK /x trek data palette ship side planet rng
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
@@ -15,7 +15,8 @@
 ; _enforce_damage in that file. FUN_1000_2002 is
 ; _spawn_debris in that file. FUN_1000_221e is
 ; _slew_heading in that file. FUN_1000_3228 is
-; _planet_array_for_level in planet.c. side.c is the body of
+; _planet_array_for_level in planet.c. FUN_1000_437a is
+; _next_random in rng.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
@@ -56,6 +57,7 @@ EXTRN _enforce_damage:NEAR
 EXTRN _spawn_debris:NEAR
 EXTRN _slew_heading:NEAR
 EXTRN _planet_array_for_level:NEAR
+EXTRN _next_random:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 
@@ -8262,37 +8264,18 @@ LAB_1000_4379:
 
 ; ------------------------------------------------------------
 ; 1000:437a
+; AX comes back as the new rng_seed. BX, CX, DX, and ES stay.
 FUN_1000_437a:
-        MOV AL, DS:[frame_count]                        ; 1000:437a
-        XOR AL, 0A5h                                    ; 1000:437d
-        PUSH DX                                         ; 1000:437f
-        PUSH BX                                         ; 1000:4380
-        MOV BX, WORD PTR DS:[rng_seed]                  ; 1000:4381
-        XOR DX, DX                                      ; 1000:4385
-        XOR AL, BH                                      ; 1000:4387
-        JP SHORT LAB_1000_438e                          ; 1000:4389
-        MOV DL, 2h                                      ; 1000:438b
-        STC                                             ; 1000:438d
-; 1000:438e
-LAB_1000_438e:
-        RCR AL, 1h                                      ; 1000:438e
-        MOV DH, AL                                      ; 1000:4390
-        RCR DL, 1h                                      ; 1000:4392
-        MOV AH, DL                                      ; 1000:4394
-        RCR AL, 1h                                      ; 1000:4396
-        RCR DL, 1h                                      ; 1000:4398
-        XOR AL, DH                                      ; 1000:439a
-        MOV DH, AL                                      ; 1000:439c
-        MOV AL, DL                                      ; 1000:439e
-        XOR AL, AH                                      ; 1000:43a0
-        XOR AL, BL                                      ; 1000:43a2
-        MOV BH, AL                                      ; 1000:43a4
-        MOV BL, DH                                      ; 1000:43a6
-        MOV WORD PTR DS:[rng_seed], BX                  ; 1000:43a8
-        MOV AX, BX                                      ; 1000:43ac
-        POP BX                                          ; 1000:43ae
-        POP DX                                          ; 1000:43af
-        RET                                             ; 1000:43b0
+        PUSH ES
+        PUSH BX
+        PUSH CX
+        PUSH DX
+        CALL _next_random
+        POP DX
+        POP CX
+        POP BX
+        POP ES
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:43b1
