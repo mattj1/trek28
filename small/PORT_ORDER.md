@@ -15,6 +15,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_1a97` is `_store_if_local` in `side.c`. BX is the word pointer and AX is the value. The store happens when `(current_side ^ local_side) & 3` is 0.
 - `FUN_1000_239b` is `_add_pending_charge` in `ship.c`. The wrapper restores AX and BX. `FUN_1000_237b` still falls into this label.
 - `FUN_1000_2a0c` is `_ship_ptr_from_al` in `ship.c`. The wrapper copies the pointer to SI, tests ship_flags bit 7, and restores CX.
+- `FUN_1000_3228` is `_planet_array_for_level` in `planet.c`. The wrapper copies the pointer to DI, restores AX, and loads objects_per_level into CX. `FUN_1000_3225` still falls into this label.
 
 ## Leave these call shapes in asm
 
@@ -95,7 +96,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 2 | `FUN_1000_1a97` store_if_local | Done. The body is `_store_if_local`. `command_gate` still calls this label to beep. |
 | 3 | `FUN_1000_239b` add_pending_charge | Done. The body is `_add_pending_charge`. The wrapper restores AX and BX. `FUN_1000_237b` still falls into this label. |
 | 4 | `FUN_1000_2a0c` ship_ptr_from_al | Done. The body is `_ship_ptr_from_al`. The wrapper copies the pointer to SI, tests ship_flags bit 7, and restores CX. |
-| 5 | `FUN_1000_3228` planet_array_for_level | 13 instructions. AL is the level. Returns DI, the planet array, and CX, the count. Then `FUN_1000_3225` is the fall-through that loads SI+5. |
+| 5 | `FUN_1000_3228` planet_array_for_level | Done. The body is `_planet_array_for_level`. The wrapper copies the pointer to DI, restores AX, and loads the count into CX. `FUN_1000_3225` still falls into this label. |
 | 6 | `FUN_1000_20e3` | 15 instructions. DI is the ship. Damage, flags, seek, cooldown. |
 | 7 | `FUN_1000_2002` spawn_debris | 17 instructions. DI is the ship that was destroyed. |
 | 8 | `FUN_1000_221e` slew_heading | 31 instructions. DI is the ship. Together with `21af` (after `239b`) this unblocks `218b` slew_impulse. |

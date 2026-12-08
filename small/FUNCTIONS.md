@@ -1,6 +1,6 @@
 # TREK28 function arguments
 
-Register arguments for the Small-model procedures in `small/trek.asm`, plus the three C functions linked with that file. A near pointer is a DS offset.
+Register arguments for the Small-model procedures in `small/trek.asm`, plus the C functions linked with that file. A near pointer is a DS offset.
 
 ## Calling shapes
 
@@ -50,6 +50,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SHIP near * cdecl ship_ptr_from_al(unsigned char index)`
 - `index & 3` is the ship on `game.current_side`. The slot is that index combined with `current_side << 2`.
 - The wrapper copies the returned pointer from AX to SI, then `AND AL, 80h` so ZF is set when `ship_flags` bit 7 is clear. It also restores CX.
+
+`_planet_array_for_level` in `planet.c`, called from `FUN_1000_3228`.
+
+- `PLANET near * cdecl planet_array_for_level(unsigned char level)`
+- Levels 0, 1, and 2 select `game.planets[level]`. Any other level selects `game.planets[3]`.
+- The wrapper copies the pointer from AX to DI, restores AX, and loads `objects_per_level` into CX. `FUN_1000_3225` still falls into this label.
 
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
@@ -1108,7 +1114,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: AL
 - returns: CX, DI: PLANET *
 - called from `FUN_1000_22a2`, `FUN_1000_3fd1`
-- AL is the level, 0 through 3. DI comes back as 92CCh, 963Ch, 99ACh, or 9D1Ch. CX is the object count for that level.
+- The body is `_planet_array_for_level`. AL is the level. DI comes back as 92CCh, 963Ch, 99ACh, or 9D1Ch. CX is objects_per_level. The wrapper restores AX, so AH still holds the side mask for `FUN_1000_39bf`.
 
 ### `1000:3247` `FUN_1000_3247`
 

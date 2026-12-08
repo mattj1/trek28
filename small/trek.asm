@@ -3,15 +3,16 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship side
+;   TLINK /x trek data palette ship side planet
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
 ; _add_pending_charge in that file. FUN_1000_2a0c is
-; _ship_ptr_from_al in that file. side.c is the body of
+; _ship_ptr_from_al in that file. FUN_1000_3228 is
+; _planet_array_for_level in planet.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
@@ -48,6 +49,7 @@ EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
 EXTRN _add_pending_charge:NEAR
 EXTRN _ship_ptr_from_al:NEAR
+EXTRN _planet_array_for_level:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 
@@ -6299,22 +6301,17 @@ FUN_1000_3225:
 
 ; ------------------------------------------------------------
 ; 1000:3228
+; AL is the level. DI comes back as that level's planet array.
+; CX comes back as objects_per_level. AH comes back unchanged:
+; FUN_1000_39bf still uses it as the side mask.
 FUN_1000_3228:
-        MOV DI, 92CCh                                   ; 1000:3228
-        AND AL, AL                                      ; 1000:322b
-        JZ SHORT LAB_1000_3240                          ; 1000:322d
-        MOV DI, 963Ch                                   ; 1000:322f
-        DEC AL                                          ; 1000:3232
-        JZ SHORT LAB_1000_3240                          ; 1000:3234
-        MOV DI, 99ACh                                   ; 1000:3236
-        DEC AL                                          ; 1000:3239
-        JZ SHORT LAB_1000_3240                          ; 1000:323b
-        MOV DI, 9D1Ch                                   ; 1000:323d
-; 1000:3240
-LAB_1000_3240:
-        MOV CL, BYTE PTR DS:[objects_per_level]         ; 1000:3240
-        XOR CH, CH                                      ; 1000:3244
-        RET                                             ; 1000:3246
+        PUSH AX
+        CALL _planet_array_for_level
+        MOV DI, AX
+        POP AX
+        MOV CL, BYTE PTR DS:[objects_per_level]
+        XOR CH, CH
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3247
