@@ -12,6 +12,10 @@
  *
  * add_pending_charge is FUN_1000_239b. DI is the ship and AX
  * is the charge. The gate restores both, and BX as well.
+ *
+ * ship_ptr_from_al is FUN_1000_2a0c. AL & 3 is the ship on
+ * current_side. The gate copies the pointer to SI and tests
+ * ship_flags bit 7.
  */
 
 #include "game.h"
@@ -50,4 +54,12 @@ void cdecl add_pending_charge(SHIP *ship, unsigned short charge)
     damage = (unsigned char)(charge >> 10);
     if (damage != 0)
         ship->ship_damage += damage;
+}
+
+SHIP * cdecl ship_ptr_from_al(unsigned char index)
+{
+    unsigned char slot;
+
+    slot = (unsigned char)((index & 3) | (game.current_side << 2));
+    return &game.ships[slot];
 }

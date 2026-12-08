@@ -10,7 +10,8 @@
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
-; _add_pending_charge in that file. side.c is the body of
+; _add_pending_charge in that file. FUN_1000_2a0c is
+; _ship_ptr_from_al in that file. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
@@ -46,6 +47,7 @@ EXTRN _set_palette:NEAR
 EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
 EXTRN _add_pending_charge:NEAR
+EXTRN _ship_ptr_from_al:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 
@@ -5120,19 +5122,19 @@ xlat_298c:
 
 ; ------------------------------------------------------------
 ; 1000:2a0c
+; AL & 3 is the ship on current_side. SI comes back as that ship.
+; AND AL, 80h sets ZF when ship_flags bit 7 is clear.
+; CX stays put for the seek command's LOOP.
 FUN_1000_2a0c:
-        AND AL, 3h                                      ; 1000:2a0c
-        MOV AH, BYTE PTR DS:[current_side]              ; 1000:2a0e
-        SHL AH, 1h                                      ; 1000:2a12
-        SHL AH, 1h                                      ; 1000:2a14
-        OR AL, AH                                       ; 1000:2a16
-        MOV AH, 3Bh                                     ; 1000:2a18
-        MUL AH                                          ; 1000:2a1a
-        MOV SI, ships                                   ; 1000:2a1c
-        ADD SI, AX                                      ; 1000:2a1f
-        MOV AL, BYTE PTR [SI]                           ; 1000:2a21
-        AND AL, 80h                                     ; 1000:2a23
-        RET                                             ; 1000:2a25
+        PUSH CX
+        PUSH AX
+        CALL _ship_ptr_from_al
+        POP CX
+        POP CX
+        MOV SI, AX
+        MOV AL, BYTE PTR [SI]
+        AND AL, 80h
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2a26

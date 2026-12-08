@@ -45,6 +45,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Adds `charge` to `ship_pending_charge` and stops at `0xFFFF`. When `charge >> 10` is nonzero, that byte is added to `ship_damage`.
 - The wrapper passes DI as `ship` and AX as `charge`, then restores AX and BX.
 
+`_ship_ptr_from_al` in `ship.c`, called from `FUN_1000_2a0c`.
+
+- `SHIP near * cdecl ship_ptr_from_al(unsigned char index)`
+- `index & 3` is the ship on `game.current_side`. The slot is that index combined with `current_side << 2`.
+- The wrapper copies the returned pointer from AX to SI, then `AND AL, 80h` so ZF is set when `ship_flags` bit 7 is clear. It also restores CX.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -945,7 +951,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: AL
 - returns: SI: SHIP *, flags ZF
 - called from 8 places
-- AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). ZF is set from ship_flags bit 7 (alive).
+- The body is `_ship_ptr_from_al`. AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). The wrapper masks ship_flags with 80h, so ZF is set when bit 7 is clear, and it restores CX.
 
 ### `1000:2a26` `FUN_1000_2a26`
 
