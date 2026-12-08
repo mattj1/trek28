@@ -3,10 +3,10 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship side planet rng
+;   TLINK /x trek data palette ship side planet rng distance
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
@@ -16,7 +16,8 @@
 ; _spawn_debris in that file. FUN_1000_221e is
 ; _slew_heading in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
-; _next_random in rng.c. side.c is the body of
+; _next_random in rng.c. FUN_1000_2470 is
+; _distance_sqrt_index in distance.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
@@ -58,6 +59,7 @@ EXTRN _spawn_debris:NEAR
 EXTRN _slew_heading:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
+EXTRN _distance_sqrt_index:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 
@@ -4796,98 +4798,40 @@ LAB_1000_246b:
 
 ; ------------------------------------------------------------
 ; 1000:2470
+; AX comes back as the root, AH clear. BX is the XLAT base.
+; CX, DX, and ES stay.
 FUN_1000_2470:
-        CMP AX, WORD PTR 8000h                          ; 1000:2470
-        JNC SHORT LAB_1000_249e                         ; 1000:2473
-        CMP AX, WORD PTR 4000h                          ; 1000:2475
-        JNC SHORT LAB_1000_24a9                         ; 1000:2478
-        CMP AX, WORD PTR 2000h                          ; 1000:247a
-        JNC SHORT LAB_1000_24b6                         ; 1000:247d
-        CMP AX, WORD PTR 1000h                          ; 1000:247f
-        JNC SHORT LAB_1000_24c5                         ; 1000:2482
-        CMP AX, WORD PTR 800h                           ; 1000:2484
-        JNC SHORT LAB_1000_24d6                         ; 1000:2487
-        CMP AX, WORD PTR 400h                           ; 1000:2489
-        JNC SHORT LAB_1000_24e7                         ; 1000:248c
-        CMP AX, WORD PTR 200h                           ; 1000:248e
-        JNC SHORT LAB_1000_24f6                         ; 1000:2491
-        CMP AX, WORD PTR 100h                           ; 1000:2493
-        JNC SHORT LAB_1000_2503                         ; 1000:2496
-        MOV BX, OFFSET xlat_250d                                   ; 1000:2498
-        XLAT BYTE PTR CS:[BX]                           ; 1000:249b
-        RET                                             ; 1000:249d
-; 1000:249e
-LAB_1000_249e:
-        AND AX, WORD PTR 7F00h                          ; 1000:249e
-; XCHG AL, AH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0C4h                                   ; 1000:24a1
-        MOV BX, OFFSET xlat_298c                                   ; 1000:24a3
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24a6
-        RET                                             ; 1000:24a8
-; 1000:24a9
-LAB_1000_24a9:
-        AND AX, WORD PTR 3F80h                          ; 1000:24a9
-        SHL AX, 1h                                      ; 1000:24ac
-; XCHG AL, AH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0C4h                                   ; 1000:24ae
-        MOV BX, OFFSET xlat_290d                                   ; 1000:24b0
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24b3
-        RET                                             ; 1000:24b5
-; 1000:24b6
-LAB_1000_24b6:
-        AND AX, WORD PTR 1FC0h                          ; 1000:24b6
-        SHL AX, 1h                                      ; 1000:24b9
-        SHL AX, 1h                                      ; 1000:24bb
-; XCHG AL, AH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0C4h                                   ; 1000:24bd
-        MOV BX, OFFSET xlat_288d                                   ; 1000:24bf
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24c2
-        RET                                             ; 1000:24c4
-; 1000:24c5
-LAB_1000_24c5:
-        AND AX, WORD PTR 0FE0h                          ; 1000:24c5
-        SHL AX, 1h                                      ; 1000:24c8
-        SHL AX, 1h                                      ; 1000:24ca
-        SHL AX, 1h                                      ; 1000:24cc
-; XCHG AL, AH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0C4h                                   ; 1000:24ce
-        MOV BX, OFFSET xlat_280d                                   ; 1000:24d0
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24d3
-        RET                                             ; 1000:24d5
-; 1000:24d6
-LAB_1000_24d6:
-        AND AH, 7h                                      ; 1000:24d6
-        SHR AX, 1h                                      ; 1000:24d9
-        SHR AX, 1h                                      ; 1000:24db
-        SHR AX, 1h                                      ; 1000:24dd
-        SHR AX, 1h                                      ; 1000:24df
-        MOV BX, OFFSET xlat_278d                                   ; 1000:24e1
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24e4
-        RET                                             ; 1000:24e6
-; 1000:24e7
-LAB_1000_24e7:
-        AND AH, 3h                                      ; 1000:24e7
-        SHR AX, 1h                                      ; 1000:24ea
-        SHR AX, 1h                                      ; 1000:24ec
-        SHR AX, 1h                                      ; 1000:24ee
-        MOV BX, OFFSET xlat_270d                                   ; 1000:24f0
-        XLAT BYTE PTR CS:[BX]                           ; 1000:24f3
-        RET                                             ; 1000:24f5
-; 1000:24f6
-LAB_1000_24f6:
-        AND AH, 1h                                      ; 1000:24f6
-        SHR AX, 1h                                      ; 1000:24f9
-        SHR AX, 1h                                      ; 1000:24fb
-        MOV BX, OFFSET xlat_268d                                   ; 1000:24fd
-        XLAT BYTE PTR CS:[BX]                           ; 1000:2500
-        RET                                             ; 1000:2502
-; 1000:2503
-LAB_1000_2503:
-        XOR AH, AH                                      ; 1000:2503
-        SHR AX, 1h                                      ; 1000:2505
-        MOV BX, OFFSET xlat_260d                                   ; 1000:2507
-        XLAT BYTE PTR CS:[BX]                           ; 1000:250a
-        RET                                             ; 1000:250c
+        PUSH ES
+        PUSH CX
+        PUSH AX
+        CALL _distance_sqrt_index
+        POP CX
+        POP CX
+        POP ES
+        PUSH CX
+        MOV CL, AL
+        MOV AL, AH
+        XOR AH, AH
+        SHL AX, 1
+        MOV BX, AX
+        MOV BX, WORD PTR CS:[BX + OFFSET sqrt_table_bases]
+        MOV AL, CL
+        XLAT BYTE PTR CS:[BX]
+        XOR AH, AH
+        POP CX
+        RET
+
+sqrt_table_bases LABEL WORD
+        DW OFFSET xlat_250d
+        DW OFFSET xlat_260d
+        DW OFFSET xlat_268d
+        DW OFFSET xlat_270d
+        DW OFFSET xlat_278d
+        DW OFFSET xlat_280d
+        DW OFFSET xlat_288d
+        DW OFFSET xlat_290d
+        DW OFFSET xlat_298c
+
 ; 1000:250d
 xlat_250d:
         DB  00h, 01h, 01h, 02h, 02h, 02h, 02h, 03h      ; 1000:250d  ........

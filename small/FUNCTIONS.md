@@ -80,6 +80,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned short cdecl next_random(void)`
 - Mixes the low byte of `frame_count` with `rng_seed` and stores the new seed. The wrapper leaves that word in AX and restores BX, CX, DX, and ES.
 
+`_distance_sqrt_index` in `distance.c`, called from `FUN_1000_2470`.
+
+- `unsigned short cdecl distance_sqrt_index(unsigned short sum)`
+- `sum` is the sum of squares in AX. AH comes back as the XLAT table number and AL as the index. The gate loads that CS table, leaves the root in AX with AH clear, and leaves BX as the table base. CX, DX, and ES stay.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -974,9 +979,10 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2470` `FUN_1000_2470` — distance_sqrt
 
-- args: BX: xlat base; AX
-- returns: AX
+- args: AX
+- returns: AX, BX
 - called from `FUN_1000_23cc`, `FUN_1000_241a`, `FUN_1000_30a4`
+- The index is `_distance_sqrt_index`. AH is the XLAT table and AL is the index. The gate leaves the root in AX with AH clear and leaves BX as the table base. CX, DX, and ES stay.
 
 ### `1000:2a0c` `FUN_1000_2a0c` — ship_ptr_from_al
 
