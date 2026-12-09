@@ -1879,7 +1879,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - returns: AX, flags ZF
 - calls: `exec_script`
 - called from 26 places
-- The ciphered script follows the CALL. This pops the return address, runs the script with ES = CS, and returns after the script.
+- The ciphered script follows the CALL. This pops the return address, runs the script with ES = CS, and returns after the script. The cipher and each command are documented in `PRINT_INLINE.md`.
 
 ### `1000:580c` `FUN_1000_580c`
 
