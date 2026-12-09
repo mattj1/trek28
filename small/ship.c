@@ -82,6 +82,11 @@
  * must have its low 3 bits equal to 4. Each of the 48 wrecks
  * with a nonzero lifetime counts down. Hitting 0 calls the
  * checksum stub. The other six bytes of the slot stay.
+ *
+ * tick_mine_lifetimes is FUN_1000_2343. Four bases, 20 mines
+ * each. A lifetime of 1 clears and increments base_mines.
+ * A lifetime of 2 decrements on every call. A higher lifetime
+ * decrements when the low 3 bits of frame_count are clear.
  */
 
 #include "game.h"
@@ -550,7 +555,6 @@ void cdecl update_side_ships(SHIP *ships)
 }
 
 extern void cdecl walk_planets(void);
-extern void cdecl tick_mine_lifetimes(void);
 extern void cdecl checksum_stub(void);
 
 void cdecl age_debris(void)
@@ -565,6 +569,30 @@ void cdecl age_debris(void)
         game.wrecks[index].wreck_lifetime--;
         if (game.wrecks[index].wreck_lifetime == 0)
             checksum_stub();
+    }
+}
+
+void cdecl tick_mine_lifetimes(void)
+{
+    unsigned char side;
+    unsigned char slot;
+    unsigned char life;
+    MINE *mine;
+
+    for (side = 0; side < 4; side++) {
+        for (slot = 0; slot < 20; slot++) {
+            mine = &game.mines[(side << 4) + (side << 2) + slot];
+            life = mine->mine_lifetime;
+            if (life == 0)
+                continue;
+            if (life == 1) {
+                mine->mine_lifetime = 0;
+                game.bases[side].base_mines++;
+            } else if (life == 2 ||
+                       ((unsigned char)game.frame_count & 7) == 0) {
+                mine->mine_lifetime--;
+            }
+        }
     }
 }
 

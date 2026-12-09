@@ -139,11 +139,17 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The low byte of `frame_count` must have its low 3 bits equal to 4. Each of the 48 wrecks with a nonzero lifetime counts down. Hitting 0 calls `checksum_stub`. The other six bytes of the slot stay.
 - `cdecl_gate` has no argument. `_checksum_stub` calls `FUN_1000_ac37` and restores SI.
 
+`_tick_mine_lifetimes` in `ship.c`, called from `FUN_1000_2343`.
+
+- `void cdecl tick_mine_lifetimes(void)`
+- Four bases, 20 mines each. A lifetime of 0 stays. A lifetime of 1 clears and `base_mines` increments, wrapping in the byte. A lifetime of 2 decrements on every call. A higher lifetime decrements when the low byte of `frame_count` has its low 3 bits clear.
+- `cdecl_gate` has no argument.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
 - Calls `walk_planets`, then `age_debris`, then `tick_mine_lifetimes`. Sides 0 through 3 then store `current_side` and update `ships[side << 2]`. `current_side` is 3 on return.
-- `cdecl_gate` has no argument. `age_debris` is in this file. `_tick_mine_lifetimes` restores SI and DI.
+- `cdecl_gate` has no argument. `age_debris` and `tick_mine_lifetimes` are in this file.
 
 `_walk_planets` in `planet.c`, called from `FUN_1000_22a2`.
 
@@ -1033,8 +1039,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:2343` `FUN_1000_2343` — tick_mine_lifetimes
 
 - args: none
-- called from `_tick_mine_lifetimes`
-- `_update_all_ships` calls the adapter. The adapter restores SI and DI. The body walks bases in SI and mines in DI.
+- called from `_update_all_ships`
+- The body is `_tick_mine_lifetimes`. A lifetime of 1 clears and increments `base_mines`. A lifetime of 2 decrements on every call. A higher lifetime decrements when the low 3 bits of `frame_count` are clear. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:237b` `FUN_1000_237b`
 

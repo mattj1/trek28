@@ -24,7 +24,8 @@
 ; _apply_energy_charge in that file. FUN_1000_1f1c is
 ; _update_side_ships in that file. FUN_1000_1ee6 is
 ; _update_all_ships in that file. FUN_1000_202f is
-; _age_debris in that file. FUN_1000_22a2 is
+; _age_debris in that file. FUN_1000_2343 is
+; _tick_mine_lifetimes in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -81,6 +82,7 @@ EXTRN _apply_energy_charge:NEAR
 EXTRN _update_side_ships:NEAR
 EXTRN _update_all_ships:NEAR
 EXTRN _age_debris:NEAR
+EXTRN _tick_mine_lifetimes:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4178,53 +4180,10 @@ LAB_1000_2313:
         RET                                             ; 1000:2342
 
 ; ------------------------------------------------------------
-; SI and DI come back to the C caller.
-PUBLIC _tick_mine_lifetimes
-_tick_mine_lifetimes:
-        PUSH SI
-        PUSH DI
-        CALL FUN_1000_2343
-        POP DI
-        POP SI
-        RET
-
-; ------------------------------------------------------------
 ; 1000:2343
+; Nothing live in the caller. cdecl_gate is CALL / RET.
 FUN_1000_2343:
-        MOV SI, 9014h                                   ; 1000:2343
-        MOV DI, 904Ch                                   ; 1000:2346
-        MOV CX, 4h                                      ; 1000:2349
-; 1000:234c
-LAB_1000_234c:
-        PUSH CX                                         ; 1000:234c
-        MOV CX, 14h                                     ; 1000:234d
-; 1000:2350
-LAB_1000_2350:
-        MOV AL, BYTE PTR [DI]                           ; 1000:2350
-        AND AL, AL                                      ; 1000:2352
-        JZ SHORT LAB_1000_236f                          ; 1000:2354
-        DEC AL                                          ; 1000:2356
-        JZ SHORT LAB_1000_2369                          ; 1000:2358
-        DEC AL                                          ; 1000:235a
-        JZ SHORT LAB_1000_2365                          ; 1000:235c
-        TEST BYTE PTR DS:[frame_count], 7h              ; 1000:235e
-        JNZ SHORT LAB_1000_236f                         ; 1000:2363
-; 1000:2365
-LAB_1000_2365:
-        DEC BYTE PTR [DI]                               ; 1000:2365
-        JMP SHORT LAB_1000_236f                         ; 1000:2367
-; 1000:2369
-LAB_1000_2369:
-        MOV BYTE PTR [DI], 0                            ; 1000:2369
-        INC BYTE PTR [SI + 6h]                          ; 1000:236c
-; 1000:236f
-LAB_1000_236f:
-        ADD DI, 8h                                      ; 1000:236f
-        LOOP LAB_1000_2350                              ; 1000:2372
-        POP CX                                          ; 1000:2374
-        ADD SI, 0Eh                                     ; 1000:2375
-        LOOP LAB_1000_234c                              ; 1000:2378
-        RET                                             ; 1000:237a
+        cdecl_gate _tick_mine_lifetimes
 
 ; ------------------------------------------------------------
 ; 1000:237b
