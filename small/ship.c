@@ -72,6 +72,11 @@
  * zero calls spawn_ship or spawn_debris. The tail writes
  * the side sum. A nonzero end code wipes that side's own
  * four records in the data image.
+ *
+ * update_all_ships is FUN_1000_1ee6. It walks planets, ages
+ * wrecks, ticks mines, then updates sides 0 through 3.
+ * current_side is stored before each side. The ship pointer
+ * is that side's first record.
  */
 
 #include "game.h"
@@ -537,4 +542,21 @@ void cdecl update_side_ships(SHIP *ships)
     }
     game.side_ids[side & 3].id_pad[0] = 0;
     game.side_score[side] = 0;
+}
+
+extern void cdecl walk_planets(void);
+extern void cdecl age_debris(void);
+extern void cdecl tick_mine_lifetimes(void);
+
+void cdecl update_all_ships(void)
+{
+    unsigned char side;
+
+    walk_planets();
+    age_debris();
+    tick_mine_lifetimes();
+    for (side = 0; side < 4; side++) {
+        game.current_side = side;
+        update_side_ships(&game.ships[side << 2]);
+    }
 }

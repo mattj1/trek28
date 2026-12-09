@@ -22,7 +22,8 @@
 ; _drain_invisibility in that file. FUN_1000_4459 is
 ; _spawn_ship in that file. FUN_1000_210a is
 ; _apply_energy_charge in that file. FUN_1000_1f1c is
-; _update_side_ships in that file. FUN_1000_22a2 is
+; _update_side_ships in that file. FUN_1000_1ee6 is
+; _update_all_ships in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -77,6 +78,7 @@ EXTRN _drain_invisibility:NEAR
 EXTRN _spawn_ship:NEAR
 EXTRN _apply_energy_charge:NEAR
 EXTRN _update_side_ships:NEAR
+EXTRN _update_all_ships:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4053,23 +4055,9 @@ pick_ptr:
 
 ; ------------------------------------------------------------
 ; 1000:1ee6
+; The caller uses no register afterward. cdecl_gate is CALL / RET.
 FUN_1000_1ee6:
-        CALL FUN_1000_22a2                              ; 1000:1ee6
-        CALL FUN_1000_202f                              ; 1000:1ee9
-        CALL FUN_1000_2343                              ; 1000:1eec
-        MOV DI, ships                                   ; 1000:1eef
-        MOV BYTE PTR DS:[current_side], 0               ; 1000:1ef2
-        CALL FUN_1000_1f1c                              ; 1000:1ef7
-        MOV DI, 8D50h                                   ; 1000:1efa
-        MOV BYTE PTR DS:[current_side], 1h              ; 1000:1efd
-        CALL FUN_1000_1f1c                              ; 1000:1f02
-        MOV DI, 8E3Ch                                   ; 1000:1f05
-        MOV BYTE PTR DS:[current_side], 2h              ; 1000:1f08
-        CALL FUN_1000_1f1c                              ; 1000:1f0d
-        MOV DI, 8F28h                                   ; 1000:1f10
-        MOV BYTE PTR DS:[current_side], 3h              ; 1000:1f13
-        CALL FUN_1000_1f1c                              ; 1000:1f18
-        RET                                             ; 1000:1f1b
+        cdecl_gate _update_all_ships
 
 ; ------------------------------------------------------------
 ; 1000:1f1c
@@ -4082,6 +4070,15 @@ FUN_1000_1f1c:
 ; DI is the destroyed ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_2002:
         cdecl_gate _spawn_debris, DI
+
+; ------------------------------------------------------------
+; SI comes back to the C caller. The wreck walk leaves SI past the list.
+PUBLIC _age_debris
+_age_debris:
+        PUSH SI
+        CALL FUN_1000_202f
+        POP SI
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:202f
@@ -4209,6 +4206,17 @@ LAB_1000_2313:
         MOV BYTE PTR [SI + 0Ah], 0FFh                   ; 1000:233d
         POP DI                                          ; 1000:2341
         RET                                             ; 1000:2342
+
+; ------------------------------------------------------------
+; SI and DI come back to the C caller.
+PUBLIC _tick_mine_lifetimes
+_tick_mine_lifetimes:
+        PUSH SI
+        PUSH DI
+        CALL FUN_1000_2343
+        POP DI
+        POP SI
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2343

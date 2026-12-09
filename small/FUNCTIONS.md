@@ -133,6 +133,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A nonzero `side_end` returns after that walk. `side_89d8` equal to 1 stores end code 3 and leaves `side_89dc` alone. Otherwise a base energy of 0 clears `base_ships` and decrements `base_alive` when that byte is nonzero. `side_89dc` receives the wrapping sum of the alive count and `base_ships`. A zero sum stores end code 1.
 - A nonzero end code clears the base stock, energy, and alive byte. It clears flag bit 7 on the side's own four records in the data image, stores 0 in id byte 5, and zeroes that side's score. `cdecl_gate` leaves DI as the first ship.
 
+`_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
+
+- `void cdecl update_all_ships(void)`
+- Calls `walk_planets`, then `age_debris`, then `tick_mine_lifetimes`. Sides 0 through 3 then store `current_side` and update `ships[side << 2]`. `current_side` is 3 on return.
+- `cdecl_gate` has no argument. `_age_debris` restores SI. `_tick_mine_lifetimes` restores SI and DI.
+
 `_walk_planets` in `planet.c`, called from `FUN_1000_22a2`.
 
 - `void cdecl walk_planets(void)`
@@ -934,14 +940,15 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1ee6` `FUN_1000_1ee6` — update_all_ships
 
 - args: none
-- calls: `FUN_1000_22a2`, `FUN_1000_202f`, `FUN_1000_2343`, `FUN_1000_1f1c`
+- calls: `_walk_planets`, `_age_debris`, `_tick_mine_lifetimes`, `_update_side_ships`
 - only called from `FUN_1000_1473`
+- The body is `_update_all_ships`. Sides 0 through 3 store `current_side` and pass that side's first ship. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:1f1c` `FUN_1000_1f1c` — update_side_ships
 
 - args: DI: SHIP * (ship_flags)
 - calls: `_charge_impulse_and_heal`, `_slew_impulse`, `_drain_invisibility`, `_enforce_damage`, `_apply_energy_charge`, `_spawn_ship`, `_spawn_debris`
-- only called from `FUN_1000_1ee6`
+- called from `_update_all_ships`
 - The body is `_update_side_ships`. DI is the first of four ships. `byte_a295` counts the ones still alive. A nonzero `side_end` returns after the walk. End code 3 comes from `side_89d8` equal to 1. A zero alive-plus-stock sum stores end code 1. A nonzero end code wipes that side's own four records in the data image. `cdecl_gate` leaves DI as the first ship.
 
 ### `1000:2002` `FUN_1000_2002` — spawn_debris
@@ -954,7 +961,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - calls: `FUN_1000_ac37`
-- only called from `FUN_1000_1ee6`
+- called from `_age_debris`
+- `_update_all_ships` calls the adapter. The adapter restores SI. The wreck walk leaves SI past the list.
 
 ### `1000:2055` `FUN_1000_2055` — charge_impulse_and_heal
 
@@ -1006,7 +1014,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - calls: `_planet_array_for_level`, `_next_random`, `_step_orbit`, `_relocate_planet`
-- only called from `FUN_1000_1ee6`
+- called from `_update_all_ships`
 - The body is `_walk_planets`. The level starts at 0 and always runs once. `byte_a280` arms the scatter for nibbles 1 through `0x0A`. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:2310` `FUN_1000_2310`
@@ -1016,10 +1024,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - called from `_relocate_planet`
 - `_walk_planets` calls the adapter. The adapter passes the planet in DI and restores BP and SI. `FUN_1000_2310` stores `0x3E8` in BP and leaves SI on the planet.
 
-### `1000:2343` `FUN_1000_2343`
+### `1000:2343` `FUN_1000_2343` — tick_mine_lifetimes
 
 - args: none
-- only called from `FUN_1000_1ee6`
+- called from `_tick_mine_lifetimes`
+- `_update_all_ships` calls the adapter. The adapter restores SI and DI. The body walks bases in SI and mines in DI.
 
 ### `1000:237b` `FUN_1000_237b`
 
