@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_planet_team_flag` in `ship.c`, called from `FUN_1000_3f57`.
+
+- `unsigned short cdecl planet_team_flag(SHIP *ship, PLANET *planet)`
+- `SI` is the ship and `DI` is the planet. A nonzero `planet_lifetime` returns 1. Owner `0xFF` returns 0. Otherwise 0 means `ship_team` equals `planet_byte_0a`. Callers test ZF with `JNZ`, so 0 sets ZF.
+- The gate saves `BX`. `FUN_1000_3247` indexes with it, and `FUN_1000_39bf` passes it to `FUN_1000_3f6a`. `SI` and `DI` stay.
+
 `_meet_ships_between_sides` in `ship.c`, called from `FUN_1000_2f65`.
 
 - `void cdecl meet_ships_between_sides(void)`
@@ -1535,11 +1541,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2a26`
 - only called from `FUN_1000_3991`
 
-### `1000:3f57` `FUN_1000_3f57`
+### `1000:3f57` `FUN_1000_3f57` — planet_team_flag
 
-- args: SI: SHIP * (ship_team); DI: SHIP * or BASE * or PLANET *
+- args: SI: SHIP * (ship_team); DI: PLANET * (planet_lifetime, planet_byte_0a)
 - returns: flags ZF
 - called from `FUN_1000_3247`, `FUN_1000_39bf`
+- The body is `_planet_team_flag`. A nonzero lifetime returns ZF clear. Owner `0xFF` returns ZF set. Otherwise ZF is set when the ship team matches `planet_byte_0a`. The gate saves `BX`. `SI` and `DI` stay. Callers test ZF with `JNZ`.
 
 ### `1000:3f6a` `FUN_1000_3f6a`
 

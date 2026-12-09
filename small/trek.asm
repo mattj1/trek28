@@ -53,7 +53,8 @@
 ; _scale_hit_charge in that file. FUN_1000_3066 is
 ; _bump_close_ships in that file. FUN_1000_2f9d is
 ; _meet_ships in that file. FUN_1000_2f65 is
-; _meet_ships_between_sides in that file. platform_key is in platform.c.
+; _meet_ships_between_sides in that file. FUN_1000_3f57 is
+; _planet_team_flag in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -142,6 +143,7 @@ EXTRN _scale_hit_charge:NEAR
 EXTRN _bump_close_ships:NEAR
 EXTRN _meet_ships:NEAR
 EXTRN _meet_ships_between_sides:NEAR
+EXTRN _planet_team_flag:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -6268,16 +6270,23 @@ LAB_1000_3f50:
 
 ; ------------------------------------------------------------
 ; 1000:3f57
+; SI is the ship and DI is the planet.
+; A nonzero lifetime returns ZF clear.
+; Owner 0xFF returns ZF set. Otherwise ZF
+; is set when the ship team matches.
+; BX stays: FUN_1000_3247 indexes with it,
+; and FUN_1000_39bf passes it to FUN_1000_3f6a.
+; SI and DI stay. Callers test ZF with JNZ.
 FUN_1000_3f57:
-        TEST BYTE PTR [DI + 6h], 0FFh                   ; 1000:3f57
-        JNZ SHORT LAB_1000_3f69                         ; 1000:3f5b
-        CMP BYTE PTR [DI + 0Ah], 0FFh                   ; 1000:3f5d
-        JZ SHORT LAB_1000_3f69                          ; 1000:3f61
-        MOV AL, BYTE PTR [SI + 18h]                     ; 1000:3f63
-        CMP AL, BYTE PTR [DI + 0Ah]                     ; 1000:3f66
-; 1000:3f69
-LAB_1000_3f69:
-        RET                                             ; 1000:3f69
+        PUSH BX
+        PUSH DI
+        PUSH SI
+        CALL _planet_team_flag
+        POP CX
+        POP CX
+        POP BX
+        TEST AX, AX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3f6a

@@ -349,6 +349,15 @@
  * records stay outside the walk.
  * FUN_1000_2b5b reads nothing back.
  *
+ * planet_team_flag is FUN_1000_3f57. SI is the
+ * ship and DI is the planet. A nonzero lifetime
+ * returns 1. Owner 0xFF returns 0. Otherwise
+ * 0 means the ship team matches planet_byte_0a.
+ * Callers test ZF with JNZ. BX stays.
+ * FUN_1000_3247 indexes with it, and
+ * FUN_1000_39bf passes it to FUN_1000_3f6a.
+ * SI and DI stay.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1855,4 +1864,15 @@ void cdecl meet_ships_between_sides(void)
         side = (SHIP *)((unsigned char *)side + 0xEC);
         other = (SHIP *)((unsigned char *)other_mark + 0xEC);
     }
+}
+
+unsigned short cdecl planet_team_flag(SHIP *ship, PLANET *planet)
+{
+    if (planet->planet_lifetime != 0)
+        return 1;
+    if (planet->planet_byte_0a == 0xFF)
+        return 0;
+    if (ship->ship_team == planet->planet_byte_0a)
+        return 0;
+    return 1;
 }
