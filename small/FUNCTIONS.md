@@ -39,6 +39,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl store_if_local(unsigned short *cell, unsigned short value)`
 - Writes `value` through `cell` when `(current_side ^ local_side) & 3` is 0. The wrapper passes BX as `cell` and AX as `value`.
 
+`_read_handicap` in `side.c`, called from `FUN_1000_23b3`.
+
+- `unsigned char cdecl read_handicap(void)`
+- Returns `game.side_ids[game.current_side & 3].id_handicap`, byte 4 of the 11-byte id record. The gate leaves that byte in AL and restores BX and CX.
+
 `_add_pending_charge` in `ship.c`, called from `FUN_1000_239b`.
 
 - `void cdecl add_pending_charge(SHIP near *ship, unsigned short charge)`
@@ -971,8 +976,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - returns: AL
-- calls: `pick_ptr`
 - called from `FUN_1000_210a`, `FUN_1000_226c`, `FUN_1000_3fd1`, `FUN_1000_4459`
+- The body is `_read_handicap`. AL is `side_ids[current_side & 3].id_handicap`. The gate restores BX and CX.
 
 ### `1000:23c4` `FUN_1000_23c4` — distance_or_far
 

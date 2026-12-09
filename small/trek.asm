@@ -22,7 +22,8 @@
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
-; file. BCC -c does not link the C startup.
+; file. FUN_1000_23b3 is _read_handicap in that file.
+; BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
 ; The C files add no initialized bytes.
@@ -68,6 +69,7 @@ EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
+EXTRN _read_handicap:NEAR
 
 ; cdecl near call. arg is the first C parameter and is pushed last.
 ; arg2 is the second C parameter and is pushed first. Leave either
@@ -4528,18 +4530,15 @@ FUN_1000_239b:
 
 ; ------------------------------------------------------------
 ; 1000:23b3
+; AL comes back as the current side's handicap byte.
+; BX and CX stay.
 FUN_1000_23b3:
-        PUSH BX                                         ; 1000:23b3
-        CALL pick_ptr                                   ; 1000:23b4
-        ; ptr table -> 1000:23bf  [ptr] 1000:a226 1000:a231 1000:a23c 1000:a247
-; 1000:23b7
-        DB  26h, 0A2h, 31h, 0A2h, 3Ch, 0A2h, 47h, 0A2h  ; 1000:23b7  &.1.<.G.
-
-; 1000:23bf
-LAB_1000_23bf:
-        MOV AL, BYTE PTR [BX + 4h]                      ; 1000:23bf
-        POP BX                                          ; 1000:23c2
-        RET                                             ; 1000:23c3
+        PUSH CX
+        PUSH BX
+        CALL _read_handicap
+        POP BX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:23c4

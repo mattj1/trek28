@@ -121,6 +121,14 @@ typedef struct WRECK {
     unsigned char  wreck_team;
 } WRECK;
 
+/* Side id, 11 bytes. Four of them at DS:A226h. */
+typedef struct SIDE_ID {
+    unsigned char id_letters[3];
+    unsigned char id_mark;
+    unsigned char id_handicap;
+    unsigned char id_pad[6];
+} SIDE_ID;
+
 /* Planet, 0x0B bytes. Level arrays begin at DS:92CCh. */
 typedef struct PLANET {
     unsigned char  planet_type;
@@ -186,7 +194,9 @@ typedef struct GAME {
     unsigned char  clock_minutes;       /* 0xA207 Timed game starts at 0x1E. */
     unsigned char  clock_hours;         /* 0xA208 */
     unsigned short link_resume;         /* 0xA209 Modem-pump resume offset. */
-    unsigned char  pad_a20b[0x49];      /* 0xA20B through 0xA253. */
+    unsigned char  pad_a20b[0x1B];      /* 0xA20B through 0xA225. */
+    SIDE_ID        side_ids[4];         /* 0xA226 Eleven bytes per side. */
+    unsigned char  pad_a252[2];         /* 0xA252 through 0xA253. */
     unsigned char  wait_byte;           /* 0xA254 INT 3 decrements it. */
     unsigned short wait_word;           /* 0xA255 INT 3 decrements it. */
     unsigned short frame_delay;         /* 0xA257 Frame pacing counter. */
@@ -296,6 +306,11 @@ CHECK_AT(MINE, mine_side, 6);
 CHECK_AT(MINE, mine_team, 7);
 CHECK_SIZE(MINE, 8);
 
+CHECK_AT(SIDE_ID, id_letters, 0);
+CHECK_AT(SIDE_ID, id_mark, 3);
+CHECK_AT(SIDE_ID, id_handicap, 4);
+CHECK_SIZE(SIDE_ID, 11);
+
 CHECK_AT(WRECK, wreck_lifetime, 0);
 CHECK_AT(WRECK, wreck_x, 1);
 CHECK_AT(WRECK, wreck_y, 3);
@@ -365,6 +380,8 @@ CHECK_AT(GAME, clock_minutes, 0xA207);
 CHECK_AT(GAME, clock_hours, 0xA208);
 CHECK_AT(GAME, link_resume, 0xA209);
 CHECK_AT(GAME, pad_a20b, 0xA20B);
+CHECK_AT(GAME, side_ids, 0xA226);
+CHECK_AT(GAME, pad_a252, 0xA252);
 CHECK_AT(GAME, wait_byte, 0xA254);
 CHECK_AT(GAME, wait_word, 0xA255);
 CHECK_AT(GAME, frame_delay, 0xA257);

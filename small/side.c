@@ -10,6 +10,10 @@
  * game.current_side and game.local_side match. Callers use it
  * to start a beep on the local side.
  *
+ * read_handicap is FUN_1000_23b3. It returns byte 4 of the
+ * current side's id record. The gate leaves that byte in AL
+ * and restores BX and CX.
+ *
  * Compile from this directory, then link with trek and data:
  *
  *   bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- side.c
@@ -32,4 +36,9 @@ void cdecl store_if_local(unsigned short *cell, unsigned short value)
 {
     if (((game.current_side ^ game.local_side) & 3) == 0)
         *cell = value;
+}
+
+unsigned char cdecl read_handicap(void)
+{
+    return game.side_ids[game.current_side & 3].id_handicap;
 }
