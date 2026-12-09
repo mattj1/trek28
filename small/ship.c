@@ -77,6 +77,11 @@
  * wrecks, ticks mines, then updates sides 0 through 3.
  * current_side is stored before each side. The ship pointer
  * is that side's first record.
+ *
+ * age_debris is FUN_1000_202f. The low byte of frame_count
+ * must have its low 3 bits equal to 4. Each of the 48 wrecks
+ * with a nonzero lifetime counts down. Hitting 0 calls the
+ * checksum stub. The other six bytes of the slot stay.
  */
 
 #include "game.h"
@@ -545,8 +550,23 @@ void cdecl update_side_ships(SHIP *ships)
 }
 
 extern void cdecl walk_planets(void);
-extern void cdecl age_debris(void);
 extern void cdecl tick_mine_lifetimes(void);
+extern void cdecl checksum_stub(void);
+
+void cdecl age_debris(void)
+{
+    unsigned char index;
+
+    if (((unsigned char)game.frame_count & 7) != 4)
+        return;
+    for (index = 0; index < 48; index++) {
+        if (game.wrecks[index].wreck_lifetime == 0)
+            continue;
+        game.wrecks[index].wreck_lifetime--;
+        if (game.wrecks[index].wreck_lifetime == 0)
+            checksum_stub();
+    }
+}
 
 void cdecl update_all_ships(void)
 {

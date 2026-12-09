@@ -23,7 +23,8 @@
 ; _spawn_ship in that file. FUN_1000_210a is
 ; _apply_energy_charge in that file. FUN_1000_1f1c is
 ; _update_side_ships in that file. FUN_1000_1ee6 is
-; _update_all_ships in that file. FUN_1000_22a2 is
+; _update_all_ships in that file. FUN_1000_202f is
+; _age_debris in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -79,6 +80,7 @@ EXTRN _spawn_ship:NEAR
 EXTRN _apply_energy_charge:NEAR
 EXTRN _update_side_ships:NEAR
 EXTRN _update_all_ships:NEAR
+EXTRN _age_debris:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4072,42 +4074,10 @@ FUN_1000_2002:
         cdecl_gate _spawn_debris, DI
 
 ; ------------------------------------------------------------
-; SI comes back to the C caller. The wreck walk leaves SI past the list.
-PUBLIC _age_debris
-_age_debris:
-        PUSH SI
-        CALL FUN_1000_202f
-        POP SI
-        RET
-
-; ------------------------------------------------------------
 ; 1000:202f
+; Nothing live in the caller. cdecl_gate is CALL / RET.
 FUN_1000_202f:
-        MOV AL, DS:[frame_count]                        ; 1000:202f
-        AND AL, 7h                                      ; 1000:2032
-        CMP AL, 4h                                      ; 1000:2034
-        JZ SHORT LAB_1000_2039                          ; 1000:2036
-        RET                                             ; 1000:2038
-; 1000:2039
-LAB_1000_2039:
-        MOV SI, 0A08Ch                                  ; 1000:2039
-        MOV CX, 30h                                     ; 1000:203c
-; 1000:203f
-LAB_1000_203f:
-        CMP BYTE PTR [SI], 0                            ; 1000:203f
-        JZ SHORT LAB_1000_204f                          ; 1000:2042
-        DEC BYTE PTR [SI]                               ; 1000:2044
-        JNZ SHORT LAB_1000_204f                         ; 1000:2046
-        PUSH SI                                         ; 1000:2048
-        PUSH CX                                         ; 1000:2049
-        CALL FUN_1000_ac37                              ; 1000:204a
-        POP CX                                          ; 1000:204d
-        POP SI                                          ; 1000:204e
-; 1000:204f
-LAB_1000_204f:
-        ADD SI, 7h                                      ; 1000:204f
-        LOOP LAB_1000_203f                              ; 1000:2052
-        RET                                             ; 1000:2054
+        cdecl_gate _age_debris
 
 ; ------------------------------------------------------------
 ; 1000:2055
@@ -16387,6 +16357,15 @@ LAB_1000_ac2f:
         CMP WORD PTR DS:[wait_word], 0                  ; 1000:ac2f
         JNZ SHORT LAB_1000_ac2f                         ; 1000:ac34
         RET                                             ; 1000:ac36
+
+; ------------------------------------------------------------
+; SI comes back. age_debris calls this when a lifetime hits 0.
+PUBLIC _checksum_stub
+_checksum_stub:
+        PUSH SI
+        CALL FUN_1000_ac37
+        POP SI
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:ac37

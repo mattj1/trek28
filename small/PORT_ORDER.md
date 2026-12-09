@@ -33,7 +33,8 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_210a` is `_apply_energy_charge` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship. The body calls `_read_handicap` and `_fill_mine_slot`.
 - `FUN_1000_1f1c` is `_update_side_ships` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the first ship. The tail reads `side_end`, `side_89d8`, `side_89dc`, and `side_score` by `current_side`. Bases, the wiped ships, and the id records use `current_side & 3`.
 - `FUN_1000_22a2` is `_walk_planets` in `planet.c`. `cdecl_gate` has no argument. The level starts at 0 and always runs once. `byte_a280` arms a scatter for nibbles 1 through `0x0A`. `_step_orbit` and `_relocate_planet` stay in `trek.asm` and call `FUN_1000_43b1` and `FUN_1000_2310`.
-- `FUN_1000_1ee6` is `_update_all_ships` in `ship.c`. `cdecl_gate` has no argument. It calls `_walk_planets`, `_age_debris`, and `_tick_mine_lifetimes`, then `_update_side_ships` for sides 0 through 3. `_age_debris` and `_tick_mine_lifetimes` stay in `trek.asm` and call `FUN_1000_202f` and `FUN_1000_2343`.
+- `FUN_1000_1ee6` is `_update_all_ships` in `ship.c`. `cdecl_gate` has no argument. It calls `_walk_planets`, `_age_debris`, and `_tick_mine_lifetimes`, then `_update_side_ships` for sides 0 through 3. `_tick_mine_lifetimes` stays in `trek.asm` and calls `FUN_1000_2343`.
+- `FUN_1000_202f` is `_age_debris` in `ship.c`. `cdecl_gate` has no argument. A frame whose low 3 bits are 4 counts each nonzero wreck lifetime down. Hitting 0 calls `_checksum_stub`, which calls `FUN_1000_ac37` and restores SI.
 
 ## Leave these call shapes in asm
 
@@ -122,7 +123,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 10 | `FUN_1000_2470` distance_sqrt | Done. The index is `_distance_sqrt_index`. The gate leaves the root in AX and the XLAT base in BX, and restores CX, DX, and ES. |
 | 11 | `FUN_1000_1d64` fill_mine_slot | Done. The body is `_fill_mine_slot`. `cdecl_gate` passes SI and DI and leaves both registers. A full array leaves ship_mines unchanged. |
 
-After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, `FUN_1000_210a` is `_apply_energy_charge`, `FUN_1000_1f1c` is `_update_side_ships`, `FUN_1000_22a2` is `_walk_planets`, and `FUN_1000_1ee6` is `_update_all_ships`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. That layer is in C through `FUN_1000_1ee6`. `play_game` stays until the procedures it still calls are ported.
+After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, `FUN_1000_210a` is `_apply_energy_charge`, `FUN_1000_1f1c` is `_update_side_ships`, `FUN_1000_22a2` is `_walk_planets`, `FUN_1000_1ee6` is `_update_all_ships`, and `FUN_1000_202f` is `_age_debris`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. That layer is in C through `FUN_1000_202f`. `FUN_1000_2343` is still the mine-lifetime body behind `_tick_mine_lifetimes`. `play_game` stays until the procedures it still calls are ported.
 
 Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
 

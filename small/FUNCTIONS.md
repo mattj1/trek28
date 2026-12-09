@@ -133,11 +133,17 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A nonzero `side_end` returns after that walk. `side_89d8` equal to 1 stores end code 3 and leaves `side_89dc` alone. Otherwise a base energy of 0 clears `base_ships` and decrements `base_alive` when that byte is nonzero. `side_89dc` receives the wrapping sum of the alive count and `base_ships`. A zero sum stores end code 1.
 - A nonzero end code clears the base stock, energy, and alive byte. It clears flag bit 7 on the side's own four records in the data image, stores 0 in id byte 5, and zeroes that side's score. `cdecl_gate` leaves DI as the first ship.
 
+`_age_debris` in `ship.c`, called from `FUN_1000_202f`.
+
+- `void cdecl age_debris(void)`
+- The low byte of `frame_count` must have its low 3 bits equal to 4. Each of the 48 wrecks with a nonzero lifetime counts down. Hitting 0 calls `checksum_stub`. The other six bytes of the slot stay.
+- `cdecl_gate` has no argument. `_checksum_stub` calls `FUN_1000_ac37` and restores SI.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
 - Calls `walk_planets`, then `age_debris`, then `tick_mine_lifetimes`. Sides 0 through 3 then store `current_side` and update `ships[side << 2]`. `current_side` is 3 on return.
-- `cdecl_gate` has no argument. `_age_debris` restores SI. `_tick_mine_lifetimes` restores SI and DI.
+- `cdecl_gate` has no argument. `age_debris` is in this file. `_tick_mine_lifetimes` restores SI and DI.
 
 `_walk_planets` in `planet.c`, called from `FUN_1000_22a2`.
 
@@ -960,9 +966,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:202f` `FUN_1000_202f` — age_debris
 
 - args: none
-- calls: `FUN_1000_ac37`
-- called from `_age_debris`
-- `_update_all_ships` calls the adapter. The adapter restores SI. The wreck walk leaves SI past the list.
+- calls: `_checksum_stub`
+- called from `_update_all_ships`
+- The body is `_age_debris`. The low byte of `frame_count` must have its low 3 bits equal to 4. A lifetime that hits 0 calls the checksum stub. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:2055` `FUN_1000_2055` — charge_impulse_and_heal
 
@@ -2056,8 +2062,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:ac37` `FUN_1000_ac37` — checksum_stub
 
 - args: none
-- only called from `FUN_1000_202f`
-- Small-model stub. Returns immediately. The COM wreck-path checksum is not in this file.
+- called from `_checksum_stub`
+- Small-model stub. Returns immediately. The COM wreck-path checksum is not in this file. `_age_debris` calls the adapter, which restores SI. The calls at `1000:0174` and `CALL BX` at `1000:1540` are separate.
 
 ### `1000:ac56` `FUN_1000_ac56`
 
