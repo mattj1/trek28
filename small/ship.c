@@ -213,6 +213,23 @@
  * add_scaled_charge calls FUN_1000_237b. SI and DI stay.
  * FUN_1000_2c1e reads nothing else back.
  *
+ * transfer_base_stock is FUN_1000_2d70. The low 3 bits
+ * of frame_count nonzero only OR bit 2 into byte_a29c.
+ * Otherwise the byte is cleared. Ship energy at or
+ * below 0x2710 with base energy above 0x64 takes 0x32
+ * from the base and adds 0x1F4 to the ship. Otherwise
+ * bit 0 is set. In that case ship energy at or above
+ * 0x3A98 and base energy in [0x19, 0x4E20) moves 0x64
+ * onto the base, takes 0x3E8 from the ship, and
+ * increments a base torpedo stock of 0x63 or less.
+ * A ship with fewer than 10 torpedoes takes one from
+ * a nonzero base stock, or bit 1 is set. Frame bit 3
+ * skips the mines. Otherwise a ship with fewer than
+ * 5 mines takes one, or bit 2 is set. The compare of
+ * the byte with 7 falls through. SI and DI stay.
+ * FUN_1000_2cfa sets the carry and reads nothing else
+ * back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1252,4 +1269,43 @@ void cdecl close_on_base(BASE *base, SHIP *ship, unsigned short distance)
         base->base_energy = energy;
     }
     add_scaled_charge(ship, amount);
+}
+
+void cdecl transfer_base_stock(BASE *base, SHIP *ship)
+{
+    unsigned char frame;
+
+    frame = (unsigned char)game.frame_count;
+    if (frame & 7) {
+        game.byte_a29c |= 4;
+        return;
+    }
+    game.byte_a29c = 0;
+    if (ship->ship_energy <= 0x2710 && base->base_energy > 0x64) {
+        base->base_energy = (unsigned short)(base->base_energy - 0x32);
+        ship->ship_energy = (unsigned short)(ship->ship_energy + 0x1F4);
+    } else {
+        if (ship->ship_energy >= 0x3A98 && base->base_energy < 0x4E20
+            && base->base_energy >= 0x19) {
+            base->base_energy = (unsigned short)(base->base_energy + 0x64);
+            ship->ship_energy = (unsigned short)(ship->ship_energy - 0x3E8);
+            if (base->base_torpedoes <= 0x63)
+                base->base_torpedoes++;
+        }
+        game.byte_a29c |= 1;
+    }
+    if (ship->ship_torpedoes < 0x0A && base->base_torpedoes != 0) {
+        base->base_torpedoes--;
+        ship->ship_torpedoes++;
+    } else {
+        game.byte_a29c |= 2;
+    }
+    if ((frame & 8) == 0) {
+        if (ship->ship_mines < 5 && base->base_mines != 0) {
+            base->base_mines--;
+            ship->ship_mines++;
+        } else {
+            game.byte_a29c |= 4;
+        }
+    }
 }

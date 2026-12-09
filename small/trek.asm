@@ -42,7 +42,8 @@
 ; _add_energy_score in that file. FUN_1000_2ed4 is
 ; _add_score_div100 in that file. FUN_1000_2be8 is
 ; _hit_base in that file. FUN_1000_2c6d is
-; _close_on_base in that file. platform_key is in platform.c.
+; _close_on_base in that file. FUN_1000_2d70 is
+; _transfer_base_stock in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -120,6 +121,7 @@ EXTRN _add_energy_score:NEAR
 EXTRN _add_score_div100:NEAR
 EXTRN _hit_base:NEAR
 EXTRN _close_on_base:NEAR
+EXTRN _transfer_base_stock:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4679,73 +4681,16 @@ LAB_1000_2d6e:
 
 ; ------------------------------------------------------------
 ; 1000:2d70
+; SI is the base and DI is the ship.
+; SI and DI stay. FUN_1000_2cfa sets the carry after the call
+; and reads nothing else back.
 FUN_1000_2d70:
-        MOV AL, DS:[frame_count]                        ; 1000:2d70
-        AND AL, 7h                                      ; 1000:2d73
-        JNZ SHORT LAB_1000_2df5                         ; 1000:2d75
-        MOV BYTE PTR DS:[0A29Ch], 0                     ; 1000:2d77
-        CMP WORD PTR [DI + 8h], WORD PTR 2710h          ; 1000:2d7c
-        JA SHORT LAB_1000_2d94                          ; 1000:2d81
-        CMP WORD PTR [SI + 8h], 64h                     ; 1000:2d83
-        JBE SHORT LAB_1000_2d94                         ; 1000:2d87
-        SUB WORD PTR [SI + 8h], 32h                     ; 1000:2d89
-        ADD WORD PTR [DI + 8h], WORD PTR 1F4h           ; 1000:2d8d
-        JMP SHORT LAB_1000_2dbf                         ; 1000:2d92
-; 1000:2d94
-LAB_1000_2d94:
-        CMP WORD PTR [DI + 8h], WORD PTR 3A98h          ; 1000:2d94
-        JC SHORT LAB_1000_2dba                          ; 1000:2d99
-        CMP WORD PTR [SI + 8h], WORD PTR 4E20h          ; 1000:2d9b
-        JNC SHORT LAB_1000_2dba                         ; 1000:2da0
-        CMP WORD PTR [SI + 8h], 19h                     ; 1000:2da2
-        JC SHORT LAB_1000_2dba                          ; 1000:2da6
-        ADD WORD PTR [SI + 8h], 64h                     ; 1000:2da8
-        SUB WORD PTR [DI + 8h], WORD PTR 3E8h           ; 1000:2dac
-        CMP BYTE PTR [SI + 7h], 63h                     ; 1000:2db1
-        JA SHORT LAB_1000_2dba                          ; 1000:2db5
-        INC BYTE PTR [SI + 7h]                          ; 1000:2db7
-; 1000:2dba
-LAB_1000_2dba:
-        OR BYTE PTR DS:[0A29Ch], 1h                     ; 1000:2dba
-; 1000:2dbf
-LAB_1000_2dbf:
-        CMP BYTE PTR [DI + 7h], 0Ah                     ; 1000:2dbf
-        JNC SHORT LAB_1000_2dd4                         ; 1000:2dc3
-        TEST BYTE PTR [SI + 7h], 0FFh                   ; 1000:2dc5
-        JZ SHORT LAB_1000_2dd4                          ; 1000:2dc9
-        DEC BYTE PTR [SI + 7h]                          ; 1000:2dcb
-        INC BYTE PTR [DI + 7h]                          ; 1000:2dce
-        JMP SHORT LAB_1000_2dd9                         ; 1000:2dd1
-; 1000:2dd3
-        DB  90h                                         ; 1000:2dd3  .
-
-; 1000:2dd4
-LAB_1000_2dd4:
-        OR BYTE PTR DS:[0A29Ch], 2h                     ; 1000:2dd4
-; 1000:2dd9
-LAB_1000_2dd9:
-        TEST BYTE PTR DS:[frame_count], 8h              ; 1000:2dd9
-        JNZ SHORT LAB_1000_2dfa                         ; 1000:2dde
-        CMP BYTE PTR [DI + 6h], 5h                      ; 1000:2de0
-        JNC SHORT LAB_1000_2df5                         ; 1000:2de4
-        CMP BYTE PTR [SI + 6h], 0                       ; 1000:2de6
-        JZ SHORT LAB_1000_2df5                          ; 1000:2dea
-        DEC BYTE PTR [SI + 6h]                          ; 1000:2dec
-        INC BYTE PTR [DI + 6h]                          ; 1000:2def
-        JMP SHORT LAB_1000_2dfa                         ; 1000:2df2
-; 1000:2df4
-        DB  90h                                         ; 1000:2df4  .
-
-; 1000:2df5
-LAB_1000_2df5:
-        OR BYTE PTR DS:[0A29Ch], 4h                     ; 1000:2df5
-; 1000:2dfa
-LAB_1000_2dfa:
-        CMP BYTE PTR DS:[0A29Ch], 7h                    ; 1000:2dfa
-        JNZ SHORT LAB_1000_2e01                         ; 1000:2dff
-; 1000:2e01
-LAB_1000_2e01:
-        RET                                             ; 1000:2e01
+        PUSH DI
+        PUSH SI
+        CALL _transfer_base_stock
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2e02
