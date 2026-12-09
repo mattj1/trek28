@@ -122,6 +122,9 @@
  * tick_message_countdown is FUN_1000_197b. A zero countdown
  * returns. Any other value decrements. Reaching 0 scrolls
  * the queue, and a nonzero first byte stores 0x14 back.
+ *
+ * to_upper is FUN_1000_1970. A byte from 'a' through 'z'
+ * loses bits 5 and 7. Every other byte stays as it is.
  */
 
 #include "game.h"
@@ -805,4 +808,11 @@ void cdecl tick_message_countdown(void)
     scroll_message_queue();
     if (game.message_queue[0][0] != 0)
         game.message_countdown = 0x14;
+}
+
+unsigned char cdecl to_upper(unsigned char key)
+{
+    if (key >= 'a' && key <= 'z')
+        return (unsigned char)(key & 0x5F);
+    return key;
 }

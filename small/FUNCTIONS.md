@@ -190,6 +190,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A countdown of 0 returns. Any other value decrements. Reaching 0 calls `scroll_message_queue`. A nonzero first byte of line 0 stores `0x14` back. A cleared first byte leaves the countdown at 0.
 - `cdecl_gate` has no argument. `play_game` reads nothing back.
 
+`_to_upper` in `ship.c`, called from `FUN_1000_1970`.
+
+- `unsigned char cdecl to_upper(unsigned char key)`
+- A byte from `'a'` through `'z'` is masked with `0x5F`. Every other byte stays as it is.
+- The gate pushes BX, then AX, and restores BX. `FUN_1000_1884` reads AL and reloads AH from the command table.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -592,6 +598,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: AL
 - returns: AL
 - only called from `FUN_1000_1884`
+- The body is `_to_upper`. A byte from `'a'` through `'z'` is masked with `0x5F`. The gate saves BX and passes AX. AL comes back as the result. `FUN_1000_1884` reloads AH from the command table.
 
 ### `1000:197b` `FUN_1000_197b` — tick_message_countdown
 

@@ -31,7 +31,8 @@
 ; _clear_frame_scratch in that file. FUN_1000_1759 is
 ; _drain_key_ring in that file. FUN_1000_1a4d is
 ; _scroll_message_queue in that file. FUN_1000_197b is
-; _tick_message_countdown in that file. FUN_1000_22a2 is
+; _tick_message_countdown in that file. FUN_1000_1970 is
+; _to_upper in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -96,6 +97,7 @@ EXTRN _clear_frame_scratch:NEAR
 EXTRN _drain_key_ring:NEAR
 EXTRN _scroll_message_queue:NEAR
 EXTRN _tick_message_countdown:NEAR
+EXTRN _to_upper:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3247,15 +3249,14 @@ cmd_dispatch_tail:
 
 ; ------------------------------------------------------------
 ; 1000:1970
+; 1884 keeps BX and reads AL. AH is reloaded from the table.
 FUN_1000_1970:
-        CMP AL, 61h                                     ; 1000:1970
-        JC SHORT LAB_1000_197a                          ; 1000:1972
-        CMP AL, 7Ah                                     ; 1000:1974
-        JA SHORT LAB_1000_197a                          ; 1000:1976
-        AND AL, 5Fh                                     ; 1000:1978
-; 1000:197a
-LAB_1000_197a:
-        RET                                             ; 1000:197a
+        PUSH BX
+        PUSH AX
+        CALL _to_upper
+        POP CX
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:197b
