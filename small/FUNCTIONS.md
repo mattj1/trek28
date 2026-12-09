@@ -44,6 +44,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned char cdecl read_handicap(void)`
 - Returns `game.side_ids[game.current_side & 3].id_handicap`, byte 4 of the 11-byte id record. The gate leaves that byte in AL and restores BX and CX.
 
+`_update_pause` in `side.c`, called from `FUN_1000_16fe`.
+
+- `void cdecl update_pause(void)`
+- A mask of 0 stores `pause_delay` 0. While bit 7 is clear, a delay of 0 ORs `0x8F` into the mask and any other delay decrements. While bit 7 is set, a side loses its bit when `side_end` is nonzero or the first id letter is `m`. A low nibble of 0 then stores the mask as 0.
+- `cdecl_gate` has no argument. `play_game` reads nothing back.
+
 `_add_pending_charge` in `ship.c`, called from `FUN_1000_239b`.
 
 - `void cdecl add_pending_charge(SHIP near *ship, unsigned short charge)`
@@ -529,6 +535,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - only called from `FUN_1000_1473`
+- The body is `_update_pause`. A zero mask clears `pause_delay`. Bit 7 clear arms the mask with `0x8F` when the delay is 0, and otherwise decrements the delay. Bit 7 set clears a side bit when `side_end` is nonzero or the first id letter is `m`. A zero low nibble stores the mask as 0. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:1759` `FUN_1000_1759` — drain_key_ring
 

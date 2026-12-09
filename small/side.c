@@ -14,6 +14,13 @@
  * current side's id record. The gate leaves that byte in AL
  * and restores BX and CX.
  *
+ * update_pause is FUN_1000_16fe. A zero mask clears the
+ * delay. While bit 7 is clear, a zero delay ORs 0x8F into
+ * the mask and a nonzero delay decrements. While bit 7 is
+ * set, a side loses its bit when side_end is nonzero or the
+ * first id letter is m. A zero low nibble then clears the
+ * whole mask.
+ *
  * Compile from this directory, then link with trek and data:
  *
  *   bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- side.c
@@ -41,4 +48,28 @@ void cdecl store_if_local(unsigned short *cell, unsigned short value)
 unsigned char cdecl read_handicap(void)
 {
     return game.side_ids[game.current_side & 3].id_handicap;
+}
+
+void cdecl update_pause(void)
+{
+    unsigned char side;
+
+    if (game.pause_mask == 0) {
+        game.pause_delay = 0;
+        return;
+    }
+    if ((game.pause_mask & 0x80) == 0) {
+        if (game.pause_delay == 0)
+            game.pause_mask |= 0x8F;
+        else
+            game.pause_delay--;
+        return;
+    }
+    for (side = 0; side < 4; side++) {
+        if (game.side_end[side] != 0
+            || game.side_ids[side].id_letters[0] == 'm')
+            game.pause_mask &= (unsigned char)~(1u << side);
+    }
+    if ((game.pause_mask & 0x0F) == 0)
+        game.pause_mask = 0;
 }

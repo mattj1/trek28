@@ -37,6 +37,7 @@
 ; _distance_or_far in that file. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. FUN_1000_23b3 is _read_handicap in that file.
+; FUN_1000_16fe is _update_pause in that file.
 ; BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
@@ -98,6 +99,7 @@ EXTRN _distance_or_far:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 EXTRN _read_handicap:NEAR
+EXTRN _update_pause:NEAR
 
 ; cdecl near call. arg is the first C parameter and is pushed last.
 ; arg2 is the second C parameter and is pushed first. Leave either
@@ -2925,53 +2927,9 @@ LAB_1000_16fd:
 
 ; ------------------------------------------------------------
 ; 1000:16fe
+; play_game reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_16fe:
-        TEST BYTE PTR DS:[pause_mask], 0FFh             ; 1000:16fe
-        JNZ SHORT LAB_1000_170b                         ; 1000:1703
-        MOV BYTE PTR DS:[pause_delay], 0                ; 1000:1705
-        RET                                             ; 1000:170a
-; 1000:170b
-LAB_1000_170b:
-        TEST BYTE PTR DS:[pause_mask], 80h              ; 1000:170b
-        JNZ SHORT LAB_1000_1724                         ; 1000:1710
-        CMP BYTE PTR DS:[pause_delay], 0                ; 1000:1712
-        JNZ SHORT LAB_1000_171f                         ; 1000:1717
-        OR BYTE PTR DS:[pause_mask], 8Fh                ; 1000:1719
-        RET                                             ; 1000:171e
-; 1000:171f
-LAB_1000_171f:
-        DEC BYTE PTR DS:[pause_delay]                   ; 1000:171f
-        RET                                             ; 1000:1723
-; 1000:1724
-LAB_1000_1724:
-        MOV BX, 89E0h                                   ; 1000:1724
-        MOV DI, 0A226h                                  ; 1000:1727
-        MOV CX, 0                                       ; 1000:172a
-; 1000:172d
-LAB_1000_172d:
-        CMP BYTE PTR [BX], 0                            ; 1000:172d
-        JNZ SHORT LAB_1000_1737                         ; 1000:1730
-        CMP BYTE PTR [DI], 6Dh                          ; 1000:1732
-        JNZ SHORT LAB_1000_1741                         ; 1000:1735
-; 1000:1737
-LAB_1000_1737:
-        MOV AL, 1h                                      ; 1000:1737
-        SHL AL, CL                                      ; 1000:1739
-        NOT AL                                          ; 1000:173b
-        AND BYTE PTR DS:[pause_mask], AL                ; 1000:173d
-; 1000:1741
-LAB_1000_1741:
-        INC CL                                          ; 1000:1741
-        INC BX                                          ; 1000:1743
-        ADD DI, 0Bh                                     ; 1000:1744
-        CMP CL, 4h                                      ; 1000:1747
-        JC SHORT LAB_1000_172d                          ; 1000:174a
-        TEST BYTE PTR DS:[pause_mask], 0Fh              ; 1000:174c
-        JNZ SHORT LAB_1000_1758                         ; 1000:1751
-        MOV BYTE PTR DS:[pause_mask], 0                 ; 1000:1753
-; 1000:1758
-LAB_1000_1758:
-        RET                                             ; 1000:1758
+        cdecl_gate _update_pause
 
 ; ------------------------------------------------------------
 ; 1000:1759
