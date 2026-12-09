@@ -178,6 +178,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Either stop fills the packet slots still counted, including the slot that was not stored. The fill is `0` while `clock_enable` is nonzero, and `0x86` when it is 0. Four successful stores return before the fill.
 - `cdecl_gate` has no argument. `play_game` reads nothing back.
 
+`_scroll_message_queue` in `ship.c`, called from `FUN_1000_1a4d`.
+
+- `void cdecl scroll_message_queue(void)`
+- Lines 1, 2, and 3 of `message_queue` move onto lines 0, 1, and 2. Line 3 is then cleared. Each line is `0x28` bytes.
+- The gate saves CX and ES. Borland keeps DI. `FUN_1000_1998` still uses CX, ES, and DI after the call. `FUN_1000_197b` reads the first queued byte.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -594,10 +600,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_1a4d`
 - only called from `FUN_1000_1884`
 
-### `1000:1a4d` `FUN_1000_1a4d`
+### `1000:1a4d` `FUN_1000_1a4d` — scroll_message_queue
 
 - args: none
 - called from `FUN_1000_197b`, `FUN_1000_1998`
+- The body is `_scroll_message_queue`. Lines 1, 2, and 3 move onto lines 0, 1, and 2, and line 3 is cleared. The gate saves CX and ES. Borland keeps DI.
 
 ### `1000:1a68` `FUN_1000_1a68`
 

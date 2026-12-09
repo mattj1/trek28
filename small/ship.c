@@ -114,6 +114,10 @@
  * ring or a zero key fills the remaining packet bytes with
  * 0, or with 0x86 when clock_enable is 0. A zero key is
  * consumed before that fill.
+ *
+ * scroll_message_queue is FUN_1000_1a4d. Lines 1, 2, and 3
+ * move onto lines 0, 1, and 2. Line 3 is then cleared.
+ * Each line is 0x28 bytes.
  */
 
 #include "game.h"
@@ -771,4 +775,18 @@ void cdecl drain_key_ring(void)
         index++;
         count--;
     }
+}
+
+void cdecl scroll_message_queue(void)
+{
+    unsigned char line;
+    unsigned char column;
+
+    for (line = 0; line < 3; line++) {
+        for (column = 0; column < 0x28; column++)
+            game.message_queue[line][column] =
+                game.message_queue[line + 1][column];
+    }
+    for (column = 0; column < 0x28; column++)
+        game.message_queue[3][column] = 0;
 }

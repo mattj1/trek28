@@ -245,7 +245,8 @@ typedef struct GAME {
     unsigned char  team_tag;            /* 0xA282 Copied into bases and ships. */
     unsigned char  pad_a283[0x12];      /* 0xA283 through 0xA294. */
     unsigned char  byte_a295;           /* 0xA295 Ships still alive in the side walk. */
-    unsigned char  pad_a296[0xA8];      /* 0xA296 through 0xA33D. */
+    unsigned char  pad_a296[8];         /* 0xA296 through 0xA29D. */
+    unsigned char  message_queue[4][0x28]; /* 0xA29E through 0xA33D. */
     unsigned char  setup_cursor;        /* 0xA33E Setup menu row. */
     unsigned char  pad_a33f[2];         /* 0xA33F through 0xA340. */
     unsigned short menu_handler;        /* 0xA341 Menu handler offset. */
@@ -445,6 +446,7 @@ CHECK_AT(GAME, team_tag, 0xA282);
 CHECK_AT(GAME, pad_a283, 0xA283);
 CHECK_AT(GAME, byte_a295, 0xA295);
 CHECK_AT(GAME, pad_a296, 0xA296);
+CHECK_AT(GAME, message_queue, 0xA29E);
 CHECK_AT(GAME, setup_cursor, 0xA33E);
 CHECK_AT(GAME, pad_a33f, 0xA33F);
 CHECK_AT(GAME, menu_handler, 0xA341);

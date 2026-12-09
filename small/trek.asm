@@ -29,7 +29,8 @@
 ; _step_position in that file. FUN_1000_37ac is
 ; _move_ships_and_shots in that file. FUN_1000_2b74 is
 ; _clear_frame_scratch in that file. FUN_1000_1759 is
-; _drain_key_ring in that file. FUN_1000_22a2 is
+; _drain_key_ring in that file. FUN_1000_1a4d is
+; _scroll_message_queue in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -92,6 +93,7 @@ EXTRN _step_position:NEAR
 EXTRN _move_ships_and_shots:NEAR
 EXTRN _clear_frame_scratch:NEAR
 EXTRN _drain_key_ring:NEAR
+EXTRN _scroll_message_queue:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3378,22 +3380,14 @@ LAB_1000_1a43:
 
 ; ------------------------------------------------------------
 ; 1000:1a4d
+; 1998 still uses CX and ES. Borland keeps DI.
 FUN_1000_1a4d:
-        PUSH DI                                         ; 1000:1a4d
-        PUSH SI                                         ; 1000:1a4e
-        PUSH CX                                         ; 1000:1a4f
-        MOV DI, 0A29Eh                                  ; 1000:1a50
-        MOV SI, DI                                      ; 1000:1a53
-        ADD SI, 28h                                     ; 1000:1a55
-        MOV CX, 78h                                     ; 1000:1a58
-        REP MOVSB                                       ; 1000:1a5b
-        MOV CX, 28h                                     ; 1000:1a5d
-        MOV AL, 0                                       ; 1000:1a60
-        REP STOSB                                       ; 1000:1a62
-        POP CX                                          ; 1000:1a64
-        POP SI                                          ; 1000:1a65
-        POP DI                                          ; 1000:1a66
-        RET                                             ; 1000:1a67
+        PUSH ES
+        PUSH CX
+        CALL _scroll_message_queue
+        POP CX
+        POP ES
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:1a68
