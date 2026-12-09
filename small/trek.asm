@@ -45,7 +45,8 @@
 ; _close_on_base in that file. FUN_1000_2d70 is
 ; _transfer_base_stock in that file. FUN_1000_2cfa is
 ; _reach_base in that file. FUN_1000_2c1e is
-; _approach_bases in that file. platform_key is in platform.c.
+; _approach_bases in that file. FUN_1000_2f24 is
+; _cancel_close_shots in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -126,6 +127,7 @@ EXTRN _close_on_base:NEAR
 EXTRN _transfer_base_stock:NEAR
 EXTRN _reach_base:NEAR
 EXTRN _approach_bases:NEAR
+EXTRN _cancel_close_shots:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4767,41 +4769,18 @@ LAB_1000_2f04:
 
 ; ------------------------------------------------------------
 ; 1000:2f24
+; SI and DI are ships. Both shot bytes are tested.
+; CX stays: FUN_1000_2ef3 loops on it.
+; SI and DI stay. The caller reads nothing else back.
 FUN_1000_2f24:
-        MOV AL, BYTE PTR [SI + 19h]                     ; 1000:2f24
-        CMP AL, 3h                                      ; 1000:2f27
-        JC SHORT LAB_1000_2f64                          ; 1000:2f29
-        CMP AL, 80h                                     ; 1000:2f2b
-        JNC SHORT LAB_1000_2f64                         ; 1000:2f2d
-        MOV AL, BYTE PTR [DI + 19h]                     ; 1000:2f2f
-        CMP AL, 3h                                      ; 1000:2f32
-        JC SHORT LAB_1000_2f64                          ; 1000:2f34
-        CMP AL, 80h                                     ; 1000:2f36
-        JNC SHORT LAB_1000_2f64                         ; 1000:2f38
-        PUSH CX                                         ; 1000:2f3a
-        PUSH SI                                         ; 1000:2f3b
-        PUSH DI                                         ; 1000:2f3c
-        ADD SI, 19h                                     ; 1000:2f3d
-        ADD DI, 19h                                     ; 1000:2f40
-        MOV CL, 1h                                      ; 1000:2f43
-        CALL FUN_1000_23c4                              ; 1000:2f45
-        POP DI                                          ; 1000:2f48
-        POP SI                                          ; 1000:2f49
-        POP CX                                          ; 1000:2f4a
-; CMP AX, WORD PTR 5Ah  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 5Ah, 00h                               ; 1000:2f4b
-        JA SHORT LAB_1000_2f64                          ; 1000:2f4e
-        CMP BYTE PTR [SI + 19h], 4h                     ; 1000:2f50
-        JC SHORT LAB_1000_2f5a                          ; 1000:2f54
-        MOV BYTE PTR [SI + 19h], 3h                     ; 1000:2f56
-; 1000:2f5a
-LAB_1000_2f5a:
-        CMP BYTE PTR [DI + 19h], 4h                     ; 1000:2f5a
-        JC SHORT LAB_1000_2f64                          ; 1000:2f5e
-        MOV BYTE PTR [DI + 19h], 3h                     ; 1000:2f60
-; 1000:2f64
-LAB_1000_2f64:
-        RET                                             ; 1000:2f64
+        PUSH CX
+        PUSH DI
+        PUSH SI
+        CALL _cancel_close_shots
+        POP CX
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2f65

@@ -287,6 +287,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `DI` walks the 16 ships. A flag byte of 0 skips the ship. Any other flag byte clears bit 2, then the four bases are walked. A base whose alive byte is 0 is skipped. A different team measures at shift 4 and calls `_close_on_base`. The same team measures at shift 0 and calls `_reach_base`. Bit 6 is then cleared unless bits 7 and 2 are both set.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_cancel_close_shots` in `ship.c`, called from `FUN_1000_2f24`.
+
+- `void cdecl cancel_close_shots(SHIP *self, SHIP *other)`
+- `SI` is one ship and `DI` is the other. Both shot bytes must be in `3..0x7F`. The shot position at `ship_shot` is measured at shift 1. A distance above `0x5A` leaves both shots. Otherwise a shot of 4 or more is stored as 3. A shot of 3 stays 3.
+- The gate saves `CX`. `FUN_1000_2ef3` loops on it. `SI` and `DI` stay. The caller reads nothing else back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1353,11 +1359,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2f24`
 - only called from `FUN_1000_2b5b`
 
-### `1000:2f24` `FUN_1000_2f24`
+### `1000:2f24` `FUN_1000_2f24` — cancel_close_shots
 
 - args: SI: SHIP * (ship_shot); DI: SHIP * (ship_shot)
-- calls: `FUN_1000_23c4`
 - only called from `FUN_1000_2ef3`
+- The body is `_cancel_close_shots`. Both shot bytes must be in `3..0x7F`. The shot position at `ship_shot` is measured at shift 1. A distance above `0x5A` leaves both shots. Otherwise a shot of 4 or more is stored as 3. A shot of 3 stays 3. The gate saves `CX`. `FUN_1000_2ef3` loops on it. `SI` and `DI` stay. The caller reads nothing else back.
 
 ### `1000:2f65` `FUN_1000_2f65`
 

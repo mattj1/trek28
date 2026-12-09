@@ -255,6 +255,14 @@
  * bits 7 and 2 are both set. FUN_1000_2b5b reads
  * nothing back.
  *
+ * cancel_close_shots is FUN_1000_2f24. Both shot
+ * bytes must be in 3..0x7F. The shot position at
+ * ship_shot is measured at shift 1. A distance
+ * above 0x5A leaves both shots. Otherwise a shot
+ * of 4 or more is stored as 3. A shot of 3 stays 3.
+ * CX stays. FUN_1000_2ef3 loops on it. SI and DI
+ * stay. The caller reads nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1410,4 +1418,22 @@ void cdecl approach_bases(void)
         }
         ship++;
     }
+}
+
+void cdecl cancel_close_shots(SHIP *self, SHIP *other)
+{
+    unsigned short distance;
+
+    if (self->ship_shot < 3 || self->ship_shot >= 0x80)
+        return;
+    if (other->ship_shot < 3 || other->ship_shot >= 0x80)
+        return;
+    distance = distance_or_far((POS *)&self->ship_shot,
+                               (POS *)&other->ship_shot, 1);
+    if (distance > 0x5A)
+        return;
+    if (self->ship_shot >= 4)
+        self->ship_shot = 3;
+    if (other->ship_shot >= 4)
+        other->ship_shot = 3;
 }
