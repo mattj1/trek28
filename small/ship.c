@@ -125,6 +125,16 @@
  *
  * to_upper is FUN_1000_1970. A byte from 'a' through 'z'
  * loses bits 5 and 7. Every other byte stays as it is.
+ *
+ * edit_message_line is FUN_1000_1998. DI is the edit line.
+ * Byte 1 is the length and the text starts at byte 2.
+ * message_char is CR, BS, or a byte from 0x20 through
+ * 0x7E. Anything else returns carry. Length 0x16, or CR,
+ * commits. A second byte of ':' keeps the line when the
+ * first byte minus 'A' equals local_side and the length
+ * is at least 3. Any other second byte is kept when
+ * current_side differs from local_side. The gate leaves
+ * DI and reloads AL from message_char. Carry is the return.
  */
 
 #include "game.h"
@@ -815,4 +825,89 @@ unsigned char cdecl to_upper(unsigned char key)
     if (key >= 'a' && key <= 'z')
         return (unsigned char)(key & 0x5F);
     return key;
+}
+
+static void commit_message_line(unsigned char *line)
+{
+    unsigned char count;
+    unsigned char *text;
+    unsigned char *row;
+    unsigned char rows;
+    unsigned char i;
+    unsigned char at;
+
+    count = line[1];
+    if (count != 0) {
+        text = line + 2;
+        if (line[3] == ':') {
+            if ((unsigned char)(line[2] - 0x41) == game.local_side
+                && count > 2) {
+                count = (unsigned char)(count - 2);
+                text = line + 4;
+            } else {
+                count = 0;
+            }
+        } else if (game.current_side == game.local_side) {
+            count = 0;
+        }
+        if (count != 0) {
+            row = &game.message_queue[0][0];
+            for (;;) {
+                rows = 4;
+                while (rows != 0 && row[0] != 0) {
+                    row += 0x28;
+                    rows--;
+                }
+                if (rows != 0)
+                    break;
+                scroll_message_queue();
+                row = &game.message_queue[0][0];
+            }
+            row[0] = 1;
+            for (i = 0; i < count; i++)
+                row[i + 1] = text[i];
+            at = (unsigned char)(count + 1);
+            if (game.player_count > 2) {
+                row[at] = ',';
+                at++;
+                row[at] = (unsigned char)(game.current_side + 0x41);
+                at++;
+            }
+            row[at] = 0;
+            if (game.message_countdown == 0)
+                game.message_countdown = 0x14;
+        }
+    }
+    for (i = 0; i < 0x28; i++)
+        line[i] = 0;
+}
+
+unsigned char cdecl edit_message_line(unsigned char *line)
+{
+    unsigned char key;
+    unsigned char length;
+
+    key = game.message_char;
+    if (key == 0x0D) {
+        commit_message_line(line);
+        return 0;
+    }
+    if (key == 0x08) {
+        length = line[1];
+        if (length != 0) {
+            line[length + 2] = 0;
+            line[1] = (unsigned char)(length - 1);
+        }
+        return 0;
+    }
+    if (key < 0x20 || key > 0x7E)
+        return 1;
+    length = line[1];
+    line[length + 2] = key;
+    line[length + 3] = 0;
+    length++;
+    line[1] = length;
+    if (length >= 0x16)
+        commit_message_line(line);
+    return 0;
 }

@@ -213,7 +213,8 @@ typedef struct GAME {
     unsigned short link_resume;         /* 0xA209 Modem-pump resume offset. */
     unsigned char  pad_a20b[2];         /* 0xA20B through 0xA20C. */
     unsigned char  key_packet[4];       /* 0xA20D through 0xA210. */
-    unsigned char  pad_a211[0x15];      /* 0xA211 through 0xA225. */
+    unsigned char  message_char;        /* 0xA211 Key being edited or dispatched. */
+    unsigned char  pad_a212[0x14];      /* 0xA212 through 0xA225. */
     SIDE_ID        side_ids[4];         /* 0xA226 Eleven bytes per side. */
     unsigned char  pad_a252[2];         /* 0xA252 through 0xA253. */
     unsigned char  wait_byte;           /* 0xA254 INT 3 decrements it. */
@@ -414,7 +415,8 @@ CHECK_AT(GAME, clock_hours, 0xA208);
 CHECK_AT(GAME, link_resume, 0xA209);
 CHECK_AT(GAME, pad_a20b, 0xA20B);
 CHECK_AT(GAME, key_packet, 0xA20D);
-CHECK_AT(GAME, pad_a211, 0xA211);
+CHECK_AT(GAME, message_char, 0xA211);
+CHECK_AT(GAME, pad_a212, 0xA212);
 CHECK_AT(GAME, side_ids, 0xA226);
 CHECK_AT(GAME, pad_a252, 0xA252);
 CHECK_AT(GAME, wait_byte, 0xA254);

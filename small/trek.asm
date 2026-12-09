@@ -32,7 +32,8 @@
 ; _drain_key_ring in that file. FUN_1000_1a4d is
 ; _scroll_message_queue in that file. FUN_1000_197b is
 ; _tick_message_countdown in that file. FUN_1000_1970 is
-; _to_upper in that file. FUN_1000_22a2 is
+; _to_upper in that file. FUN_1000_1998 is
+; _edit_message_line in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -99,6 +100,7 @@ EXTRN _drain_key_ring:NEAR
 EXTRN _scroll_message_queue:NEAR
 EXTRN _tick_message_countdown:NEAR
 EXTRN _to_upper:NEAR
+EXTRN _edit_message_line:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3268,115 +3270,23 @@ FUN_1000_197b:
 
 ; ------------------------------------------------------------
 ; 1000:1998
+; 1884 tests CF. On carry, AL is the key and DI is the line.
 FUN_1000_1998:
-        MOV AL, DS:[0A211h]                             ; 1000:1998
-        CMP AL, 0Dh                                     ; 1000:199b
-        JZ SHORT LAB_1000_19d6                          ; 1000:199d
-        CMP AL, 8h                                      ; 1000:199f
-        JZ SHORT LAB_1000_19c4                          ; 1000:19a1
-        CMP AL, 20h                                     ; 1000:19a3
-        JC SHORT LAB_1000_19c2                          ; 1000:19a5
-        CMP AL, 7Eh                                     ; 1000:19a7
-        JA SHORT LAB_1000_19c2                          ; 1000:19a9
-        MOV BL, BYTE PTR [DI + 1h]                      ; 1000:19ab
-        XOR BH, BH                                      ; 1000:19ae
-        MOV BYTE PTR [BX + DI + 2h], AL                 ; 1000:19b0
-        MOV BYTE PTR [BX + DI + 3h], 0                  ; 1000:19b3
-        INC BYTE PTR [DI + 1h]                          ; 1000:19b7
-        CMP BYTE PTR [DI + 1h], 16h                     ; 1000:19ba
-        JNC SHORT LAB_1000_19d6                         ; 1000:19be
-        CLC                                             ; 1000:19c0
-        RET                                             ; 1000:19c1
-; 1000:19c2
-LAB_1000_19c2:
-        STC                                             ; 1000:19c2
-        RET                                             ; 1000:19c3
-; 1000:19c4
-LAB_1000_19c4:
-        INC DI                                          ; 1000:19c4
-        MOV BL, BYTE PTR [DI]                           ; 1000:19c5
-        XOR BH, BH                                      ; 1000:19c7
-        CMP BYTE PTR [DI], 0                            ; 1000:19c9
-        JZ SHORT LAB_1000_19d4                          ; 1000:19cc
-        MOV BYTE PTR [BX + DI + 1h], 0                  ; 1000:19ce
-        DEC BYTE PTR [DI]                               ; 1000:19d2
-; 1000:19d4
-LAB_1000_19d4:
-        CLC                                             ; 1000:19d4
-        RET                                             ; 1000:19d5
-; 1000:19d6
-LAB_1000_19d6:
-        PUSH DI                                         ; 1000:19d6
-        INC DI                                          ; 1000:19d7
-        MOV CL, BYTE PTR [DI]                           ; 1000:19d8
-        AND CX, WORD PTR 0FFh                           ; 1000:19da
-        JZ SHORT LAB_1000_1a43                          ; 1000:19de
-        MOV AL, BYTE PTR [DI + 2h]                      ; 1000:19e0
-        CMP AL, 3Ah                                     ; 1000:19e3
-        JNZ SHORT LAB_1000_19fd                         ; 1000:19e5
-        MOV AL, BYTE PTR [DI + 1h]                      ; 1000:19e7
-        SUB AL, 41h                                     ; 1000:19ea
-        CMP AL, BYTE PTR DS:[local_side]                ; 1000:19ec
-        JNZ SHORT LAB_1000_1a43                         ; 1000:19f0
-        SUB CX, 2h                                      ; 1000:19f2
-        JBE SHORT LAB_1000_1a43                         ; 1000:19f5
-        ADD DI, 2h                                      ; 1000:19f7
-        JMP SHORT LAB_1000_1a06                         ; 1000:19fa
-; 1000:19fc
-        DB  90h                                         ; 1000:19fc  .
-
-; 1000:19fd
-LAB_1000_19fd:
-        MOV AL, DS:[current_side]                       ; 1000:19fd
-        CMP AL, BYTE PTR DS:[local_side]                ; 1000:1a00
-        JZ SHORT LAB_1000_1a43                          ; 1000:1a04
-; 1000:1a06
-LAB_1000_1a06:
-        MOV SI, 0A29Eh                                  ; 1000:1a06
-        MOV AL, 4h                                      ; 1000:1a09
-; 1000:1a0b
-LAB_1000_1a0b:
-        CMP BYTE PTR [SI], 0                            ; 1000:1a0b
-        JZ SHORT LAB_1000_1a1c                          ; 1000:1a0e
-        ADD SI, 28h                                     ; 1000:1a10
-        DEC AL                                          ; 1000:1a13
-        JNZ SHORT LAB_1000_1a0b                         ; 1000:1a15
-        CALL FUN_1000_1a4d                              ; 1000:1a17
-        JMP SHORT LAB_1000_1a06                         ; 1000:1a1a
-; 1000:1a1c
-LAB_1000_1a1c:
-        INC DI                                          ; 1000:1a1c
-; XCHG SI, DI  (ModRM byte of XCHG reg, reg)
-        DB  87h, 0F7h                                   ; 1000:1a1d
-        MOV AL, 1h                                      ; 1000:1a1f
-        STOSB                                           ; 1000:1a21
-        REP MOVSB                                       ; 1000:1a22
-        CMP BYTE PTR DS:[player_count], 2h              ; 1000:1a24
-        JBE SHORT LAB_1000_1a34                         ; 1000:1a29
-        MOV AL, 2Ch                                     ; 1000:1a2b
-        STOSB                                           ; 1000:1a2d
-        MOV AL, DS:[current_side]                       ; 1000:1a2e
-        ADD AL, 41h                                     ; 1000:1a31
-        STOSB                                           ; 1000:1a33
-; 1000:1a34
-LAB_1000_1a34:
-        MOV AL, 0                                       ; 1000:1a34
-        STOSB                                           ; 1000:1a36
-        CMP BYTE PTR DS:[0E0h], 0                       ; 1000:1a37
-        JNZ SHORT LAB_1000_1a43                         ; 1000:1a3c
-        MOV BYTE PTR DS:[0E0h], 14h                     ; 1000:1a3e
-; 1000:1a43
-LAB_1000_1a43:
-        POP DI                                          ; 1000:1a43
-        MOV AL, 0                                       ; 1000:1a44
-        MOV CX, 28h                                     ; 1000:1a46
-        REP STOSB                                       ; 1000:1a49
-        CLC                                             ; 1000:1a4b
-        RET                                             ; 1000:1a4c
+        PUSH DI
+        CALL _edit_message_line
+        POP CX
+        CMP AL, 0
+        MOV AL, DS:[0A211h]
+        JZ SHORT clear_1998
+        STC
+        RET
+clear_1998:
+        CLC
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:1a4d
-; 1998 still uses CX and ES. Borland keeps DI.
+; Both C callers call _scroll_message_queue. The gate stays.
 FUN_1000_1a4d:
         PUSH ES
         PUSH CX

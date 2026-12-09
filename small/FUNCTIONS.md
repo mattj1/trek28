@@ -188,7 +188,7 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `void cdecl scroll_message_queue(void)`
 - Lines 1, 2, and 3 of `message_queue` move onto lines 0, 1, and 2. Line 3 is then cleared. Each line is `0x28` bytes.
-- The gate saves CX and ES. Borland keeps DI. `FUN_1000_1998` still uses CX, ES, and DI after the call. `FUN_1000_197b` reads the first queued byte.
+- The gate saves CX and ES. Borland keeps DI. `_edit_message_line` and `_tick_message_countdown` call the C function. The label stays.
 
 `_tick_message_countdown` in `ship.c`, called from `FUN_1000_197b`.
 
@@ -201,6 +201,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned char cdecl to_upper(unsigned char key)`
 - A byte from `'a'` through `'z'` is masked with `0x5F`. Every other byte stays as it is.
 - The gate pushes BX, then AX, and restores BX. `FUN_1000_1884` reads AL and reloads AH from the command table.
+
+`_edit_message_line` in `ship.c`, called from `FUN_1000_1998`.
+
+- `unsigned char cdecl edit_message_line(unsigned char *line)`
+- `line[1]` is the length and the text starts at `line[2]`. `message_char` of `0x0D`, or a stored character that raises the length to `0x16`, commits. Backspace clears the byte after the last character and decrements a nonzero length. A byte below `0x20` or above `0x7E` returns 1.
+- A second byte of `:` keeps the line when the first byte minus `'A'` equals `local_side` and the length is at least 3. The two-byte prefix is not copied. Any other second byte is kept when `current_side` differs from `local_side`. `player_count` above 2 appends `,` and `current_side + 'A'`. A queued line stores countdown `0x14` when it was 0. Every commit clears `0x28` bytes at `line`.
+- The gate passes DI and pops the copy into CX, so DI stays the line. It reloads AL from `message_char`. A return of 0 clears carry and a return of 1 sets it. `FUN_1000_1884` reads AL only when carry is set.
 
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
@@ -612,18 +619,17 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_1473`
 - The body is `_tick_message_countdown`. A countdown of 0 returns. Any other value decrements. Reaching 0 scrolls the queue, and a nonzero first byte stores `0x14` back. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`. The body calls `_scroll_message_queue`.
 
-### `1000:1998` `FUN_1000_1998`
+### `1000:1998` `FUN_1000_1998` — edit_message_line
 
 - args: DI: pointer (+1 byte, +2 byte, +3 byte, +1 byte, +1 byte)
 - returns: AL, flags CF
-- calls: `FUN_1000_1a4d`
 - only called from `FUN_1000_1884`
+- The body is `_edit_message_line`. `line[1]` is the length and the text starts at `line[2]`. CR, or a length that reaches `0x16`, commits. Backspace clears the byte after the last character. A byte below `0x20` or above `0x7E` sets carry. The gate passes DI and leaves that register. It reloads AL from `message_char`. A return of 1 sets carry. The body calls `_scroll_message_queue`.
 
 ### `1000:1a4d` `FUN_1000_1a4d` — scroll_message_queue
 
 - args: none
-- called from `FUN_1000_1998`
-- `_tick_message_countdown` calls the C function directly.
+- `_edit_message_line` and `_tick_message_countdown` call the C function directly.
 - The body is `_scroll_message_queue`. Lines 1, 2, and 3 move onto lines 0, 1, and 2, and line 3 is cleared. The gate saves CX and ES. Borland keeps DI.
 
 ### `1000:1a68` `FUN_1000_1a68`
