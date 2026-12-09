@@ -25,6 +25,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_2055` is `_charge_impulse_and_heal` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship. The charge calls `add_pending_charge`.
 - `FUN_1000_21af` is `_step_impulse` in `ship.c`. BL comes back as the actual nibble and the gate restores BH. The step calls `add_pending_charge`.
 - `FUN_1000_23b3` is `_read_handicap` in `side.c`. AL is the current side's handicap byte. The gate restores BX and CX.
+- `FUN_1000_23cc` is `_toroidal_distance` in `distance.c`. AX is the scaled distance, or `0xFFFF` with carry set when a shifted axis exceeds a byte or the sum of squares overflows. The gate restores CX, SI, DI, and ES. `FUN_1000_23c4` still falls into this label. The body calls `_distance_sqrt`, which calls `FUN_1000_2470`.
 
 ## Leave these call shapes in asm
 
@@ -91,7 +92,7 @@ flowchart TB
   allships --> planets
 ```
 
-`FUN_1000_23c4` falls into `FUN_1000_23cc`, so port `23cc` and then `23c4` calls it. `FUN_1000_3225` falls into `FUN_1000_3228` the same way: `3225` only loads the level byte, and `3228` returns the planet array.
+`FUN_1000_23c4` still falls into `FUN_1000_23cc`. `FUN_1000_3225` falls into `FUN_1000_3228` the same way: `3225` only loads the level byte, and `3228` returns the planet array.
 
 `play_game` (`FUN_1000_1473`) and `start` are level 8. They become ready last.
 
@@ -113,7 +114,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 10 | `FUN_1000_2470` distance_sqrt | Done. The index is `_distance_sqrt_index`. The gate leaves the root in AX and the XLAT base in BX, and restores CX, DX, and ES. |
 | 11 | `FUN_1000_1d64` fill_mine_slot | Done. The body is `_fill_mine_slot`. `cdecl_gate` passes SI and DI and leaves both registers. A full array leaves ship_mines unchanged. |
 
-After those, the next function in that layer is `FUN_1000_23cc`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. `FUN_1000_218b` calls `_slew_heading` and `_step_impulse`. `FUN_1000_226c` calls `_read_handicap`. `FUN_1000_4459` calls `pick_ptr` and `_read_handicap`. `FUN_1000_210a` calls `pick_ptr`, `_fill_mine_slot`, and `_read_handicap`. Then `FUN_1000_1f1c`, then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
+After those, `FUN_1000_23cc` is `_toroidal_distance`. The next function in that layer is `FUN_1000_23c4`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. `FUN_1000_218b` calls `_slew_heading` and `_step_impulse`. `FUN_1000_226c` calls `_read_handicap`. `FUN_1000_4459` calls `pick_ptr` and `_read_handicap`. `FUN_1000_210a` calls `pick_ptr`, `_fill_mine_slot`, and `_read_handicap`. Then `FUN_1000_1f1c`, then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
 
 Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
 

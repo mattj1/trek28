@@ -41,6 +41,14 @@
 #define DS_BYTE(offset) (*(unsigned char *)(unsigned)(offset))
 #define DS_WORD(offset) (*(unsigned short *)(unsigned)(offset))
 
+/* Shared prefix of ships, bases, mines, planets, and wrecks.
+ * x is +1 and y is +3. toroidal_distance does not read +5. */
+typedef struct POS {
+    unsigned char  pos_pad;
+    unsigned short pos_x;
+    unsigned short pos_y;
+} POS;
+
 /* Ship record, 0x3B bytes. The array at ships has stride 0xEC.
  * Side 0 bases begin at DS:9014h. */
 typedef struct SHIP {
@@ -242,6 +250,8 @@ typedef struct GAME {
 
 typedef char word_is_16[(sizeof(unsigned short) == 2) ? 1 : -1];
 
+CHECK_AT(POS, pos_x, 1);
+CHECK_AT(POS, pos_y, 3);
 CHECK_AT(SHIP, ship_flags, 0);
 CHECK_AT(SHIP, ship_x, 1);
 CHECK_AT(SHIP, ship_y, 3);

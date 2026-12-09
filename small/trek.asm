@@ -20,7 +20,8 @@
 ; _step_impulse in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
-; _distance_sqrt_index in distance.c. side.c is the body of
+; _distance_sqrt_index in distance.c. FUN_1000_23cc is
+; _toroidal_distance in that file. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. FUN_1000_23b3 is _read_handicap in that file.
 ; BCC -c does not link the C startup.
@@ -67,6 +68,7 @@ EXTRN _step_impulse:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
+EXTRN _toroidal_distance:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 EXTRN _read_handicap:NEAR
@@ -4549,51 +4551,27 @@ FUN_1000_23c4:
 
 ; ------------------------------------------------------------
 ; 1000:23cc
+; AX is the scaled distance. CF is set when AX is 0FFFFh.
+; SI and DI are position records. CL is the shift.
+; CX, SI, DI, and ES stay.
 FUN_1000_23cc:
-        MOV AX, WORD PTR [SI + 1h]                      ; 1000:23cc
-        SUB AX, WORD PTR [DI + 1h]                      ; 1000:23cf
-        JNS SHORT LAB_1000_23d6                         ; 1000:23d2
-        NEG AX                                          ; 1000:23d4
-; 1000:23d6
-LAB_1000_23d6:
-        CMP AH, 20h                                     ; 1000:23d6
-        JC SHORT LAB_1000_23e0                          ; 1000:23d9
-        SUB AX, WORD PTR 4000h                          ; 1000:23db
-        NEG AX                                          ; 1000:23de
-; 1000:23e0
-LAB_1000_23e0:
-        SHR AX, CL                                      ; 1000:23e0
-        AND AH, AH                                      ; 1000:23e2
-        JNZ SHORT LAB_1000_2410                         ; 1000:23e4
-        MUL AL                                          ; 1000:23e6
-        XCHG AX, DX                                     ; 1000:23e8
-        MOV AX, WORD PTR [SI + 3h]                      ; 1000:23e9
-        SUB AX, WORD PTR [DI + 3h]                      ; 1000:23ec
-        JNS SHORT LAB_1000_23f3                         ; 1000:23ef
-        NEG AX                                          ; 1000:23f1
-; 1000:23f3
-LAB_1000_23f3:
-        CMP AH, 20h                                     ; 1000:23f3
-        JC SHORT LAB_1000_23fd                          ; 1000:23f6
-        SUB AX, WORD PTR 4000h                          ; 1000:23f8
-        NEG AX                                          ; 1000:23fb
-; 1000:23fd
-LAB_1000_23fd:
-        SHR AX, CL                                      ; 1000:23fd
-        AND AH, AH                                      ; 1000:23ff
-        JNZ SHORT LAB_1000_2410                         ; 1000:2401
-        MUL AL                                          ; 1000:2403
-        ADD AX, DX                                      ; 1000:2405
-        JC SHORT LAB_1000_2410                          ; 1000:2407
-        CALL FUN_1000_2470                              ; 1000:2409
-        SHL AX, CL                                      ; 1000:240c
-        CLC                                             ; 1000:240e
-        RET                                             ; 1000:240f
+        PUSH ES
+        PUSH CX
+        PUSH DI
+        PUSH SI
+        CALL _toroidal_distance
+        POP SI
+        POP DI
+        POP CX
+        POP ES
+        CMP AX, 0FFFFh
+        JE SHORT LAB_1000_2410
+        CLC
+        RET
 ; 1000:2410
 LAB_1000_2410:
-        MOV AX, 0FFFFh                                  ; 1000:2410
-        STC                                             ; 1000:2413
-        RET                                             ; 1000:2414
+        STC
+        RET
 ; 1000:2415
 LAB_1000_2415:
         MOV AX, 0FFFEh                                  ; 1000:2415
@@ -4679,6 +4657,17 @@ FUN_1000_2470:
         XLAT BYTE PTR CS:[BX]
         XOR AH, AH
         POP CX
+        RET
+
+; Near cdecl. The argument is the sum of squares.
+; AX comes back as the root from FUN_1000_2470, AH clear.
+PUBLIC _distance_sqrt
+_distance_sqrt:
+        PUSH BP
+        MOV BP, SP
+        MOV AX, WORD PTR [BP + 4]
+        CALL FUN_1000_2470
+        POP BP
         RET
 
 sqrt_table_bases LABEL WORD

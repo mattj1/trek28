@@ -109,6 +109,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned short cdecl distance_sqrt_index(unsigned short sum)`
 - `sum` is the sum of squares in AX. AH comes back as the XLAT table number and AL as the index. The gate loads that CS table, leaves the root in AX with AH clear, and leaves BX as the table base. CX, DX, and ES stay.
 
+`_toroidal_distance` in `distance.c`, called from `FUN_1000_23cc`.
+
+- `unsigned short cdecl toroidal_distance(POS near *self, POS near *other, unsigned char shift)`
+- `self` is SI and `other` is DI. Both are position records (`pos_x` at +1, `pos_y` at +3). `shift` is CL.
+- Each axis takes the absolute wrapped delta on a `0x4000` torus, shifts it right by CL, and rejects the distance when the result exceeds a byte. The sum of the byte squares rejects on carry. Otherwise the root from `_distance_sqrt` is shifted left by CL.
+- `0xFFFF` in AX means the reject path. The gate sets carry for that value and clears it for a usable distance. CX, SI, DI, and ES stay.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -983,7 +990,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
-- calls: `FUN_1000_2470`
+- calls: `FUN_1000_23cc` (falls through)
 - called from 8 places
 - SI and DI are position records (x word at +1, y word at +3, level byte at +5). CL is the shift applied before the distance square. Different levels return AX=0FFFEh with CF set.
 
@@ -991,9 +998,10 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
-- calls: `FUN_1000_2470`
-- only called from `FUN_1000_4217`
-- Same distance body as the fall-through of FUN_1000_23c4. SI and DI are position records. CL is the shift. AX is the distance, or 0FFFFh with CF set when it does not fit.
+- calls: `_distance_sqrt`, which calls `FUN_1000_2470`
+- called from `FUN_1000_4217`
+- `FUN_1000_23c4` falls into this label.
+- The body is `_toroidal_distance`. AX is the scaled distance, or `0xFFFF` with CF set when a shifted axis exceeds a byte or the sum of squares overflows. The gate restores CX, SI, DI, and ES.
 
 ### `1000:241a` `FUN_1000_241a`
 
@@ -1006,7 +1014,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: AX
 - returns: AX, BX
-- called from `FUN_1000_23cc`, `FUN_1000_241a`, `FUN_1000_30a4`
+- called from `_distance_sqrt`, `FUN_1000_241a`, `FUN_1000_30a4`
 - The index is `_distance_sqrt_index`. AH is the XLAT table and AL is the index. The gate leaves the root in AX with AH clear and leaves BX as the table base. CX, DX, and ES stay.
 
 ### `1000:2a0c` `FUN_1000_2a0c` — ship_ptr_from_al
