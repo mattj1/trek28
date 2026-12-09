@@ -338,6 +338,17 @@
  * FUN_1000_2f65 has CX on the stack. SI and DI
  * stay.
  *
+ * meet_ships_between_sides is FUN_1000_2f65.
+ * SI starts at the ships. DI starts one side
+ * later. The outer count is 12, then 8, then
+ * 4. A zero flag on DI skips that ship. Each
+ * live later ship meets the four ships of
+ * each earlier side, slot 0 through slot 3.
+ * An earlier flag of 0 still calls meet_ships.
+ * Ships on one side are not paired. The extra
+ * records stay outside the walk.
+ * FUN_1000_2b5b reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1815,4 +1826,33 @@ void cdecl meet_ships(SHIP *self, SHIP *other)
     bump_close_ships(self, other, distance);
     mark_meeting(other, self, distance);
     mark_meeting(self, other, distance);
+}
+
+void cdecl meet_ships_between_sides(void)
+{
+    unsigned char groups;
+    unsigned char across;
+    unsigned char ship_left;
+    SHIP *side;
+    SHIP *other;
+    SHIP *other_mark;
+    SHIP *ship;
+
+    side = game.ships;
+    other = (SHIP *)((unsigned char *)side + 0xEC);
+    for (groups = 12; groups != 0; groups = (unsigned char)(groups - 4)) {
+        other_mark = other;
+        for (across = groups; across != 0; across--) {
+            if (other->ship_flags != 0) {
+                ship = side;
+                for (ship_left = 4; ship_left != 0; ship_left--) {
+                    meet_ships(ship, other);
+                    ship++;
+                }
+            }
+            other++;
+        }
+        side = (SHIP *)((unsigned char *)side + 0xEC);
+        other = (SHIP *)((unsigned char *)other_mark + 0xEC);
+    }
 }

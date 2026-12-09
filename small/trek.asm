@@ -52,7 +52,8 @@
 ; _walk_shots in that file. FUN_1000_30a4 is
 ; _scale_hit_charge in that file. FUN_1000_3066 is
 ; _bump_close_ships in that file. FUN_1000_2f9d is
-; _meet_ships in that file. platform_key is in platform.c.
+; _meet_ships in that file. FUN_1000_2f65 is
+; _meet_ships_between_sides in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -140,6 +141,7 @@ EXTRN _walk_shots:NEAR
 EXTRN _scale_hit_charge:NEAR
 EXTRN _bump_close_ships:NEAR
 EXTRN _meet_ships:NEAR
+EXTRN _meet_ships_between_sides:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4673,43 +4675,13 @@ FUN_1000_2f24:
 
 ; ------------------------------------------------------------
 ; 1000:2f65
+; SI starts at the ships. DI starts one side later.
+; A zero flag on DI skips that ship. Each live
+; later ship meets the four ships of each earlier
+; side. FUN_1000_2b5b reads nothing back.
+; cdecl_gate is CALL / RET.
 FUN_1000_2f65:
-        MOV SI, ships                                   ; 1000:2f65
-        MOV DI, 8D50h                                   ; 1000:2f68
-        MOV CX, 0Ch                                     ; 1000:2f6b
-; 1000:2f6e
-LAB_1000_2f6e:
-        PUSH CX                                         ; 1000:2f6e
-        PUSH DI                                         ; 1000:2f6f
-        PUSH SI                                         ; 1000:2f70
-; 1000:2f71
-LAB_1000_2f71:
-        TEST BYTE PTR [DI], 0FFh                        ; 1000:2f71
-        JZ SHORT LAB_1000_2f87                          ; 1000:2f74
-        PUSH CX                                         ; 1000:2f76
-        PUSH SI                                         ; 1000:2f77
-        MOV CX, 4h                                      ; 1000:2f78
-; 1000:2f7b
-LAB_1000_2f7b:
-        PUSH CX                                         ; 1000:2f7b
-        CALL FUN_1000_2f9d                              ; 1000:2f7c
-        POP CX                                          ; 1000:2f7f
-        ADD SI, 3Bh                                     ; 1000:2f80
-        LOOP LAB_1000_2f7b                              ; 1000:2f83
-        POP SI                                          ; 1000:2f85
-        POP CX                                          ; 1000:2f86
-; 1000:2f87
-LAB_1000_2f87:
-        ADD DI, 3Bh                                     ; 1000:2f87
-        LOOP LAB_1000_2f71                              ; 1000:2f8a
-        POP SI                                          ; 1000:2f8c
-        POP DI                                          ; 1000:2f8d
-        POP CX                                          ; 1000:2f8e
-        ADD SI, WORD PTR 0ECh                           ; 1000:2f8f
-        ADD DI, WORD PTR 0ECh                           ; 1000:2f93
-        SUB CX, 4h                                      ; 1000:2f97
-        JNZ SHORT LAB_1000_2f6e                         ; 1000:2f9a
-        RET                                             ; 1000:2f9c
+        cdecl_gate _meet_ships_between_sides
 
 ; ------------------------------------------------------------
 ; 1000:2f9d

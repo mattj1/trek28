@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_meet_ships_between_sides` in `ship.c`, called from `FUN_1000_2f65`.
+
+- `void cdecl meet_ships_between_sides(void)`
+- `SI` starts at the ships and `DI` starts one side later. The outer count is 12, then 8, then 4. A later flag byte of 0 skips that ship. Each live later ship meets the four earlier ships through `_meet_ships`. An earlier flag of 0 still makes that call. Ships on one side are not paired.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
 `_meet_ships` in `ship.c`, called from `FUN_1000_2f9d`.
 
 - `void cdecl meet_ships(SHIP *self, SHIP *other)`
@@ -1401,11 +1407,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_2ef3`
 - The body is `_cancel_close_shots`. Both shot bytes must be in `3..0x7F`. The shot position at `ship_shot` is measured at shift 1. A distance above `0x5A` leaves both shots. Otherwise a shot of 4 or more is stored as 3. A shot of 3 stays 3. The gate saves `CX`. `FUN_1000_2ef3` loops on it. `SI` and `DI` stay. The caller reads nothing else back.
 
-### `1000:2f65` `FUN_1000_2f65`
+### `1000:2f65` `FUN_1000_2f65` — meet_ships_between_sides
 
 - args: none
-- calls: `FUN_1000_2f9d`
 - only called from `FUN_1000_2b5b`
+- The body is `_meet_ships_between_sides`. Side 0 meets ships 4 through 15, side 1 meets ships 8 through 15, and side 2 meets ships 12 through 15. A later flag byte of 0 skips that ship. Each live later ship meets the four earlier ships. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:2f9d` `FUN_1000_2f9d` — meet_ships
 
