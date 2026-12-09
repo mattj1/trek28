@@ -119,6 +119,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Otherwise the base spends one ship and 100 energy. The record is then zeroed and filled from that base. Handicap 4, or `mode_bits` bit 0, keeps torpedoes 5, energy `0x1D4C`, and invisibility `0x63`. Handicap 3 steps to 2, `0x0BB8`, and `0x32`. Any other handicap stores 0, `0x03E8`, and `0x14`. The heading byte is `index` times 68, wrapped in a byte.
 - The gate restores DI and CX. A nonzero return sets carry.
 
+`_apply_energy_charge` in `ship.c`, called from `FUN_1000_210a`.
+
+- `void cdecl apply_energy_charge(SHIP near *ship)`
+- Handicap 3 or more halves `ship_pending_charge`. Flag bits `0x44` shift that charge twice more, and twice again when it is still at least `0x1F40`. Energy below `0x2710` stays. Energy at or above `0x2710` subtracts the charge and is floored at `0x2710`.
+- The other path adds 10 when the low byte of `frame_count` has its low two bits clear and energy is at most `0x88B8`. A zero result or a borrow dumps one mine per mine carried and replaces the flag byte with 8, or with 12 when the original pending word is at least `0xC350`. A full list of 20 leaves `ship_mines` unchanged, so that loop repeats.
+- Stored energy at or below `0xC8` clears flag bit `0x10`. Every path stores pending charge 0. `cdecl_gate` leaves DI as the ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -839,8 +846,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1d64` `FUN_1000_1d64` — fill_mine_slot
 
 - args: SI: MINE * (mine_lifetime, mine_x, mine_y, mine_level, mine_team, mine_side); DI: SHIP * (ship_mines, ship_x, ship_y, ship_plane, ship_team, ship_own_side)
-- called from `FUN_1000_210a`
-- `LAB_1000_1d2f` branches into this label. That return leaves the drop-mine command.
+- `LAB_1000_1d2f` branches into this label. That return leaves the drop-mine command. `_apply_energy_charge` calls `_fill_mine_slot` directly.
 - The body is `_fill_mine_slot`. The first empty slot of 20 gets lifetime 0xFA and the ship position, plane, team, and own side, and `ship_mines` is decremented. A full array leaves `ship_mines` unchanged. `cdecl_gate` leaves SI as the mine array and DI as the ship.
 
 ### `1000:1d97` `LAB_1000_1d97` — forward phasers
@@ -950,8 +956,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:210a` `FUN_1000_210a` — apply_energy_charge
 
 - args: DI: SHIP * (ship_pending_charge, ship_energy, ship_flags, ship_mines)
-- calls: `FUN_1000_23b3`, `pick_ptr`, `FUN_1000_1d64`
+- calls: `_read_handicap`, `_fill_mine_slot`
 - only called from `FUN_1000_1f1c`
+- The body is `_apply_energy_charge`. Handicap 3 or more halves the pending charge. Flag bits `0x44` shift it further and floor energy at `0x2710`. Otherwise a charge that meets or passes the energy, after a possible +10, dumps the mines and replaces the flag byte. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:218b` `FUN_1000_218b` — slew_impulse
 
@@ -1012,7 +1019,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - returns: AL
-- called from `FUN_1000_210a`, `FUN_1000_3fd1`. `_drain_invisibility` and `_spawn_ship` call `_read_handicap` directly.
+- called from `FUN_1000_3fd1`. `_drain_invisibility`, `_spawn_ship`, and `_apply_energy_charge` call `_read_handicap` directly.
 - The body is `_read_handicap`. AL is `side_ids[current_side & 3].id_handicap`. The gate restores BX and CX.
 
 ### `1000:23c4` `FUN_1000_23c4` — distance_or_far

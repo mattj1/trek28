@@ -57,6 +57,14 @@
  * Otherwise it spends one ship and 100 energy, zeroes the
  * record, and fills it. The gate turns a nonzero return into
  * carry and restores DI and CX.
+ *
+ * apply_energy_charge is FUN_1000_210a. DI is the ship.
+ * Handicap 3 or more halves the pending charge. Flag bits
+ * 0x44 shift it further and floor a high energy at 0x2710.
+ * The other path can add 10, then subtracts the charge. A
+ * zero or a borrow dumps one mine per mine carried and
+ * replaces the flag byte. A full mine list does not decrement
+ * the count, so that dump repeats. Pending charge ends at 0.
  */
 
 #include "game.h"
@@ -407,4 +415,52 @@ unsigned char cdecl spawn_ship(SHIP *ship, unsigned char index)
     ship->ship_impulse = 0x11;
     ship->ship_byte_29 = 1;
     return 0;
+}
+
+void cdecl apply_energy_charge(SHIP *ship)
+{
+    unsigned short charge;
+    unsigned short energy;
+    unsigned char side;
+
+    charge = ship->ship_pending_charge;
+    if (read_handicap() >= 3)
+        charge >>= 1;
+
+    if (ship->ship_flags & 0x44) {
+        charge >>= 1;
+        charge >>= 1;
+        if (charge >= 0x1f40) {
+            charge >>= 1;
+            charge >>= 1;
+        }
+        if (ship->ship_energy >= 0x2710) {
+            energy = (unsigned short)(ship->ship_energy - charge);
+            if (energy <= 0x2710)
+                energy = 0x2710;
+            ship->ship_energy = energy;
+            if (energy <= 0x00c8)
+                ship->ship_flags &= 0xef;
+        }
+    } else {
+        energy = ship->ship_energy;
+        if (((unsigned char)game.frame_count & 3) == 0 &&
+            energy <= 0x88b8)
+            energy = (unsigned short)(energy + 10);
+        if (charge >= energy) {
+            while (ship->ship_mines != 0) {
+                side = (unsigned char)(game.current_side & 3);
+                fill_mine_slot(&game.mines[(side << 4) + (side << 2)], ship);
+            }
+            ship->ship_flags = 8;
+            if (ship->ship_pending_charge >= 0xc350)
+                ship->ship_flags = 12;
+        } else {
+            energy = (unsigned short)(energy - charge);
+            ship->ship_energy = energy;
+            if (energy <= 0x00c8)
+                ship->ship_flags &= 0xef;
+        }
+    }
+    ship->ship_pending_charge = 0;
 }

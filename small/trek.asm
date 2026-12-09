@@ -20,7 +20,8 @@
 ; _step_impulse in that file. FUN_1000_218b is
 ; _slew_impulse in that file. FUN_1000_226c is
 ; _drain_invisibility in that file. FUN_1000_4459 is
-; _spawn_ship in that file. FUN_1000_3228 is
+; _spawn_ship in that file. FUN_1000_210a is
+; _apply_energy_charge in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -72,6 +73,7 @@ EXTRN _step_impulse:NEAR
 EXTRN _slew_impulse:NEAR
 EXTRN _drain_invisibility:NEAR
 EXTRN _spawn_ship:NEAR
+EXTRN _apply_energy_charge:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4232,77 +4234,9 @@ FUN_1000_20e3:
 
 ; ------------------------------------------------------------
 ; 1000:210a
+; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_210a:
-        CALL FUN_1000_23b3                              ; 1000:210a
-        CMP AL, 3h                                      ; 1000:210d
-        MOV AX, WORD PTR [DI + 0Ch]                     ; 1000:210f
-        JC SHORT LAB_1000_2116                          ; 1000:2112
-        SHR AX, 1h                                      ; 1000:2114
-; 1000:2116
-LAB_1000_2116:
-        MOV BX, WORD PTR [DI + 8h]                      ; 1000:2116
-        TEST BYTE PTR [DI], 44h                         ; 1000:2119
-        JZ SHORT LAB_1000_213e                          ; 1000:211c
-        SHR AX, 1h                                      ; 1000:211e
-        SHR AX, 1h                                      ; 1000:2120
-        CMP AX, WORD PTR 1F40h                          ; 1000:2122
-        JC SHORT LAB_1000_212b                          ; 1000:2125
-        SHR AX, 1h                                      ; 1000:2127
-        SHR AX, 1h                                      ; 1000:2129
-; 1000:212b
-LAB_1000_212b:
-        CMP BX, WORD PTR 2710h                          ; 1000:212b
-        JC SHORT LAB_1000_2185                          ; 1000:212f
-        SUB BX, AX                                      ; 1000:2131
-        CMP BX, WORD PTR 2710h                          ; 1000:2133
-        JA SHORT LAB_1000_2152                          ; 1000:2137
-        MOV BX, 2710h                                   ; 1000:2139
-        JMP SHORT LAB_1000_2152                         ; 1000:213c
-; 1000:213e
-LAB_1000_213e:
-        TEST BYTE PTR DS:[frame_count], 3h              ; 1000:213e
-        JNZ SHORT LAB_1000_214e                         ; 1000:2143
-        CMP BX, WORD PTR 88B8h                          ; 1000:2145
-        JA SHORT LAB_1000_214e                          ; 1000:2149
-        ADD BX, 0Ah                                     ; 1000:214b
-; 1000:214e
-LAB_1000_214e:
-        SUB BX, AX                                      ; 1000:214e
-        JBE SHORT LAB_1000_2160                         ; 1000:2150
-; 1000:2152
-LAB_1000_2152:
-        MOV WORD PTR [DI + 8h], BX                      ; 1000:2152
-        CMP BX, WORD PTR 0C8h                           ; 1000:2155
-        JA SHORT LAB_1000_2185                          ; 1000:2159
-        AND BYTE PTR [DI], 0EFh                         ; 1000:215b
-        JMP SHORT LAB_1000_2185                         ; 1000:215e
-; 1000:2160
-LAB_1000_2160:
-        CALL pick_ptr                                   ; 1000:2160
-        ; ptr table -> 1000:216b  [ptr] 1000:904c 1000:90ec 1000:918c 1000:922c
-; 1000:2163
-        DB  4Ch, 90h, 0ECh, 90h, 8Ch, 91h, 2Ch, 92h     ; 1000:2163  L.....,.
-
-; 1000:216b
-LAB_1000_216b:
-        MOV SI, BX                                      ; 1000:216b
-        TEST BYTE PTR [DI + 6h], 0FFh                   ; 1000:216d
-        JZ SHORT LAB_1000_2178                          ; 1000:2171
-        CALL FUN_1000_1d64                              ; 1000:2173
-        JMP SHORT LAB_1000_2160                         ; 1000:2176
-; 1000:2178
-LAB_1000_2178:
-        CMP WORD PTR [DI + 0Ch], WORD PTR 0C350h        ; 1000:2178
-        MOV AL, 8h                                      ; 1000:217d
-        JC SHORT LAB_1000_2183                          ; 1000:217f
-        MOV AL, 0Ch                                     ; 1000:2181
-; 1000:2183
-LAB_1000_2183:
-        MOV BYTE PTR [DI], AL                           ; 1000:2183
-; 1000:2185
-LAB_1000_2185:
-        MOV WORD PTR [DI + 0Ch], 0                      ; 1000:2185
-        RET                                             ; 1000:218a
+        cdecl_gate _apply_energy_charge, DI
 
 ; ------------------------------------------------------------
 ; 1000:218b
