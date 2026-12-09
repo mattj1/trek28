@@ -22,6 +22,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_437a` is `_next_random` in `rng.c`. AX comes back as the new rng_seed. The wrapper restores BX, CX, DX, and ES.
 - `FUN_1000_2470` is `_distance_sqrt_index` in `distance.c`. AH is the XLAT table and AL is the index. The gate leaves the root in AX, leaves BX as the table base, and restores CX, DX, and ES.
 - `FUN_1000_1d64` is `_fill_mine_slot` in `ship.c`. `cdecl_gate` passes SI as the mine array and DI as the ship. A full array leaves `ship_mines` unchanged. `LAB_1000_1d2f` still branches into this label.
+- `FUN_1000_2055` is `_charge_impulse_and_heal` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship. The charge calls `add_pending_charge`.
 
 ## Leave these call shapes in asm
 
@@ -110,7 +111,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 10 | `FUN_1000_2470` distance_sqrt | Done. The index is `_distance_sqrt_index`. The gate leaves the root in AX and the XLAT base in BX, and restores CX, DX, and ES. |
 | 11 | `FUN_1000_1d64` fill_mine_slot | Done. The body is `_fill_mine_slot`. `cdecl_gate` passes SI and DI and leaves both registers. A full array leaves ship_mines unchanged. |
 
-After those, the next layer back on the same graph is `FUN_1000_2055`, `FUN_1000_21af`, `FUN_1000_23b3` (`pick_ptr` stays in asm), and `FUN_1000_23cc`. `FUN_1000_218b` waits on `21af` and `221e`. `FUN_1000_226c` and `FUN_1000_4459` wait on `23b3`. `FUN_1000_210a` waits on `1d64` and `23b3`. Then `FUN_1000_1f1c`, then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
+After those, the next layer back on the same graph is `FUN_1000_21af`, `FUN_1000_23b3` (`pick_ptr` stays in asm), and `FUN_1000_23cc`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_218b` waits on `21af` and `221e`. `FUN_1000_226c` and `FUN_1000_4459` wait on `23b3`. `FUN_1000_210a` waits on `1d64` and `23b3`. Then `FUN_1000_1f1c`, then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
 
 Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
 

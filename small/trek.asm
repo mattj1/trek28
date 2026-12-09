@@ -15,7 +15,8 @@
 ; _enforce_damage in that file. FUN_1000_2002 is
 ; _spawn_debris in that file. FUN_1000_221e is
 ; _slew_heading in that file. FUN_1000_1d64 is
-; _fill_mine_slot in that file. FUN_1000_3228 is
+; _fill_mine_slot in that file. FUN_1000_2055 is
+; _charge_impulse_and_heal in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. side.c is the body of
@@ -59,6 +60,7 @@ EXTRN _enforce_damage:NEAR
 EXTRN _spawn_debris:NEAR
 EXTRN _slew_heading:NEAR
 EXTRN _fill_mine_slot:NEAR
+EXTRN _charge_impulse_and_heal:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4204,77 +4206,9 @@ LAB_1000_204f:
 
 ; ------------------------------------------------------------
 ; 1000:2055
+; DI is the ship and stays.
 FUN_1000_2055:
-        MOV BL, BYTE PTR DS:[current_side]              ; 1000:2055
-        MOV BH, 0                                       ; 1000:2059
-        CMP BYTE PTR [BX + 89D8h], 1h                   ; 1000:205b
-        JNZ SHORT LAB_1000_2068                         ; 1000:2060
-        MOV WORD PTR [DI + 8h], 0                       ; 1000:2062
-        RET                                             ; 1000:2067
-; 1000:2068
-LAB_1000_2068:
-        TEST BYTE PTR [DI + 15h], 0FFh                  ; 1000:2068
-        JZ SHORT LAB_1000_2071                          ; 1000:206c
-        DEC BYTE PTR [DI + 15h]                         ; 1000:206e
-; 1000:2071
-LAB_1000_2071:
-        CMP WORD PTR [DI + 8h], WORD PTR 7D0h           ; 1000:2071
-        JA SHORT LAB_1000_207c                          ; 1000:2076
-        MOV BYTE PTR [DI + 14h], 0                      ; 1000:2078
-; 1000:207c
-LAB_1000_207c:
-        TEST BYTE PTR DS:[frame_count], 3h              ; 1000:207c
-        JNZ SHORT LAB_1000_20e2                         ; 1000:2081
-        MOV DX, 0                                       ; 1000:2083
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:2086
-        AND AL, 0Fh                                     ; 1000:2089
-        JZ SHORT LAB_1000_20a1                          ; 1000:208b
-        MOV DL, 5h                                      ; 1000:208d
-        CMP AL, 4h                                      ; 1000:208f
-        JC SHORT LAB_1000_20a1                          ; 1000:2091
-        MOV DL, 0Ah                                     ; 1000:2093
-        CMP AL, 8h                                      ; 1000:2095
-        JC SHORT LAB_1000_20a1                          ; 1000:2097
-        MOV DL, 0Fh                                     ; 1000:2099
-        CMP AL, 0Bh                                     ; 1000:209b
-        JC SHORT LAB_1000_20a1                          ; 1000:209d
-        MOV DL, 0Ah                                     ; 1000:209f
-; 1000:20a1
-LAB_1000_20a1:
-        CMP WORD PTR [DI + 8h], WORD PTR 3E8h           ; 1000:20a1
-        JA SHORT LAB_1000_20aa                          ; 1000:20a6
-        SHR DX, 1h                                      ; 1000:20a8
-; 1000:20aa
-LAB_1000_20aa:
-        MOV AX, DX                                      ; 1000:20aa
-        TEST BYTE PTR [DI], 20h                         ; 1000:20ac
-        JZ SHORT LAB_1000_20bf                          ; 1000:20af
-        PUSH DX                                         ; 1000:20b1
-        MOV CX, 4Bh                                     ; 1000:20b2
-        MOV AX, WORD PTR [DI + 8h]                      ; 1000:20b5
-        XOR DX, DX                                      ; 1000:20b8
-        DIV CX                                          ; 1000:20ba
-        POP DX                                          ; 1000:20bc
-        ADD AX, DX                                      ; 1000:20bd
-; 1000:20bf
-LAB_1000_20bf:
-        CALL FUN_1000_239b                              ; 1000:20bf
-        TEST BYTE PTR DS:[frame_count], 3h              ; 1000:20c2
-        JNZ SHORT LAB_1000_20e2                         ; 1000:20c7
-        TEST BYTE PTR DS:[frame_count], 4h              ; 1000:20c9
-        JNZ SHORT LAB_1000_20d9                         ; 1000:20ce
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:20d0
-        AND AL, 0Fh                                     ; 1000:20d3
-        CMP AL, 2h                                      ; 1000:20d5
-        JA SHORT LAB_1000_20e2                          ; 1000:20d7
-; 1000:20d9
-LAB_1000_20d9:
-        TEST BYTE PTR [DI + 0Eh], 0FFh                  ; 1000:20d9
-        JZ SHORT LAB_1000_20e2                          ; 1000:20dd
-        DEC BYTE PTR [DI + 0Eh]                         ; 1000:20df
-; 1000:20e2
-LAB_1000_20e2:
-        RET                                             ; 1000:20e2
+        cdecl_gate _charge_impulse_and_heal, DI
 
 ; ------------------------------------------------------------
 ; 1000:20e3

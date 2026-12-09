@@ -32,6 +32,11 @@
  * DI is the ship. The first empty slot of 20 takes the ship
  * position, plane, team, and own side, with lifetime 0xFA.
  * A full array leaves ship_mines unchanged.
+ *
+ * charge_impulse_and_heal is FUN_1000_2055. DI is the ship.
+ * A side byte of exactly 1 stores energy 0. Otherwise the
+ * impulse nibble spends energy every fourth frame, and a
+ * slow ship heals one damage on that frame.
  */
 
 #include "game.h"
@@ -161,4 +166,67 @@ void cdecl fill_mine_slot(MINE *mines, SHIP *ship)
         mines[slot].mine_side = ship->ship_own_side;
         return;
     }
+}
+
+void cdecl charge_impulse_and_heal(SHIP *ship)
+{
+    unsigned char impulse;
+    unsigned char frame;
+    unsigned short cost;
+    unsigned short charge;
+    unsigned short quot;
+    unsigned short rem;
+    unsigned short bit;
+
+    if (game.side_89d8[game.current_side] == 1) {
+        ship->ship_energy = 0;
+        return;
+    }
+    if (ship->ship_weapons_cooldown != 0)
+        ship->ship_weapons_cooldown--;
+    if (ship->ship_energy <= 0x07d0)
+        ship->ship_warp = 0;
+
+    frame = (unsigned char)game.frame_count;
+    if ((frame & 3) != 0)
+        return;
+
+    impulse = (unsigned char)(ship->ship_impulse & 0x0f);
+    if (impulse == 0)
+        cost = 0;
+    else if (impulse < 4)
+        cost = 5;
+    else if (impulse < 8)
+        cost = 10;
+    else if (impulse < 0x0b)
+        cost = 15;
+    else
+        cost = 10;
+    if (ship->ship_energy <= 0x03e8)
+        cost >>= 1;
+
+    charge = cost;
+    if (ship->ship_flags & 0x20) {
+        quot = 0;
+        rem = 0;
+        for (bit = 0x8000; bit != 0; bit >>= 1) {
+            rem <<= 1;
+            if (ship->ship_energy & bit)
+                rem |= 1;
+            if (rem >= 0x4b) {
+                rem -= 0x4b;
+                quot |= bit;
+            }
+        }
+        charge = (unsigned short)(cost + quot);
+    }
+    add_pending_charge(ship, charge);
+
+    frame = (unsigned char)game.frame_count;
+    if ((frame & 3) != 0)
+        return;
+    if ((frame & 4) == 0 && (ship->ship_impulse & 0x0f) > 2)
+        return;
+    if (ship->ship_damage != 0)
+        ship->ship_damage--;
 }

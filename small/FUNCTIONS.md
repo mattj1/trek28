@@ -81,6 +81,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Scans 20 slots from the mine array. The first slot with lifetime 0 decrements `ship_mines` and stores lifetime `0xFA`, `ship_x`, `ship_y`, `ship_plane` in `mine_level`, `ship_team`, and `ship_own_side`. A full array leaves `ship_mines` unchanged.
 - `cdecl_gate` passes SI as the mine array and DI as the ship, then pops both copies into CX, so SI and DI stay.
 
+`_charge_impulse_and_heal` in `ship.c`, called from `FUN_1000_2055`.
+
+- `void cdecl charge_impulse_and_heal(SHIP near *ship)`
+- `side_89d8[current_side] == 1` stores `ship_energy` 0 and returns. Otherwise a nonzero `ship_weapons_cooldown` decrements, and energy at or below `0x07D0` clears `ship_warp`.
+- When the low byte of `frame_count` has bits 0 and 1 clear, the actual impulse nibble costs 0, 5, 10, 15, or 10. Energy at or below `0x03E8` halves that cost. `ship_flags` bit `0x20` adds `ship_energy / 0x4B`. The sum is passed to `add_pending_charge`. Damage then decrements when it is nonzero, on every such frame if frame bit 2 is set, and otherwise only when the actual nibble is at most 2.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -886,8 +893,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:2055` `FUN_1000_2055` — charge_impulse_and_heal
 
 - args: DI: SHIP * (ship_energy, ship_weapons_cooldown, ship_warp, ship_impulse, ship_flags, ship_damage)
-- calls: `FUN_1000_239b`
 - only called from `FUN_1000_1f1c`
+- The body is `_charge_impulse_and_heal`. A side byte of exactly 1 stores energy 0. Otherwise the impulse nibble spends energy every fourth frame, flag bit 0x20 adds energy / 0x4B, and a slow ship heals one damage. The charge goes through `add_pending_charge`. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:20e3` `FUN_1000_20e3` — enforce_damage
 

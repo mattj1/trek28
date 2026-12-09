@@ -169,7 +169,8 @@ typedef struct GAME {
     unsigned short rng_seed;            /* 0x89D0 Universe id and RNG seed. */
     unsigned short frame_count;         /* 0x89D2 Frame counter during play. */
     unsigned char  side_flags[4];       /* 0x89D4 One flag byte per side. */
-    unsigned char  pad_89d8[0x28C];     /* 0x89D8 through 0x8C63. */
+    unsigned char  side_89d8[4];        /* 0x89D8 One byte per side. Exactly 1 clears ship energy. */
+    unsigned char  pad_89dc[0x288];     /* 0x89DC through 0x8C63. */
     SHIP           ships[16];           /* 0x8C64 Four sides, four ships. */
     BASE           bases[4];            /* 0x9014 One base per side. */
     MINE           mines[80];           /* 0x904C Twenty slots per side. */
@@ -346,7 +347,8 @@ CHECK_AT(GAME, pad_80e5, 0x80E5);
 CHECK_AT(GAME, rng_seed, 0x89D0);
 CHECK_AT(GAME, frame_count, 0x89D2);
 CHECK_AT(GAME, side_flags, 0x89D4);
-CHECK_AT(GAME, pad_89d8, 0x89D8);
+CHECK_AT(GAME, side_89d8, 0x89D8);
+CHECK_AT(GAME, pad_89dc, 0x89DC);
 CHECK_AT(GAME, ships, 0x8C64);
 CHECK_AT(GAME, bases, 0x9014);
 CHECK_AT(GAME, mines, 0x904C);
