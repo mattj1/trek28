@@ -270,6 +270,24 @@
  * is still compared. FUN_1000_2b5b reads nothing
  * back.
  *
+ * resolve_shot_hit is FUN_1000_2e3d. SI is the
+ * shooter and DI is the target. Flag bits 0x44 and
+ * the same team return before the distance. The
+ * shot is measured at shift 2. Bit 7 sets byte 0x16
+ * bit 5 within 0x258, and inside 0x1C2 charges 5
+ * times the gap from 0x1EA. Bit 6 makes that 7 times
+ * the gap plus 0x19. A nibble below 4 charges
+ * nothing. Any other shot sets bit 1 when the teams
+ * differ and the distance is within 0x258. Inside
+ * 0x8C the charge is the shot times 8 times the gap
+ * from 0xC8, plus 0x96. A shot of 4 or more with
+ * flag bits 0x44 returns. Otherwise that shot
+ * becomes 3 and the factor is 0x41. The multiply
+ * keeps the old shot and the low 16 bits.
+ * add_scaled_charge charges the target. The amount
+ * it returns scores the shooter's own side.
+ * FUN_1000_2e02 has CX on the stack. SI and DI stay.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1470,4 +1488,73 @@ void cdecl cancel_shots_between_sides(void)
         side = (SHIP *)((unsigned char *)side + 0xEC);
         other = (SHIP *)((unsigned char *)other_mark + 0xEC);
     }
+}
+
+static unsigned short mul_low(unsigned char factor, unsigned short value)
+{
+    unsigned short product;
+
+    product = 0;
+    while (factor != 0) {
+        if (factor & 1)
+            product = (unsigned short)(product + value);
+        value = (unsigned short)(value << 1);
+        factor = (unsigned char)(factor >> 1);
+    }
+    return product;
+}
+
+void cdecl resolve_shot_hit(SHIP *shooter, SHIP *target)
+{
+    unsigned short distance;
+    unsigned short gap;
+    unsigned short doubled;
+    unsigned short amount;
+    unsigned char shot;
+    unsigned short scored;
+
+    if ((target->ship_flags & 0x44) != 0 &&
+        target->ship_team == shooter->ship_team)
+        return;
+    distance = distance_or_far((POS *)&shooter->ship_shot,
+                               (POS *)target, 2);
+    if (shooter->ship_shot & 0x80) {
+        if (distance > 0x258)
+            return;
+        target->ship_byte_16 |= 0x20;
+        if (distance > 0x1C2)
+            return;
+        gap = (unsigned short)(0x1EA - distance);
+        doubled = (unsigned short)(gap << 1);
+        amount = (unsigned short)(gap + doubled);
+        amount = (unsigned short)(amount + doubled);
+        if (shooter->ship_shot & 0x40) {
+            amount = (unsigned short)(amount + doubled);
+            amount = (unsigned short)(amount + 0x19);
+        }
+        if ((shooter->ship_shot & 0x0F) < 4)
+            return;
+    } else {
+        if (distance > 0x258)
+            return;
+        if (target->ship_team != shooter->ship_team)
+            target->ship_byte_16 |= 0x02;
+        if (distance > 0x8C)
+            return;
+        gap = (unsigned short)(0xC8 - distance);
+        amount = (unsigned short)(gap << 1);
+        amount = (unsigned short)(amount << 1);
+        amount = (unsigned short)(amount << 1);
+        amount = (unsigned short)(amount + 0x96);
+        shot = shooter->ship_shot;
+        if (shot >= 4) {
+            if ((target->ship_flags & 0x44) != 0)
+                return;
+            shooter->ship_shot = 3;
+            amount = 0x41;
+        }
+        amount = mul_low(shot, amount);
+    }
+    scored = add_scaled_charge(target, amount);
+    add_score_div100(shooter->ship_own_side, scored);
 }

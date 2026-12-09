@@ -299,6 +299,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Side 0 is paired with sides 1 through 3, side 1 with sides 2 and 3, and side 2 with side 3. Each pair calls `_cancel_close_shots`. A zero flag is still compared.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_resolve_shot_hit` in `ship.c`, called from `FUN_1000_2e3d`.
+
+- `void cdecl resolve_shot_hit(SHIP *shooter, SHIP *target)`
+- `SI` is the shooter and `DI` is the target. Flag bits `0x44` and the same team return before the distance. The shot is measured at shift 2. Bit 7 sets `ship_byte_16` bit 5 within `0x258`, and inside `0x1C2` charges 5 times the gap from `0x1EA`. Bit 6 makes that 7 times the gap plus `0x19`. A nibble below 4 charges nothing. Any other shot sets bit 1 when the teams differ and the distance is within `0x258`. Inside `0x8C` the charge is the shot times 8 times the gap from `0xC8`, plus `0x96`. A shot of 4 or more with flag bits `0x44` returns. Otherwise that shot becomes 3 and the factor is `0x41`. The multiply keeps the old shot and the low 16 bits. `_add_scaled_charge` charges the target. The amount it returns scores the shooter's own side.
+- `FUN_1000_2e02` has `CX` on the stack. `SI` and `DI` stay. The caller reads nothing else back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1347,11 +1353,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2e3d`
 - only called from `FUN_1000_2b5b`
 
-### `1000:2e3d` `FUN_1000_2e3d`
+### `1000:2e3d` `FUN_1000_2e3d` — resolve_shot_hit
 
 - args: SI: SHIP * (ship_team, ship_shot, ship_own_side); DI: SHIP * (ship_flags, ship_team, ship_byte_16)
-- calls: `FUN_1000_23c4`, `FUN_1000_237b`, `FUN_1000_2ed4`
 - only called from `FUN_1000_2e02`
+- The body is `_resolve_shot_hit`. Flag bits `0x44` and the same team return before the distance. The shot is measured at shift 2. Bit 7 sets `ship_byte_16` bit 5 within `0x258`, and inside `0x1C2` charges 5 times the gap from `0x1EA`. Bit 6 makes that 7 times the gap plus `0x19`. A nibble below 4 charges nothing. Any other shot sets bit 1 when the teams differ and the distance is within `0x258`. Inside `0x8C` the charge is the shot times 8 times the gap from `0xC8`, plus `0x96`. A shot of 4 or more with flag bits `0x44` returns. Otherwise that shot becomes 3 and the factor is `0x41`. The multiply keeps the old shot and the low 16 bits. `_add_scaled_charge` charges the target. The amount it returns scores the shooter's own side. `FUN_1000_2e02` has `CX` on the stack. `SI` and `DI` stay. The caller reads nothing else back.
 
 ### `1000:2ed4` `FUN_1000_2ed4` — add_score_div100
 

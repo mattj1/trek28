@@ -47,7 +47,8 @@
 ; _reach_base in that file. FUN_1000_2c1e is
 ; _approach_bases in that file. FUN_1000_2f24 is
 ; _cancel_close_shots in that file. FUN_1000_2ef3 is
-; _cancel_shots_between_sides in that file. platform_key is in platform.c.
+; _cancel_shots_between_sides in that file. FUN_1000_2e3d is
+; _resolve_shot_hit in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -130,6 +131,7 @@ EXTRN _reach_base:NEAR
 EXTRN _approach_bases:NEAR
 EXTRN _cancel_close_shots:NEAR
 EXTRN _cancel_shots_between_sides:NEAR
+EXTRN _resolve_shot_hit:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4641,82 +4643,16 @@ LAB_1000_2e37:
 
 ; ------------------------------------------------------------
 ; 1000:2e3d
+; SI is the shooter and DI is the target.
+; FUN_1000_2e02 has CX on the stack.
+; SI and DI stay. The caller reads nothing else back.
 FUN_1000_2e3d:
-        TEST BYTE PTR [DI], 44h                         ; 1000:2e3d
-        JZ SHORT LAB_1000_2e4b                          ; 1000:2e40
-        MOV AL, BYTE PTR [DI + 18h]                     ; 1000:2e42
-        CMP AL, BYTE PTR [SI + 18h]                     ; 1000:2e45
-        JNZ SHORT LAB_1000_2e4b                         ; 1000:2e48
-        RET                                             ; 1000:2e4a
-; 1000:2e4b
-LAB_1000_2e4b:
-        PUSH SI                                         ; 1000:2e4b
-        ADD SI, 19h                                     ; 1000:2e4c
-        MOV CL, 2h                                      ; 1000:2e4f
-        CALL FUN_1000_23c4                              ; 1000:2e51
-        POP SI                                          ; 1000:2e54
-        TEST BYTE PTR [SI + 19h], 80h                   ; 1000:2e55
-        JZ SHORT LAB_1000_2e8c                          ; 1000:2e59
-        CMP AX, WORD PTR 258h                           ; 1000:2e5b
-        JA SHORT LAB_1000_2ed3                          ; 1000:2e5e
-        OR BYTE PTR [DI + 16h], 20h                     ; 1000:2e60
-        CMP AX, WORD PTR 1C2h                           ; 1000:2e64
-        JA SHORT LAB_1000_2ed3                          ; 1000:2e67
-        MOV DX, 1EAh                                    ; 1000:2e69
-        SUB DX, AX                                      ; 1000:2e6c
-        MOV AX, DX                                      ; 1000:2e6e
-        SHL AX, 1h                                      ; 1000:2e70
-        ADD DX, AX                                      ; 1000:2e72
-        ADD DX, AX                                      ; 1000:2e74
-        TEST BYTE PTR [SI + 19h], 40h                   ; 1000:2e76
-        JZ SHORT LAB_1000_2e81                          ; 1000:2e7a
-        ADD DX, AX                                      ; 1000:2e7c
-        ADD DX, 19h                                     ; 1000:2e7e
-; 1000:2e81
-LAB_1000_2e81:
-        MOV AL, BYTE PTR [SI + 19h]                     ; 1000:2e81
-        AND AL, 0Fh                                     ; 1000:2e84
-        SUB AL, 4h                                      ; 1000:2e86
-        JS SHORT LAB_1000_2ed3                          ; 1000:2e88
-        JMP SHORT LAB_1000_2ec8                         ; 1000:2e8a
-; 1000:2e8c
-LAB_1000_2e8c:
-        CMP AX, WORD PTR 258h                           ; 1000:2e8c
-        JA SHORT LAB_1000_2ed3                          ; 1000:2e8f
-        MOV DL, BYTE PTR [DI + 18h]                     ; 1000:2e91
-        CMP DL, BYTE PTR [SI + 18h]                     ; 1000:2e94
-        JZ SHORT LAB_1000_2e9d                          ; 1000:2e97
-        OR BYTE PTR [DI + 16h], 2h                      ; 1000:2e99
-; 1000:2e9d
-LAB_1000_2e9d:
-        CMP AX, WORD PTR 8Ch                            ; 1000:2e9d
-        JA SHORT LAB_1000_2ed3                          ; 1000:2ea0
-        MOV DX, 0C8h                                    ; 1000:2ea2
-        SUB DX, AX                                      ; 1000:2ea5
-        SHL DX, 1h                                      ; 1000:2ea7
-        SHL DX, 1h                                      ; 1000:2ea9
-        SHL DX, 1h                                      ; 1000:2eab
-        ADD DX, WORD PTR 96h                            ; 1000:2ead
-        MOV AL, BYTE PTR [SI + 19h]                     ; 1000:2eb1
-        CMP AL, 4h                                      ; 1000:2eb4
-        JC SHORT LAB_1000_2ec4                          ; 1000:2eb6
-        TEST BYTE PTR [DI], 44h                         ; 1000:2eb8
-        JNZ SHORT LAB_1000_2ed3                         ; 1000:2ebb
-        MOV BYTE PTR [SI + 19h], 3h                     ; 1000:2ebd
-        MOV DX, 41h                                     ; 1000:2ec1
-; 1000:2ec4
-LAB_1000_2ec4:
-        MUL DX                                          ; 1000:2ec4
-        MOV DX, AX                                      ; 1000:2ec6
-; 1000:2ec8
-LAB_1000_2ec8:
-        MOV AX, DX                                      ; 1000:2ec8
-        CALL FUN_1000_237b                              ; 1000:2eca
-        MOV BL, BYTE PTR [SI + 17h]                     ; 1000:2ecd
-        CALL FUN_1000_2ed4                              ; 1000:2ed0
-; 1000:2ed3
-LAB_1000_2ed3:
-        RET                                             ; 1000:2ed3
+        PUSH DI
+        PUSH SI
+        CALL _resolve_shot_hit
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2ed4
