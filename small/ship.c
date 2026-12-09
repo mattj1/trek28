@@ -102,6 +102,11 @@
  * A shot below 4 stores shot << 2 in the high byte of
  * ship_shot_heading. The shot byte then counts down, and
  * 0x80 or 0xC0 becomes 0.
+ *
+ * clear_frame_scratch is FUN_1000_2b74. The sixteen ships
+ * lose byte 16, byte 28, the formation word, and byte 34.
+ * Flag bit 7 also clears flag bits 0 and 1. Each base HUD
+ * byte loses its low 3 bits.
  */
 
 #include "game.h"
@@ -707,4 +712,22 @@ void cdecl move_ships_and_shots(void)
         move_one_record(&game.extra_records[index]);
     for (index = 0; index < 16; index++)
         move_one_record(&game.ships[index]);
+}
+
+void cdecl clear_frame_scratch(void)
+{
+    unsigned char index;
+    SHIP *ship;
+
+    for (index = 0; index < 16; index++) {
+        ship = &game.ships[index];
+        ship->ship_byte_16 = 0;
+        ship->ship_byte_28 = 0;
+        ship->ship_formation = 0;
+        ship->ship_byte_34 = 0;
+        if (ship->ship_flags & 0x80)
+            ship->ship_flags &= 0xFC;
+    }
+    for (index = 0; index < 4; index++)
+        game.bases[index].base_hud &= 0xF8;
 }

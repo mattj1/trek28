@@ -159,6 +159,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A shot below 4 stores `shot << 2` in the high byte of `ship_shot_heading`. The shot then counts down, and a result of `0x80` or `0xC0` is stored as 0. A record whose flag bit 7 is clear still steps a shot.
 - `cdecl_gate` has no argument. `instructions_entry` pushes CX around the call. The body calls `add_pending_charge` and `step_position`.
 
+`_clear_frame_scratch` in `ship.c`, called from `FUN_1000_2b74`.
+
+- `void cdecl clear_frame_scratch(void)`
+- The sixteen ships lose `ship_byte_16`, `ship_byte_28`, the `ship_formation` word, and `ship_byte_34`. Flag bit 7 also clears flag bits 0 and 1. Each `base_hud` loses its low 3 bits. The eight records at `0x8A8C` stay as they are.
+- `cdecl_gate` has no argument. `play_game` reads nothing back.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -1137,10 +1143,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2c1e`, `FUN_1000_2ef3`, `FUN_1000_2e02`, `FUN_1000_2f65`, `FUN_1000_31f0`, `FUN_1000_30ec`, `FUN_1000_2ba7`, `FUN_1000_36b5`
 - only called from `FUN_1000_1473`
 
-### `1000:2b74` `FUN_1000_2b74`
+### `1000:2b74` `FUN_1000_2b74` — clear_frame_scratch
 
 - args: none
 - only called from `FUN_1000_1473`
+- The body is `_clear_frame_scratch`. The sixteen ships lose bytes `0x16` and `0x28`, the formation word, and byte `0x34`. Flag bit 7 clears flag bits 0 and 1. Each base HUD byte loses its low 3 bits. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:2ba7` `FUN_1000_2ba7`
 

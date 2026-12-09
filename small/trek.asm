@@ -27,7 +27,8 @@
 ; _age_debris in that file. FUN_1000_2343 is
 ; _tick_mine_lifetimes in that file. FUN_1000_382a is
 ; _step_position in that file. FUN_1000_37ac is
-; _move_ships_and_shots in that file. FUN_1000_22a2 is
+; _move_ships_and_shots in that file. FUN_1000_2b74 is
+; _clear_frame_scratch in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -87,6 +88,7 @@ EXTRN _age_debris:NEAR
 EXTRN _tick_mine_lifetimes:NEAR
 EXTRN _step_position:NEAR
 EXTRN _move_ships_and_shots:NEAR
+EXTRN _clear_frame_scratch:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4766,30 +4768,9 @@ FUN_1000_2b5b:
 
 ; ------------------------------------------------------------
 ; 1000:2b74
+; play_game reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_2b74:
-        MOV CX, 10h                                     ; 1000:2b74
-        MOV SI, ships                                   ; 1000:2b77
-; 1000:2b7a
-LAB_1000_2b7a:
-        MOV BYTE PTR [SI + 16h], 0                      ; 1000:2b7a
-        MOV BYTE PTR [SI + 28h], 0                      ; 1000:2b7e
-        MOV WORD PTR [SI + 32h], 0                      ; 1000:2b82
-        MOV BYTE PTR [SI + 34h], 0                      ; 1000:2b87
-        TEST BYTE PTR [SI], 80h                         ; 1000:2b8b
-        JZ SHORT LAB_1000_2b93                          ; 1000:2b8e
-        AND BYTE PTR [SI], 0FCh                         ; 1000:2b90
-; 1000:2b93
-LAB_1000_2b93:
-        ADD SI, 3Bh                                     ; 1000:2b93
-        LOOP LAB_1000_2b7a                              ; 1000:2b96
-        MOV CX, 4h                                      ; 1000:2b98
-        MOV SI, 9014h                                   ; 1000:2b9b
-; 1000:2b9e
-LAB_1000_2b9e:
-        AND BYTE PTR [SI], 0F8h                         ; 1000:2b9e
-        ADD SI, 0Eh                                     ; 1000:2ba1
-        LOOP LAB_1000_2b9e                              ; 1000:2ba4
-        RET                                             ; 1000:2ba6
+        cdecl_gate _clear_frame_scratch
 
 ; ------------------------------------------------------------
 ; 1000:2ba7
