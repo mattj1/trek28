@@ -40,7 +40,8 @@
 ; _fill_key_ring in that file. FUN_1000_16e9 is
 ; _end_two_player_sides in that file. FUN_1000_1696 is
 ; _add_energy_score in that file. FUN_1000_2ed4 is
-; _add_score_div100 in that file. platform_key is in platform.c.
+; _add_score_div100 in that file. FUN_1000_2be8 is
+; _hit_base in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -116,6 +117,7 @@ EXTRN _fill_key_ring:NEAR
 EXTRN _end_two_player_sides:NEAR
 EXTRN _add_energy_score:NEAR
 EXTRN _add_score_div100:NEAR
+EXTRN _hit_base:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4508,28 +4510,20 @@ LAB_1000_2bdc:
 
 ; ------------------------------------------------------------
 ; 1000:2be8
+; SI is the base and DI is the ship. AX is the distance.
+; CX stays: FUN_1000_2ba7 loops the ships on it.
+; SI and DI stay. The caller reads nothing else back.
 FUN_1000_2be8:
-        CMP AX, WORD PTR 0A0h                           ; 1000:2be8
-        JA SHORT LAB_1000_2c1d                          ; 1000:2beb
-        OR BYTE PTR [SI], 80h                           ; 1000:2bed
-        CMP BYTE PTR [DI + 19h], 4h                     ; 1000:2bf0
-        JC SHORT LAB_1000_2c1d                          ; 1000:2bf4
-        MOV AL, DS:[local_side]                         ; 1000:2bf6
-        CMP AL, BYTE PTR [SI + 0Bh]                     ; 1000:2bf9
-        JNZ SHORT LAB_1000_2c04                         ; 1000:2bfc
-        MOV WORD PTR DS:[sound_list], 0EEh              ; 1000:2bfe
-; 1000:2c04
-LAB_1000_2c04:
-        MOV BL, BYTE PTR [DI + 17h]                     ; 1000:2c04
-        MOV AX, 1388h                                   ; 1000:2c07
-        CALL FUN_1000_2ed4                              ; 1000:2c0a
-        MOV BYTE PTR [DI + 19h], 3h                     ; 1000:2c0d
-        SUB WORD PTR [SI + 8h], WORD PTR 1F4h           ; 1000:2c11
-        JNS SHORT LAB_1000_2c1d                         ; 1000:2c16
-        MOV WORD PTR [SI + 8h], 0                       ; 1000:2c18
-; 1000:2c1d
-LAB_1000_2c1d:
-        RET                                             ; 1000:2c1d
+        PUSH CX
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _hit_base
+        POP CX
+        POP CX
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2c1e

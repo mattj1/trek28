@@ -257,6 +257,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `BL` is the side and `AX` is the amount. A side of 4 or more returns. `BH` is ignored. The amount is divided by 100, and a remainder of 50 rounds up. The word is added to `side_score` and wraps.
 - The gate saves `CX` and `DX`. `FUN_1000_2ba7` loops on `CX` after `FUN_1000_2be8`. Callers read nothing else back.
 
+`_hit_base` in `ship.c`, called from `FUN_1000_2be8`.
+
+- `void cdecl hit_base(BASE *base, SHIP *ship, unsigned short distance)`
+- `SI` is the base and `DI` is the ship. `AX` is the distance. A distance above `0xA0` returns. Otherwise `base_hud` bit 7 is set, and a shot below 4 returns. A base whose side equals `local_side` stores `0x00EE` in `sound_list`. The ship's own side scores `0x1388` through `_add_score_div100`. The shot becomes 3. Base energy loses `0x1F4`, and a difference with the high bit set is stored as 0.
+- The gate saves `CX`. `SI` and `DI` stay. `FUN_1000_2ba7` reads nothing else back.
+
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
 - `unsigned short cdecl bios_key(void)`
@@ -1263,11 +1269,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_23c4`, `FUN_1000_2be8`
 - only called from `FUN_1000_2b5b`
 
-### `1000:2be8` `FUN_1000_2be8`
+### `1000:2be8` `FUN_1000_2be8` — hit_base
 
-- args: SI: SHIP * or BASE *; DI: SHIP * (ship_shot, ship_own_side); AX
-- calls: `FUN_1000_2ed4`
+- args: SI: BASE *; DI: SHIP * (ship_shot, ship_own_side); AX
 - only called from `FUN_1000_2ba7`
+- The body is `_hit_base`. A distance above `0xA0` returns. Otherwise `base_hud` bit 7 is set, and a shot below 4 returns. A base whose side equals `local_side` stores `0x00EE` in `sound_list`. The ship's own side scores `0x1388` through `_add_score_div100`. The shot becomes 3. Base energy loses `0x1F4`, and a difference with the high bit set is stored as 0. The gate saves `CX`. `SI` and `DI` stay. The caller reads nothing else back.
 
 ### `1000:2c1e` `FUN_1000_2c1e`
 

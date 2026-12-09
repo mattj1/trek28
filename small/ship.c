@@ -189,6 +189,15 @@
  * of 50 rounds up. The word is added to side_score and
  * wraps. CX and DX stay. Callers read nothing else back.
  *
+ * hit_base is FUN_1000_2be8. AX above 0xA0 returns.
+ * Otherwise base_hud bit 7 is set. A shot below 4 returns.
+ * A base whose side equals local_side points sound_list at
+ * the divisor list at DS:00EE. The ship's own side scores
+ * 0x1388. The shot becomes 3. Base energy loses 0x1F4.
+ * The sign bit of that difference stores 0. 0x8000 - 0x1F4
+ * stays, because its high bit is clear. CX stays.
+ * FUN_1000_2ba7 reads nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1156,4 +1165,23 @@ void cdecl add_score_div100(unsigned char side, unsigned short amount)
     points = rounded_div(amount, 100, 50);
     game.side_score[side] =
         (unsigned short)(game.side_score[side] + points);
+}
+
+void cdecl hit_base(BASE *base, SHIP *ship, unsigned short distance)
+{
+    unsigned short energy;
+
+    if (distance > 0xA0)
+        return;
+    base->base_hud |= 0x80;
+    if (ship->ship_shot < 4)
+        return;
+    if (game.local_side == base->base_side)
+        game.sound_list = 0x00EE;
+    add_score_div100(ship->ship_own_side, 0x1388);
+    ship->ship_shot = 3;
+    energy = (unsigned short)(base->base_energy - 0x1F4);
+    if (energy & 0x8000)
+        energy = 0;
+    base->base_energy = energy;
 }
