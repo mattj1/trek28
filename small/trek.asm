@@ -46,7 +46,8 @@
 ; _transfer_base_stock in that file. FUN_1000_2cfa is
 ; _reach_base in that file. FUN_1000_2c1e is
 ; _approach_bases in that file. FUN_1000_2f24 is
-; _cancel_close_shots in that file. platform_key is in platform.c.
+; _cancel_close_shots in that file. FUN_1000_2ef3 is
+; _cancel_shots_between_sides in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -128,6 +129,7 @@ EXTRN _transfer_base_stock:NEAR
 EXTRN _reach_base:NEAR
 EXTRN _approach_bases:NEAR
 EXTRN _cancel_close_shots:NEAR
+EXTRN _cancel_shots_between_sides:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4735,37 +4737,11 @@ FUN_1000_2ed4:
 
 ; ------------------------------------------------------------
 ; 1000:2ef3
+; SI walks one side. DI walks each later ship.
+; A zero flag is still compared. FUN_1000_2b5b
+; reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_2ef3:
-        MOV SI, ships                                   ; 1000:2ef3
-        MOV DI, 8D50h                                   ; 1000:2ef6
-        MOV CX, 0Ch                                     ; 1000:2ef9
-; 1000:2efc
-LAB_1000_2efc:
-        PUSH CX                                         ; 1000:2efc
-        PUSH DI                                         ; 1000:2efd
-        PUSH SI                                         ; 1000:2efe
-; 1000:2eff
-LAB_1000_2eff:
-        PUSH CX                                         ; 1000:2eff
-        PUSH SI                                         ; 1000:2f00
-        MOV CX, 4h                                      ; 1000:2f01
-; 1000:2f04
-LAB_1000_2f04:
-        CALL FUN_1000_2f24                              ; 1000:2f04
-        ADD SI, 3Bh                                     ; 1000:2f07
-        LOOP LAB_1000_2f04                              ; 1000:2f0a
-        POP SI                                          ; 1000:2f0c
-        POP CX                                          ; 1000:2f0d
-        ADD DI, 3Bh                                     ; 1000:2f0e
-        LOOP LAB_1000_2eff                              ; 1000:2f11
-        POP SI                                          ; 1000:2f13
-        POP DI                                          ; 1000:2f14
-        POP CX                                          ; 1000:2f15
-        ADD SI, WORD PTR 0ECh                           ; 1000:2f16
-        ADD DI, WORD PTR 0ECh                           ; 1000:2f1a
-        SUB CX, 4h                                      ; 1000:2f1e
-        JNZ SHORT LAB_1000_2efc                         ; 1000:2f21
-        RET                                             ; 1000:2f23
+        cdecl_gate _cancel_shots_between_sides
 
 ; ------------------------------------------------------------
 ; 1000:2f24

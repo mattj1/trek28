@@ -293,6 +293,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` is one ship and `DI` is the other. Both shot bytes must be in `3..0x7F`. The shot position at `ship_shot` is measured at shift 1. A distance above `0x5A` leaves both shots. Otherwise a shot of 4 or more is stored as 3. A shot of 3 stays 3.
 - The gate saves `CX`. `FUN_1000_2ef3` loops on it. `SI` and `DI` stay. The caller reads nothing else back.
 
+`_cancel_shots_between_sides` in `ship.c`, called from `FUN_1000_2ef3`.
+
+- `void cdecl cancel_shots_between_sides(void)`
+- Side 0 is paired with sides 1 through 3, side 1 with sides 2 and 3, and side 2 with side 3. Each pair calls `_cancel_close_shots`. A zero flag is still compared.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1353,11 +1359,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - called from `FUN_1000_2be8`, `FUN_1000_2c6d`, `FUN_1000_2e3d`, `FUN_1000_30a4`, `FUN_1000_3109`
 - The body is `_add_score_div100`. `BL` is the side and `AX` is the amount. A side of 4 or more returns. `BH` is ignored. The amount is divided by 100, and a remainder of 50 rounds up. The word is added to `side_score` and wraps. The gate saves `CX` and `DX`. `FUN_1000_2ba7` loops on `CX` after `FUN_1000_2be8`. Callers read nothing else back.
 
-### `1000:2ef3` `FUN_1000_2ef3`
+### `1000:2ef3` `FUN_1000_2ef3` — cancel_shots_between_sides
 
 - args: none
-- calls: `FUN_1000_2f24`
 - only called from `FUN_1000_2b5b`
+- The body is `_cancel_shots_between_sides`. Side 0 is paired with sides 1 through 3, side 1 with sides 2 and 3, and side 2 with side 3. Each pair calls `_cancel_close_shots`. A zero flag is still compared. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:2f24` `FUN_1000_2f24` — cancel_close_shots
 
