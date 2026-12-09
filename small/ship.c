@@ -319,6 +319,25 @@
  * FUN_1000_2f9d reads the original distance
  * back. SI and DI stay.
  *
+ * meet_ships is FUN_1000_2f9d. SI and DI are
+ * the two ships. A zero flag on SI returns.
+ * Otherwise the ships are measured at shift 3.
+ * A distance above 0x7D0 returns. The same team
+ * returns above 0x12C, unless both team bytes
+ * are 0x20 and DI flag bits 0x44 are clear.
+ * Both weapon bytes are stored as 2. DI's
+ * impulse nibble above 6 is decremented twice.
+ * Different teams call bump_close_ships. DI is
+ * marked, then SI. The limit is 0x7D0, or
+ * 0x3E8 when that ship's energy is at most
+ * 0x9C40, the other shot's high nibble is 0,
+ * and the other flag has bit 0x10. Inside the
+ * limit, byte 0x16 gains bit 6. A living flag
+ * stores a greater byte whose low bits are 1,
+ * 2, or 3 by half and quarter of the limit.
+ * FUN_1000_2f65 has CX on the stack. SI and DI
+ * stay.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1735,4 +1754,65 @@ void cdecl bump_close_ships(SHIP *source, SHIP *other,
         (unsigned short)(other->ship_energy >> 3));
     add_scaled_charge(source,
         (unsigned short)(source->ship_energy >> 3));
+}
+
+static void mark_meeting(SHIP *marked, SHIP *other,
+                         unsigned short distance)
+{
+    unsigned short limit;
+    unsigned char updated;
+
+    limit = 0x7D0;
+    if (marked->ship_energy <= 0x9C40 &&
+        (other->ship_shot & 0xF0) == 0 &&
+        (other->ship_flags & 0x10) != 0)
+        limit = (unsigned short)(limit >> 1);
+    if (distance > limit)
+        return;
+    marked->ship_byte_16 =
+        (unsigned char)(marked->ship_byte_16 | 0x40);
+    updated = (unsigned char)(marked->ship_flags & 0xFC);
+    if ((updated & 0x80) == 0)
+        return;
+    updated = (unsigned char)(updated | 1);
+    limit = (unsigned short)(limit >> 1);
+    if (distance <= limit) {
+        updated = (unsigned char)(updated + 1);
+        limit = (unsigned short)(limit >> 1);
+        if (distance <= limit)
+            updated = (unsigned char)(updated + 1);
+    }
+    if (updated > marked->ship_flags)
+        marked->ship_flags = updated;
+}
+
+void cdecl meet_ships(SHIP *self, SHIP *other)
+{
+    unsigned short distance;
+
+    if (self->ship_flags == 0)
+        return;
+    distance = distance_or_far((POS *)self, (POS *)other, 3);
+    if (distance > 0x7D0)
+        return;
+    if (other->ship_team == self->ship_team) {
+        if (distance > 0x12C)
+            return;
+        if (other->ship_team != 0x20)
+            return;
+        if ((other->ship_flags & 0x44) != 0)
+            return;
+        other->ship_weapons_cooldown = 2;
+        self->ship_weapons_cooldown = 2;
+        if ((other->ship_impulse & 0x0F) <= 6)
+            return;
+        other->ship_impulse =
+            (unsigned char)(other->ship_impulse - 1);
+        other->ship_impulse =
+            (unsigned char)(other->ship_impulse - 1);
+        return;
+    }
+    bump_close_ships(self, other, distance);
+    mark_meeting(other, self, distance);
+    mark_meeting(self, other, distance);
 }

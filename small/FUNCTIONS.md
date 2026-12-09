@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_meet_ships` in `ship.c`, called from `FUN_1000_2f9d`.
+
+- `void cdecl meet_ships(SHIP *self, SHIP *other)`
+- `SI` and `DI` are the two ships. A zero flag on `SI` returns. Otherwise the ships are measured at shift 3. A distance above `0x7D0` returns. The same team returns above `0x12C`, unless both team bytes are `0x20` and `DI` flag bits `0x44` are clear. Both weapon bytes are stored as 2. `DI`'s impulse nibble above 6 is decremented twice. Different teams call `_bump_close_ships`. `DI` is marked, then `SI`. The limit is `0x7D0`, or `0x3E8` when that ship's energy is at most `0x9C40`, the other shot's high nibble is 0, and the other flag has bit `0x10`. Inside the limit, byte `0x16` gains bit 6. A living flag stores a greater byte whose low bits are 1, 2, or 3 by half and quarter of the limit.
+- `cdecl_gate` passes `SI` and `DI`. `FUN_1000_2f65` has `CX` on the stack. `SI` and `DI` stay.
+
 `_bump_close_ships` in `ship.c`, called from `FUN_1000_3066`.
 
 - `void cdecl bump_close_ships(SHIP *source, SHIP *other, unsigned short amount)`
@@ -1401,12 +1407,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2f9d`
 - only called from `FUN_1000_2b5b`
 
-### `1000:2f9d` `FUN_1000_2f9d`
+### `1000:2f9d` `FUN_1000_2f9d` — meet_ships
 
 - args: SI: SHIP * (ship_flags, ship_team, ship_weapons_cooldown); DI: SHIP * (ship_team, ship_flags, ship_weapons_cooldown, ship_impulse)
-- returns: SI, DI
-- calls: `FUN_1000_23c4`, `FUN_1000_3066`
 - only called from `FUN_1000_2f65`
+- The body is `_meet_ships`. A zero flag on `SI` returns. Otherwise the ships are measured at shift 3. A distance above `0x7D0` returns. The same team returns above `0x12C`, unless both team bytes are `0x20` and `DI` flag bits `0x44` are clear. Both weapon bytes are stored as 2. `DI`'s impulse nibble above 6 is decremented twice. Different teams call `_bump_close_ships`. `DI` is marked, then `SI`. The limit is `0x7D0`, or `0x3E8` when that ship's energy is at most `0x9C40`, the other shot's high nibble is 0, and the other flag has bit `0x10`. Inside the limit, byte `0x16` gains bit 6. A living flag stores a greater byte whose low bits are 1, 2, or 3 by half and quarter of the limit. `FUN_1000_2f65` has `CX` on the stack. `SI` and `DI` stay.
 
 ### `1000:3066` `FUN_1000_3066` — bump_close_ships
 

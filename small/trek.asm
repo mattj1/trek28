@@ -51,7 +51,8 @@
 ; _resolve_shot_hit in that file. FUN_1000_2e02 is
 ; _walk_shots in that file. FUN_1000_30a4 is
 ; _scale_hit_charge in that file. FUN_1000_3066 is
-; _bump_close_ships in that file. platform_key is in platform.c.
+; _bump_close_ships in that file. FUN_1000_2f9d is
+; _meet_ships in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -138,6 +139,7 @@ EXTRN _resolve_shot_hit:NEAR
 EXTRN _walk_shots:NEAR
 EXTRN _scale_hit_charge:NEAR
 EXTRN _bump_close_ships:NEAR
+EXTRN _meet_ships:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4711,110 +4713,10 @@ LAB_1000_2f87:
 
 ; ------------------------------------------------------------
 ; 1000:2f9d
+; SI and DI are the two ships.
+; FUN_1000_2f65 has CX on the stack. SI and DI stay.
 FUN_1000_2f9d:
-        TEST BYTE PTR [SI], 0FFh                        ; 1000:2f9d
-        JNZ SHORT LAB_1000_2fa3                         ; 1000:2fa0
-; 1000:2fa2
-LAB_1000_2fa2:
-        RET                                             ; 1000:2fa2
-; 1000:2fa3
-LAB_1000_2fa3:
-        PUSH CX                                         ; 1000:2fa3
-        MOV CL, 3h                                      ; 1000:2fa4
-        CALL FUN_1000_23c4                              ; 1000:2fa6
-        POP CX                                          ; 1000:2fa9
-        CMP AX, WORD PTR 7D0h                           ; 1000:2faa
-        JA SHORT LAB_1000_2fa2                          ; 1000:2fad
-        MOV BL, BYTE PTR [DI + 18h]                     ; 1000:2faf
-        CMP BL, BYTE PTR [SI + 18h]                     ; 1000:2fb2
-        JNZ SHORT LAB_1000_2fde                         ; 1000:2fb5
-        CMP AX, WORD PTR 12Ch                           ; 1000:2fb7
-        JA SHORT LAB_1000_2fa2                          ; 1000:2fba
-        CMP BL, 20h                                     ; 1000:2fbc
-        JNZ SHORT LAB_1000_2fa2                         ; 1000:2fbf
-        TEST BYTE PTR [DI], 44h                         ; 1000:2fc1
-        JNZ SHORT LAB_1000_2fa2                         ; 1000:2fc4
-        MOV BYTE PTR [DI + 15h], 2h                     ; 1000:2fc6
-        MOV BYTE PTR [SI + 15h], 2h                     ; 1000:2fca
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:2fce
-        AND AL, 0Fh                                     ; 1000:2fd1
-        CMP AL, 6h                                      ; 1000:2fd3
-        JBE SHORT LAB_1000_2fa2                         ; 1000:2fd5
-        DEC BYTE PTR [DI + 0Bh]                         ; 1000:2fd7
-        DEC BYTE PTR [DI + 0Bh]                         ; 1000:2fda
-        RET                                             ; 1000:2fdd
-; 1000:2fde
-LAB_1000_2fde:
-        PUSH AX                                         ; 1000:2fde
-        CALL FUN_1000_3066                              ; 1000:2fdf
-        MOV DX, 7D0h                                    ; 1000:2fe2
-        CMP WORD PTR [DI + 8h], WORD PTR 9C40h          ; 1000:2fe5
-        JA SHORT LAB_1000_2ff9                          ; 1000:2fea
-        TEST BYTE PTR [SI + 19h], 0F0h                  ; 1000:2fec
-        JNZ SHORT LAB_1000_2ff9                         ; 1000:2ff0
-        TEST BYTE PTR [SI], 10h                         ; 1000:2ff2
-        JZ SHORT LAB_1000_2ff9                          ; 1000:2ff5
-        SHR DX, 1h                                      ; 1000:2ff7
-; 1000:2ff9
-LAB_1000_2ff9:
-        CMP AX, DX                                      ; 1000:2ff9
-        JA SHORT LAB_1000_3023                          ; 1000:2ffb
-        OR BYTE PTR [DI + 16h], 40h                     ; 1000:2ffd
-        MOV BL, BYTE PTR [DI]                           ; 1000:3001
-        AND BL, 0FCh                                    ; 1000:3003
-        JNS SHORT LAB_1000_3023                         ; 1000:3006
-        OR BL, 1h                                       ; 1000:3008
-        SHR DX, 1h                                      ; 1000:300b
-        CMP AX, DX                                      ; 1000:300d
-        JA SHORT LAB_1000_301b                          ; 1000:300f
-        INC BL                                          ; 1000:3011
-        SHR DX, 1h                                      ; 1000:3013
-        CMP AX, DX                                      ; 1000:3015
-        JA SHORT LAB_1000_301b                          ; 1000:3017
-        INC BL                                          ; 1000:3019
-; 1000:301b
-LAB_1000_301b:
-        MOV AL, BYTE PTR [DI]                           ; 1000:301b
-        CMP AL, BL                                      ; 1000:301d
-        JNC SHORT LAB_1000_3023                         ; 1000:301f
-        MOV BYTE PTR [DI], BL                           ; 1000:3021
-; 1000:3023
-LAB_1000_3023:
-        POP AX                                          ; 1000:3023
-        MOV DX, 7D0h                                    ; 1000:3024
-        CMP WORD PTR [SI + 8h], WORD PTR 9C40h          ; 1000:3027
-        JA SHORT LAB_1000_303b                          ; 1000:302c
-        TEST BYTE PTR [DI + 19h], 0F0h                  ; 1000:302e
-        JNZ SHORT LAB_1000_303b                         ; 1000:3032
-        TEST BYTE PTR [DI], 10h                         ; 1000:3034
-        JZ SHORT LAB_1000_303b                          ; 1000:3037
-        SHR DX, 1h                                      ; 1000:3039
-; 1000:303b
-LAB_1000_303b:
-        CMP AX, DX                                      ; 1000:303b
-        JA SHORT LAB_1000_3065                          ; 1000:303d
-        OR BYTE PTR [SI + 16h], 40h                     ; 1000:303f
-        MOV BL, BYTE PTR [SI]                           ; 1000:3043
-        AND BL, 0FCh                                    ; 1000:3045
-        JNS SHORT LAB_1000_3065                         ; 1000:3048
-        OR BL, 1h                                       ; 1000:304a
-        SHR DX, 1h                                      ; 1000:304d
-        CMP AX, DX                                      ; 1000:304f
-        JA SHORT LAB_1000_305d                          ; 1000:3051
-        INC BL                                          ; 1000:3053
-        SHR DX, 1h                                      ; 1000:3055
-        CMP AX, DX                                      ; 1000:3057
-        JA SHORT LAB_1000_305d                          ; 1000:3059
-        INC BL                                          ; 1000:305b
-; 1000:305d
-LAB_1000_305d:
-        MOV AL, BYTE PTR [SI]                           ; 1000:305d
-        CMP AL, BL                                      ; 1000:305f
-        JNC SHORT LAB_1000_3065                         ; 1000:3061
-        MOV BYTE PTR [SI], BL                           ; 1000:3063
-; 1000:3065
-LAB_1000_3065:
-        RET                                             ; 1000:3065
+        cdecl_gate _meet_ships, SI, , DI
 
 ; ------------------------------------------------------------
 ; 1000:3066
