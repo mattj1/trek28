@@ -145,6 +145,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Four bases, 20 mines each. A lifetime of 0 stays. A lifetime of 1 clears and `base_mines` increments, wrapping in the byte. A lifetime of 2 decrements on every call. A higher lifetime decrements when the low byte of `frame_count` has its low 3 bits clear.
 - `cdecl_gate` has no argument.
 
+`_step_position` in `ship.c`, called from `FUN_1000_382a`.
+
+- `void cdecl step_position(POS *pos, unsigned short motion)`
+- `motion` is the caller's AX. AL is the heading and AH is the speed. Callers pass a speed of 1 through 31. The index is that byte minus 1.
+- Heading bits 0 and 1 select one pair from that row of `turn_pairs`. Bits 2 and 3 rotate the pair. Both axes are added and then masked with `0x3FFF`. The level byte stays as it is.
+- `cdecl_gate` passes DI, then AX, and leaves DI as the record. `_turn_pair` reads the CS table.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -1288,6 +1295,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: position record (x +1, y +3, level +5); AX
 - called from `FUN_1000_37ac`, `FUN_1000_39bf`
+- The body is `_step_position`. AL is the heading and AH is the speed. Heading bits 2 and 3 rotate the pair from `turn_pairs`, and both axes are masked with `0x3FFF`. `cdecl_gate` passes DI, then AX, and leaves DI. `_turn_pair` reads the CS table.
 
 ### `1000:3974` `FUN_1000_3974`
 

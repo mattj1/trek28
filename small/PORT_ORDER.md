@@ -36,6 +36,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_1ee6` is `_update_all_ships` in `ship.c`. `cdecl_gate` has no argument. It calls `_walk_planets`, `_age_debris`, and `_tick_mine_lifetimes`, then `_update_side_ships` for sides 0 through 3.
 - `FUN_1000_202f` is `_age_debris` in `ship.c`. `cdecl_gate` has no argument. A frame whose low 3 bits are 4 counts each nonzero wreck lifetime down. Hitting 0 calls `_checksum_stub`, which calls `FUN_1000_ac37` and restores SI.
 - `FUN_1000_2343` is `_tick_mine_lifetimes` in `ship.c`. `cdecl_gate` has no argument. A lifetime of 1 clears and increments `base_mines`. A lifetime of 2 decrements on every call. A higher lifetime decrements when the low 3 bits of `frame_count` are clear.
+- `FUN_1000_382a` is `_step_position` in `ship.c`. `cdecl_gate` passes DI, then AX, and leaves DI. AL is the heading and AH is the speed. `_turn_pair` reads `turn_pairs` in `_TEXT`. `FUN_1000_37ac` and `FUN_1000_39bf` still call the label.
 
 ## Leave these call shapes in asm
 
@@ -124,7 +125,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 10 | `FUN_1000_2470` distance_sqrt | Done. The index is `_distance_sqrt_index`. The gate leaves the root in AX and the XLAT base in BX, and restores CX, DX, and ES. |
 | 11 | `FUN_1000_1d64` fill_mine_slot | Done. The body is `_fill_mine_slot`. `cdecl_gate` passes SI and DI and leaves both registers. A full array leaves ship_mines unchanged. |
 
-After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, `FUN_1000_210a` is `_apply_energy_charge`, `FUN_1000_1f1c` is `_update_side_ships`, `FUN_1000_22a2` is `_walk_planets`, `FUN_1000_1ee6` is `_update_all_ships`, `FUN_1000_202f` is `_age_debris`, and `FUN_1000_2343` is `_tick_mine_lifetimes`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. That layer is in C through `FUN_1000_2343`. `play_game` stays until the procedures it still calls are ported.
+After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, `FUN_1000_210a` is `_apply_energy_charge`, `FUN_1000_1f1c` is `_update_side_ships`, `FUN_1000_22a2` is `_walk_planets`, `FUN_1000_1ee6` is `_update_all_ships`, `FUN_1000_202f` is `_age_debris`, and `FUN_1000_2343` is `_tick_mine_lifetimes`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. That layer is in C through `FUN_1000_2343`. `FUN_1000_382a` is `_step_position`. `FUN_1000_37ac` still calls that label. `play_game` stays until the procedures it still calls are ported.
 
 Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
 

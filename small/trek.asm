@@ -25,7 +25,8 @@
 ; _update_side_ships in that file. FUN_1000_1ee6 is
 ; _update_all_ships in that file. FUN_1000_202f is
 ; _age_debris in that file. FUN_1000_2343 is
-; _tick_mine_lifetimes in that file. FUN_1000_22a2 is
+; _tick_mine_lifetimes in that file. FUN_1000_382a is
+; _step_position in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -83,6 +84,7 @@ EXTRN _update_side_ships:NEAR
 EXTRN _update_all_ships:NEAR
 EXTRN _age_debris:NEAR
 EXTRN _tick_mine_lifetimes:NEAR
+EXTRN _step_position:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -6236,48 +6238,32 @@ LAB_1000_3823:
 
 ; ------------------------------------------------------------
 ; 1000:382a
+; DI is the position record. AL is the heading and AH is the speed.
+; cdecl_gate passes DI, then AX. DI stays.
 FUN_1000_382a:
-        PUSH DX                                         ; 1000:382a
-        PUSH CX                                         ; 1000:382b
-        DEC AH                                          ; 1000:382c
-        MOV BL, AH                                      ; 1000:382e
-        XOR BH, BH                                      ; 1000:3830
-        ADD BX, BX                                      ; 1000:3832
-        ADD BX, BX                                      ; 1000:3834
-        ADD BX, BX                                      ; 1000:3836
-        ADD BX, OFFSET turn_pairs                          ; 1000:3838
-        MOV DL, AL                                      ; 1000:383c
-; AND DX, WORD PTR 3h  (opcode 81, which TASM SMART shortens to 83)
-        DB  81h, 0E2h, 03h, 00h                         ; 1000:383e
-        ADD DX, DX                                      ; 1000:3842
-        ADD BX, DX                                      ; 1000:3844
-        MOV DL, AL                                      ; 1000:3846
-        MOV AX, WORD PTR CS:[BX]                        ; 1000:3848
-        MOV CL, AH                                      ; 1000:384b
-        XOR AH, AH                                      ; 1000:384d
-        XOR CH, CH                                      ; 1000:384f
-        AND DL, 0Ch                                     ; 1000:3851
-        JZ SHORT LAB_1000_3869                          ; 1000:3854
-        XCHG AX, CX                                     ; 1000:3856
-        NEG CX                                          ; 1000:3857
-        CMP DL, 4h                                      ; 1000:3859
-        JZ SHORT LAB_1000_3869                          ; 1000:385c
-        XCHG AX, CX                                     ; 1000:385e
-        NEG CX                                          ; 1000:385f
-        CMP DL, 8h                                      ; 1000:3861
-        JZ SHORT LAB_1000_3869                          ; 1000:3864
-        XCHG AX, CX                                     ; 1000:3866
-        NEG CX                                          ; 1000:3867
-; 1000:3869
-LAB_1000_3869:
-        ADD WORD PTR [DI + 1h], AX                      ; 1000:3869
-        AND WORD PTR [DI + 1h], WORD PTR 3FFFh          ; 1000:386c
-        ADD WORD PTR [DI + 3h], CX                      ; 1000:3871
-        AND WORD PTR [DI + 3h], WORD PTR 3FFFh          ; 1000:3874
-        POP CX                                          ; 1000:3879
-        POP DX                                          ; 1000:387a
-        RET                                             ; 1000:387b
-; 1000:387c
+        cdecl_gate _step_position, DI, , AX
+
+; unsigned short cdecl turn_pair(unsigned char row, unsigned char column)
+; Row is speed minus 1. Column is heading & 3. AL is the X step
+; and AH is the Y step. The table stays in _TEXT.
+PUBLIC _turn_pair
+_turn_pair:
+        PUSH BP
+        MOV BP, SP
+        MOV BL, BYTE PTR [BP + 4]
+        XOR BH, BH
+        ADD BX, BX
+        ADD BX, BX
+        ADD BX, BX
+        ADD BX, OFFSET turn_pairs
+        MOV AL, BYTE PTR [BP + 6]
+        XOR AH, AH
+        ADD AX, AX
+        ADD BX, AX
+        MOV AX, WORD PTR CS:[BX]
+        POP BP
+        RET
+
 turn_pairs:
         DB  00h, 05h, 02h, 04h, 03h, 03h, 04h, 02h      ; 1000:387c  ........
         DB  00h, 09h, 03h, 08h, 06h, 06h, 08h, 03h      ; 1000:3884  ........

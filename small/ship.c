@@ -87,6 +87,12 @@
  * each. A lifetime of 1 clears and increments base_mines.
  * A lifetime of 2 decrements on every call. A higher lifetime
  * decrements when the low 3 bits of frame_count are clear.
+ *
+ * step_position is FUN_1000_382a. DI is a position record
+ * and AX is the heading in AL and the speed in AH. The
+ * speed byte minus 1 selects a row of turn_pairs. Heading
+ * bits 0 and 1 select the pair. Bits 2 and 3 rotate it.
+ * Both axes are masked with 0x3FFF.
  */
 
 #include "game.h"
@@ -607,4 +613,41 @@ void cdecl update_all_ships(void)
         game.current_side = side;
         update_side_ships(&game.ships[side << 2]);
     }
+}
+
+extern unsigned short cdecl turn_pair(unsigned char row,
+                                      unsigned char column);
+
+void cdecl step_position(POS *pos, unsigned short motion)
+{
+    unsigned char heading;
+    unsigned char speed;
+    unsigned char quadrant;
+    unsigned short raw;
+    unsigned short step_x;
+    unsigned short step_y;
+
+    heading = (unsigned char)motion;
+    speed = (unsigned char)(motion >> 8);
+    raw = turn_pair((unsigned char)(speed - 1), heading & 3);
+    step_x = raw & 0x00FF;
+    step_y = raw >> 8;
+    quadrant = heading & 0x0C;
+    if (quadrant != 0) {
+        raw = step_x;
+        step_x = step_y;
+        step_y = (unsigned short)(0 - raw);
+        if (quadrant != 4) {
+            raw = step_x;
+            step_x = step_y;
+            step_y = (unsigned short)(0 - raw);
+            if (quadrant != 8) {
+                raw = step_x;
+                step_x = step_y;
+                step_y = (unsigned short)(0 - raw);
+            }
+        }
+    }
+    pos->pos_x = (pos->pos_x + step_x) & 0x3FFF;
+    pos->pos_y = (pos->pos_y + step_y) & 0x3FFF;
 }
