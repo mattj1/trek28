@@ -105,6 +105,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Calls `slew_heading`. While `ship_warp` is 0, an impulse byte of `0xB0` or more loses `0x10` before the step. The high nibble of that byte is saved, `step_impulse` returns the actual nibble, and the stored byte is the two ORed together.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_drain_invisibility` in `ship.c`, called from `FUN_1000_226c`.
+
+- `void cdecl drain_invisibility(SHIP near *ship)`
+- An odd low byte of `frame_count` returns. A nonzero `ship_shot`, flag bit `0x10` clear, or flag bits `0x44` set also return. An invisibility byte of 0 clears bit `0x10`.
+- Otherwise the byte decrements. Handicap below 4 does that on every even frame. Handicap 4 or more skips the frame when the low two bits of `frame_count` are clear. Reaching 0 clears bit `0x10`.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -962,8 +969,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:226c` `FUN_1000_226c` — drain_invisibility
 
 - args: DI: SHIP * (ship_shot, ship_flags, ship_invisibility)
-- calls: `FUN_1000_23b3`
+- calls: `_read_handicap`
 - only called from `FUN_1000_1f1c`
+- The body is `_drain_invisibility`. Even frames with no shot and flag bit `0x10` set count `ship_invisibility` down. Handicap 4 or more skips a frame whose low two bits are clear. Zero clears bit `0x10`. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:22a2` `FUN_1000_22a2`
 
@@ -997,7 +1005,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - returns: AL
-- called from `FUN_1000_210a`, `FUN_1000_226c`, `FUN_1000_3fd1`, `FUN_1000_4459`
+- called from `FUN_1000_210a`, `FUN_1000_3fd1`, `FUN_1000_4459`. `_drain_invisibility` calls `_read_handicap` directly.
 - The body is `_read_handicap`. AL is `side_ids[current_side & 3].id_handicap`. The gate restores BX and CX.
 
 ### `1000:23c4` `FUN_1000_23c4` — distance_or_far

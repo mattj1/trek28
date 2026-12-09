@@ -18,7 +18,8 @@
 ; _fill_mine_slot in that file. FUN_1000_2055 is
 ; _charge_impulse_and_heal in that file. FUN_1000_21af is
 ; _step_impulse in that file. FUN_1000_218b is
-; _slew_impulse in that file. FUN_1000_3228 is
+; _slew_impulse in that file. FUN_1000_226c is
+; _drain_invisibility in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -68,6 +69,7 @@ EXTRN _fill_mine_slot:NEAR
 EXTRN _charge_impulse_and_heal:NEAR
 EXTRN _step_impulse:NEAR
 EXTRN _slew_impulse:NEAR
+EXTRN _drain_invisibility:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4329,35 +4331,9 @@ FUN_1000_221e:
 
 ; ------------------------------------------------------------
 ; 1000:226c
+; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_226c:
-        MOV AL, DS:[frame_count]                        ; 1000:226c
-        AND AL, 1h                                      ; 1000:226f
-        JNZ SHORT LAB_1000_22a1                         ; 1000:2271
-        TEST BYTE PTR [DI + 19h], 0FFh                  ; 1000:2273
-        JNZ SHORT LAB_1000_22a1                         ; 1000:2277
-        TEST BYTE PTR [DI], 10h                         ; 1000:2279
-        JZ SHORT LAB_1000_22a1                          ; 1000:227c
-        TEST BYTE PTR [DI], 44h                         ; 1000:227e
-        JNZ SHORT LAB_1000_22a1                         ; 1000:2281
-        MOV AL, BYTE PTR [DI + 0Fh]                     ; 1000:2283
-        AND AL, AL                                      ; 1000:2286
-        JZ SHORT LAB_1000_229d                          ; 1000:2288
-        CALL FUN_1000_23b3                              ; 1000:228a
-        CMP AL, 4h                                      ; 1000:228d
-        JC SHORT LAB_1000_2298                          ; 1000:228f
-        TEST BYTE PTR DS:[frame_count], 3h              ; 1000:2291
-        JZ SHORT LAB_1000_22a1                          ; 1000:2296
-; 1000:2298
-LAB_1000_2298:
-        DEC BYTE PTR [DI + 0Fh]                         ; 1000:2298
-        JNZ SHORT LAB_1000_22a1                         ; 1000:229b
-; 1000:229d
-LAB_1000_229d:
-        AND BYTE PTR [DI], 0EFh                         ; 1000:229d
-        RET                                             ; 1000:22a0
-; 1000:22a1
-LAB_1000_22a1:
-        RET                                             ; 1000:22a1
+        cdecl_gate _drain_invisibility, DI
 
 ; ------------------------------------------------------------
 ; 1000:22a2

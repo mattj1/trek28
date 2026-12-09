@@ -45,6 +45,11 @@
  * slew_impulse is FUN_1000_218b. DI is the ship. It slews
  * the heading, pulls a desired impulse nibble of 11 or more
  * down by one while warp is 0, then steps the actual nibble.
+ *
+ * drain_invisibility is FUN_1000_226c. DI is the ship. On an
+ * even frame, with no shot and flag bit 0x10 set, the
+ * invisibility byte counts down. Handicap 4 or more skips a
+ * frame whose low two bits are clear. Zero clears bit 0x10.
  */
 
 #include "game.h"
@@ -297,4 +302,31 @@ void cdecl slew_impulse(SHIP *ship)
     impulse = ship->ship_impulse;
     desired = (unsigned char)(impulse & 0xf0);
     ship->ship_impulse = (unsigned char)(step_impulse(ship, impulse) | desired);
+}
+
+extern unsigned char cdecl read_handicap(void);
+
+void cdecl drain_invisibility(SHIP *ship)
+{
+    unsigned char frame;
+
+    frame = (unsigned char)game.frame_count;
+    if (frame & 1)
+        return;
+    if (ship->ship_shot != 0)
+        return;
+    if ((ship->ship_flags & 0x10) == 0)
+        return;
+    if (ship->ship_flags & 0x44)
+        return;
+    if (ship->ship_invisibility == 0) {
+        ship->ship_flags &= 0xef;
+        return;
+    }
+    if (read_handicap() >= 4 &&
+        ((unsigned char)game.frame_count & 3) == 0)
+        return;
+    ship->ship_invisibility--;
+    if (ship->ship_invisibility == 0)
+        ship->ship_flags &= 0xef;
 }
