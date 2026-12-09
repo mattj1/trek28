@@ -16,7 +16,8 @@
 ; _spawn_debris in that file. FUN_1000_221e is
 ; _slew_heading in that file. FUN_1000_1d64 is
 ; _fill_mine_slot in that file. FUN_1000_2055 is
-; _charge_impulse_and_heal in that file. FUN_1000_3228 is
+; _charge_impulse_and_heal in that file. FUN_1000_21af is
+; _step_impulse in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. side.c is the body of
@@ -61,6 +62,7 @@ EXTRN _spawn_debris:NEAR
 EXTRN _slew_heading:NEAR
 EXTRN _fill_mine_slot:NEAR
 EXTRN _charge_impulse_and_heal:NEAR
+EXTRN _step_impulse:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4311,75 +4313,18 @@ LAB_1000_219e:
 
 ; ------------------------------------------------------------
 ; 1000:21af
+; AL is the impulse byte. BL comes back as the actual nibble.
+; BH stays, so the caller can OR it with BL.
 FUN_1000_21af:
-        MOV AH, AL                                      ; 1000:21af
-        AND AH, 0Fh                                     ; 1000:21b1
-        MOV BL, AH                                      ; 1000:21b4
-        SHR AL, 1h                                      ; 1000:21b6
-        SHR AL, 1h                                      ; 1000:21b8
-        SHR AL, 1h                                      ; 1000:21ba
-        SHR AL, 1h                                      ; 1000:21bc
-        AND AL, 0Fh                                     ; 1000:21be
-        CMP AL, AH                                      ; 1000:21c0
-        JNZ SHORT LAB_1000_21c9                         ; 1000:21c2
-        MOV BYTE PTR [DI + 10h], 0                      ; 1000:21c4
-        RET                                             ; 1000:21c8
-; 1000:21c9
-LAB_1000_21c9:
-        TEST BYTE PTR [DI + 10h], 0FFh                  ; 1000:21c9
-        JZ SHORT LAB_1000_220a                          ; 1000:21cd
-        DEC BYTE PTR [DI + 10h]                         ; 1000:21cf
-        JZ SHORT LAB_1000_21eb                          ; 1000:21d2
-        SUB AL, AH                                      ; 1000:21d4
-        JNS SHORT LAB_1000_21da                         ; 1000:21d6
-        NEG AL                                          ; 1000:21d8
-; 1000:21da
-LAB_1000_21da:
-        MOV AH, 0Ch                                     ; 1000:21da
-        SUB AH, AL                                      ; 1000:21dc
-        CMP AH, BYTE PTR [DI + 10h]                     ; 1000:21de
-        JA SHORT LAB_1000_21ea                          ; 1000:21e1
-        SHR AH, 1h                                      ; 1000:21e3
-        INC AH                                          ; 1000:21e5
-        MOV BYTE PTR [DI + 10h], AH                     ; 1000:21e7
-; 1000:21ea
-LAB_1000_21ea:
-        RET                                             ; 1000:21ea
-; 1000:21eb
-LAB_1000_21eb:
-        SUB AL, AH                                      ; 1000:21eb
-        JS SHORT LAB_1000_21f3                          ; 1000:21ed
-        INC BL                                          ; 1000:21ef
-        JMP SHORT LAB_1000_21f7                         ; 1000:21f1
-; 1000:21f3
-LAB_1000_21f3:
-        DEC BL                                          ; 1000:21f3
-        NEG AL                                          ; 1000:21f5
-; 1000:21f7
-LAB_1000_21f7:
-        MOV AH, 0Ch                                     ; 1000:21f7
-        SUB AH, AL                                      ; 1000:21f9
-        SHR AH, 1h                                      ; 1000:21fb
-        INC AH                                          ; 1000:21fd
-        MOV BYTE PTR [DI + 10h], AH                     ; 1000:21ff
-        ADD AL, AL                                      ; 1000:2202
-        MOV AH, 0                                       ; 1000:2204
-        CALL FUN_1000_239b                              ; 1000:2206
-        RET                                             ; 1000:2209
-; 1000:220a
-LAB_1000_220a:
-        SUB AL, AH                                      ; 1000:220a
-        JNS SHORT LAB_1000_2210                         ; 1000:220c
-        NEG AL                                          ; 1000:220e
-; 1000:2210
-LAB_1000_2210:
-        MOV AH, 0Ch                                     ; 1000:2210
-        SUB AH, AL                                      ; 1000:2212
-        SHR AH, 1h                                      ; 1000:2214
-        SHR AH, 1h                                      ; 1000:2216
-        INC AH                                          ; 1000:2218
-        MOV BYTE PTR [DI + 10h], AH                     ; 1000:221a
-        RET                                             ; 1000:221d
+        PUSH BX
+        PUSH AX
+        PUSH DI
+        CALL _step_impulse
+        POP CX
+        POP CX
+        POP BX
+        MOV BL, AL
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:221e
@@ -4570,7 +4515,7 @@ LAB_1000_2385:
 ; ------------------------------------------------------------
 ; 1000:239b
 ; DI is the ship and AX is the charge. Both come back.
-; BX comes back too: FUN_1000_21af returns into OR BL, BH.
+; BX comes back as well.
 FUN_1000_239b:
         PUSH BX
         PUSH AX

@@ -88,6 +88,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - When the low byte of `frame_count` has bits 0 and 1 clear, the actual impulse nibble costs 0, 5, 10, 15, or 10. Energy at or below `0x03E8` halves that cost. `ship_flags` bit `0x20` adds `ship_energy / 0x4B`. The sum is passed to `add_pending_charge`. Damage then decrements when it is nonzero, on every such frame if frame bit 2 is set, and otherwise only when the actual nibble is at most 2.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_step_impulse` in `ship.c`, called from `FUN_1000_21af`.
+
+- `unsigned char cdecl step_impulse(SHIP near *ship, unsigned char impulse)`
+- The high nibble of `impulse` is desired and the low nibble is actual. A match stores `ship_impulse_wait` 0. A zero wait is armed to `((0x0C - gap) >> 2) + 1`. A nonzero wait decrements. The call that reaches 0 steps the actual nibble by one and passes `2 * gap` to `add_pending_charge`. The wait stored after a step is `((0x0C - gap) >> 1) + 1`. `0x0C - gap` wraps in a byte.
+- The gate leaves that nibble in BL and restores BH. DI stays the ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -914,13 +920,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_221e`, `FUN_1000_21af`
 - only called from `FUN_1000_1f1c`
 
-### `1000:21af` `FUN_1000_21af`
+### `1000:21af` `FUN_1000_21af` — step_impulse
 
 - args: DI: SHIP * (ship_impulse_wait); AL
 - returns: BL
-- calls: `FUN_1000_239b`
 - only called from `FUN_1000_218b`
-- AL is the impulse byte. BL comes back as the actual nibble. BH is not an input; the caller keeps the desired nibble in BH across the call.
+- The body is `_step_impulse`. AL is the impulse byte. BL comes back as the actual nibble. The gate restores BH so the caller can OR the desired nibble back in. A match clears `ship_impulse_wait`. The step that reaches a zero wait calls `add_pending_charge` with `2 * gap`.
 
 ### `1000:221e` `FUN_1000_221e` — slew_heading
 

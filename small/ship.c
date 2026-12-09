@@ -37,6 +37,10 @@
  * A side byte of exactly 1 stores energy 0. Otherwise the
  * impulse nibble spends energy every fourth frame, and a
  * slow ship heals one damage on that frame.
+ *
+ * step_impulse is FUN_1000_21af. AL is the impulse byte.
+ * The high nibble is desired and the low nibble is actual.
+ * The gate returns the actual nibble in BL and keeps BH.
  */
 
 #include "game.h"
@@ -229,4 +233,51 @@ void cdecl charge_impulse_and_heal(SHIP *ship)
         return;
     if (ship->ship_damage != 0)
         ship->ship_damage--;
+}
+
+unsigned char cdecl step_impulse(SHIP *ship, unsigned char impulse)
+{
+    unsigned char desired;
+    unsigned char actual;
+    unsigned char gap;
+    unsigned char wait;
+    unsigned char raw;
+
+    desired = (unsigned char)(impulse >> 4);
+    actual = (unsigned char)(impulse & 0x0f);
+    if (desired == actual) {
+        ship->ship_impulse_wait = 0;
+        return actual;
+    }
+
+    if (desired >= actual)
+        gap = (unsigned char)(desired - actual);
+    else
+        gap = (unsigned char)(actual - desired);
+
+    wait = ship->ship_impulse_wait;
+    if (wait == 0) {
+        raw = (unsigned char)(0x0c - gap);
+        ship->ship_impulse_wait = (unsigned char)((raw >> 2) + 1);
+        return actual;
+    }
+
+    wait--;
+    ship->ship_impulse_wait = wait;
+    if (wait != 0) {
+        raw = (unsigned char)(0x0c - gap);
+        if (raw > wait)
+            return actual;
+        ship->ship_impulse_wait = (unsigned char)((raw >> 1) + 1);
+        return actual;
+    }
+
+    if (desired < actual)
+        actual--;
+    else
+        actual++;
+    raw = (unsigned char)(0x0c - gap);
+    ship->ship_impulse_wait = (unsigned char)((raw >> 1) + 1);
+    add_pending_charge(ship, (unsigned short)(gap << 1));
+    return actual;
 }
