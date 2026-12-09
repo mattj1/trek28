@@ -21,6 +21,9 @@
  * first id letter is m. A zero low nibble then clears the
  * whole mask.
  *
+ * set_base_view is FUN_1000_1b78. It ORs 0x10 into the current
+ * side's flag byte. side_flag_ptr masks current_side with 3.
+ *
  * Compile from this directory, then link with trek and data:
  *
  *   bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- side.c
@@ -72,4 +75,9 @@ void cdecl update_pause(void)
     }
     if ((game.pause_mask & 0x0F) == 0)
         game.pause_mask = 0;
+}
+
+void cdecl set_base_view(void)
+{
+    *side_flag_ptr() |= 0x10;
 }

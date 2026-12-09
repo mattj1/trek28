@@ -50,6 +50,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A mask of 0 stores `pause_delay` 0. While bit 7 is clear, a delay of 0 ORs `0x8F` into the mask and any other delay decrements. While bit 7 is set, a side loses its bit when `side_end` is nonzero or the first id letter is `m`. A low nibble of 0 then stores the mask as 0.
 - `cdecl_gate` has no argument. `play_game` reads nothing back.
 
+`_set_base_view` in `side.c`, called from `FUN_1000_1b78`.
+
+- `void cdecl set_base_view(void)`
+- ORs `0x10` into the current side's flag byte. `side_flag_ptr` masks `current_side` with 3.
+- `cdecl_gate` has no argument. `FUN_1000_1837` keeps SI. Both callers replace BX. Key `0xC3` also jumps here.
+
 `_add_pending_charge` in `ship.c`, called from `FUN_1000_239b`.
 
 - `void cdecl add_pending_charge(SHIP near *ship, unsigned short charge)`
@@ -806,8 +812,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1b78` `FUN_1000_1b78` — base view
 
 - args: SI: SHIP * [selected ship]
-- calls: `FUN_1000_1ec1`
 - called from `FUN_1000_15d2`, `FUN_1000_1837`
+- The body is `_set_base_view`. It ORs `0x10` into the current side's flag byte. The body calls `_side_flag_ptr`. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`. `FUN_1000_1837` keeps SI. Both callers replace BX. Key `0xC3` also jumps here.
 
 ### `1000:1b7f` `LAB_1000_1b7f` — drop homing device
 

@@ -42,6 +42,7 @@
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. FUN_1000_23b3 is _read_handicap in that file.
 ; FUN_1000_16fe is _update_pause in that file.
+; FUN_1000_1b78 is _set_base_view in that file.
 ; BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
@@ -108,6 +109,7 @@ EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 EXTRN _read_handicap:NEAR
 EXTRN _update_pause:NEAR
+EXTRN _set_base_view:NEAR
 
 ; cdecl near call. arg is the first C parameter and is pushed last.
 ; arg2 is the second C parameter and is pushed first. Leave either
@@ -3557,10 +3559,9 @@ LAB_1000_1b77:
 
 ; ------------------------------------------------------------
 ; 1000:1b78
+; 1837 keeps SI. Both callers replace BX.
 FUN_1000_1b78:
-        CALL FUN_1000_1ec1                              ; 1000:1b78
-        OR BYTE PTR [BX], 10h                           ; 1000:1b7b
-        RET                                             ; 1000:1b7e
+        cdecl_gate _set_base_view
 LAB_1000_1b7f:
         CALL FUN_1000_1e92                              ; 1000:1b7f
         CALL pick_ptr                                   ; 1000:1b82
