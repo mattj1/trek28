@@ -152,6 +152,19 @@
  * message_char and passed to call_lookup_key. A zero key
  * ends the group. The ship is reloaded from selected_ship
  * after each key. current_side is 4 on return.
+ *
+ * poll_key is FUN_1000_17c1. It reads one key through
+ * platform_key. Insert and Delete, and any key whose ASCII
+ * byte is 0, return the scancode with bit 7 set. Key 0x86
+ * and Ctrl-D are swallowed. Ctrl-S toggles the speaker.
+ * The Ctrl-C that lands on 2 returns 0x85. Ctrl-F toggles
+ * the font between 0x28CD and 0x311D. Ctrl-P toggles the
+ * palette and calls set_palette. Those keys continue the
+ * poll. Any other key clears ctrl_c_count and returns.
+ * FUN_1000_178f tests AL.
+ *
+ * platform_key, in platform.c, is the key source. Another
+ * platform replaces that function. The DOS build calls bios_key.
  */
 
 #include "game.h"
@@ -979,4 +992,52 @@ void cdecl dispatch_ship_keys(SHIP *ship)
         }
     }
     game.current_side = 4;
+}
+
+extern unsigned short cdecl platform_key(void);
+extern void cdecl set_palette(void);
+
+unsigned char cdecl poll_key(void)
+{
+    unsigned short raw;
+    unsigned char key;
+    unsigned char scan;
+
+    for (;;) {
+        raw = platform_key();
+        if (raw == 0)
+            return 0;
+        key = (unsigned char)raw;
+        scan = (unsigned char)(raw >> 8);
+        if (scan == 0x52 || scan == 0x53 || key == 0)
+            key = (unsigned char)(scan | 0x80);
+        if (key == 0x86)
+            continue;
+        if (key == 0x13) {
+            game.speaker ^= 3;
+            continue;
+        }
+        if (key == 0x03) {
+            game.ctrl_c_count++;
+            if (game.ctrl_c_count == 2)
+                return 0x85;
+            continue;
+        }
+        if (key == 0x04)
+            continue;
+        game.ctrl_c_count = 0;
+        if (key == 0x06) {
+            if (game.font_pointer == 0x28cd)
+                game.font_pointer = 0x311d;
+            else
+                game.font_pointer = 0x28cd;
+            continue;
+        }
+        if (key == 0x10) {
+            game.palette ^= 1;
+            set_palette();
+            continue;
+        }
+        return key;
+    }
 }

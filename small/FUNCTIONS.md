@@ -222,6 +222,22 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The DS offset is stored in `selected_ship` before the keys. Each group in `pad_a212` is 5 bytes. At most four bytes are keys, and a zero ends the group. Each nonzero key is stored in `message_char` and passed to `_call_lookup_key`. The ship is reloaded from `selected_ship` after each key. `current_side` is 4 on return.
 - `cdecl_gate` pushes SI and pops the copy into CX. `play_game` reads nothing back.
 
+`_platform_key` in `platform.c`, called from `_poll_key`.
+
+- `unsigned short cdecl platform_key(void)`
+- Returns the next key. AL is the ASCII byte and AH is the scancode. AX 0 means no key. Another platform replaces this function. The DOS build calls `_bios_key`.
+
+`_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
+
+- `unsigned char cdecl poll_key(void)`
+- Reads through `platform_key`. Insert and Delete, and a zero ASCII byte, return the scancode with bit 7 set. Key `0x86` and Ctrl-D are swallowed. Ctrl-S toggles `speaker` with 3. The Ctrl-C that lands on 2 returns `0x85` and leaves `ctrl_c_count` at 2. Ctrl-F toggles `font_pointer` between `0x28CD` and `0x311D`. Ctrl-P toggles `palette` and calls `set_palette`. Those keys continue the poll. Any other key clears `ctrl_c_count` and returns.
+- `cdecl_gate` has no argument. `FUN_1000_178f` tests AL.
+
+`_bios_key` in `trek.asm`, called from `_platform_key`.
+
+- `unsigned short cdecl bios_key(void)`
+- AH=1 peeks. An empty buffer returns AX 0. AH=0 then consumes the key and returns it in AX.
+
 `_call_lookup_key` in `trek.asm`, called from `_dispatch_ship_keys`.
 
 - `void cdecl call_lookup_key(SHIP near *ship)`
@@ -441,8 +457,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - calls: `_set_palette`
-- called from `start`, `FUN_1000_0b45`, `FUN_1000_17c1`
-- Saves AX and BX around _set_palette. The C function reads game.palette and calls INT 10h AH=0Bh, BH=1.
+- called from `start`, `FUN_1000_0b45`
+- Saves AX and BX around _set_palette. The C function reads game.palette and calls INT 10h AH=0Bh, BH=1. `_poll_key` calls `_set_palette` directly.
 
 ### `1000:0bbe` `FUN_1000_0bbe`
 
@@ -605,12 +621,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_17c1`
 - called from `FUN_1000_1473`, `FUN_1000_5d22`
 
-### `1000:17c1` `FUN_1000_17c1`
+### `1000:17c1` `FUN_1000_17c1` — poll_key
 
 - args: none
 - returns: AL
-- calls: `FUN_1000_0baf`
 - only called from `FUN_1000_178f`
+- The body is `_poll_key`. It reads through `_platform_key`, which calls `_bios_key`. Insert and Delete, and a zero ASCII byte, return the scancode with bit 7 set. Key `0x86` and Ctrl-D are swallowed. Ctrl-S toggles the speaker. The second Ctrl-C returns `0x85`. Ctrl-F toggles the font. Ctrl-P toggles the palette and calls `set_palette`. `cdecl_gate` has no argument. `FUN_1000_178f` tests AL.
 
 ### `1000:1837` `FUN_1000_1837` — dispatch_ship_keys
 

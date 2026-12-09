@@ -3,10 +3,10 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c platform.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship side planet rng distance
+;   TLINK /x trek data palette ship side planet rng distance platform
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
@@ -35,7 +35,9 @@
 ; _to_upper in that file. FUN_1000_1998 is
 ; _edit_message_line in that file. FUN_1000_1884 is
 ; _lookup_key in that file. FUN_1000_1837 is
-; _dispatch_ship_keys in that file. FUN_1000_22a2 is
+; _dispatch_ship_keys in that file. FUN_1000_17c1 is
+; _poll_key in that file. platform_key is in platform.c.
+; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -105,6 +107,7 @@ EXTRN _to_upper:NEAR
 EXTRN _edit_message_line:NEAR
 EXTRN _lookup_key:NEAR
 EXTRN _dispatch_ship_keys:NEAR
+EXTRN _poll_key:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -1725,7 +1728,8 @@ LAB_1000_0bae:
 ; ------------------------------------------------------------
 ; 1000:0baf
 ; CGA palette. The body is _set_palette in palette.c.
-; AX and BX are restored for the three callers.
+; AX and BX are restored. start and FUN_1000_0b45 call this
+; label. poll_key calls _set_palette directly.
 FUN_1000_0baf:
         PUSH AX
         PUSH BX
@@ -2988,70 +2992,22 @@ LAB_1000_17b9:
 
 ; ------------------------------------------------------------
 ; 1000:17c1
+; 178f tests AL. A zero key returns.
 FUN_1000_17c1:
-        MOV AH, 1h                                      ; 1000:17c1
-        INT 16h                                         ; 1000:17c3
-        MOV AL, 0                                       ; 1000:17c5
-        JZ SHORT LAB_1000_1836                          ; 1000:17c7
-        MOV AH, 0                                       ; 1000:17c9
-        INT 16h                                         ; 1000:17cb
-        CMP AH, 52h                                     ; 1000:17cd
-        JZ SHORT LAB_1000_17db                          ; 1000:17d0
-        CMP AH, 53h                                     ; 1000:17d2
-        JZ SHORT LAB_1000_17db                          ; 1000:17d5
-        CMP AL, 0                                       ; 1000:17d7
-        JNZ SHORT LAB_1000_17e0                         ; 1000:17d9
-; 1000:17db
-LAB_1000_17db:
-        OR AH, 80h                                      ; 1000:17db
-        MOV AL, AH                                      ; 1000:17de
-; 1000:17e0
-LAB_1000_17e0:
-        CMP AL, 86h                                     ; 1000:17e0
-        JZ SHORT FUN_1000_17c1                          ; 1000:17e2
-        CMP AL, 13h                                     ; 1000:17e4
-        JNZ SHORT LAB_1000_17ef                         ; 1000:17e6
-        XOR BYTE PTR DS:[speaker], 3h                   ; 1000:17e8
-        JMP SHORT FUN_1000_17c1                         ; 1000:17ed
-; 1000:17ef
-LAB_1000_17ef:
-        CMP AL, 3h                                      ; 1000:17ef
-        JNZ SHORT LAB_1000_1803                         ; 1000:17f1
-        INC BYTE PTR DS:[0A259h]                        ; 1000:17f3
-        CMP BYTE PTR DS:[0A259h], 2h                    ; 1000:17f7
-        JNZ SHORT FUN_1000_17c1                         ; 1000:17fc
-        MOV AL, 85h                                     ; 1000:17fe
-        JMP SHORT LAB_1000_1836                         ; 1000:1800
-; 1000:1802
-        DB  90h                                         ; 1000:1802  .
+        cdecl_gate _poll_key
 
-; 1000:1803
-LAB_1000_1803:
-        CMP AL, 4h                                      ; 1000:1803
-        JNZ SHORT LAB_1000_1809                         ; 1000:1805
-        JMP SHORT FUN_1000_17c1                         ; 1000:1807
-; 1000:1809
-LAB_1000_1809:
-        MOV BYTE PTR DS:[0A259h], 0                     ; 1000:1809
-        CMP AL, 6h                                      ; 1000:180e
-        JNZ SHORT LAB_1000_1828                         ; 1000:1810
-        CMP WORD PTR DS:[font_pointer], WORD PTR 28CDh  ; 1000:1812
-        MOV WORD PTR DS:[font_pointer], 28CDh           ; 1000:1818
-        JNZ SHORT LAB_1000_1826                         ; 1000:181e
-        MOV WORD PTR DS:[font_pointer], 311Dh           ; 1000:1820
-; 1000:1826
-LAB_1000_1826:
-        JMP SHORT FUN_1000_17c1                         ; 1000:1826
-; 1000:1828
-LAB_1000_1828:
-        CMP AL, 10h                                     ; 1000:1828
-        JNZ SHORT LAB_1000_1836                         ; 1000:182a
-        XOR BYTE PTR DS:[palette], 1h                   ; 1000:182c
-        CALL FUN_1000_0baf                              ; 1000:1831
-        JMP SHORT FUN_1000_17c1                         ; 1000:1834
-; 1000:1836
-LAB_1000_1836:
-        RET                                             ; 1000:1836
+; AH=1 peeks. AH=0 consumes. AX 0 means the buffer is empty.
+PUBLIC _bios_key
+_bios_key:
+        MOV AH, 1
+        INT 16h
+        JZ SHORT bios_key_empty
+        MOV AH, 0
+        INT 16h
+        RET
+bios_key_empty:
+        XOR AX, AX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:1837

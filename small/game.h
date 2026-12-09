@@ -220,7 +220,7 @@ typedef struct GAME {
     unsigned char  wait_byte;           /* 0xA254 INT 3 decrements it. */
     unsigned short wait_word;           /* 0xA255 INT 3 decrements it. */
     unsigned short frame_delay;         /* 0xA257 Frame pacing counter. */
-    unsigned char  pad_a259[1];         /* 0xA259 */
+    unsigned char  ctrl_c_count;        /* 0xA259. Ctrl-C presses. 2 returns key 0x85. */
     unsigned short sound_beep;          /* 0xA25A Beep countdown. */
     unsigned short sound_mid;           /* 0xA25C Mid-tone countdown. */
     unsigned short sound_long;          /* 0xA25E Long-tone countdown. */
@@ -424,7 +424,7 @@ CHECK_AT(GAME, pad_a252, 0xA252);
 CHECK_AT(GAME, wait_byte, 0xA254);
 CHECK_AT(GAME, wait_word, 0xA255);
 CHECK_AT(GAME, frame_delay, 0xA257);
-CHECK_AT(GAME, pad_a259, 0xA259);
+CHECK_AT(GAME, ctrl_c_count, 0xA259);
 CHECK_AT(GAME, sound_beep, 0xA25A);
 CHECK_AT(GAME, sound_mid, 0xA25C);
 CHECK_AT(GAME, sound_long, 0xA25E);
