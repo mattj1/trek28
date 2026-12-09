@@ -37,7 +37,8 @@
 ; _lookup_key in that file. FUN_1000_1837 is
 ; _dispatch_ship_keys in that file. FUN_1000_17c1 is
 ; _poll_key in that file. FUN_1000_178f is
-; _fill_key_ring in that file. platform_key is in platform.c.
+; _fill_key_ring in that file. FUN_1000_16e9 is
+; _end_two_player_sides in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -110,6 +111,7 @@ EXTRN _lookup_key:NEAR
 EXTRN _dispatch_ship_keys:NEAR
 EXTRN _poll_key:NEAR
 EXTRN _fill_key_ring:NEAR
+EXTRN _end_two_player_sides:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -2937,15 +2939,9 @@ LAB_1000_16db:
 
 ; ------------------------------------------------------------
 ; 1000:16e9
+; FUN_1000_15d2 reads nothing back.
 FUN_1000_16e9:
-        CMP BYTE PTR DS:[player_count], 2h              ; 1000:16e9
-        JNZ SHORT LAB_1000_16fd                         ; 1000:16ee
-        CMP WORD PTR DS:[89E0h], 0                      ; 1000:16f0
-        JZ SHORT LAB_1000_16fd                          ; 1000:16f5
-        MOV WORD PTR DS:[89E2h], 303h                   ; 1000:16f7
-; 1000:16fd
-LAB_1000_16fd:
-        RET                                             ; 1000:16fd
+        cdecl_gate _end_two_player_sides
 
 ; ------------------------------------------------------------
 ; 1000:16fe

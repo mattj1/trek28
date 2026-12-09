@@ -170,6 +170,12 @@
  * sound_beep is set to 2. play_game and FUN_1000_5d22
  * read nothing back.
  *
+ * end_two_player_sides is FUN_1000_16e9. player_count
+ * must be 2, and side_end[0] or side_end[1] must be
+ * nonzero. Then side_end[2] and side_end[3] become 3.
+ * The first two bytes stay as they were. FUN_1000_15d2
+ * reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1069,4 +1075,14 @@ void cdecl fill_key_ring(void)
         game.key_ring[game.key_write - 0x00E5] = key;
         game.key_write = next;
     }
+}
+
+void cdecl end_two_player_sides(void)
+{
+    if (game.player_count != 2)
+        return;
+    if (game.side_end[0] == 0 && game.side_end[1] == 0)
+        return;
+    game.side_end[2] = 3;
+    game.side_end[3] = 3;
 }

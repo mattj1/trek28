@@ -239,6 +239,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Polls until `poll_key` returns 0. Each key is stored at `key_write`. The pointer increments, and `0x00ED` wraps to `0x00E5`. When the incremented pointer equals `key_read`, the key is dropped and `sound_beep` is set to 2.
 - `cdecl_gate` has no argument. `play_game` and `FUN_1000_5d22` read nothing back.
 
+`_end_two_player_sides` in `ship.c`, called from `FUN_1000_16e9`.
+
+- `void cdecl end_two_player_sides(void)`
+- `player_count` must be 2, and `side_end[0]` or `side_end[1]` must be nonzero. Then `side_end[2]` and `side_end[3]` become 3. The first two bytes stay as they were.
+- `cdecl_gate` has no argument. `FUN_1000_15d2` reads nothing back.
+
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
 - `unsigned short cdecl bios_key(void)`
@@ -604,10 +610,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: none
 - only called from `FUN_1000_15d2`
 
-### `1000:16e9` `FUN_1000_16e9`
+### `1000:16e9` `FUN_1000_16e9` — end_two_player_sides
 
 - args: none
 - only called from `FUN_1000_15d2`
+- The body is `_end_two_player_sides`. `player_count` must be 2, and `side_end[0]` or `side_end[1]` must be nonzero. Then `side_end[2]` and `side_end[3]` become 3. The first two bytes stay as they were. `cdecl_gate` has no argument. The caller reads nothing back.
 
 ### `1000:16fe` `FUN_1000_16fe` — update_pause
 
