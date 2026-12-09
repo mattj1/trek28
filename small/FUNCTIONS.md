@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_scale_hit_charge` in `ship.c`, called from `FUN_1000_30a4`.
+
+- `void cdecl scale_hit_charge(SHIP *source, SHIP *target, unsigned short amount)`
+- `SI` is the source ship and `DI` receives the charge. `AX` is the amount. A flag byte above `0x0C` returns. Otherwise that byte selects one of the 13 range words. A zero word returns. The charge is the square root of the low half of `AX` times `0x32`, times that word, divided by `AX`. `_add_scaled_charge` may shrink it, and the amount it returns scores the source side.
+- `FUN_1000_3066` reads `AX` back. `DX` stays. `SI` and `DI` stay.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1403,11 +1409,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_30a4`, `FUN_1000_237b`
 - only called from `FUN_1000_2f9d`
 
-### `1000:30a4` `FUN_1000_30a4`
+### `1000:30a4` `FUN_1000_30a4` — scale_hit_charge
 
-- args: SI: SHIP * (ship_flags, ship_own_side); AX
-- calls: `FUN_1000_2470`, `FUN_1000_237b`, `FUN_1000_2ed4`
+- args: SI: SHIP * (ship_flags, ship_own_side); DI: SHIP *; AX
 - only called from `FUN_1000_3066`
+- The body is `_scale_hit_charge`. A flag byte above `0x0C` returns. Otherwise that byte selects one of the 13 range words. A zero word returns. The charge is the square root of the low half of `AX` times `0x32`, times that word, divided by `AX`. `_add_scaled_charge` may shrink it, and the amount it returns scores the source side. `FUN_1000_3066` reads `AX` back. `DX` stays. `SI` and `DI` stay.
 
 ### `1000:30ec` `FUN_1000_30ec`
 

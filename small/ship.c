@@ -298,6 +298,17 @@
  * what the later targets see. FUN_1000_2b5b
  * reads nothing back.
  *
+ * scale_hit_charge is FUN_1000_30a4. SI is the
+ * source ship and DI receives the charge. AX is
+ * the amount. A flag byte above 0x0C returns.
+ * Otherwise that byte selects one of the 13
+ * range words. A zero word returns. The charge
+ * is the square root of the low half of AX times
+ * 0x32, times that word, divided by AX.
+ * add_scaled_charge may shrink it, and the amount
+ * it returns scores the source side. FUN_1000_3066
+ * reads AX back. DX stays. SI and DI stay.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1591,4 +1602,105 @@ void cdecl walk_shots(void)
         }
         shooter++;
     }
+}
+
+extern unsigned short cdecl distance_sqrt(unsigned short sum);
+
+static unsigned short range_word(unsigned char flags)
+{
+    if (flags == 0)
+        return 0x1F40;
+    if (flags == 1)
+        return 0x1770;
+    if (flags == 2)
+        return 0x1194;
+    if (flags == 3)
+        return 0x09C4;
+    if (flags == 4)
+        return 0x05DC;
+    if (flags == 5)
+        return 0x03E8;
+    if (flags == 6)
+        return 0x01F4;
+    if (flags == 7)
+        return 0x00FA;
+    if (flags == 8)
+        return 0x007D;
+    if (flags == 9)
+        return 0x0032;
+    if (flags == 10)
+        return 0x0019;
+    if (flags == 11)
+        return 0x000F;
+    return 0;
+}
+
+static unsigned short scaled_hit(unsigned short amount, unsigned short word)
+{
+    unsigned short low;
+    unsigned short root;
+    unsigned short a_lo;
+    unsigned short a_hi;
+    unsigned short factor;
+    unsigned short prod_lo;
+    unsigned short prod_hi;
+    unsigned short sum;
+    unsigned short rem;
+    unsigned short quot;
+    unsigned short carry;
+    unsigned char step;
+
+    low = (unsigned short)(amount << 1);
+    low = (unsigned short)(low + (unsigned short)(amount << 4));
+    low = (unsigned short)(low + (unsigned short)(amount << 5));
+    root = distance_sqrt(low);
+    a_lo = root;
+    a_hi = 0;
+    factor = word;
+    prod_lo = 0;
+    prod_hi = 0;
+    while (factor != 0) {
+        if (factor & 1) {
+            sum = (unsigned short)(prod_lo + a_lo);
+            prod_hi = (unsigned short)(prod_hi + a_hi);
+            if (sum < prod_lo)
+                prod_hi++;
+            prod_lo = sum;
+        }
+        factor = (unsigned short)(factor >> 1);
+        a_hi = (unsigned short)((a_hi << 1) | (a_lo >> 15));
+        a_lo = (unsigned short)(a_lo << 1);
+    }
+    rem = prod_hi;
+    quot = 0;
+    for (step = 0; step < 16; step++) {
+        carry = (unsigned short)(rem >> 15);
+        rem = (unsigned short)((rem << 1) | (prod_lo >> 15));
+        prod_lo = (unsigned short)(prod_lo << 1);
+        quot = (unsigned short)(quot << 1);
+        if (carry != 0 || rem >= amount) {
+            rem = (unsigned short)(rem - amount);
+            quot = (unsigned short)(quot | 1);
+        }
+    }
+    return quot;
+}
+
+void cdecl scale_hit_charge(SHIP *source, SHIP *target,
+                            unsigned short amount)
+{
+    unsigned char flags;
+    unsigned short word;
+    unsigned short quot;
+    unsigned short scored;
+
+    flags = source->ship_flags;
+    if (flags > 0x0C)
+        return;
+    word = range_word(flags);
+    if (word == 0)
+        return;
+    quot = scaled_hit(amount, word);
+    scored = add_scaled_charge(target, quot);
+    add_score_div100(source->ship_own_side, scored);
 }

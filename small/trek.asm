@@ -49,7 +49,8 @@
 ; _cancel_close_shots in that file. FUN_1000_2ef3 is
 ; _cancel_shots_between_sides in that file. FUN_1000_2e3d is
 ; _resolve_shot_hit in that file. FUN_1000_2e02 is
-; _walk_shots in that file. platform_key is in platform.c.
+; _walk_shots in that file. FUN_1000_30a4 is
+; _scale_hit_charge in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -134,6 +135,7 @@ EXTRN _cancel_close_shots:NEAR
 EXTRN _cancel_shots_between_sides:NEAR
 EXTRN _resolve_shot_hit:NEAR
 EXTRN _walk_shots:NEAR
+EXTRN _scale_hit_charge:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4852,38 +4854,22 @@ LAB_1000_30a2:
 
 ; ------------------------------------------------------------
 ; 1000:30a4
+; SI is the source ship. DI receives the charge.
+; AX is the amount. FUN_1000_3066 reads AX back.
+; DX stays. SI and DI stay.
 FUN_1000_30a4:
-        MOV BL, BYTE PTR [SI]                           ; 1000:30a4
-        CMP BL, 0Ch                                     ; 1000:30a6
-        JA SHORT LAB_1000_30d1                          ; 1000:30a9
-        XOR BH, BH                                      ; 1000:30ab
-        SHL BX, 1h                                      ; 1000:30ad
-        MOV CX, WORD PTR CS:[BX + (OFFSET range_words)]                ; 1000:30af
-        JCXZ LAB_1000_30d1                              ; 1000:30b4
-        PUSH DX                                         ; 1000:30b6
-        PUSH AX                                         ; 1000:30b7
-        PUSH AX                                         ; 1000:30b8
-        MOV BX, 32h                                     ; 1000:30b9
-        MUL BX                                          ; 1000:30bc
-        CALL FUN_1000_2470                              ; 1000:30be
-        MUL CX                                          ; 1000:30c1
-        POP BX                                          ; 1000:30c3
-        DIV BX                                          ; 1000:30c4
-        CALL FUN_1000_237b                              ; 1000:30c6
-        MOV BL, BYTE PTR [SI + 17h]                     ; 1000:30c9
-        CALL FUN_1000_2ed4                              ; 1000:30cc
-        POP AX                                          ; 1000:30cf
-        POP DX                                          ; 1000:30d0
-; 1000:30d1
-LAB_1000_30d1:
-        RET                                             ; 1000:30d1
-; 1000:30d2
-range_words:
-        DB  40h, 1Fh, 70h, 17h, 94h, 11h, 0C4h, 09h     ; 1000:30d2  @.p.....
-        DB  0DCh, 05h, 0E8h, 03h, 0F4h, 01h, 0FAh, 00h  ; 1000:30da  ........
-        DB  7Dh, 00h, 32h, 00h, 19h, 00h, 0Fh, 00h      ; 1000:30e2  }.2.....
-        DB  00h, 00h                                    ; 1000:30ea  ..
-
+        PUSH DX
+        PUSH AX
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _scale_hit_charge
+        POP CX
+        POP CX
+        POP CX
+        POP AX
+        POP DX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:30ec
