@@ -50,7 +50,8 @@
 ; _cancel_shots_between_sides in that file. FUN_1000_2e3d is
 ; _resolve_shot_hit in that file. FUN_1000_2e02 is
 ; _walk_shots in that file. FUN_1000_30a4 is
-; _scale_hit_charge in that file. platform_key is in platform.c.
+; _scale_hit_charge in that file. FUN_1000_3066 is
+; _bump_close_ships in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -136,6 +137,7 @@ EXTRN _cancel_shots_between_sides:NEAR
 EXTRN _resolve_shot_hit:NEAR
 EXTRN _walk_shots:NEAR
 EXTRN _scale_hit_charge:NEAR
+EXTRN _bump_close_ships:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4816,41 +4818,19 @@ LAB_1000_3065:
 
 ; ------------------------------------------------------------
 ; 1000:3066
+; SI and DI are the two ships. AX is the distance.
+; FUN_1000_2f9d reads that distance back. SI and DI stay.
 FUN_1000_3066:
-        PUSH AX                                         ; 1000:3066
-; ADD AX, WORD PTR 2h  (opcode 05, which TASM SMART encodes as 83)
-        DB  05h, 02h, 00h                               ; 1000:3067
-        CMP AX, WORD PTR 9C4h                           ; 1000:306a
-        JA SHORT LAB_1000_30a2                          ; 1000:306d
-        CALL FUN_1000_30a4                              ; 1000:306f
-; XCHG SI, DI  (ModRM byte of XCHG reg, reg)
-        DB  87h, 0F7h                                   ; 1000:3072
-        CALL FUN_1000_30a4                              ; 1000:3074
-; XCHG SI, DI  (ModRM byte of XCHG reg, reg)
-        DB  87h, 0F7h                                   ; 1000:3077
-; CMP AX, WORD PTR 78h  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 78h, 00h                               ; 1000:3079
-        JA SHORT LAB_1000_30a2                          ; 1000:307c
-        ADD BYTE PTR [DI + 15h], 2h                     ; 1000:307e
-        ADD BYTE PTR [SI + 15h], 2h                     ; 1000:3082
-        MOV AX, WORD PTR [DI + 8h]                      ; 1000:3086
-        SHR AX, 1h                                      ; 1000:3089
-        SHR AX, 1h                                      ; 1000:308b
-        SHR AX, 1h                                      ; 1000:308d
-        CALL FUN_1000_237b                              ; 1000:308f
-; XCHG SI, DI  (ModRM byte of XCHG reg, reg)
-        DB  87h, 0F7h                                   ; 1000:3092
-        MOV AX, WORD PTR [DI + 8h]                      ; 1000:3094
-        SHR AX, 1h                                      ; 1000:3097
-        SHR AX, 1h                                      ; 1000:3099
-        SHR AX, 1h                                      ; 1000:309b
-        CALL FUN_1000_237b                              ; 1000:309d
-; XCHG SI, DI  (ModRM byte of XCHG reg, reg)
-        DB  87h, 0F7h                                   ; 1000:30a0
-; 1000:30a2
-LAB_1000_30a2:
-        POP AX                                          ; 1000:30a2
-        RET                                             ; 1000:30a3
+        PUSH AX
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _bump_close_ships
+        POP CX
+        POP CX
+        POP CX
+        POP AX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:30a4

@@ -309,6 +309,16 @@
  * it returns scores the source side. FUN_1000_3066
  * reads AX back. DX stays. SI and DI stay.
  *
+ * bump_close_ships is FUN_1000_3066. SI and DI
+ * are the two ships. AX is the distance. Two is
+ * added, and a sum above 0x9C4 returns. Each
+ * ship then scale-charges the other with that
+ * sum. A sum above 0x78 returns. Otherwise both
+ * weapon bytes add 2, and each ship is charged
+ * its own energy shifted right 3.
+ * FUN_1000_2f9d reads the original distance
+ * back. SI and DI stay.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1703,4 +1713,26 @@ void cdecl scale_hit_charge(SHIP *source, SHIP *target,
     quot = scaled_hit(amount, word);
     scored = add_scaled_charge(target, quot);
     add_score_div100(source->ship_own_side, scored);
+}
+
+void cdecl bump_close_ships(SHIP *source, SHIP *other,
+                            unsigned short amount)
+{
+    unsigned short bumped;
+
+    bumped = (unsigned short)(amount + 2);
+    if (bumped > 0x9C4)
+        return;
+    scale_hit_charge(source, other, bumped);
+    scale_hit_charge(other, source, bumped);
+    if (bumped > 0x78)
+        return;
+    other->ship_weapons_cooldown =
+        (unsigned char)(other->ship_weapons_cooldown + 2);
+    source->ship_weapons_cooldown =
+        (unsigned char)(source->ship_weapons_cooldown + 2);
+    add_scaled_charge(other,
+        (unsigned short)(other->ship_energy >> 3));
+    add_scaled_charge(source,
+        (unsigned short)(source->ship_energy >> 3));
 }

@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_bump_close_ships` in `ship.c`, called from `FUN_1000_3066`.
+
+- `void cdecl bump_close_ships(SHIP *source, SHIP *other, unsigned short amount)`
+- `SI` and `DI` are the two ships. `AX` is the distance. Two is added, and a sum above `0x9C4` returns. Each ship then scale-charges the other with that sum. A sum above `0x78` returns. Otherwise both weapon bytes add 2, and each ship is charged its own energy shifted right 3.
+- `FUN_1000_2f9d` reads the original distance back. `SI` and `DI` stay.
+
 `_scale_hit_charge` in `ship.c`, called from `FUN_1000_30a4`.
 
 - `void cdecl scale_hit_charge(SHIP *source, SHIP *target, unsigned short amount)`
@@ -1402,12 +1408,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_23c4`, `FUN_1000_3066`
 - only called from `FUN_1000_2f65`
 
-### `1000:3066` `FUN_1000_3066`
+### `1000:3066` `FUN_1000_3066` — bump_close_ships
 
 - args: SI: SHIP *; DI: SHIP *; AX
-- returns: SI: SHIP *, DI: SHIP *
-- calls: `FUN_1000_30a4`, `FUN_1000_237b`
 - only called from `FUN_1000_2f9d`
+- The body is `_bump_close_ships`. Two is added, and a sum above `0x9C4` returns. Each ship then scale-charges the other with that sum. A sum above `0x78` returns. Otherwise both weapon bytes add 2, and each ship is charged its own energy shifted right 3. `FUN_1000_2f9d` reads the original distance back. `SI` and `DI` stay.
 
 ### `1000:30a4` `FUN_1000_30a4` — scale_hit_charge
 
