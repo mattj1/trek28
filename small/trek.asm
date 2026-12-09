@@ -14,7 +14,8 @@
 ; _ship_ptr_from_al in that file. FUN_1000_20e3 is
 ; _enforce_damage in that file. FUN_1000_2002 is
 ; _spawn_debris in that file. FUN_1000_221e is
-; _slew_heading in that file. FUN_1000_3228 is
+; _slew_heading in that file. FUN_1000_1d64 is
+; _fill_mine_slot in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. side.c is the body of
@@ -57,6 +58,7 @@ EXTRN _ship_ptr_from_al:NEAR
 EXTRN _enforce_damage:NEAR
 EXTRN _spawn_debris:NEAR
 EXTRN _slew_heading:NEAR
+EXTRN _fill_mine_slot:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -3850,30 +3852,10 @@ LAB_1000_1d53:
 
 ; ------------------------------------------------------------
 ; 1000:1d64
+; SI is the mine array and DI is the ship. Both stay.
+; A full array leaves ship_mines unchanged.
 FUN_1000_1d64:
-        MOV CX, 14h                                     ; 1000:1d64
-; 1000:1d67
-LAB_1000_1d67:
-        CMP BYTE PTR [SI], 0                            ; 1000:1d67
-        JZ SHORT LAB_1000_1d72                          ; 1000:1d6a
-        ADD SI, 8h                                      ; 1000:1d6c
-        LOOP LAB_1000_1d67                              ; 1000:1d6f
-        RET                                             ; 1000:1d71
-; 1000:1d72
-LAB_1000_1d72:
-        DEC BYTE PTR [DI + 6h]                          ; 1000:1d72
-        MOV BYTE PTR [SI], 0FAh                         ; 1000:1d75
-        MOV AX, WORD PTR [DI + 1h]                      ; 1000:1d78
-        MOV WORD PTR [SI + 1h], AX                      ; 1000:1d7b
-        MOV AX, WORD PTR [DI + 3h]                      ; 1000:1d7e
-        MOV WORD PTR [SI + 3h], AX                      ; 1000:1d81
-        MOV AL, BYTE PTR [DI + 5h]                      ; 1000:1d84
-        MOV BYTE PTR [SI + 5h], AL                      ; 1000:1d87
-        MOV AL, BYTE PTR [DI + 18h]                     ; 1000:1d8a
-        MOV BYTE PTR [SI + 7h], AL                      ; 1000:1d8d
-        MOV AL, BYTE PTR [DI + 17h]                     ; 1000:1d90
-        MOV BYTE PTR [SI + 6h], AL                      ; 1000:1d93
-        RET                                             ; 1000:1d96
+        cdecl_gate _fill_mine_slot, SI, , DI
 ; 1000:1d97
 LAB_1000_1d97:
         CALL FUN_1000_1e92                              ; 1000:1d97

@@ -27,6 +27,11 @@
  * slew_heading is FUN_1000_221e. DI is the ship. The high
  * nibble of ship_heading is the desired heading and the low
  * nibble steps toward it.
+ *
+ * fill_mine_slot is FUN_1000_1d64. SI is the mine array and
+ * DI is the ship. The first empty slot of 20 takes the ship
+ * position, plane, team, and own side, with lifetime 0xFA.
+ * A full array leaves ship_mines unchanged.
  */
 
 #include "game.h"
@@ -138,4 +143,22 @@ void cdecl slew_heading(SHIP *ship)
         }
     }
     ship->ship_heading |= (unsigned char)(actual & 0x0f);
+}
+
+void cdecl fill_mine_slot(MINE *mines, SHIP *ship)
+{
+    int slot;
+
+    for (slot = 0; slot < 20; slot++) {
+        if (mines[slot].mine_lifetime != 0)
+            continue;
+        ship->ship_mines--;
+        mines[slot].mine_lifetime = 0xfa;
+        mines[slot].mine_x = ship->ship_x;
+        mines[slot].mine_y = ship->ship_y;
+        mines[slot].mine_level = ship->ship_plane;
+        mines[slot].mine_team = ship->ship_team;
+        mines[slot].mine_side = ship->ship_own_side;
+        return;
+    }
 }

@@ -75,6 +75,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The high nibble of `ship_heading` is the desired heading and the low nibble is the actual heading. When `ship_seek & 0x1F` is nonzero and `ship_seek_distance` is `0xFA` or less, the actual heading becomes the desired heading. Otherwise the forward distance picks the step: `1..4` moves `+1`, `5..8` moves `+2`, `9..0x0B` moves `-2`, and `12..15` moves `-1`.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_fill_mine_slot` in `ship.c`, called from `FUN_1000_1d64`.
+
+- `void cdecl fill_mine_slot(MINE near *mines, SHIP near *ship)`
+- Scans 20 slots from the mine array. The first slot with lifetime 0 decrements `ship_mines` and stores lifetime `0xFA`, `ship_x`, `ship_y`, `ship_plane` in `mine_level`, `ship_team`, and `ship_own_side`. A full array leaves `ship_mines` unchanged.
+- `cdecl_gate` passes SI as the mine array and DI as the ship, then pops both copies into CX, so SI and DI stay.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -778,10 +784,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_1e92`, `pick_ptr`, `FUN_1000_1a97`
 - reached from the command table, not by CALL
 
-### `1000:1d64` `FUN_1000_1d64`
+### `1000:1d64` `FUN_1000_1d64` — fill_mine_slot
 
 - args: SI: MINE * (mine_lifetime, mine_x, mine_y, mine_level, mine_team, mine_side); DI: SHIP * (ship_mines, ship_x, ship_y, ship_plane, ship_team, ship_own_side)
-- only called from `FUN_1000_210a`
+- called from `FUN_1000_210a`
+- `LAB_1000_1d2f` branches into this label. That return leaves the drop-mine command.
+- The body is `_fill_mine_slot`. The first empty slot of 20 gets lifetime 0xFA and the ship position, plane, team, and own side, and `ship_mines` is decremented. A full array leaves `ship_mines` unchanged. `cdecl_gate` leaves SI as the mine array and DI as the ship.
 
 ### `1000:1d97` `LAB_1000_1d97` — forward phasers
 
