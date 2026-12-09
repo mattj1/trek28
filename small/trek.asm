@@ -39,7 +39,8 @@
 ; _poll_key in that file. FUN_1000_178f is
 ; _fill_key_ring in that file. FUN_1000_16e9 is
 ; _end_two_player_sides in that file. FUN_1000_1696 is
-; _add_energy_score in that file. platform_key is in platform.c.
+; _add_energy_score in that file. FUN_1000_2ed4 is
+; _add_score_div100 in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -114,6 +115,7 @@ EXTRN _poll_key:NEAR
 EXTRN _fill_key_ring:NEAR
 EXTRN _end_two_player_sides:NEAR
 EXTRN _add_energy_score:NEAR
+EXTRN _add_score_div100:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4914,27 +4916,20 @@ LAB_1000_2ed3:
 
 ; ------------------------------------------------------------
 ; 1000:2ed4
+; CX stays: FUN_1000_2ba7 loops on it after FUN_1000_2be8.
+; DX stays: the original restores it around DIV.
+; SI and DI stay. Callers read nothing else back.
 FUN_1000_2ed4:
-        XOR BH, BH                                      ; 1000:2ed4
-        CMP BX, 4h                                      ; 1000:2ed6
-        JNC SHORT LAB_1000_2ef2                         ; 1000:2ed9
-        SHL BX, 1h                                      ; 1000:2edb
-        PUSH DX                                         ; 1000:2edd
-        PUSH BX                                         ; 1000:2ede
-        XOR DX, DX                                      ; 1000:2edf
-        MOV BX, 64h                                     ; 1000:2ee1
-        DIV BX                                          ; 1000:2ee4
-        CMP DX, 32h                                     ; 1000:2ee6
-        JC SHORT LAB_1000_2eec                          ; 1000:2ee9
-        INC AX                                          ; 1000:2eeb
-; 1000:2eec
-LAB_1000_2eec:
-        POP BX                                          ; 1000:2eec
-        POP DX                                          ; 1000:2eed
-        ADD WORD PTR [BX + 89E4h], AX                   ; 1000:2eee
-; 1000:2ef2
-LAB_1000_2ef2:
-        RET                                             ; 1000:2ef2
+        PUSH DX
+        PUSH CX
+        PUSH AX
+        PUSH BX
+        CALL _add_score_div100
+        POP CX
+        POP CX
+        POP CX
+        POP DX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2ef3

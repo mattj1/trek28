@@ -183,6 +183,12 @@
  * wraps. The eight records ahead of the ships stay.
  * FUN_1000_15d2 reads nothing back.
  *
+ * add_score_div100 is FUN_1000_2ed4. BL is the side and
+ * AX is the amount. A side of 4 or more returns. BH is
+ * ignored. The amount is divided by 100, and a remainder
+ * of 50 rounds up. The word is added to side_score and
+ * wraps. CX and DX stay. Callers read nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1139,4 +1145,15 @@ void cdecl add_energy_score(void)
         game.side_score[side] =
             (unsigned short)(game.side_score[side] + sum);
     }
+}
+
+void cdecl add_score_div100(unsigned char side, unsigned short amount)
+{
+    unsigned short points;
+
+    if (side >= 4)
+        return;
+    points = rounded_div(amount, 100, 50);
+    game.side_score[side] =
+        (unsigned short)(game.side_score[side] + points);
 }

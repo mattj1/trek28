@@ -251,6 +251,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Each side adds `round(ship_energy / 100)` for ships whose flag bit 7 is set, plus `round(base_energy / 10)`. A remainder of 50 or 5 rounds up. The word is added to `side_score` and wraps. The eight records ahead of the ships stay.
 - `cdecl_gate` has no argument. `FUN_1000_15d2` reads nothing back.
 
+`_add_score_div100` in `ship.c`, called from `FUN_1000_2ed4`.
+
+- `void cdecl add_score_div100(unsigned char side, unsigned short amount)`
+- `BL` is the side and `AX` is the amount. A side of 4 or more returns. `BH` is ignored. The amount is divided by 100, and a remainder of 50 rounds up. The word is added to `side_score` and wraps.
+- The gate saves `CX` and `DX`. `FUN_1000_2ba7` loops on `CX` after `FUN_1000_2be8`. Callers read nothing else back.
+
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
 - `unsigned short cdecl bios_key(void)`
@@ -1302,6 +1308,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: AX; BL
 - called from `FUN_1000_2be8`, `FUN_1000_2c6d`, `FUN_1000_2e3d`, `FUN_1000_30a4`, `FUN_1000_3109`
+- The body is `_add_score_div100`. `BL` is the side and `AX` is the amount. A side of 4 or more returns. `BH` is ignored. The amount is divided by 100, and a remainder of 50 rounds up. The word is added to `side_score` and wraps. The gate saves `CX` and `DX`. `FUN_1000_2ba7` loops on `CX` after `FUN_1000_2be8`. Callers read nothing else back.
 
 ### `1000:2ef3` `FUN_1000_2ef3`
 
