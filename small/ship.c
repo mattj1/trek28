@@ -176,6 +176,13 @@
  * The first two bytes stay as they were. FUN_1000_15d2
  * reads nothing back.
  *
+ * add_energy_score is FUN_1000_1696. Each side adds
+ * round(ship_energy / 100) for ships whose flag bit 7 is
+ * set, plus round(base_energy / 10). A remainder of 50
+ * or 5 rounds up. The word is added to side_score and
+ * wraps. The eight records ahead of the ships stay.
+ * FUN_1000_15d2 reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1085,4 +1092,51 @@ void cdecl end_two_player_sides(void)
         return;
     game.side_end[2] = 3;
     game.side_end[3] = 3;
+}
+
+static unsigned short rounded_div(unsigned short value,
+                                  unsigned short divisor,
+                                  unsigned short half)
+{
+    unsigned short quot;
+    unsigned short rem;
+    unsigned short bit;
+
+    quot = 0;
+    rem = 0;
+    for (bit = 0x8000; bit != 0; bit >>= 1) {
+        rem <<= 1;
+        if (value & bit)
+            rem |= 1;
+        if (rem >= divisor) {
+            rem = (unsigned short)(rem - divisor);
+            quot |= bit;
+        }
+    }
+    if (rem >= half)
+        quot++;
+    return quot;
+}
+
+void cdecl add_energy_score(void)
+{
+    unsigned char side;
+    unsigned char slot;
+    unsigned short sum;
+    SHIP *ship;
+
+    for (side = 0; side < 4; side++) {
+        sum = 0;
+        for (slot = 0; slot < 4; slot++) {
+            ship = &game.ships[(side << 2) + slot];
+            if ((ship->ship_flags & 0x80) == 0)
+                continue;
+            sum = (unsigned short)(sum +
+                rounded_div(ship->ship_energy, 100, 50));
+        }
+        sum = (unsigned short)(sum +
+            rounded_div(game.bases[side].base_energy, 10, 5));
+        game.side_score[side] =
+            (unsigned short)(game.side_score[side] + sum);
+    }
 }

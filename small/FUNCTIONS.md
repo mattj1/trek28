@@ -245,6 +245,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `player_count` must be 2, and `side_end[0]` or `side_end[1]` must be nonzero. Then `side_end[2]` and `side_end[3]` become 3. The first two bytes stay as they were.
 - `cdecl_gate` has no argument. `FUN_1000_15d2` reads nothing back.
 
+`_add_energy_score` in `ship.c`, called from `FUN_1000_1696`.
+
+- `void cdecl add_energy_score(void)`
+- Each side adds `round(ship_energy / 100)` for ships whose flag bit 7 is set, plus `round(base_energy / 10)`. A remainder of 50 or 5 rounds up. The word is added to `side_score` and wraps. The eight records ahead of the ships stay.
+- `cdecl_gate` has no argument. `FUN_1000_15d2` reads nothing back.
+
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
 - `unsigned short cdecl bios_key(void)`
@@ -605,10 +611,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_16e9`, `FUN_1000_1b78`, `FUN_1000_1696`, `FUN_1000_4530`, `FUN_1000_5102`, `FUN_1000_6acb`, `print_inline`, `FUN_1000_ac56` (+15 more)
 - only called from `FUN_1000_1473`
 
-### `1000:1696` `FUN_1000_1696`
+### `1000:1696` `FUN_1000_1696` — add_energy_score
 
 - args: none
 - only called from `FUN_1000_15d2`
+- The body is `_add_energy_score`. Each side adds `round(ship_energy / 100)` for ships whose flag bit 7 is set, plus `round(base_energy / 10)`. A remainder of 50 or 5 rounds up. The word is added to `side_score` and wraps. The eight records ahead of the ships stay. `cdecl_gate` has no argument. The caller reads nothing back.
 
 ### `1000:16e9` `FUN_1000_16e9` — end_two_player_sides
 

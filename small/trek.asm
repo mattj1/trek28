@@ -38,7 +38,8 @@
 ; _dispatch_ship_keys in that file. FUN_1000_17c1 is
 ; _poll_key in that file. FUN_1000_178f is
 ; _fill_key_ring in that file. FUN_1000_16e9 is
-; _end_two_player_sides in that file. platform_key is in platform.c.
+; _end_two_player_sides in that file. FUN_1000_1696 is
+; _add_energy_score in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -112,6 +113,7 @@ EXTRN _dispatch_ship_keys:NEAR
 EXTRN _poll_key:NEAR
 EXTRN _fill_key_ring:NEAR
 EXTRN _end_two_player_sides:NEAR
+EXTRN _add_energy_score:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -2886,56 +2888,9 @@ LAB_1000_1690:
 
 ; ------------------------------------------------------------
 ; 1000:1696
+; FUN_1000_15d2 reads nothing back.
 FUN_1000_1696:
-        MOV SI, ships                                   ; 1000:1696
-        MOV DI, 9014h                                   ; 1000:1699
-        MOV BX, 89E4h                                   ; 1000:169c
-        MOV CX, 4h                                      ; 1000:169f
-; 1000:16a2
-LAB_1000_16a2:
-        PUSH CX                                         ; 1000:16a2
-        MOV CX, 4h                                      ; 1000:16a3
-        MOV DX, 0                                       ; 1000:16a6
-; 1000:16a9
-LAB_1000_16a9:
-        TEST BYTE PTR [SI], 80h                         ; 1000:16a9
-        JZ SHORT LAB_1000_16c4                          ; 1000:16ac
-        PUSH CX                                         ; 1000:16ae
-        PUSH DX                                         ; 1000:16af
-        MOV CX, 64h                                     ; 1000:16b0
-        MOV AX, WORD PTR [SI + 8h]                      ; 1000:16b3
-        XOR DX, DX                                      ; 1000:16b6
-        DIV CX                                          ; 1000:16b8
-        CMP DX, 32h                                     ; 1000:16ba
-        JC SHORT LAB_1000_16c0                          ; 1000:16bd
-        INC AX                                          ; 1000:16bf
-; 1000:16c0
-LAB_1000_16c0:
-        POP DX                                          ; 1000:16c0
-        POP CX                                          ; 1000:16c1
-        ADD DX, AX                                      ; 1000:16c2
-; 1000:16c4
-LAB_1000_16c4:
-        ADD SI, 3Bh                                     ; 1000:16c4
-        LOOP LAB_1000_16a9                              ; 1000:16c7
-        MOV AX, WORD PTR [DI + 8h]                      ; 1000:16c9
-        PUSH DX                                         ; 1000:16cc
-        XOR DX, DX                                      ; 1000:16cd
-        MOV CX, 0Ah                                     ; 1000:16cf
-        DIV CX                                          ; 1000:16d2
-        CMP DX, 5h                                      ; 1000:16d4
-        POP DX                                          ; 1000:16d7
-        JC SHORT LAB_1000_16db                          ; 1000:16d8
-        INC AX                                          ; 1000:16da
-; 1000:16db
-LAB_1000_16db:
-        ADD AX, DX                                      ; 1000:16db
-        ADD WORD PTR [BX], AX                           ; 1000:16dd
-        ADD BX, 2h                                      ; 1000:16df
-        ADD DI, 0Eh                                     ; 1000:16e2
-        POP CX                                          ; 1000:16e5
-        LOOP LAB_1000_16a2                              ; 1000:16e6
-        RET                                             ; 1000:16e8
+        cdecl_gate _add_energy_score
 
 ; ------------------------------------------------------------
 ; 1000:16e9
