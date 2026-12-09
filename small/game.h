@@ -234,7 +234,9 @@ typedef struct GAME {
     unsigned char  pad_a275[5];         /* 0xA275 through 0xA279. */
     unsigned short saved_int1c_offset;  /* 0xA27A Previous INT 1Ch offset. */
     unsigned short saved_int1c_segment; /* 0xA27C Previous INT 1Ch segment. */
-    unsigned char  pad_a27e[4];         /* 0xA27E through 0xA281. */
+    unsigned char  pad_a27e[2];         /* 0xA27E through 0xA27F. */
+    unsigned char  byte_a280;           /* 0xA280 Set when a planet lifetime hits 0. */
+    unsigned char  pad_a281[1];         /* 0xA281 */
     unsigned char  team_tag;            /* 0xA282 Copied into bases and ships. */
     unsigned char  pad_a283[0x12];      /* 0xA283 through 0xA294. */
     unsigned char  byte_a295;           /* 0xA295 Ships still alive in the side walk. */
@@ -428,6 +430,8 @@ CHECK_AT(GAME, pad_a275, 0xA275);
 CHECK_AT(GAME, saved_int1c_offset, 0xA27A);
 CHECK_AT(GAME, saved_int1c_segment, 0xA27C);
 CHECK_AT(GAME, pad_a27e, 0xA27E);
+CHECK_AT(GAME, byte_a280, 0xA280);
+CHECK_AT(GAME, pad_a281, 0xA281);
 CHECK_AT(GAME, team_tag, 0xA282);
 CHECK_AT(GAME, pad_a283, 0xA283);
 CHECK_AT(GAME, byte_a295, 0xA295);

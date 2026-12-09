@@ -133,6 +133,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - A nonzero `side_end` returns after that walk. `side_89d8` equal to 1 stores end code 3 and leaves `side_89dc` alone. Otherwise a base energy of 0 clears `base_ships` and decrements `base_alive` when that byte is nonzero. `side_89dc` receives the wrapping sum of the alive count and `base_ships`. A zero sum stores end code 1.
 - A nonzero end code clears the base stock, energy, and alive byte. It clears flag bit 7 on the side's own four records in the data image, stores 0 in id byte 5, and zeroes that side's score. `cdecl_gate` leaves DI as the first ship.
 
+`_walk_planets` in `planet.c`, called from `FUN_1000_22a2`.
+
+- `void cdecl walk_planets(void)`
+- The level starts at 0 and the body always runs once. It continues while the next level is still below `galaxy_levels`. Levels 3 and above share `planets[3]`.
+- `byte_a280` starts clear on each level. A low nibble of 0 ages `planet_lifetime` when the low 7 bits of `frame_count` are clear. Reaching 0 sets `byte_a280` and scatters. A nibble of 1 through `0x0A` scatters while that byte is 1. Any other nibble calls `step_orbit` when `(frame_count + remaining) & 7` is 0, then decrements a nonzero lifetime. The remaining count includes the current record.
+- A scatter nibble of 0 calls `relocate_planet`. Any other nibble ORs `planet_type` with `0x0F`. `cdecl_gate` has no argument.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -995,17 +1002,19 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_1f1c`
 - The body is `_drain_invisibility`. Even frames with no shot and flag bit `0x10` set count `ship_invisibility` down. Handicap 4 or more skips a frame whose low two bits are clear. Zero clears bit `0x10`. `cdecl_gate` leaves DI as the ship.
 
-### `1000:22a2` `FUN_1000_22a2`
+### `1000:22a2` `FUN_1000_22a2` — walk_planets
 
 - args: none
-- calls: `FUN_1000_3228`, `FUN_1000_437a`, `FUN_1000_2310`, `FUN_1000_43b1`
+- calls: `_planet_array_for_level`, `_next_random`, `_step_orbit`, `_relocate_planet`
 - only called from `FUN_1000_1ee6`
+- The body is `_walk_planets`. The level starts at 0 and always runs once. `byte_a280` arms the scatter for nibbles 1 through `0x0A`. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:2310` `FUN_1000_2310`
 
-- args: SI; DI
+- args: DI: PLANET *
 - calls: `FUN_1000_429b`, `FUN_1000_4217`, `FUN_1000_41f0`
-- only called from `FUN_1000_22a2`
+- called from `_relocate_planet`
+- `_walk_planets` calls the adapter. The adapter passes the planet in DI and restores BP and SI. `FUN_1000_2310` stores `0x3E8` in BP and leaves SI on the planet.
 
 ### `1000:2343` `FUN_1000_2343`
 
@@ -1395,7 +1404,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:43b1` `FUN_1000_43b1` — step_orbit
 
 - args: DI: PLANET * (planet_orbit, planet_phase, planet_x, planet_y)
-- called from `FUN_1000_22a2`, `FUN_1000_3fd1`
+- called from `_step_orbit`, `FUN_1000_3fd1`
+- `_walk_planets` calls the adapter. The adapter passes the planet in DI and restores DI. `FUN_1000_3fd1` still calls this label.
 
 ### `1000:4459` `FUN_1000_4459` — spawn_ship
 

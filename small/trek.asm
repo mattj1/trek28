@@ -22,7 +22,8 @@
 ; _drain_invisibility in that file. FUN_1000_4459 is
 ; _spawn_ship in that file. FUN_1000_210a is
 ; _apply_energy_charge in that file. FUN_1000_1f1c is
-; _update_side_ships in that file. FUN_1000_3228 is
+; _update_side_ships in that file. FUN_1000_22a2 is
+; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -76,6 +77,7 @@ EXTRN _drain_invisibility:NEAR
 EXTRN _spawn_ship:NEAR
 EXTRN _apply_energy_charge:NEAR
 EXTRN _update_side_ships:NEAR
+EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4163,66 +4165,24 @@ FUN_1000_226c:
 
 ; ------------------------------------------------------------
 ; 1000:22a2
+; The caller uses no register afterward. cdecl_gate is CALL / RET.
 FUN_1000_22a2:
-        MOV AL, 0                                       ; 1000:22a2
-; 1000:22a4
-LAB_1000_22a4:
-        PUSH AX                                         ; 1000:22a4
-        CALL FUN_1000_3228                              ; 1000:22a5
-        MOV BYTE PTR DS:[0A280h], 0                     ; 1000:22a8
-; 1000:22ad
-LAB_1000_22ad:
-        MOV AL, BYTE PTR [DI]                           ; 1000:22ad
-        AND AL, 0Fh                                     ; 1000:22af
-        JZ SHORT LAB_1000_22d6                          ; 1000:22b1
-        CMP AL, 0Ah                                     ; 1000:22b3
-        JA SHORT LAB_1000_22be                          ; 1000:22b5
-        CMP BYTE PTR DS:[0A280h], 1h                    ; 1000:22b7
-        JZ SHORT LAB_1000_22f2                          ; 1000:22bc
-; 1000:22be
-LAB_1000_22be:
-        MOV AL, DS:[frame_count]                        ; 1000:22be
-        ADD AL, CL                                      ; 1000:22c1
-        AND AL, 7h                                      ; 1000:22c3
-        JNZ SHORT LAB_1000_2301                         ; 1000:22c5
-        CALL FUN_1000_43b1                              ; 1000:22c7
-        TEST BYTE PTR [DI + 6h], 0FFh                   ; 1000:22ca
-        JZ SHORT LAB_1000_2301                          ; 1000:22ce
-        DEC BYTE PTR [DI + 6h]                          ; 1000:22d0
-        JMP SHORT LAB_1000_2301                         ; 1000:22d3
-; 1000:22d5
-        DB  90h                                         ; 1000:22d5  .
+        cdecl_gate _walk_planets
 
-; 1000:22d6
-LAB_1000_22d6:
-        MOV BYTE PTR DS:[0A280h], 0                     ; 1000:22d6
-        MOV AL, DS:[frame_count]                        ; 1000:22db
-        AND AL, 7Fh                                     ; 1000:22de
-        JNZ SHORT LAB_1000_2301                         ; 1000:22e0
-        TEST BYTE PTR [DI + 6h], 0FFh                   ; 1000:22e2
-        JZ SHORT LAB_1000_2301                          ; 1000:22e6
-        DEC BYTE PTR [DI + 6h]                          ; 1000:22e8
-        JNZ SHORT LAB_1000_2301                         ; 1000:22eb
-        MOV BYTE PTR DS:[0A280h], 1h                    ; 1000:22ed
-; 1000:22f2
-LAB_1000_22f2:
-        CALL FUN_1000_437a                              ; 1000:22f2
-        AND AL, 0Fh                                     ; 1000:22f5
-        JNZ SHORT LAB_1000_22fe                         ; 1000:22f7
-        CALL FUN_1000_2310                              ; 1000:22f9
-        JMP SHORT LAB_1000_2301                         ; 1000:22fc
-; 1000:22fe
-LAB_1000_22fe:
-        OR BYTE PTR [DI], 0Fh                           ; 1000:22fe
-; 1000:2301
-LAB_1000_2301:
-        ADD DI, 0Bh                                     ; 1000:2301
-        LOOP LAB_1000_22ad                              ; 1000:2304
-        POP AX                                          ; 1000:2306
-        INC AL                                          ; 1000:2307
-        CMP AL, BYTE PTR DS:[galaxy_levels]             ; 1000:2309
-        JC SHORT LAB_1000_22a4                          ; 1000:230d
-        RET                                             ; 1000:230f
+; DI is the planet. BP and SI come back to the C caller.
+; 8086 cannot address SP, so the argument is read through BP.
+PUBLIC _relocate_planet
+_relocate_planet:
+        PUSH BP
+        MOV BP, SP
+        PUSH SI
+        PUSH DI
+        MOV DI, WORD PTR [BP + 4]
+        CALL FUN_1000_2310
+        POP DI
+        POP SI
+        POP BP
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2310
@@ -7877,6 +7837,19 @@ FUN_1000_437a:
 
 ; ------------------------------------------------------------
 ; 1000:43b1
+; DI is the planet. walk_planets calls this adapter.
+; FUN_1000_3fd1 still calls the label. 8086 cannot address SP.
+PUBLIC _step_orbit
+_step_orbit:
+        PUSH BP
+        MOV BP, SP
+        PUSH DI
+        MOV DI, WORD PTR [BP + 4]
+        CALL FUN_1000_43b1
+        POP DI
+        POP BP
+        RET
+
 FUN_1000_43b1:
         PUSH SI                                         ; 1000:43b1
         PUSH BX                                         ; 1000:43b2
