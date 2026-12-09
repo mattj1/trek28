@@ -10,6 +10,8 @@
  * records. The square is a shift-add loop, so this file does not
  * call a Borland multiply helper. The root comes from
  * distance_sqrt, the cdecl wrapper around FUN_1000_2470.
+ * distance_or_far returns 0xFFFE when the level bytes differ
+ * and otherwise calls toroidal_distance.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -117,4 +119,12 @@ unsigned short cdecl toroidal_distance(POS *self, POS *other,
 
     root = distance_sqrt(sum);
     return (unsigned short)(root << shift);
+}
+
+unsigned short cdecl distance_or_far(POS *self, POS *other,
+                                     unsigned char shift)
+{
+    if (self->pos_level != other->pos_level)
+        return 0xfffe;
+    return toroidal_distance(self, other, shift);
 }

@@ -21,7 +21,8 @@
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
-; _toroidal_distance in that file. side.c is the body of
+; _toroidal_distance in that file. FUN_1000_23c4 is
+; _distance_or_far in that file. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. FUN_1000_23b3 is _read_handicap in that file.
 ; BCC -c does not link the C startup.
@@ -69,6 +70,7 @@ EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
 EXTRN _toroidal_distance:NEAR
+EXTRN _distance_or_far:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
 EXTRN _read_handicap:NEAR
@@ -4544,10 +4546,27 @@ FUN_1000_23b3:
 
 ; ------------------------------------------------------------
 ; 1000:23c4
+; AX is the scaled distance, or 0FFFEh when the level bytes differ.
+; CF is set for 0FFFEh and 0FFFFh.
+; SI and DI are position records. CL is the shift.
+; CX, SI, DI, and ES stay.
 FUN_1000_23c4:
-        MOV AL, BYTE PTR [SI + 5h]                      ; 1000:23c4
-        CMP AL, BYTE PTR [DI + 5h]                      ; 1000:23c7
-        JNZ SHORT LAB_1000_2415                         ; 1000:23ca
+        PUSH ES
+        PUSH CX
+        PUSH DI
+        PUSH SI
+        CALL _distance_or_far
+        POP SI
+        POP DI
+        POP CX
+        POP ES
+        CMP AX, 0FFFEh
+        JC SHORT LAB_1000_23d2
+        STC
+        RET
+LAB_1000_23d2:
+        CLC
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:23cc
@@ -4572,11 +4591,6 @@ FUN_1000_23cc:
 LAB_1000_2410:
         STC
         RET
-; 1000:2415
-LAB_1000_2415:
-        MOV AX, 0FFFEh                                  ; 1000:2415
-        STC                                             ; 1000:2418
-        RET                                             ; 1000:2419
 
 ; ------------------------------------------------------------
 ; 1000:241a

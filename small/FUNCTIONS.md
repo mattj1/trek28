@@ -116,6 +116,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Each axis takes the absolute wrapped delta on a `0x4000` torus, shifts it right by CL, and rejects the distance when the result exceeds a byte. The sum of the byte squares rejects on carry. Otherwise the root from `_distance_sqrt` is shifted left by CL.
 - `0xFFFF` in AX means the reject path. The gate sets carry for that value and clears it for a usable distance. CX, SI, DI, and ES stay.
 
+`_distance_or_far` in `distance.c`, called from `FUN_1000_23c4`.
+
+- `unsigned short cdecl distance_or_far(POS near *self, POS near *other, unsigned char shift)`
+- `self` is SI and `other` is DI. `shift` is CL. `pos_level` is the byte at +5.
+- Different level bytes return `0xFFFE`. The same level returns `_toroidal_distance`.
+- The gate sets carry when AX is `0xFFFE` or `0xFFFF` and clears it when AX is below `0xFFFE`. CX, SI, DI, and ES stay.
+
 `_warp_ship` in `ship.c`, called from `gate_1000_1ccd`.
 
 - `void cdecl warp_ship(SHIP near *ship)`
@@ -990,9 +997,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
-- calls: `FUN_1000_23cc` (falls through)
+- calls: `_toroidal_distance`
 - called from 8 places
-- SI and DI are position records (x word at +1, y word at +3, level byte at +5). CL is the shift applied before the distance square. Different levels return AX=0FFFEh with CF set.
+- The body is `_distance_or_far`. Different `pos_level` bytes return AX=`0xFFFE` with CF set. The same level returns the scaled distance from `_toroidal_distance`. The gate restores CX, SI, DI, and ES.
 
 ### `1000:23cc` `FUN_1000_23cc` — toroidal_distance
 
@@ -1000,7 +1007,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - returns: AX
 - calls: `_distance_sqrt`, which calls `FUN_1000_2470`
 - called from `FUN_1000_4217`
-- `FUN_1000_23c4` falls into this label.
+- `_distance_or_far` calls `_toroidal_distance` when the level bytes match. `FUN_1000_23c4` returns from its own gate.
 - The body is `_toroidal_distance`. AX is the scaled distance, or `0xFFFF` with CF set when a shifted axis exceeds a byte or the sum of squares overflows. The gate restores CX, SI, DI, and ES.
 
 ### `1000:241a` `FUN_1000_241a`
