@@ -99,6 +99,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The high nibble of `impulse` is desired and the low nibble is actual. A match stores `ship_impulse_wait` 0. A zero wait is armed to `((0x0C - gap) >> 2) + 1`. A nonzero wait decrements. The call that reaches 0 steps the actual nibble by one and passes `2 * gap` to `add_pending_charge`. The wait stored after a step is `((0x0C - gap) >> 1) + 1`. `0x0C - gap` wraps in a byte.
 - The gate leaves that nibble in BL and restores BH. DI stays the ship.
 
+`_slew_impulse` in `ship.c`, called from `FUN_1000_218b`.
+
+- `void cdecl slew_impulse(SHIP near *ship)`
+- Calls `slew_heading`. While `ship_warp` is 0, an impulse byte of `0xB0` or more loses `0x10` before the step. The high nibble of that byte is saved, `step_impulse` returns the actual nibble, and the stored byte is the two ORed together.
+- `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -935,9 +941,10 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:218b` `FUN_1000_218b` — slew_impulse
 
-- args: DI: SHIP * (ship_warp, ship_impulse)
-- calls: `FUN_1000_221e`, `FUN_1000_21af`
+- args: DI: SHIP * (ship_warp, ship_impulse, ship_heading, ship_impulse_wait)
+- calls: `_slew_heading`, `_step_impulse`
 - only called from `FUN_1000_1f1c`
+- The body is `_slew_impulse`. Warp 0 pulls an impulse byte of `0xB0` or more down by `0x10`, then the actual nibble is stepped and ORed with the desired nibble. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:21af` `FUN_1000_21af` — step_impulse
 

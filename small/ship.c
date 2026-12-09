@@ -41,6 +41,10 @@
  * step_impulse is FUN_1000_21af. AL is the impulse byte.
  * The high nibble is desired and the low nibble is actual.
  * The gate returns the actual nibble in BL and keeps BH.
+ *
+ * slew_impulse is FUN_1000_218b. DI is the ship. It slews
+ * the heading, pulls a desired impulse nibble of 11 or more
+ * down by one while warp is 0, then steps the actual nibble.
  */
 
 #include "game.h"
@@ -280,4 +284,17 @@ unsigned char cdecl step_impulse(SHIP *ship, unsigned char impulse)
     ship->ship_impulse_wait = (unsigned char)((raw >> 1) + 1);
     add_pending_charge(ship, (unsigned short)(gap << 1));
     return actual;
+}
+
+void cdecl slew_impulse(SHIP *ship)
+{
+    unsigned char impulse;
+    unsigned char desired;
+
+    slew_heading(ship);
+    if (ship->ship_warp == 0 && ship->ship_impulse >= 0xb0)
+        ship->ship_impulse = (unsigned char)(ship->ship_impulse - 0x10);
+    impulse = ship->ship_impulse;
+    desired = (unsigned char)(impulse & 0xf0);
+    ship->ship_impulse = (unsigned char)(step_impulse(ship, impulse) | desired);
 }

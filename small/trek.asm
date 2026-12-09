@@ -17,7 +17,8 @@
 ; _slew_heading in that file. FUN_1000_1d64 is
 ; _fill_mine_slot in that file. FUN_1000_2055 is
 ; _charge_impulse_and_heal in that file. FUN_1000_21af is
-; _step_impulse in that file. FUN_1000_3228 is
+; _step_impulse in that file. FUN_1000_218b is
+; _slew_impulse in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -66,6 +67,7 @@ EXTRN _slew_heading:NEAR
 EXTRN _fill_mine_slot:NEAR
 EXTRN _charge_impulse_and_heal:NEAR
 EXTRN _step_impulse:NEAR
+EXTRN _slew_impulse:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4300,22 +4302,9 @@ LAB_1000_2185:
 
 ; ------------------------------------------------------------
 ; 1000:218b
+; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
 FUN_1000_218b:
-        CALL FUN_1000_221e                              ; 1000:218b
-        CMP BYTE PTR [DI + 14h], 0                      ; 1000:218e
-        JNZ SHORT LAB_1000_219e                         ; 1000:2192
-        CMP BYTE PTR [DI + 0Bh], 0B0h                   ; 1000:2194
-        JC SHORT LAB_1000_219e                          ; 1000:2198
-        SUB BYTE PTR [DI + 0Bh], 10h                    ; 1000:219a
-; 1000:219e
-LAB_1000_219e:
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:219e
-        MOV BH, AL                                      ; 1000:21a1
-        AND BH, 0F0h                                    ; 1000:21a3
-        CALL FUN_1000_21af                              ; 1000:21a6
-        OR BL, BH                                       ; 1000:21a9
-        MOV BYTE PTR [DI + 0Bh], BL                     ; 1000:21ab
-        RET                                             ; 1000:21ae
+        cdecl_gate _slew_impulse, DI
 
 ; ------------------------------------------------------------
 ; 1000:21af
