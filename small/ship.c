@@ -230,6 +230,21 @@
  * FUN_1000_2cfa sets the carry and reads nothing else
  * back.
  *
+ * reach_base is FUN_1000_2cfa. Flag bit 7 clear returns.
+ * A base whose alive byte is not 4 stores pending charge
+ * 0xC350 when the distance is at most 0xFA. Alive 4
+ * returns above 0xA0, and above 0x5F when the formation
+ * word is nonzero. Otherwise flag bit 2 is set. A seek
+ * nibble of 4 becomes seek 0x80 and counts as nibble 0.
+ * While flag bit 6 is clear, a distance below 0x3C stores
+ * impulse 0x11 when the impulse byte is 0. A distance of
+ * 0x3C or more sets bit 6, and nibble 0 clears the
+ * impulse, stores seek 7, and copies own_side into
+ * fire_control. The dock path clears damage, clears
+ * base_hud bit 7, and calls transfer_base_stock.
+ * SI and DI stay. FUN_1000_2c1e has CX on the stack
+ * and reads nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1308,4 +1323,44 @@ void cdecl transfer_base_stock(BASE *base, SHIP *ship)
             game.byte_a29c |= 4;
         }
     }
+}
+
+void cdecl reach_base(BASE *base, SHIP *ship, unsigned short distance)
+{
+    unsigned char nibble;
+
+    if ((ship->ship_flags & 0x80) == 0)
+        return;
+    if (base->base_alive != 4) {
+        if (distance > 0xFA)
+            return;
+        ship->ship_pending_charge = 0xC350;
+        return;
+    }
+    if (distance > 0xA0)
+        return;
+    if (ship->ship_formation != 0 && distance > 0x5F)
+        return;
+    ship->ship_flags |= 4;
+    nibble = (unsigned char)(ship->ship_seek & 0x1F);
+    if (nibble == 4) {
+        nibble = 0;
+        ship->ship_seek = 0x80;
+    }
+    if ((ship->ship_flags & 0x40) == 0) {
+        if (distance < 0x3C) {
+            if (ship->ship_impulse == 0)
+                ship->ship_impulse = 0x11;
+        } else {
+            ship->ship_flags |= 0x40;
+            if (nibble == 0) {
+                ship->ship_impulse = 0;
+                ship->ship_seek = 7;
+                ship->ship_fire_control = ship->ship_own_side;
+            }
+        }
+    }
+    ship->ship_damage = 0;
+    base->base_hud &= 0x7F;
+    transfer_base_stock(base, ship);
 }

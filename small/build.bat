@@ -1,4 +1,5 @@
 @echo off
+config -set cpu cycles 60000
 c:\borlandc\bin\bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c platform.c
 if errorlevel 1 goto done
 c:\tasm\bin\tasm /m2 /w2 trek.asm

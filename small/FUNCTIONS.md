@@ -275,6 +275,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` is the base and `DI` is the ship. The low 3 bits of `frame_count` nonzero only OR bit 2 into `byte_a29c`. Otherwise the byte is cleared. Ship energy at or below `0x2710` with base energy above `0x64` takes `0x32` from the base and adds `0x1F4` to the ship. Otherwise bit 0 is set. In that case ship energy at or above `0x3A98` and base energy in `[0x19, 0x4E20)` moves `0x64` onto the base, takes `0x3E8` from the ship, and increments a base torpedo stock of `0x63` or less. A ship with fewer than 10 torpedoes takes one from a nonzero base stock, or bit 1 is set. Frame bit 3 skips the mines. Otherwise a ship with fewer than 5 mines takes one, or bit 2 is set. The compare of the byte with 7 falls through.
 - `SI` and `DI` stay. `FUN_1000_2cfa` sets the carry and reads nothing else back.
 
+`_reach_base` in `ship.c`, called from `FUN_1000_2cfa`.
+
+- `void cdecl reach_base(BASE *base, SHIP *ship, unsigned short distance)`
+- `SI` is the base and `DI` is the ship. `AX` is the distance. Flag bit 7 clear returns. A `base_alive` other than 4 stores `ship_pending_charge` `0xC350` when the distance is at most `0xFA`. Alive 4 returns above `0xA0`, and above `0x5F` when `ship_formation` is nonzero. Otherwise flag bit 2 is set. A seek nibble of 4 becomes seek `0x80` and counts as nibble 0. While flag bit 6 is clear, a distance below `0x3C` stores impulse `0x11` when that byte is 0. A distance of `0x3C` or more sets bit 6, and nibble 0 clears the impulse, stores seek 7, and copies `ship_own_side` into `ship_fire_control`. The dock path clears `ship_damage`, clears `base_hud` bit 7, and calls `_transfer_base_stock`.
+- `SI` and `DI` stay. `FUN_1000_2c1e` has `CX` on the stack and reads nothing else back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1305,11 +1311,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_2c1e`
 - The body is `_close_on_base`. A distance of `0x7D0` or more returns. A flag byte of `0x0C` or less drains the base when the distance is at most `0x3E8` and the flags are at least 2. The drain is `(flags - 2)` shifted left 3, then right once at `0x12C` and again at `0x1F4`. A larger flag byte sets `ship_byte_16` bit 0 and `base_hud` bits by distance. Below `0xFA` the charge goes through `_add_scaled_charge`. A charge below `0x96` is that amount. Otherwise the cooldown becomes `0x10`, the side scores `0x3E8`, the base loses `0x64`, and the charge is `0x1F4`. A difference with the high bit set is stored as 0. `SI` and `DI` stay. The caller has `CX` on the stack and reads nothing else back.
 
-### `1000:2cfa` `FUN_1000_2cfa`
+### `1000:2cfa` `FUN_1000_2cfa` — reach_base
 
 - args: SI: BASE * (base_alive, base_hud); DI: SHIP * (ship_flags, ship_pending_charge, ship_formation, ship_seek, ship_impulse, ship_own_side, ship_fire_control, ship_damage); AX
-- calls: `FUN_1000_2d70`
 - only called from `FUN_1000_2c1e`
+- The body is `_reach_base`. Flag bit 7 clear returns. A `base_alive` other than 4 stores `ship_pending_charge` `0xC350` when the distance is at most `0xFA`. Alive 4 returns above `0xA0`, and above `0x5F` when `ship_formation` is nonzero. Otherwise flag bit 2 is set. A seek nibble of 4 becomes seek `0x80` and counts as nibble 0. While flag bit 6 is clear, a distance below `0x3C` stores impulse `0x11` when that byte is 0. A distance of `0x3C` or more sets bit 6, and nibble 0 clears the impulse, stores seek 7, and copies `ship_own_side` into `ship_fire_control`. The dock path clears `ship_damage`, clears `base_hud` bit 7, and calls `_transfer_base_stock`. `SI` and `DI` stay. `FUN_1000_2c1e` has `CX` on the stack and reads nothing else back.
 
 ### `1000:2d70` `FUN_1000_2d70` — transfer_base_stock
 

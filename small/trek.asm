@@ -43,7 +43,8 @@
 ; _add_score_div100 in that file. FUN_1000_2be8 is
 ; _hit_base in that file. FUN_1000_2c6d is
 ; _close_on_base in that file. FUN_1000_2d70 is
-; _transfer_base_stock in that file. platform_key is in platform.c.
+; _transfer_base_stock in that file. FUN_1000_2cfa is
+; _reach_base in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -122,6 +123,7 @@ EXTRN _add_score_div100:NEAR
 EXTRN _hit_base:NEAR
 EXTRN _close_on_base:NEAR
 EXTRN _transfer_base_stock:NEAR
+EXTRN _reach_base:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4614,70 +4616,18 @@ FUN_1000_2c6d:
 
 ; ------------------------------------------------------------
 ; 1000:2cfa
+; SI is the base and DI is the ship. AX is the distance.
+; SI and DI stay. FUN_1000_2c1e has CX on the stack.
+; The caller reads nothing else back.
 FUN_1000_2cfa:
-        TEST BYTE PTR [DI], 80h                         ; 1000:2cfa
-        JZ SHORT LAB_1000_2d6e                          ; 1000:2cfd
-        CMP BYTE PTR [SI + 0Dh], 4h                     ; 1000:2cff
-        JZ SHORT LAB_1000_2d12                          ; 1000:2d03
-        CMP AX, WORD PTR 0FAh                           ; 1000:2d05
-        JA SHORT LAB_1000_2d6e                          ; 1000:2d08
-        MOV WORD PTR [DI + 0Ch], 0C350h                 ; 1000:2d0a
-        JMP SHORT LAB_1000_2d6e                         ; 1000:2d0f
-; 1000:2d11
-        DB  90h                                         ; 1000:2d11  .
-
-; 1000:2d12
-LAB_1000_2d12:
-        CMP AX, WORD PTR 0A0h                           ; 1000:2d12
-        JA SHORT LAB_1000_2d6e                          ; 1000:2d15
-        CMP WORD PTR [DI + 32h], 0                      ; 1000:2d17
-        JZ SHORT LAB_1000_2d22                          ; 1000:2d1b
-; CMP AX, WORD PTR 5Fh  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 5Fh, 00h                               ; 1000:2d1d
-        JA SHORT LAB_1000_2d6e                          ; 1000:2d20
-; 1000:2d22
-LAB_1000_2d22:
-        OR BYTE PTR [DI], 4h                            ; 1000:2d22
-        MOV DL, BYTE PTR [DI + 11h]                     ; 1000:2d25
-        AND DL, 1Fh                                     ; 1000:2d28
-        CMP DL, 4h                                      ; 1000:2d2b
-        JNZ SHORT LAB_1000_2d36                         ; 1000:2d2e
-        MOV DL, 0                                       ; 1000:2d30
-        MOV BYTE PTR [DI + 11h], 80h                    ; 1000:2d32
-; 1000:2d36
-LAB_1000_2d36:
-        TEST BYTE PTR [DI], 40h                         ; 1000:2d36
-        JNZ SHORT LAB_1000_2d62                         ; 1000:2d39
-; CMP AX, WORD PTR 3Ch  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 3Ch, 00h                               ; 1000:2d3b
-        JC SHORT LAB_1000_2d58                          ; 1000:2d3e
-        OR BYTE PTR [DI], 40h                           ; 1000:2d40
-        AND DL, DL                                      ; 1000:2d43
-        JNZ SHORT LAB_1000_2d62                         ; 1000:2d45
-        MOV BYTE PTR [DI + 0Bh], 0                      ; 1000:2d47
-        MOV BYTE PTR [DI + 11h], 7h                     ; 1000:2d4b
-        MOV AL, BYTE PTR [DI + 17h]                     ; 1000:2d4f
-        MOV BYTE PTR [DI + 2Bh], AL                     ; 1000:2d52
-        JMP SHORT LAB_1000_2d62                         ; 1000:2d55
-; 1000:2d57
-        DB  90h                                         ; 1000:2d57  .
-
-; 1000:2d58
-LAB_1000_2d58:
-        TEST BYTE PTR [DI + 0Bh], 0FFh                  ; 1000:2d58
-        JNZ SHORT LAB_1000_2d62                         ; 1000:2d5c
-        MOV BYTE PTR [DI + 0Bh], 11h                    ; 1000:2d5e
-; 1000:2d62
-LAB_1000_2d62:
-        MOV BYTE PTR [DI + 0Eh], 0                      ; 1000:2d62
-        AND BYTE PTR [SI], 7Fh                          ; 1000:2d66
-        CALL FUN_1000_2d70                              ; 1000:2d69
-        STC                                             ; 1000:2d6c
-        RET                                             ; 1000:2d6d
-; 1000:2d6e
-LAB_1000_2d6e:
-        CLC                                             ; 1000:2d6e
-        RET                                             ; 1000:2d6f
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _reach_base
+        POP CX
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2d70
