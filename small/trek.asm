@@ -28,7 +28,8 @@
 ; _tick_mine_lifetimes in that file. FUN_1000_382a is
 ; _step_position in that file. FUN_1000_37ac is
 ; _move_ships_and_shots in that file. FUN_1000_2b74 is
-; _clear_frame_scratch in that file. FUN_1000_22a2 is
+; _clear_frame_scratch in that file. FUN_1000_1759 is
+; _drain_key_ring in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -90,6 +91,7 @@ EXTRN _tick_mine_lifetimes:NEAR
 EXTRN _step_position:NEAR
 EXTRN _move_ships_and_shots:NEAR
 EXTRN _clear_frame_scratch:NEAR
+EXTRN _drain_key_ring:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -2933,37 +2935,9 @@ FUN_1000_16fe:
 
 ; ------------------------------------------------------------
 ; 1000:1759
+; play_game reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_1759:
-        MOV DI, 0A20Dh                                  ; 1000:1759
-        MOV CX, 4h                                      ; 1000:175c
-; 1000:175f
-LAB_1000_175f:
-        MOV BX, WORD PTR DS:[key_read]                  ; 1000:175f
-        CMP BX, WORD PTR DS:[key_write]                 ; 1000:1763
-        MOV AL, 0                                       ; 1000:1767
-        JZ SHORT LAB_1000_1783                          ; 1000:1769
-        MOV AL, BYTE PTR [BX]                           ; 1000:176b
-        INC BX                                          ; 1000:176d
-        CMP BX, WORD PTR 0EDh                           ; 1000:176e
-        JNZ SHORT LAB_1000_1777                         ; 1000:1772
-        MOV BX, 0E5h                                    ; 1000:1774
-; 1000:1777
-LAB_1000_1777:
-        MOV WORD PTR DS:[key_read], BX                  ; 1000:1777
-        AND AL, AL                                      ; 1000:177b
-        JZ SHORT LAB_1000_1783                          ; 1000:177d
-        STOSB                                           ; 1000:177f
-        LOOP LAB_1000_175f                              ; 1000:1780
-        RET                                             ; 1000:1782
-; 1000:1783
-LAB_1000_1783:
-        CMP BYTE PTR DS:[clock_enable], 0               ; 1000:1783
-        JNZ SHORT LAB_1000_178c                         ; 1000:1788
-        MOV AL, 86h                                     ; 1000:178a
-; 1000:178c
-LAB_1000_178c:
-        REP STOSB                                       ; 1000:178c
-        RET                                             ; 1000:178e
+        cdecl_gate _drain_key_ring
 
 ; ------------------------------------------------------------
 ; 1000:178f

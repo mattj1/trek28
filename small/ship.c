@@ -107,6 +107,13 @@
  * lose byte 16, byte 28, the formation word, and byte 34.
  * Flag bit 7 also clears flag bits 0 and 1. Each base HUD
  * byte loses its low 3 bits.
+ *
+ * drain_key_ring is FUN_1000_1759. Up to four nonzero keys
+ * are copied from the ring at 0x00E5 into key_packet. The
+ * read pointer wraps from 0x00ED back to 0x00E5. An empty
+ * ring or a zero key fills the remaining packet bytes with
+ * 0, or with 0x86 when clock_enable is 0. A zero key is
+ * consumed before that fill.
  */
 
 #include "game.h"
@@ -730,4 +737,38 @@ void cdecl clear_frame_scratch(void)
     }
     for (index = 0; index < 4; index++)
         game.bases[index].base_hud &= 0xF8;
+}
+
+void cdecl drain_key_ring(void)
+{
+    unsigned char count;
+    unsigned char index;
+    unsigned char key;
+    unsigned char fill;
+
+    index = 0;
+    count = 4;
+    while (count != 0) {
+        if (game.key_read == game.key_write)
+            break;
+        key = game.key_ring[game.key_read - 0x00E5];
+        game.key_read++;
+        if (game.key_read == 0x00ED)
+            game.key_read = 0x00E5;
+        if (key == 0)
+            break;
+        game.key_packet[index] = key;
+        index++;
+        count--;
+    }
+    if (count == 0)
+        return;
+    fill = 0;
+    if (game.clock_enable == 0)
+        fill = 0x86;
+    while (count != 0) {
+        game.key_packet[index] = fill;
+        index++;
+        count--;
+    }
 }

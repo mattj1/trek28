@@ -182,7 +182,8 @@ typedef struct GAME {
     unsigned char  pad_00d3[0x0E];      /* 0x00D3 through 0x00E0. */
     unsigned short key_read;            /* 0x00E1 Read pointer into the key ring. */
     unsigned short key_write;           /* 0x00E3 Write pointer into the key ring. */
-    unsigned char  pad_00e5[0x4000];    /* 0x00E5 through 0x40E4. */
+    unsigned char  key_ring[8];         /* 0x00E5 through 0x00EC. */
+    unsigned char  pad_00ed[0x3FF8];    /* 0x00ED through 0x40E4. */
     unsigned char  pad_40e5[0x4000];    /* 0x40E5 through 0x80E4. */
     unsigned char  pad_80e5[0x8EB];     /* 0x80E5 through 0x89CF. */
     unsigned short rng_seed;            /* 0x89D0 Universe id and RNG seed. */
@@ -209,7 +210,9 @@ typedef struct GAME {
     unsigned char  clock_minutes;       /* 0xA207 Timed game starts at 0x1E. */
     unsigned char  clock_hours;         /* 0xA208 */
     unsigned short link_resume;         /* 0xA209 Modem-pump resume offset. */
-    unsigned char  pad_a20b[0x1B];      /* 0xA20B through 0xA225. */
+    unsigned char  pad_a20b[2];         /* 0xA20B through 0xA20C. */
+    unsigned char  key_packet[4];       /* 0xA20D through 0xA210. */
+    unsigned char  pad_a211[0x15];      /* 0xA211 through 0xA225. */
     SIDE_ID        side_ids[4];         /* 0xA226 Eleven bytes per side. */
     unsigned char  pad_a252[2];         /* 0xA252 through 0xA253. */
     unsigned char  wait_byte;           /* 0xA254 INT 3 decrements it. */
@@ -378,7 +381,8 @@ CHECK_AT(GAME, clear_length, 0x00D1);
 CHECK_AT(GAME, pad_00d3, 0x00D3);
 CHECK_AT(GAME, key_read, 0x00E1);
 CHECK_AT(GAME, key_write, 0x00E3);
-CHECK_AT(GAME, pad_00e5, 0x00E5);
+CHECK_AT(GAME, key_ring, 0x00E5);
+CHECK_AT(GAME, pad_00ed, 0x00ED);
 CHECK_AT(GAME, pad_40e5, 0x40E5);
 CHECK_AT(GAME, pad_80e5, 0x80E5);
 CHECK_AT(GAME, rng_seed, 0x89D0);
@@ -406,6 +410,8 @@ CHECK_AT(GAME, clock_minutes, 0xA207);
 CHECK_AT(GAME, clock_hours, 0xA208);
 CHECK_AT(GAME, link_resume, 0xA209);
 CHECK_AT(GAME, pad_a20b, 0xA20B);
+CHECK_AT(GAME, key_packet, 0xA20D);
+CHECK_AT(GAME, pad_a211, 0xA211);
 CHECK_AT(GAME, side_ids, 0xA226);
 CHECK_AT(GAME, pad_a252, 0xA252);
 CHECK_AT(GAME, wait_byte, 0xA254);

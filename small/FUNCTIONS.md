@@ -171,6 +171,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The sixteen ships lose `ship_byte_16`, `ship_byte_28`, the `ship_formation` word, and `ship_byte_34`. Flag bit 7 also clears flag bits 0 and 1. Each `base_hud` loses its low 3 bits. The eight records at `0x8A8C` stay as they are.
 - `cdecl_gate` has no argument. `play_game` reads nothing back.
 
+`_drain_key_ring` in `ship.c`, called from `FUN_1000_1759`.
+
+- `void cdecl drain_key_ring(void)`
+- Copies up to four nonzero keys from the eight-byte ring at `0x00E5` into `key_packet`. The read pointer wraps from `0x00ED` back to `0x00E5`. An empty ring does not advance the pointer. A zero key is consumed, and the bytes after it stay in the ring.
+- Either stop fills the packet slots still counted, including the slot that was not stored. The fill is `0` while `clock_enable` is nonzero, and `0x86` when it is 0. Four successful stores return before the fill.
+- `cdecl_gate` has no argument. `play_game` reads nothing back.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -539,8 +546,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1759` `FUN_1000_1759` — drain_key_ring
 
-- args: DI: DS bytes
+- args: none
 - only called from `FUN_1000_1473`
+- The body is `_drain_key_ring`. Up to four nonzero keys move from the ring at `0x00E5` into `key_packet`. The read pointer wraps from `0x00ED` to `0x00E5`. An empty ring or a zero key fills the remaining packet bytes with `0`, or with `0x86` when `clock_enable` is 0. A zero key is consumed first. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
 ### `1000:178f` `FUN_1000_178f`
 
