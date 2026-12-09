@@ -118,6 +118,10 @@
  * scroll_message_queue is FUN_1000_1a4d. Lines 1, 2, and 3
  * move onto lines 0, 1, and 2. Line 3 is then cleared.
  * Each line is 0x28 bytes.
+ *
+ * tick_message_countdown is FUN_1000_197b. A zero countdown
+ * returns. Any other value decrements. Reaching 0 scrolls
+ * the queue, and a nonzero first byte stores 0x14 back.
  */
 
 #include "game.h"
@@ -789,4 +793,16 @@ void cdecl scroll_message_queue(void)
     }
     for (column = 0; column < 0x28; column++)
         game.message_queue[3][column] = 0;
+}
+
+void cdecl tick_message_countdown(void)
+{
+    if (game.message_countdown == 0)
+        return;
+    game.message_countdown--;
+    if (game.message_countdown != 0)
+        return;
+    scroll_message_queue();
+    if (game.message_queue[0][0] != 0)
+        game.message_countdown = 0x14;
 }

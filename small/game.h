@@ -179,7 +179,8 @@ typedef struct GAME {
     unsigned short uart_base;           /* 0x00A7 UART I/O base. */
     unsigned char  pad_00a9[0x28];      /* 0x00A9 through 0x00D0. */
     unsigned short clear_length;        /* 0x00D1 Bytes cleared at rng_seed. */
-    unsigned char  pad_00d3[0x0E];      /* 0x00D3 through 0x00E0. */
+    unsigned char  pad_00d3[0x0D];      /* 0x00D3 through 0x00DF. */
+    unsigned char  message_countdown;   /* 0x00E0 Message line timer. */
     unsigned short key_read;            /* 0x00E1 Read pointer into the key ring. */
     unsigned short key_write;           /* 0x00E3 Write pointer into the key ring. */
     unsigned char  key_ring[8];         /* 0x00E5 through 0x00EC. */
@@ -380,6 +381,7 @@ CHECK_AT(GAME, uart_base, 0x00A7);
 CHECK_AT(GAME, pad_00a9, 0x00A9);
 CHECK_AT(GAME, clear_length, 0x00D1);
 CHECK_AT(GAME, pad_00d3, 0x00D3);
+CHECK_AT(GAME, message_countdown, 0x00E0);
 CHECK_AT(GAME, key_read, 0x00E1);
 CHECK_AT(GAME, key_write, 0x00E3);
 CHECK_AT(GAME, key_ring, 0x00E5);

@@ -30,7 +30,8 @@
 ; _move_ships_and_shots in that file. FUN_1000_2b74 is
 ; _clear_frame_scratch in that file. FUN_1000_1759 is
 ; _drain_key_ring in that file. FUN_1000_1a4d is
-; _scroll_message_queue in that file. FUN_1000_22a2 is
+; _scroll_message_queue in that file. FUN_1000_197b is
+; _tick_message_countdown in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -94,6 +95,7 @@ EXTRN _move_ships_and_shots:NEAR
 EXTRN _clear_frame_scratch:NEAR
 EXTRN _drain_key_ring:NEAR
 EXTRN _scroll_message_queue:NEAR
+EXTRN _tick_message_countdown:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3257,18 +3259,9 @@ LAB_1000_197a:
 
 ; ------------------------------------------------------------
 ; 1000:197b
+; play_game reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_197b:
-        CMP BYTE PTR DS:[0E0h], 0                       ; 1000:197b
-        JZ SHORT LAB_1000_1997                          ; 1000:1980
-        DEC BYTE PTR DS:[0E0h]                          ; 1000:1982
-        JNZ SHORT LAB_1000_1997                         ; 1000:1986
-        CALL FUN_1000_1a4d                              ; 1000:1988
-        CMP BYTE PTR DS:[0A29Eh], 0                     ; 1000:198b
-        JZ SHORT LAB_1000_1997                          ; 1000:1990
-        MOV BYTE PTR DS:[0E0h], 14h                     ; 1000:1992
-; 1000:1997
-LAB_1000_1997:
-        RET                                             ; 1000:1997
+        cdecl_gate _tick_message_countdown
 
 ; ------------------------------------------------------------
 ; 1000:1998
