@@ -31,6 +31,7 @@ Instruction counts are assembly lines. `DB` bytes are not counted. Arguments com
 - `FUN_1000_226c` is `_drain_invisibility` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship. Even frames count `ship_invisibility` down while flag bit `0x10` is set and no shot is in flight. Handicap 4 or more skips a frame whose low two bits are clear.
 - `FUN_1000_4459` is `_spawn_ship` in `ship.c`. DI is the ship and CL is the slot. The gate restores both and sets carry when the base refuses. The body reads `game.bases[current_side & 3]` and calls `_read_handicap`.
 - `FUN_1000_210a` is `_apply_energy_charge` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the ship. The body calls `_read_handicap` and `_fill_mine_slot`.
+- `FUN_1000_1f1c` is `_update_side_ships` in `ship.c`. `cdecl_gate` passes DI and leaves that register as the first ship. The tail reads `side_end`, `side_89d8`, `side_89dc`, and `side_score` by `current_side`. Bases, the wiped ships, and the id records use `current_side & 3`.
 
 ## Leave these call shapes in asm
 
@@ -119,7 +120,7 @@ These are ordinary level-0 functions on the graph above, smallest useful ones fi
 | 10 | `FUN_1000_2470` distance_sqrt | Done. The index is `_distance_sqrt_index`. The gate leaves the root in AX and the XLAT base in BX, and restores CX, DX, and ES. |
 | 11 | `FUN_1000_1d64` fill_mine_slot | Done. The body is `_fill_mine_slot`. `cdecl_gate` passes SI and DI and leaves both registers. A full array leaves ship_mines unchanged. |
 
-After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, and `FUN_1000_210a` is `_apply_energy_charge`. The next function in that layer is `FUN_1000_1f1c`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. Then `FUN_1000_22a2`, then `FUN_1000_1ee6`.
+After those, `FUN_1000_23cc` is `_toroidal_distance`, `FUN_1000_23c4` is `_distance_or_far`, `FUN_1000_218b` is `_slew_impulse`, `FUN_1000_226c` is `_drain_invisibility`, `FUN_1000_4459` is `_spawn_ship`, `FUN_1000_210a` is `_apply_energy_charge`, and `FUN_1000_1f1c` is `_update_side_ships`. The next function in that layer is `FUN_1000_22a2`. `FUN_1000_2055` is `_charge_impulse_and_heal`. `FUN_1000_21af` is `_step_impulse`. `FUN_1000_23b3` is `_read_handicap`. Then `FUN_1000_1ee6`.
 
 Key handlers with an empty call list (scan range, select ship, pause) are also level 0. They can move at any time. Porting one does not unblock another procedure, because the dispatcher reaches them through the key table.
 

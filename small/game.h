@@ -188,7 +188,10 @@ typedef struct GAME {
     unsigned short frame_count;         /* 0x89D2 Frame counter during play. */
     unsigned char  side_flags[4];       /* 0x89D4 One flag byte per side. */
     unsigned char  side_89d8[4];        /* 0x89D8 One byte per side. Exactly 1 clears ship energy. */
-    unsigned char  pad_89dc[0x288];     /* 0x89DC through 0x8C63. */
+    unsigned char  side_89dc[4];        /* 0x89DC Alive ships plus ships remaining. */
+    unsigned char  side_end[4];         /* 0x89E0 Nonzero selects the end text. */
+    unsigned short side_score[4];       /* 0x89E4 One word per side. */
+    unsigned char  pad_89ec[0x278];     /* 0x89EC through 0x8C63. */
     SHIP           ships[16];           /* 0x8C64 Four sides, four ships. */
     BASE           bases[4];            /* 0x9014 One base per side. */
     MINE           mines[80];           /* 0x904C Twenty slots per side. */
@@ -233,7 +236,9 @@ typedef struct GAME {
     unsigned short saved_int1c_segment; /* 0xA27C Previous INT 1Ch segment. */
     unsigned char  pad_a27e[4];         /* 0xA27E through 0xA281. */
     unsigned char  team_tag;            /* 0xA282 Copied into bases and ships. */
-    unsigned char  pad_a283[0xBB];      /* 0xA283 through 0xA33D. */
+    unsigned char  pad_a283[0x12];      /* 0xA283 through 0xA294. */
+    unsigned char  byte_a295;           /* 0xA295 Ships still alive in the side walk. */
+    unsigned char  pad_a296[0xA8];      /* 0xA296 through 0xA33D. */
     unsigned char  setup_cursor;        /* 0xA33E Setup menu row. */
     unsigned char  pad_a33f[2];         /* 0xA33F through 0xA340. */
     unsigned short menu_handler;        /* 0xA341 Menu handler offset. */
@@ -376,7 +381,10 @@ CHECK_AT(GAME, rng_seed, 0x89D0);
 CHECK_AT(GAME, frame_count, 0x89D2);
 CHECK_AT(GAME, side_flags, 0x89D4);
 CHECK_AT(GAME, side_89d8, 0x89D8);
-CHECK_AT(GAME, pad_89dc, 0x89DC);
+CHECK_AT(GAME, side_89dc, 0x89DC);
+CHECK_AT(GAME, side_end, 0x89E0);
+CHECK_AT(GAME, side_score, 0x89E4);
+CHECK_AT(GAME, pad_89ec, 0x89EC);
 CHECK_AT(GAME, ships, 0x8C64);
 CHECK_AT(GAME, bases, 0x9014);
 CHECK_AT(GAME, mines, 0x904C);
@@ -422,6 +430,8 @@ CHECK_AT(GAME, saved_int1c_segment, 0xA27C);
 CHECK_AT(GAME, pad_a27e, 0xA27E);
 CHECK_AT(GAME, team_tag, 0xA282);
 CHECK_AT(GAME, pad_a283, 0xA283);
+CHECK_AT(GAME, byte_a295, 0xA295);
+CHECK_AT(GAME, pad_a296, 0xA296);
 CHECK_AT(GAME, setup_cursor, 0xA33E);
 CHECK_AT(GAME, pad_a33f, 0xA33F);
 CHECK_AT(GAME, menu_handler, 0xA341);

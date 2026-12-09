@@ -21,7 +21,8 @@
 ; _slew_impulse in that file. FUN_1000_226c is
 ; _drain_invisibility in that file. FUN_1000_4459 is
 ; _spawn_ship in that file. FUN_1000_210a is
-; _apply_energy_charge in that file. FUN_1000_3228 is
+; _apply_energy_charge in that file. FUN_1000_1f1c is
+; _update_side_ships in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -74,6 +75,7 @@ EXTRN _slew_impulse:NEAR
 EXTRN _drain_invisibility:NEAR
 EXTRN _spawn_ship:NEAR
 EXTRN _apply_energy_charge:NEAR
+EXTRN _update_side_ships:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -4069,121 +4071,9 @@ FUN_1000_1ee6:
 
 ; ------------------------------------------------------------
 ; 1000:1f1c
+; DI is the first of four ships. cdecl_gate pops the copy into CX, so DI stays.
 FUN_1000_1f1c:
-        MOV CL, 0                                       ; 1000:1f1c
-        MOV BYTE PTR DS:[0A295h], 0                     ; 1000:1f1e
-; 1000:1f23
-LAB_1000_1f23:
-        INC BYTE PTR DS:[0A295h]                        ; 1000:1f23
-        PUSH CX                                         ; 1000:1f27
-        TEST BYTE PTR [DI], 80h                         ; 1000:1f28
-        JZ SHORT LAB_1000_1f41                          ; 1000:1f2b
-        CALL FUN_1000_2055                              ; 1000:1f2d
-        CALL FUN_1000_218b                              ; 1000:1f30
-        CALL FUN_1000_226c                              ; 1000:1f33
-        CALL FUN_1000_20e3                              ; 1000:1f36
-        CALL FUN_1000_210a                              ; 1000:1f39
-        TEST BYTE PTR [DI], 80h                         ; 1000:1f3c
-        JNZ SHORT LAB_1000_1f5e                         ; 1000:1f3f
-; 1000:1f41
-LAB_1000_1f41:
-        DEC BYTE PTR DS:[0A295h]                        ; 1000:1f41
-        TEST BYTE PTR [DI], 0FFh                        ; 1000:1f45
-        JNZ SHORT LAB_1000_1f57                         ; 1000:1f48
-        POP CX                                          ; 1000:1f4a
-        PUSH CX                                         ; 1000:1f4b
-        CALL FUN_1000_4459                              ; 1000:1f4c
-        JC SHORT LAB_1000_1f5e                          ; 1000:1f4f
-        INC BYTE PTR DS:[0A295h]                        ; 1000:1f51
-        JMP SHORT LAB_1000_1f5e                         ; 1000:1f55
-; 1000:1f57
-LAB_1000_1f57:
-        DEC BYTE PTR [DI]                               ; 1000:1f57
-        JNZ SHORT LAB_1000_1f5e                         ; 1000:1f59
-        CALL FUN_1000_2002                              ; 1000:1f5b
-; 1000:1f5e
-LAB_1000_1f5e:
-        ADD DI, 3Bh                                     ; 1000:1f5e
-        POP CX                                          ; 1000:1f61
-        INC CL                                          ; 1000:1f62
-        CMP CL, 4h                                      ; 1000:1f64
-        JC SHORT LAB_1000_1f23                          ; 1000:1f67
-        CALL pick_ptr                                   ; 1000:1f69
-        ; ptr table -> 1000:1f74  [ptr] 1000:9014 1000:9022 1000:9030 1000:903e
-; 1000:1f6c
-        DB  14h, 90h, 22h, 90h, 30h, 90h, 3Eh, 90h      ; 1000:1f6c  ..".0.>.
-
-; 1000:1f74
-LAB_1000_1f74:
-        MOV SI, BX                                      ; 1000:1f74
-        MOV BL, BYTE PTR DS:[current_side]              ; 1000:1f76
-        MOV BH, 0                                       ; 1000:1f7a
-        CMP BYTE PTR [BX + 89E0h], 0                    ; 1000:1f7c
-        JNZ SHORT LAB_1000_2001                         ; 1000:1f81
-        CMP BYTE PTR [BX + 89D8h], 1h                   ; 1000:1f83
-        JNZ SHORT LAB_1000_1f8f                         ; 1000:1f88
-        MOV AL, 3h                                      ; 1000:1f8a
-        JMP SHORT LAB_1000_1fb4                         ; 1000:1f8c
-; 1000:1f8e
-        DB  90h                                         ; 1000:1f8e  .
-
-; 1000:1f8f
-LAB_1000_1f8f:
-        CMP WORD PTR [SI + 8h], 0                       ; 1000:1f8f
-        JNZ SHORT LAB_1000_1fa2                         ; 1000:1f93
-        MOV BYTE PTR [SI + 0Ah], 0                      ; 1000:1f95
-        CMP BYTE PTR [SI + 0Dh], 0                      ; 1000:1f99
-        JZ SHORT LAB_1000_1fa2                          ; 1000:1f9d
-        DEC BYTE PTR [SI + 0Dh]                         ; 1000:1f9f
-; 1000:1fa2
-LAB_1000_1fa2:
-        MOV AL, DS:[0A295h]                             ; 1000:1fa2
-        ADD AL, BYTE PTR [SI + 0Ah]                     ; 1000:1fa5
-        MOV BYTE PTR [BX + 89DCh], AL                   ; 1000:1fa8
-        CMP AL, 0                                       ; 1000:1fac
-        MOV AL, 1h                                      ; 1000:1fae
-        JZ SHORT LAB_1000_1fb4                          ; 1000:1fb0
-        MOV AL, 0                                       ; 1000:1fb2
-; 1000:1fb4
-LAB_1000_1fb4:
-        MOV BYTE PTR [BX + 89E0h], AL                   ; 1000:1fb4
-        CMP AL, 0                                       ; 1000:1fb8
-        JZ SHORT LAB_1000_2001                          ; 1000:1fba
-        MOV BYTE PTR [SI + 0Ah], 0                      ; 1000:1fbc
-        MOV WORD PTR [SI + 8h], 0                       ; 1000:1fc0
-        MOV BYTE PTR [SI + 0Dh], 0                      ; 1000:1fc5
-        CALL pick_ptr                                   ; 1000:1fc9
-        ; ptr table -> 1000:1fd4  [ptr] 1000:8c64 1000:8d50 1000:8e3c 1000:8f28
-; 1000:1fcc
-        DB  64h, 8Ch, 50h, 8Dh, 3Ch, 8Eh, 28h, 8Fh      ; 1000:1fcc  d.P.<.(.
-
-; 1000:1fd4
-LAB_1000_1fd4:
-        MOV CX, 4h                                      ; 1000:1fd4
-; 1000:1fd7
-LAB_1000_1fd7:
-        TEST BYTE PTR [BX], 80h                         ; 1000:1fd7
-        JZ SHORT LAB_1000_1fdf                          ; 1000:1fda
-        MOV BYTE PTR [BX], 0                            ; 1000:1fdc
-; 1000:1fdf
-LAB_1000_1fdf:
-        ADD BX, 3Bh                                     ; 1000:1fdf
-        LOOP LAB_1000_1fd7                              ; 1000:1fe2
-        CALL pick_ptr                                   ; 1000:1fe4
-        ; ptr table -> 1000:1fef  [ptr] 1000:a226 1000:a231 1000:a23c 1000:a247
-; 1000:1fe7
-        DB  26h, 0A2h, 31h, 0A2h, 3Ch, 0A2h, 47h, 0A2h  ; 1000:1fe7  &.1.<.G.
-
-; 1000:1fef
-LAB_1000_1fef:
-        MOV BYTE PTR [BX + 5h], 0                       ; 1000:1fef
-        MOV BL, BYTE PTR DS:[current_side]              ; 1000:1ff3
-        XOR BH, BH                                      ; 1000:1ff7
-        SHL BX, 1h                                      ; 1000:1ff9
-        MOV WORD PTR [BX + 89E4h], 0                    ; 1000:1ffb
-; 1000:2001
-LAB_1000_2001:
-        RET                                             ; 1000:2001
+        cdecl_gate _update_side_ships, DI
 
 ; ------------------------------------------------------------
 ; 1000:2002

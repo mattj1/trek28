@@ -65,6 +65,13 @@
  * zero or a borrow dumps one mine per mine carried and
  * replaces the flag byte. A full mine list does not decrement
  * the count, so that dump repeats. Pending charge ends at 0.
+ *
+ * update_side_ships is FUN_1000_1f1c. DI is the first of
+ * four ships. Bit 7 runs the charge, slew, drain, damage,
+ * and energy calls. A cleared bit counts the flag down, and
+ * zero calls spawn_ship or spawn_debris. The tail writes
+ * the side sum. A nonzero end code wipes that side's own
+ * four records in the data image.
  */
 
 #include "game.h"
@@ -463,4 +470,71 @@ void cdecl apply_energy_charge(SHIP *ship)
         }
     }
     ship->ship_pending_charge = 0;
+}
+
+void cdecl update_side_ships(SHIP *ships)
+{
+    unsigned char index;
+    unsigned char side;
+    unsigned char sum;
+    unsigned char end_code;
+    BASE *base;
+    SHIP *slot;
+
+    game.byte_a295 = 0;
+    for (index = 0; index < 4; index++) {
+        game.byte_a295++;
+        if (ships[index].ship_flags & 0x80) {
+            charge_impulse_and_heal(&ships[index]);
+            slew_impulse(&ships[index]);
+            drain_invisibility(&ships[index]);
+            enforce_damage(&ships[index]);
+            apply_energy_charge(&ships[index]);
+            if (ships[index].ship_flags & 0x80)
+                continue;
+        }
+        game.byte_a295--;
+        if (ships[index].ship_flags == 0) {
+            if (spawn_ship(&ships[index], index) == 0)
+                game.byte_a295++;
+        } else {
+            ships[index].ship_flags--;
+            if (ships[index].ship_flags == 0)
+                spawn_debris(&ships[index]);
+        }
+    }
+
+    side = game.current_side;
+    if (game.side_end[side] != 0)
+        return;
+
+    base = &game.bases[side & 3];
+    if (game.side_89d8[side] == 1) {
+        end_code = 3;
+    } else {
+        if (base->base_energy == 0) {
+            base->base_ships = 0;
+            if (base->base_alive != 0)
+                base->base_alive--;
+        }
+        sum = (unsigned char)(game.byte_a295 + base->base_ships);
+        game.side_89dc[side] = sum;
+        end_code = 0;
+        if (sum == 0)
+            end_code = 1;
+    }
+    game.side_end[side] = end_code;
+    if (end_code == 0)
+        return;
+
+    base->base_ships = 0;
+    base->base_energy = 0;
+    base->base_alive = 0;
+    slot = &game.ships[(side & 3) << 2];
+    for (index = 0; index < 4; index++) {
+        if (slot[index].ship_flags & 0x80)
+            slot[index].ship_flags = 0;
+    }
+    game.side_ids[side & 3].id_pad[0] = 0;
+    game.side_score[side] = 0;
 }

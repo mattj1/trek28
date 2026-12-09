@@ -126,6 +126,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - The other path adds 10 when the low byte of `frame_count` has its low two bits clear and energy is at most `0x88B8`. A zero result or a borrow dumps one mine per mine carried and replaces the flag byte with 8, or with 12 when the original pending word is at least `0xC350`. A full list of 20 leaves `ship_mines` unchanged, so that loop repeats.
 - Stored energy at or below `0xC8` clears flag bit `0x10`. Every path stores pending charge 0. `cdecl_gate` leaves DI as the ship.
 
+`_update_side_ships` in `ship.c`, called from `FUN_1000_1f1c`.
+
+- `void cdecl update_side_ships(SHIP near *ships)`
+- `byte_a295` counts records still alive. Flag bit 7 runs `charge_impulse_and_heal`, `slew_impulse`, `drain_invisibility`, `enforce_damage`, and `apply_energy_charge`. If bit 7 is clear afterward, a flag byte of 0 calls `spawn_ship` with the slot. A nonzero return leaves the count down. Any other flag byte counts down, and reaching 0 calls `spawn_debris`.
+- A nonzero `side_end` returns after that walk. `side_89d8` equal to 1 stores end code 3 and leaves `side_89dc` alone. Otherwise a base energy of 0 clears `base_ships` and decrements `base_alive` when that byte is nonzero. `side_89dc` receives the wrapping sum of the alive count and `base_ships`. A zero sum stores end code 1.
+- A nonzero end code clears the base stock, energy, and alive byte. It clears flag bit 7 on the side's own four records in the data image, stores 0 in id byte 5, and zeroes that side's score. `cdecl_gate` leaves DI as the first ship.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -926,8 +933,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1f1c` `FUN_1000_1f1c` — update_side_ships
 
 - args: DI: SHIP * (ship_flags)
-- calls: `FUN_1000_2055`, `FUN_1000_218b`, `FUN_1000_226c`, `FUN_1000_20e3`, `FUN_1000_210a`, `FUN_1000_4459`, `pick_ptr`, `FUN_1000_2002`
+- calls: `_charge_impulse_and_heal`, `_slew_impulse`, `_drain_invisibility`, `_enforce_damage`, `_apply_energy_charge`, `_spawn_ship`, `_spawn_debris`
 - only called from `FUN_1000_1ee6`
+- The body is `_update_side_ships`. DI is the first of four ships. `byte_a295` counts the ones still alive. A nonzero `side_end` returns after the walk. End code 3 comes from `side_89d8` equal to 1. A zero alive-plus-stock sum stores end code 1. A nonzero end code wipes that side's own four records in the data image. `cdecl_gate` leaves DI as the first ship.
 
 ### `1000:2002` `FUN_1000_2002` — spawn_debris
 
