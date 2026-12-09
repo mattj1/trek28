@@ -198,6 +198,21 @@
  * stays, because its high bit is clear. CX stays.
  * FUN_1000_2ba7 reads nothing else back.
  *
+ * close_on_base is FUN_1000_2c6d. AX of 0x7D0 or more
+ * returns. A flag byte of 0x0C or less drains the base
+ * when the distance is at most 0x3E8 and the flags are
+ * at least 2. The drain is (flags - 2) shifted left 3,
+ * then right once at 0x12C and again at 0x1F4. A larger
+ * flag byte sets ship_byte_16 bit 0 and base_hud bits
+ * by distance. Below 0xFA the charge is (0x12C -
+ * distance) shifted left, and once more when base_alive
+ * is not 4. A charge below 0x96 is passed through.
+ * Otherwise the cooldown becomes 0x10, the side scores
+ * 0x3E8, the base loses 0x64, and the charge is 0x1F4.
+ * The sign bit of an energy difference stores 0.
+ * add_scaled_charge calls FUN_1000_237b. SI and DI stay.
+ * FUN_1000_2c1e reads nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1184,4 +1199,57 @@ void cdecl hit_base(BASE *base, SHIP *ship, unsigned short distance)
     if (energy & 0x8000)
         energy = 0;
     base->base_energy = energy;
+}
+
+extern unsigned short cdecl add_scaled_charge(SHIP *ship,
+                                              unsigned short amount);
+
+void cdecl close_on_base(BASE *base, SHIP *ship, unsigned short distance)
+{
+    unsigned short drain;
+    unsigned short amount;
+    unsigned short energy;
+
+    if (distance >= 0x7D0)
+        return;
+    if (ship->ship_flags <= 0x0C) {
+        if (distance > 0x3E8 || ship->ship_flags < 2)
+            return;
+        drain = (unsigned short)(ship->ship_flags - 2);
+        drain = (unsigned short)(drain << 3);
+        if (distance >= 0x12C) {
+            drain >>= 1;
+            if (distance >= 0x1F4)
+                drain >>= 1;
+        }
+        energy = (unsigned short)(base->base_energy - drain);
+        if (energy & 0x8000)
+            energy = 0;
+        base->base_energy = energy;
+        return;
+    }
+    ship->ship_byte_16 |= 1;
+    base->base_hud |= 1;
+    if (distance > 0x5DC)
+        return;
+    base->base_hud |= 2;
+    if (distance > 0x2EE)
+        return;
+    base->base_hud |= 4;
+    if (distance >= 0xFA)
+        return;
+    amount = (unsigned short)(0x12C - distance);
+    amount = (unsigned short)(amount << 1);
+    if (base->base_alive != 4)
+        amount = (unsigned short)(amount << 1);
+    if (amount >= 0x96) {
+        ship->ship_weapons_cooldown = 0x10;
+        add_score_div100(ship->ship_own_side, 0x3E8);
+        amount = 0x1F4;
+        energy = (unsigned short)(base->base_energy - 0x64);
+        if (energy & 0x8000)
+            energy = 0;
+        base->base_energy = energy;
+    }
+    add_scaled_charge(ship, amount);
 }

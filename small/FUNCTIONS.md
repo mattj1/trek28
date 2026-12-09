@@ -263,6 +263,17 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` is the base and `DI` is the ship. `AX` is the distance. A distance above `0xA0` returns. Otherwise `base_hud` bit 7 is set, and a shot below 4 returns. A base whose side equals `local_side` stores `0x00EE` in `sound_list`. The ship's own side scores `0x1388` through `_add_score_div100`. The shot becomes 3. Base energy loses `0x1F4`, and a difference with the high bit set is stored as 0.
 - The gate saves `CX`. `SI` and `DI` stay. `FUN_1000_2ba7` reads nothing else back.
 
+`_close_on_base` in `ship.c`, called from `FUN_1000_2c6d`.
+
+- `void cdecl close_on_base(BASE *base, SHIP *ship, unsigned short distance)`
+- `SI` is the base and `DI` is the ship. `AX` is the distance. A distance of `0x7D0` or more returns. A flag byte of `0x0C` or less drains the base when the distance is at most `0x3E8` and the flags are at least 2. The drain is `(flags - 2)` shifted left 3, then right once at `0x12C` and again at `0x1F4`. A larger flag byte sets `ship_byte_16` bit 0 and `base_hud` bits by distance. Below `0xFA` the charge goes through `_add_scaled_charge`. A charge below `0x96` is that amount. Otherwise the cooldown becomes `0x10`, the side scores `0x3E8`, the base loses `0x64`, and the charge is `0x1F4`. A difference with the high bit set is stored as 0.
+- `SI` and `DI` stay. `FUN_1000_2c1e` has `CX` on the stack and reads nothing else back.
+
+`_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
+
+- `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
+- Calls `FUN_1000_237b`. A nonzero `ship_byte_34` quarters the amount. Flag bit `0x20` with shot bit 7 clear divides by 3. The scaled amount is added to `ship_pending_charge` and is the return value.
+
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
 - `unsigned short cdecl bios_key(void)`
@@ -1180,6 +1191,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: SHIP * (ship_byte_34, ship_flags, ship_shot, ship_pending_charge, ship_damage); AX
 - called from 6 places
+- `_add_scaled_charge` calls this label. A nonzero `ship_byte_34` quarters `AX`. Flag bit `0x20` with shot bit 7 clear divides by 3. The body falls into `FUN_1000_239b`. The scaled amount stays in `AX`.
 
 ### `1000:239b` `FUN_1000_239b` — add_pending_charge
 
@@ -1281,11 +1293,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_23c4`, `FUN_1000_2c6d`, `FUN_1000_2cfa`
 - only called from `FUN_1000_2b5b`
 
-### `1000:2c6d` `FUN_1000_2c6d`
+### `1000:2c6d` `FUN_1000_2c6d` — close_on_base
 
 - args: SI: BASE * (base_energy, base_hud, base_alive); DI: SHIP * (ship_flags, ship_byte_16, ship_weapons_cooldown, ship_own_side); AX
-- calls: `FUN_1000_2ed4`, `FUN_1000_237b`
 - only called from `FUN_1000_2c1e`
+- The body is `_close_on_base`. A distance of `0x7D0` or more returns. A flag byte of `0x0C` or less drains the base when the distance is at most `0x3E8` and the flags are at least 2. The drain is `(flags - 2)` shifted left 3, then right once at `0x12C` and again at `0x1F4`. A larger flag byte sets `ship_byte_16` bit 0 and `base_hud` bits by distance. Below `0xFA` the charge goes through `_add_scaled_charge`. A charge below `0x96` is that amount. Otherwise the cooldown becomes `0x10`, the side scores `0x3E8`, the base loses `0x64`, and the charge is `0x1F4`. A difference with the high bit set is stored as 0. `SI` and `DI` stay. The caller has `CX` on the stack and reads nothing else back.
 
 ### `1000:2cfa` `FUN_1000_2cfa`
 
