@@ -135,6 +135,13 @@
  * is at least 3. Any other second byte is kept when
  * current_side differs from local_side. The gate leaves
  * DI and reloads AL from message_char. Carry is the return.
+ *
+ * lookup_key is FUN_1000_1884. current_side selects the
+ * edit line in pad_89ec. A nonzero first byte edits that
+ * line. A return of 0 goes back to the caller. A return of
+ * 1 scans the tail table with the raw message_char. An idle
+ * line returns the uppercased key and scans the flight
+ * table. The gate sets DI and jumps to a match.
  */
 
 #include "game.h"
@@ -910,4 +917,21 @@ unsigned char cdecl edit_message_line(unsigned char *line)
     if (length >= 0x16)
         commit_message_line(line);
     return 0;
+}
+
+unsigned short cdecl lookup_key(void)
+{
+    unsigned char side;
+    unsigned char *line;
+    unsigned char key;
+
+    side = game.current_side;
+    line = &game.pad_89ec[(side << 5) + (side << 3)];
+    if (line[0] != 0) {
+        if (edit_message_line(line) == 0)
+            return 0;
+        return (unsigned short)(0x0200 | game.message_char);
+    }
+    key = to_upper(game.message_char);
+    return (unsigned short)(0x0100 | key);
 }

@@ -200,14 +200,20 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `unsigned char cdecl to_upper(unsigned char key)`
 - A byte from `'a'` through `'z'` is masked with `0x5F`. Every other byte stays as it is.
-- The gate pushes BX, then AX, and restores BX. `FUN_1000_1884` reads AL and reloads AH from the command table.
+- The gate pushes BX, then AX, and restores BX. `_lookup_key` calls the C function. The label stays.
 
 `_edit_message_line` in `ship.c`, called from `FUN_1000_1998`.
 
 - `unsigned char cdecl edit_message_line(unsigned char *line)`
 - `line[1]` is the length and the text starts at `line[2]`. `message_char` of `0x0D`, or a stored character that raises the length to `0x16`, commits. Backspace clears the byte after the last character and decrements a nonzero length. A byte below `0x20` or above `0x7E` returns 1.
 - A second byte of `:` keeps the line when the first byte minus `'A'` equals `local_side` and the length is at least 3. The two-byte prefix is not copied. Any other second byte is kept when `current_side` differs from `local_side`. `player_count` above 2 appends `,` and `current_side + 'A'`. A queued line stores countdown `0x14` when it was 0. Every commit clears `0x28` bytes at `line`.
-- The gate passes DI and pops the copy into CX, so DI stays the line. It reloads AL from `message_char`. A return of 0 clears carry and a return of 1 sets it. `FUN_1000_1884` reads AL only when carry is set.
+- The gate passes DI and pops the copy into CX, so DI stays the line. It reloads AL from `message_char`. A return of 0 clears carry and a return of 1 sets it. `_lookup_key` calls the C function. The label stays.
+
+`_lookup_key` in `ship.c`, called from `FUN_1000_1884`.
+
+- `unsigned short cdecl lookup_key(void)`
+- `current_side` selects the edit line at `pad_89ec`. A nonzero first byte calls `edit_message_line`. A return of 0 from that call returns 0. A return of 1 returns `0x0200` plus the raw `message_char`. An idle line returns `0x0100` plus `to_upper` of `message_char`.
+- The gate sets DI to that line. AX 0 returns to `FUN_1000_1837`. AH 1 scans `cmd_dispatch`. AH 2 scans `cmd_dispatch_tail`. A match jumps to the handler. A zero table byte jumps to `FUN_1000_1a68`. The flight table falls through into the tail.
 
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
@@ -603,15 +609,15 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1884` `FUN_1000_1884` — lookup_key
 
 - args: none
-- calls: `FUN_1000_1998`, `FUN_1000_1970`
 - only called from `FUN_1000_1837`
+- The body is `_lookup_key`. `current_side` selects the edit line. A nonzero first byte edits it and a clear result returns. Carry scans `cmd_dispatch_tail` with the raw key. An idle line scans `cmd_dispatch` with the uppercased key. The gate sets DI. A match jumps to the handler. A zero table byte jumps to `FUN_1000_1a68`. The body calls `_edit_message_line` and `_to_upper`.
 
 ### `1000:1970` `FUN_1000_1970` — to_upper
 
 - args: AL
 - returns: AL
-- only called from `FUN_1000_1884`
-- The body is `_to_upper`. A byte from `'a'` through `'z'` is masked with `0x5F`. The gate saves BX and passes AX. AL comes back as the result. `FUN_1000_1884` reloads AH from the command table.
+- `_lookup_key` calls the C function directly.
+- The body is `_to_upper`. A byte from `'a'` through `'z'` is masked with `0x5F`. The gate saves BX and passes AX. AL comes back as the result. The label stays.
 
 ### `1000:197b` `FUN_1000_197b` — tick_message_countdown
 
@@ -623,8 +629,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: pointer (+1 byte, +2 byte, +3 byte, +1 byte, +1 byte)
 - returns: AL, flags CF
-- only called from `FUN_1000_1884`
-- The body is `_edit_message_line`. `line[1]` is the length and the text starts at `line[2]`. CR, or a length that reaches `0x16`, commits. Backspace clears the byte after the last character. A byte below `0x20` or above `0x7E` sets carry. The gate passes DI and leaves that register. It reloads AL from `message_char`. A return of 1 sets carry. The body calls `_scroll_message_queue`.
+- `_lookup_key` calls the C function directly.
+- The body is `_edit_message_line`. `line[1]` is the length and the text starts at `line[2]`. CR, or a length that reaches `0x16`, commits. Backspace clears the byte after the last character. A byte below `0x20` or above `0x7E` sets carry. The gate passes DI and leaves that register. It reloads AL from `message_char`. A return of 1 sets carry. The body calls `_scroll_message_queue`. The label stays.
 
 ### `1000:1a4d` `FUN_1000_1a4d` — scroll_message_queue
 

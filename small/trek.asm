@@ -33,7 +33,8 @@
 ; _scroll_message_queue in that file. FUN_1000_197b is
 ; _tick_message_countdown in that file. FUN_1000_1970 is
 ; _to_upper in that file. FUN_1000_1998 is
-; _edit_message_line in that file. FUN_1000_22a2 is
+; _edit_message_line in that file. FUN_1000_1884 is
+; _lookup_key in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -101,6 +102,7 @@ EXTRN _scroll_message_queue:NEAR
 EXTRN _tick_message_countdown:NEAR
 EXTRN _to_upper:NEAR
 EXTRN _edit_message_line:NEAR
+EXTRN _lookup_key:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3096,41 +3098,39 @@ LAB_1000_1874:
 
 ; ------------------------------------------------------------
 ; 1000:1884
+; 1837 reloads SI. A match jumps onward. AX 0 returns.
 FUN_1000_1884:
-        MOV AL, DS:[current_side]                       ; 1000:1884
-        XOR AH, AH                                      ; 1000:1887
-        MOV DI, 28h                                     ; 1000:1889
-        MUL DI                                          ; 1000:188c
-        MOV DI, AX                                      ; 1000:188e
-        ADD DI, WORD PTR 89ECh                          ; 1000:1890
-        CMP BYTE PTR [DI], 0                            ; 1000:1894
-        JZ SHORT LAB_1000_18a4                          ; 1000:1897
-        PUSH SI                                         ; 1000:1899
-        CALL FUN_1000_1998                              ; 1000:189a
-        POP SI                                          ; 1000:189d
-        MOV BX, OFFSET cmd_dispatch_tail                                   ; 1000:189e
-        JC SHORT LAB_1000_18ad                          ; 1000:18a1
-        RET                                             ; 1000:18a3
-; 1000:18a4
-LAB_1000_18a4:
-        MOV BX, OFFSET cmd_dispatch                                   ; 1000:18a4
-        MOV AL, DS:[0A211h]                             ; 1000:18a7
-        CALL FUN_1000_1970                              ; 1000:18aa
-; 1000:18ad
-LAB_1000_18ad:
-        MOV AH, BYTE PTR CS:[BX]                        ; 1000:18ad
-        AND AH, AH                                      ; 1000:18b0
-        JZ SHORT LAB_1000_18c1                          ; 1000:18b2
-        CMP AL, AH                                      ; 1000:18b4
-        JZ SHORT LAB_1000_18bd                          ; 1000:18b6
-        ADD BX, 3h                                      ; 1000:18b8
-        JMP SHORT LAB_1000_18ad                         ; 1000:18bb
-; 1000:18bd
-LAB_1000_18bd:
-        JMP WORD PTR CS:[BX + 1h]                       ; 1000:18bd
-; 1000:18c1
-LAB_1000_18c1:
-        JMP NEAR PTR FUN_1000_1a68                      ; 1000:18c1
+        CALL _lookup_key
+        PUSH AX
+        MOV AL, DS:[current_side]
+        XOR AH, AH
+        MOV DI, 28h
+        MUL DI
+        MOV DI, AX
+        ADD DI, 89ECh
+        POP AX
+        OR AX, AX
+        JZ SHORT ret_1884
+        CMP AH, 1
+        JZ SHORT flight_1884
+        MOV BX, OFFSET cmd_dispatch_tail
+        JMP SHORT scan_1884
+flight_1884:
+        MOV BX, OFFSET cmd_dispatch
+scan_1884:
+        MOV AH, BYTE PTR CS:[BX]
+        AND AH, AH
+        JZ SHORT beep_1884
+        CMP AL, AH
+        JZ SHORT hit_1884
+        ADD BX, 3
+        JMP SHORT scan_1884
+hit_1884:
+        JMP WORD PTR CS:[BX + 1]
+beep_1884:
+        JMP NEAR PTR FUN_1000_1a68
+ret_1884:
+        RET
 ; 1000:18c4
 cmd_dispatch:
         DB  2Bh                                    ; 1000:18c4
