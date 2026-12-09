@@ -44,7 +44,8 @@
 ; _hit_base in that file. FUN_1000_2c6d is
 ; _close_on_base in that file. FUN_1000_2d70 is
 ; _transfer_base_stock in that file. FUN_1000_2cfa is
-; _reach_base in that file. platform_key is in platform.c.
+; _reach_base in that file. FUN_1000_2c1e is
+; _approach_bases in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -124,6 +125,7 @@ EXTRN _hit_base:NEAR
 EXTRN _close_on_base:NEAR
 EXTRN _transfer_base_stock:NEAR
 EXTRN _reach_base:NEAR
+EXTRN _approach_bases:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4547,57 +4549,9 @@ FUN_1000_2be8:
 
 ; ------------------------------------------------------------
 ; 1000:2c1e
+; FUN_1000_2b5b reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_2c1e:
-        MOV DI, ships                                   ; 1000:2c1e
-        MOV CX, 10h                                     ; 1000:2c21
-; 1000:2c24
-LAB_1000_2c24:
-        TEST BYTE PTR [DI], 0FFh                        ; 1000:2c24
-        JZ SHORT LAB_1000_2c67                          ; 1000:2c27
-        AND BYTE PTR [DI], 0FBh                         ; 1000:2c29
-        PUSH CX                                         ; 1000:2c2c
-        MOV SI, 9014h                                   ; 1000:2c2d
-        MOV CX, 4h                                      ; 1000:2c30
-; 1000:2c33
-LAB_1000_2c33:
-        CMP BYTE PTR [SI + 0Dh], 0                      ; 1000:2c33
-        JZ SHORT LAB_1000_2c56                          ; 1000:2c37
-        PUSH CX                                         ; 1000:2c39
-        MOV CL, BYTE PTR [DI + 18h]                     ; 1000:2c3a
-        CMP CL, BYTE PTR [SI + 0Ch]                     ; 1000:2c3d
-        JZ SHORT LAB_1000_2c4d                          ; 1000:2c40
-        MOV CL, 4h                                      ; 1000:2c42
-        CALL FUN_1000_23c4                              ; 1000:2c44
-        CALL FUN_1000_2c6d                              ; 1000:2c47
-        JMP SHORT LAB_1000_2c55                         ; 1000:2c4a
-; 1000:2c4c
-        DB  90h                                         ; 1000:2c4c  .
-
-; 1000:2c4d
-LAB_1000_2c4d:
-        MOV CL, 0                                       ; 1000:2c4d
-        CALL FUN_1000_23c4                              ; 1000:2c4f
-        CALL FUN_1000_2cfa                              ; 1000:2c52
-; 1000:2c55
-LAB_1000_2c55:
-        POP CX                                          ; 1000:2c55
-; 1000:2c56
-LAB_1000_2c56:
-        ADD SI, 0Eh                                     ; 1000:2c56
-        LOOP LAB_1000_2c33                              ; 1000:2c59
-        MOV AL, BYTE PTR [DI]                           ; 1000:2c5b
-        AND AL, 84h                                     ; 1000:2c5d
-        CMP AL, 84h                                     ; 1000:2c5f
-        JZ SHORT LAB_1000_2c66                          ; 1000:2c61
-        AND BYTE PTR [DI], 0BFh                         ; 1000:2c63
-; 1000:2c66
-LAB_1000_2c66:
-        POP CX                                          ; 1000:2c66
-; 1000:2c67
-LAB_1000_2c67:
-        ADD DI, 3Bh                                     ; 1000:2c67
-        LOOP LAB_1000_2c24                              ; 1000:2c6a
-        RET                                             ; 1000:2c6c
+        cdecl_gate _approach_bases
 
 ; ------------------------------------------------------------
 ; 1000:2c6d

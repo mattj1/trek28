@@ -281,6 +281,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` is the base and `DI` is the ship. `AX` is the distance. Flag bit 7 clear returns. A `base_alive` other than 4 stores `ship_pending_charge` `0xC350` when the distance is at most `0xFA`. Alive 4 returns above `0xA0`, and above `0x5F` when `ship_formation` is nonzero. Otherwise flag bit 2 is set. A seek nibble of 4 becomes seek `0x80` and counts as nibble 0. While flag bit 6 is clear, a distance below `0x3C` stores impulse `0x11` when that byte is 0. A distance of `0x3C` or more sets bit 6, and nibble 0 clears the impulse, stores seek 7, and copies `ship_own_side` into `ship_fire_control`. The dock path clears `ship_damage`, clears `base_hud` bit 7, and calls `_transfer_base_stock`.
 - `SI` and `DI` stay. `FUN_1000_2c1e` has `CX` on the stack and reads nothing else back.
 
+`_approach_bases` in `ship.c`, called from `FUN_1000_2c1e`.
+
+- `void cdecl approach_bases(void)`
+- `DI` walks the 16 ships. A flag byte of 0 skips the ship. Any other flag byte clears bit 2, then the four bases are walked. A base whose alive byte is 0 is skipped. A different team measures at shift 4 and calls `_close_on_base`. The same team measures at shift 0 and calls `_reach_base`. Bit 6 is then cleared unless bits 7 and 2 are both set.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1299,11 +1305,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_2ba7`
 - The body is `_hit_base`. A distance above `0xA0` returns. Otherwise `base_hud` bit 7 is set, and a shot below 4 returns. A base whose side equals `local_side` stores `0x00EE` in `sound_list`. The ship's own side scores `0x1388` through `_add_score_div100`. The shot becomes 3. Base energy loses `0x1F4`, and a difference with the high bit set is stored as 0. The gate saves `CX`. `SI` and `DI` stay. The caller reads nothing else back.
 
-### `1000:2c1e` `FUN_1000_2c1e`
+### `1000:2c1e` `FUN_1000_2c1e` — approach_bases
 
 - args: none
-- calls: `FUN_1000_23c4`, `FUN_1000_2c6d`, `FUN_1000_2cfa`
 - only called from `FUN_1000_2b5b`
+- The body is `_approach_bases`. `DI` walks the 16 ships. A flag byte of 0 skips the ship. Any other flag byte clears bit 2, then the four bases are walked. A base whose alive byte is 0 is skipped. A different team measures at shift 4 and calls `_close_on_base`. The same team measures at shift 0 and calls `_reach_base`. Bit 6 is then cleared unless bits 7 and 2 are both set. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:2c6d` `FUN_1000_2c6d` — close_on_base
 

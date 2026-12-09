@@ -245,6 +245,16 @@
  * SI and DI stay. FUN_1000_2c1e has CX on the stack
  * and reads nothing else back.
  *
+ * approach_bases is FUN_1000_2c1e. DI walks the 16
+ * ships. A flag byte of 0 skips the ship. Any other
+ * flag byte clears bit 2, then the four bases are
+ * walked. A base whose alive byte is 0 is skipped.
+ * A different team measures at shift 4 and calls
+ * close_on_base. The same team measures at shift 0
+ * and calls reach_base. Bit 6 is then cleared unless
+ * bits 7 and 2 are both set. FUN_1000_2b5b reads
+ * nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1363,4 +1373,41 @@ void cdecl reach_base(BASE *base, SHIP *ship, unsigned short distance)
     ship->ship_damage = 0;
     base->base_hud &= 0x7F;
     transfer_base_stock(base, ship);
+}
+
+extern unsigned short cdecl distance_or_far(POS *self, POS *other,
+                                            unsigned char shift);
+
+void cdecl approach_bases(void)
+{
+    unsigned char ship_left;
+    unsigned char base_left;
+    unsigned short distance;
+    SHIP *ship;
+    BASE *base;
+
+    ship = game.ships;
+    for (ship_left = 16; ship_left != 0; ship_left--) {
+        if (ship->ship_flags != 0) {
+            ship->ship_flags &= 0xFB;
+            base = game.bases;
+            for (base_left = 4; base_left != 0; base_left--) {
+                if (base->base_alive != 0) {
+                    if (ship->ship_team != base->base_team) {
+                        distance = distance_or_far((POS *)base,
+                                                   (POS *)ship, 4);
+                        close_on_base(base, ship, distance);
+                    } else {
+                        distance = distance_or_far((POS *)base,
+                                                   (POS *)ship, 0);
+                        reach_base(base, ship, distance);
+                    }
+                }
+                base++;
+            }
+            if ((ship->ship_flags & 0x84) != 0x84)
+                ship->ship_flags &= 0xBF;
+        }
+        ship++;
+    }
 }
