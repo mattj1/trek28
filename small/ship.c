@@ -358,6 +358,18 @@
  * FUN_1000_39bf passes it to FUN_1000_3f6a.
  * SI and DI stay.
  *
+ * mark_planet_contact is FUN_1000_32e5. SI is
+ * the planet and DI is the ship. AX is the
+ * distance. A distance above 0xFA0 returns.
+ * A zero team_tag AND planet_type ORs 0x10
+ * into ship_byte_28 and returns. A distance
+ * above 0xBB8 returns. Otherwise the low
+ * nibble selects 04, 01, 08, 80, 02, 40, or
+ * 20, and nibbles 0 and 8 through 15 select 0.
+ * That byte is ORed in. CX is on the stack.
+ * SI and DI stay. FUN_1000_3247 reads nothing
+ * else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1875,4 +1887,37 @@ unsigned short cdecl planet_team_flag(SHIP *ship, PLANET *planet)
     if (ship->ship_team == planet->planet_byte_0a)
         return 0;
     return 1;
+}
+
+static unsigned char contact_flag(unsigned char kind)
+{
+    if (kind == 1)
+        return 0x04;
+    if (kind == 2)
+        return 0x01;
+    if (kind == 3)
+        return 0x08;
+    if (kind == 4)
+        return 0x80;
+    if (kind == 5)
+        return 0x02;
+    if (kind == 6)
+        return 0x40;
+    if (kind == 7)
+        return 0x20;
+    return 0;
+}
+
+void cdecl mark_planet_contact(PLANET *planet, SHIP *ship,
+                               unsigned short distance)
+{
+    if (distance > 0xFA0)
+        return;
+    if ((game.team_tag & planet->planet_type) == 0) {
+        ship->ship_byte_28 |= 0x10;
+        return;
+    }
+    if (distance > 0xBB8)
+        return;
+    ship->ship_byte_28 |= contact_flag(planet->planet_type & 0x0F);
 }

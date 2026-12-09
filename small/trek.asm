@@ -54,7 +54,8 @@
 ; _bump_close_ships in that file. FUN_1000_2f9d is
 ; _meet_ships in that file. FUN_1000_2f65 is
 ; _meet_ships_between_sides in that file. FUN_1000_3f57 is
-; _planet_team_flag in that file. platform_key is in platform.c.
+; _planet_team_flag in that file. FUN_1000_32e5 is
+; _mark_planet_contact in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -144,6 +145,7 @@ EXTRN _bump_close_ships:NEAR
 EXTRN _meet_ships:NEAR
 EXTRN _meet_ships_between_sides:NEAR
 EXTRN _planet_team_flag:NEAR
+EXTRN _mark_planet_contact:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -5018,26 +5020,23 @@ LAB_1000_32e4:
 
 ; ------------------------------------------------------------
 ; 1000:32e5
+; SI is the planet and DI is the ship.
+; AX is the distance. Above 0xFA0 returns.
+; A zero team_tag AND planet_type ORs 0x10
+; into ship_byte_28 and returns. Above 0xBB8
+; returns. Otherwise the low nibble selects
+; the contact flag and that byte is ORed in.
+; CX is on the stack. BX, AX, and the flags
+; are dead. SI and DI stay.
 FUN_1000_32e5:
-        CMP AX, WORD PTR 0FA0h                          ; 1000:32e5
-        JA SHORT LAB_1000_330a                          ; 1000:32e8
-        MOV BL, BYTE PTR DS:[team_tag]                  ; 1000:32ea
-        AND BL, BYTE PTR [SI]                           ; 1000:32ee
-        JNZ SHORT LAB_1000_32f7                         ; 1000:32f0
-        OR BYTE PTR [DI + 28h], 10h                     ; 1000:32f2
-        RET                                             ; 1000:32f6
-; 1000:32f7
-LAB_1000_32f7:
-        CMP AX, WORD PTR 0BB8h                          ; 1000:32f7
-        JA SHORT LAB_1000_330a                          ; 1000:32fa
-        MOV BL, BYTE PTR [SI]                           ; 1000:32fc
-; AND BX, WORD PTR 0Fh  (opcode 81, which TASM SMART shortens to 83)
-        DB  81h, 0E3h, 0Fh, 00h                         ; 1000:32fe
-        MOV AL, BYTE PTR CS:[BX + (OFFSET contact_flags)]                ; 1000:3302
-        OR BYTE PTR [DI + 28h], AL                      ; 1000:3307
-; 1000:330a
-LAB_1000_330a:
-        RET                                             ; 1000:330a
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _mark_planet_contact
+        POP CX
+        POP CX
+        POP CX
+        RET
 ; 1000:330b
 contact_flags:
         DB  00h, 04h, 01h, 08h, 80h, 02h, 40h, 20h      ; 1000:330b  ......@ 

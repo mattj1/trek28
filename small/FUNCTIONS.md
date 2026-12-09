@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_mark_planet_contact` in `ship.c`, called from `FUN_1000_32e5`.
+
+- `void cdecl mark_planet_contact(PLANET *planet, SHIP *ship, unsigned short distance)`
+- `SI` is the planet and `DI` is the ship. `AX` is the distance. A distance above `0xFA0` returns. A zero `team_tag` AND `planet_type` ORs `0x10` into `ship_byte_28` and returns. A distance above `0xBB8` returns. Otherwise the low nibble selects `0x04`, `0x01`, `0x08`, `0x80`, `0x02`, `0x40`, or `0x20`. Nibbles 0 and 8 through 15 select 0. That byte is ORed in.
+- The gate passes `AX`, `DI`, and `SI`. `CX` is on the stack. `BX`, `AX`, and the flags are dead. `SI` and `DI` stay.
+
 `_planet_team_flag` in `ship.c`, called from `FUN_1000_3f57`.
 
 - `unsigned short cdecl planet_team_flag(SHIP *ship, PLANET *planet)`
@@ -1481,10 +1487,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_3225`, `FUN_1000_23c4`, `FUN_1000_3f57`, `indirect`, `FUN_1000_32e5`
 - only called from `FUN_1000_31f0`
 
-### `1000:32e5` `FUN_1000_32e5`
+### `1000:32e5` `FUN_1000_32e5` — mark_planet_contact
 
-- args: SI: pointer (byte at +0); DI: SHIP * (ship_byte_28); AX
+- args: SI: PLANET * (planet_type); DI: SHIP * (ship_byte_28); AX
 - only called from `FUN_1000_3247`
+- The body is `_mark_planet_contact`. A distance above `0xFA0` returns. A zero `team_tag` AND `planet_type` ORs `0x10` into `ship_byte_28` and returns. A distance above `0xBB8` returns. Otherwise the low nibble selects the contact flag and that byte is ORed in. The gate passes `AX`, `DI`, and `SI`. `CX` is on the stack. `SI` and `DI` stay. The sixteen `contact_flags` bytes and `contact_handlers` stay in `_TEXT`.
 
 ### `1000:36b5` `FUN_1000_36b5`
 
