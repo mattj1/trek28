@@ -48,7 +48,8 @@
 ; _approach_bases in that file. FUN_1000_2f24 is
 ; _cancel_close_shots in that file. FUN_1000_2ef3 is
 ; _cancel_shots_between_sides in that file. FUN_1000_2e3d is
-; _resolve_shot_hit in that file. platform_key is in platform.c.
+; _resolve_shot_hit in that file. FUN_1000_2e02 is
+; _walk_shots in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -132,6 +133,7 @@ EXTRN _approach_bases:NEAR
 EXTRN _cancel_close_shots:NEAR
 EXTRN _cancel_shots_between_sides:NEAR
 EXTRN _resolve_shot_hit:NEAR
+EXTRN _walk_shots:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4604,42 +4606,11 @@ FUN_1000_2d70:
 
 ; ------------------------------------------------------------
 ; 1000:2e02
+; SI walks the 16 ships. A zero shot skips the ship.
+; FUN_1000_2b5b reads nothing back.
+; cdecl_gate is CALL / RET.
 FUN_1000_2e02:
-        MOV SI, ships                                   ; 1000:2e02
-        MOV CX, 10h                                     ; 1000:2e05
-; 1000:2e08
-LAB_1000_2e08:
-        TEST BYTE PTR [SI + 19h], 0FFh                  ; 1000:2e08
-        JZ SHORT LAB_1000_2e37                          ; 1000:2e0c
-        MOV DI, ships                                   ; 1000:2e0e
-        PUSH CX                                         ; 1000:2e11
-        MOV CX, 10h                                     ; 1000:2e12
-; 1000:2e15
-LAB_1000_2e15:
-        TEST BYTE PTR [DI], 80h                         ; 1000:2e15
-        JZ SHORT LAB_1000_2e31                          ; 1000:2e18
-        CMP SI, DI                                      ; 1000:2e1a
-        JZ SHORT LAB_1000_2e31                          ; 1000:2e1c
-        CMP BYTE PTR [DI + 34h], 0                      ; 1000:2e1e
-        JZ SHORT LAB_1000_2e2c                          ; 1000:2e22
-        MOV AL, BYTE PTR [DI + 18h]                     ; 1000:2e24
-        CMP AL, BYTE PTR [SI + 18h]                     ; 1000:2e27
-        JZ SHORT LAB_1000_2e31                          ; 1000:2e2a
-; 1000:2e2c
-LAB_1000_2e2c:
-        PUSH CX                                         ; 1000:2e2c
-        CALL FUN_1000_2e3d                              ; 1000:2e2d
-        POP CX                                          ; 1000:2e30
-; 1000:2e31
-LAB_1000_2e31:
-        ADD DI, 3Bh                                     ; 1000:2e31
-        LOOP LAB_1000_2e15                              ; 1000:2e34
-        POP CX                                          ; 1000:2e36
-; 1000:2e37
-LAB_1000_2e37:
-        ADD SI, 3Bh                                     ; 1000:2e37
-        LOOP LAB_1000_2e08                              ; 1000:2e3a
-        RET                                             ; 1000:2e3c
+        cdecl_gate _walk_shots
 
 ; ------------------------------------------------------------
 ; 1000:2e3d

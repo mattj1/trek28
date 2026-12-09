@@ -288,6 +288,16 @@
  * it returns scores the shooter's own side.
  * FUN_1000_2e02 has CX on the stack. SI and DI stay.
  *
+ * walk_shots is FUN_1000_2e02. SI walks the 16
+ * ships. A shot byte of 0 skips that ship.
+ * Otherwise DI walks the same 16. Flag bit 7
+ * clear skips a target, and so does the shooter
+ * itself. A nonzero ship_byte_34 and the same
+ * team also skip. Every other target is passed
+ * to resolve_shot_hit. A shot that changes is
+ * what the later targets see. FUN_1000_2b5b
+ * reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1557,4 +1567,28 @@ void cdecl resolve_shot_hit(SHIP *shooter, SHIP *target)
     }
     scored = add_scaled_charge(target, amount);
     add_score_div100(shooter->ship_own_side, scored);
+}
+
+void cdecl walk_shots(void)
+{
+    unsigned char shooter_left;
+    unsigned char target_left;
+    SHIP *shooter;
+    SHIP *target;
+
+    shooter = game.ships;
+    for (shooter_left = 16; shooter_left != 0; shooter_left--) {
+        if (shooter->ship_shot != 0) {
+            target = game.ships;
+            for (target_left = 16; target_left != 0; target_left--) {
+                if ((target->ship_flags & 0x80) != 0 &&
+                    target != shooter &&
+                    (target->ship_byte_34 == 0 ||
+                     target->ship_team != shooter->ship_team))
+                    resolve_shot_hit(shooter, target);
+                target++;
+            }
+        }
+        shooter++;
+    }
 }

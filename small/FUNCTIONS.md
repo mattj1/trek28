@@ -305,6 +305,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` is the shooter and `DI` is the target. Flag bits `0x44` and the same team return before the distance. The shot is measured at shift 2. Bit 7 sets `ship_byte_16` bit 5 within `0x258`, and inside `0x1C2` charges 5 times the gap from `0x1EA`. Bit 6 makes that 7 times the gap plus `0x19`. A nibble below 4 charges nothing. Any other shot sets bit 1 when the teams differ and the distance is within `0x258`. Inside `0x8C` the charge is the shot times 8 times the gap from `0xC8`, plus `0x96`. A shot of 4 or more with flag bits `0x44` returns. Otherwise that shot becomes 3 and the factor is `0x41`. The multiply keeps the old shot and the low 16 bits. `_add_scaled_charge` charges the target. The amount it returns scores the shooter's own side.
 - `FUN_1000_2e02` has `CX` on the stack. `SI` and `DI` stay. The caller reads nothing else back.
 
+`_walk_shots` in `ship.c`, called from `FUN_1000_2e02`.
+
+- `void cdecl walk_shots(void)`
+- `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
 `_add_scaled_charge` in `trek.asm`, called from `_close_on_base`.
 
 - `unsigned short cdecl add_scaled_charge(SHIP *ship, unsigned short amount)`
@@ -1347,11 +1353,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_2cfa`
 - The body is `_transfer_base_stock`. The low 3 bits of `frame_count` nonzero only OR bit 2 into `byte_a29c`. Otherwise the byte is cleared. Ship energy at or below `0x2710` with base energy above `0x64` takes `0x32` from the base and adds `0x1F4` to the ship. Otherwise bit 0 is set. In that case ship energy at or above `0x3A98` and base energy in `[0x19, 0x4E20)` moves `0x64` onto the base, takes `0x3E8` from the ship, and increments a base torpedo stock of `0x63` or less. A ship with fewer than 10 torpedoes takes one from a nonzero base stock, or bit 1 is set. Frame bit 3 skips the mines. Otherwise a ship with fewer than 5 mines takes one, or bit 2 is set. The compare of the byte with 7 falls through. `SI` and `DI` stay. `FUN_1000_2cfa` sets the carry and reads nothing else back.
 
-### `1000:2e02` `FUN_1000_2e02`
+### `1000:2e02` `FUN_1000_2e02` — walk_shots
 
 - args: none
-- calls: `FUN_1000_2e3d`
 - only called from `FUN_1000_2b5b`
+- The body is `_walk_shots`. `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:2e3d` `FUN_1000_2e3d` — resolve_shot_hit
 
