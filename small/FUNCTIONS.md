@@ -112,6 +112,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Otherwise the byte decrements. Handicap below 4 does that on every even frame. Handicap 4 or more skips the frame when the low two bits of `frame_count` are clear. Reaching 0 clears bit `0x10`.
 - `cdecl_gate` passes DI and pops the copy into CX, so DI stays the ship.
 
+`_spawn_ship` in `ship.c`, called from `FUN_1000_4459`.
+
+- `unsigned char cdecl spawn_ship(SHIP near *ship, unsigned char index)`
+- Clears `ship_formation`, `ship_byte_34`, and `ship_seek` first. No ships left, or base energy at or below 200, returns 1 and leaves the rest of the ship and the base alone.
+- Otherwise the base spends one ship and 100 energy. The record is then zeroed and filled from that base. Handicap 4, or `mode_bits` bit 0, keeps torpedoes 5, energy `0x1D4C`, and invisibility `0x63`. Handicap 3 steps to 2, `0x0BB8`, and `0x32`. Any other handicap stores 0, `0x03E8`, and `0x14`. The heading byte is `index` times 68, wrapped in a byte.
+- The gate restores DI and CX. A nonzero return sets carry.
+
 `_next_random` in `rng.c`, called from `FUN_1000_437a`.
 
 - `unsigned short cdecl next_random(void)`
@@ -1005,7 +1012,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - returns: AL
-- called from `FUN_1000_210a`, `FUN_1000_3fd1`, `FUN_1000_4459`. `_drain_invisibility` calls `_read_handicap` directly.
+- called from `FUN_1000_210a`, `FUN_1000_3fd1`. `_drain_invisibility` and `_spawn_ship` call `_read_handicap` directly.
 - The body is `_read_handicap`. AL is `side_ids[current_side & 3].id_handicap`. The gate restores BX and CX.
 
 ### `1000:23c4` `FUN_1000_23c4` — distance_or_far
@@ -1379,8 +1386,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: DI: SHIP * (ship_formation, ship_byte_34, ship_seek, ship_own_side, ship_fire_control, ship_team, ship_plane, ship_homing_level); CL
 - returns: flags CF
-- calls: `pick_ptr`, `FUN_1000_23b3`
-- called from `FUN_1000_1f1c`, `FUN_1000_6d4c`
+- calls: `_read_handicap`
+- called from `FUN_1000_1f1c`, `instructions_entry`
+- The body is `_spawn_ship`. CL is the slot. Carry set means the base refused. The gate restores DI and CX. `instructions_entry` ignores carry.
 
 ### `1000:4530` `FUN_1000_4530` — draw_hud
 

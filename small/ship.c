@@ -50,6 +50,13 @@
  * even frame, with no shot and flag bit 0x10 set, the
  * invisibility byte counts down. Handicap 4 or more skips a
  * frame whose low two bits are clear. Zero clears bit 0x10.
+ *
+ * spawn_ship is FUN_1000_4459. DI is the ship and CL is the
+ * slot. A base with no ships left, or energy at or below 200,
+ * returns carry after clearing formation, byte 34, and seek.
+ * Otherwise it spends one ship and 100 energy, zeroes the
+ * record, and fills it. The gate turns a nonzero return into
+ * carry and restores DI and CX.
  */
 
 #include "game.h"
@@ -329,4 +336,75 @@ void cdecl drain_invisibility(SHIP *ship)
     ship->ship_invisibility--;
     if (ship->ship_invisibility == 0)
         ship->ship_flags &= 0xef;
+}
+
+unsigned char cdecl spawn_ship(SHIP *ship, unsigned char index)
+{
+    BASE *base;
+    unsigned char *bytes;
+    unsigned char count;
+    unsigned char handicap;
+    unsigned char heading;
+
+    ship->ship_formation = 0;
+    ship->ship_byte_34 = 0;
+    ship->ship_seek = 0;
+
+    base = &game.bases[game.current_side & 3];
+    if (base->base_ships == 0)
+        return 1;
+    if (base->base_energy <= 0x00c8)
+        return 1;
+
+    base->base_ships--;
+    base->base_energy -= 0x0064;
+
+    bytes = (unsigned char *)ship;
+    count = (unsigned char)sizeof(SHIP);
+    do {
+        *bytes++ = 0;
+        count--;
+    } while (count != 0);
+
+    ship->ship_own_side = base->base_side;
+    ship->ship_fire_control = base->base_side;
+    ship->ship_team = base->base_team;
+    ship->ship_plane = base->base_level;
+    ship->ship_homing_level = base->base_level;
+    ship->ship_flags = 0x80;
+    ship->ship_pad_2c = 0;
+    ship->ship_x = base->base_x;
+    ship->ship_homing_x = base->base_x;
+    ship->ship_y = base->base_y;
+    ship->ship_homing_y = base->base_y;
+    ship->ship_mines = 0;
+    ship->ship_byte_2a = 0;
+
+    handicap = read_handicap();
+    ship->ship_torpedoes = 5;
+    ship->ship_energy = 0x1d4c;
+    ship->ship_invisibility = 0x63;
+    if (handicap != 4 && (game.mode_bits & 1) == 0) {
+        ship->ship_torpedoes = 2;
+        ship->ship_energy = 0x0bb8;
+        ship->ship_invisibility = 0x32;
+        if (handicap != 3) {
+            ship->ship_torpedoes = 0;
+            ship->ship_energy = 0x03e8;
+            ship->ship_invisibility = 0x14;
+        }
+    }
+
+    heading = index;
+    heading = (unsigned char)(heading + heading);
+    heading = (unsigned char)(heading + heading);
+    heading = (unsigned char)(heading + heading);
+    heading = (unsigned char)(heading + heading);
+    heading = (unsigned char)(heading + index);
+    heading = (unsigned char)(heading + heading);
+    heading = (unsigned char)(heading + heading);
+    ship->ship_heading = heading;
+    ship->ship_impulse = 0x11;
+    ship->ship_byte_29 = 1;
+    return 0;
 }

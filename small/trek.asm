@@ -19,7 +19,8 @@
 ; _charge_impulse_and_heal in that file. FUN_1000_21af is
 ; _step_impulse in that file. FUN_1000_218b is
 ; _slew_impulse in that file. FUN_1000_226c is
-; _drain_invisibility in that file. FUN_1000_3228 is
+; _drain_invisibility in that file. FUN_1000_4459 is
+; _spawn_ship in that file. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
@@ -70,6 +71,7 @@ EXTRN _charge_impulse_and_heal:NEAR
 EXTRN _step_impulse:NEAR
 EXTRN _slew_impulse:NEAR
 EXTRN _drain_invisibility:NEAR
+EXTRN _spawn_ship:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
@@ -8112,88 +8114,21 @@ drift_hi:
 
 ; ------------------------------------------------------------
 ; 1000:4459
+; DI is the ship and CL is the slot. AL nonzero sets carry.
+; DI and CX come back. cdecl_gate cannot set carry.
 FUN_1000_4459:
-        MOV WORD PTR [DI + 32h], 0                      ; 1000:4459
-        MOV BYTE PTR [DI + 34h], 0                      ; 1000:445e
-        MOV BYTE PTR [DI + 11h], 0                      ; 1000:4462
-        CALL pick_ptr                                   ; 1000:4466
-        ; ptr table -> 1000:4471  [ptr] 1000:9014 1000:9022 1000:9030 1000:903e
-; 1000:4469
-        DB  14h, 90h, 22h, 90h, 30h, 90h, 3Eh, 90h      ; 1000:4469  ..".0.>.
-
-; 1000:4471
-LAB_1000_4471:
-        MOV SI, BX                                      ; 1000:4471
-        CMP BYTE PTR [SI + 0Ah], 0                      ; 1000:4473
-        JNZ SHORT LAB_1000_447b                         ; 1000:4477
-        STC                                             ; 1000:4479
-        RET                                             ; 1000:447a
-; 1000:447b
-LAB_1000_447b:
-        CMP WORD PTR [SI + 8h], WORD PTR 0C8h           ; 1000:447b
-        JA SHORT LAB_1000_4484                          ; 1000:4480
-        STC                                             ; 1000:4482
-        RET                                             ; 1000:4483
-; 1000:4484
-LAB_1000_4484:
-        DEC BYTE PTR [SI + 0Ah]                         ; 1000:4484
-        SUB WORD PTR [SI + 8h], 64h                     ; 1000:4487
-        PUSH DI                                         ; 1000:448b
-        PUSH CX                                         ; 1000:448c
-        XOR AL, AL                                      ; 1000:448d
-        MOV CX, 3Bh                                     ; 1000:448f
-        REP STOSB                                       ; 1000:4492
-        POP CX                                          ; 1000:4494
-        POP DI                                          ; 1000:4495
-        MOV AL, BYTE PTR [SI + 0Bh]                     ; 1000:4496
-        MOV BYTE PTR [DI + 17h], AL                     ; 1000:4499
-        MOV BYTE PTR [DI + 2Bh], AL                     ; 1000:449c
-        MOV AL, BYTE PTR [SI + 0Ch]                     ; 1000:449f
-        MOV BYTE PTR [DI + 18h], AL                     ; 1000:44a2
-        MOV AL, BYTE PTR [SI + 5h]                      ; 1000:44a5
-        MOV BYTE PTR [DI + 5h], AL                      ; 1000:44a8
-        MOV BYTE PTR [DI + 31h], AL                     ; 1000:44ab
-        MOV BYTE PTR [DI], 80h                          ; 1000:44ae
-        MOV BYTE PTR [DI + 2Ch], 0                      ; 1000:44b1
-        MOV AX, WORD PTR [SI + 1h]                      ; 1000:44b5
-        MOV WORD PTR [DI + 1h], AX                      ; 1000:44b8
-        MOV WORD PTR [DI + 2Dh], AX                     ; 1000:44bb
-        MOV AX, WORD PTR [SI + 3h]                      ; 1000:44be
-        MOV WORD PTR [DI + 3h], AX                      ; 1000:44c1
-        MOV WORD PTR [DI + 2Fh], AX                     ; 1000:44c4
-        MOV BYTE PTR [DI + 6h], 0                       ; 1000:44c7
-        MOV BYTE PTR [DI + 2Ah], 0                      ; 1000:44cb
-        CALL FUN_1000_23b3                              ; 1000:44cf
-        MOV BYTE PTR [DI + 7h], 5h                      ; 1000:44d2
-        MOV WORD PTR [DI + 8h], 1D4Ch                   ; 1000:44d6
-        MOV BYTE PTR [DI + 0Fh], 63h                    ; 1000:44db
-        CMP AL, 4h                                      ; 1000:44df
-        JZ SHORT LAB_1000_4508                          ; 1000:44e1
-        TEST BYTE PTR DS:[mode_bits], 1h                ; 1000:44e3
-        JNZ SHORT LAB_1000_4508                         ; 1000:44e8
-        MOV BYTE PTR [DI + 7h], 2h                      ; 1000:44ea
-        MOV WORD PTR [DI + 8h], 0BB8h                   ; 1000:44ee
-        MOV BYTE PTR [DI + 0Fh], 32h                    ; 1000:44f3
-        CMP AL, 3h                                      ; 1000:44f7
-        JZ SHORT LAB_1000_4508                          ; 1000:44f9
-        MOV BYTE PTR [DI + 7h], 0                       ; 1000:44fb
-        MOV WORD PTR [DI + 8h], 3E8h                    ; 1000:44ff
-        MOV BYTE PTR [DI + 0Fh], 14h                    ; 1000:4504
-; 1000:4508
-LAB_1000_4508:
-        MOV AL, CL                                      ; 1000:4508
-        ADD AL, AL                                      ; 1000:450a
-        ADD AL, AL                                      ; 1000:450c
-        ADD AL, AL                                      ; 1000:450e
-        ADD AL, AL                                      ; 1000:4510
-        ADD AL, CL                                      ; 1000:4512
-        ADD AL, AL                                      ; 1000:4514
-        ADD AL, AL                                      ; 1000:4516
-        MOV BYTE PTR [DI + 0Ah], AL                     ; 1000:4518
-        MOV BYTE PTR [DI + 0Bh], 11h                    ; 1000:451b
-        MOV BYTE PTR [DI + 29h], 1h                     ; 1000:451f
-        CLC                                             ; 1000:4523
-        RET                                             ; 1000:4524
+        PUSH CX
+        PUSH DI
+        CALL _spawn_ship
+        POP DI
+        POP CX
+        OR AL, AL
+        JZ SHORT LAB_1000_4523
+        STC
+        RET
+LAB_1000_4523:
+        CLC
+        RET
 ; 1000:4525
         DB  00h, 00h, 00h, 00h, 00h, 00h, 00h, 00h      ; 1000:4525  ........
         DB  00h, 00h, 00h                               ; 1000:452d  ...
