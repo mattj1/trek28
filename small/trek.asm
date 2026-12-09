@@ -26,7 +26,8 @@
 ; _update_all_ships in that file. FUN_1000_202f is
 ; _age_debris in that file. FUN_1000_2343 is
 ; _tick_mine_lifetimes in that file. FUN_1000_382a is
-; _step_position in that file. FUN_1000_22a2 is
+; _step_position in that file. FUN_1000_37ac is
+; _move_ships_and_shots in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -85,6 +86,7 @@ EXTRN _update_all_ships:NEAR
 EXTRN _age_debris:NEAR
 EXTRN _tick_mine_lifetimes:NEAR
 EXTRN _step_position:NEAR
+EXTRN _move_ships_and_shots:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -6168,73 +6170,10 @@ LAB_1000_37ab:
 
 ; ------------------------------------------------------------
 ; 1000:37ac
+; Nothing in the callers is live. instructions_entry pushes CX
+; around this call. cdecl_gate is CALL / RET.
 FUN_1000_37ac:
-        MOV DI, 8A8Ch                                   ; 1000:37ac
-        MOV CL, 8h                                      ; 1000:37af
-        ADD CL, 10h                                     ; 1000:37b1
-        XOR CH, CH                                      ; 1000:37b4
-; 1000:37b6
-LAB_1000_37b6:
-        PUSH CX                                         ; 1000:37b6
-        TEST BYTE PTR [DI], 80h                         ; 1000:37b7
-        JZ SHORT LAB_1000_37ec                          ; 1000:37ba
-        MOV AX, WORD PTR [DI + 0Ah]                     ; 1000:37bc
-        AND AH, 0Fh                                     ; 1000:37bf
-        CMP AH, 0Bh                                     ; 1000:37c2
-        JC SHORT LAB_1000_37e2                          ; 1000:37c5
-        TEST BYTE PTR [DI + 14h], 0FFh                  ; 1000:37c7
-        JZ SHORT LAB_1000_37e2                          ; 1000:37cb
-        CMP WORD PTR [DI + 8h], WORD PTR 7D0h           ; 1000:37cd
-        JC SHORT LAB_1000_37e2                          ; 1000:37d2
-        DEC BYTE PTR [DI + 14h]                         ; 1000:37d4
-        PUSH AX                                         ; 1000:37d7
-        MOV AX, 64h                                     ; 1000:37d8
-        CALL FUN_1000_239b                              ; 1000:37db
-        POP AX                                          ; 1000:37de
-        ADD AH, 9h                                      ; 1000:37df
-; 1000:37e2
-LAB_1000_37e2:
-        AND AH, 1Fh                                     ; 1000:37e2
-        JZ SHORT LAB_1000_37ec                          ; 1000:37e5
-        AND AL, 0Fh                                     ; 1000:37e7
-        CALL FUN_1000_382a                              ; 1000:37e9
-; 1000:37ec
-LAB_1000_37ec:
-        MOV AL, BYTE PTR [DI + 19h]                     ; 1000:37ec
-        TEST AL, 0FFh                                   ; 1000:37ef
-        JZ SHORT LAB_1000_3823                          ; 1000:37f1
-        CMP AL, 4h                                      ; 1000:37f3
-        JNC SHORT LAB_1000_37fe                         ; 1000:37f5
-        ADD AL, AL                                      ; 1000:37f7
-        ADD AL, AL                                      ; 1000:37f9
-        MOV BYTE PTR [DI + 20h], AL                     ; 1000:37fb
-; 1000:37fe
-LAB_1000_37fe:
-        MOV AX, WORD PTR [DI + 1Fh]                     ; 1000:37fe
-        AND AX, WORD PTR 1F0Fh                          ; 1000:3801
-        CMP AH, 0                                       ; 1000:3804
-        JZ SHORT LAB_1000_3811                          ; 1000:3807
-        PUSH DI                                         ; 1000:3809
-        ADD DI, 19h                                     ; 1000:380a
-        CALL FUN_1000_382a                              ; 1000:380d
-        POP DI                                          ; 1000:3810
-; 1000:3811
-LAB_1000_3811:
-        DEC BYTE PTR [DI + 19h]                         ; 1000:3811
-        MOV AL, BYTE PTR [DI + 19h]                     ; 1000:3814
-        CMP AL, 80h                                     ; 1000:3817
-        JZ SHORT LAB_1000_381f                          ; 1000:3819
-        CMP AL, 0C0h                                    ; 1000:381b
-        JNZ SHORT LAB_1000_3823                         ; 1000:381d
-; 1000:381f
-LAB_1000_381f:
-        MOV BYTE PTR [DI + 19h], 0                      ; 1000:381f
-; 1000:3823
-LAB_1000_3823:
-        ADD DI, 3Bh                                     ; 1000:3823
-        POP CX                                          ; 1000:3826
-        LOOP LAB_1000_37b6                              ; 1000:3827
-        RET                                             ; 1000:3829
+        cdecl_gate _move_ships_and_shots
 
 ; ------------------------------------------------------------
 ; 1000:382a

@@ -152,6 +152,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - Heading bits 0 and 1 select one pair from that row of `turn_pairs`. Bits 2 and 3 rotate the pair. Both axes are added and then masked with `0x3FFF`. The level byte stays as it is.
 - `cdecl_gate` passes DI, then AX, and leaves DI as the record. `_turn_pair` reads the CS table.
 
+`_move_ships_and_shots` in `ship.c`, called from `FUN_1000_37ac`.
+
+- `void cdecl move_ships_and_shots(void)`
+- Walks the eight records at `0x8A8C` and then the sixteen ships. Flag bit 7 steps the ship from the impulse nibble. Impulse `0x0B` or more, a nonzero warp byte, and energy of at least `0x07D0` decrement warp, charge `0x64`, and add 9 to the speed for that step. The impulse byte stays as stored.
+- A shot below 4 stores `shot << 2` in the high byte of `ship_shot_heading`. The shot then counts down, and a result of `0x80` or `0xC0` is stored as 0. A record whose flag bit 7 is clear still steps a shot.
+- `cdecl_gate` has no argument. `instructions_entry` pushes CX around the call. The body calls `add_pending_charge` and `step_position`.
+
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
 - `void cdecl update_all_ships(void)`
@@ -1288,13 +1295,15 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:37ac` `FUN_1000_37ac` — move_ships_and_shots
 
 - args: none
-- calls: `FUN_1000_239b`, `FUN_1000_382a`
-- called from `FUN_1000_1473`, `FUN_1000_6d4c`
+- calls: `_add_pending_charge`, `_step_position`
+- called from `FUN_1000_1473`, `instructions_entry`
+- The body is `_move_ships_and_shots`. Eight records at `0x8A8C` and the sixteen ships each take one pass. Flag bit 7 steps the ship. A shot below 4 replaces the high byte of `ship_shot_heading` with `shot << 2`, then the shot counts down. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`. `instructions_entry` pushes CX around the call.
 
 ### `1000:382a` `FUN_1000_382a` — step_position
 
 - args: DI: position record (x +1, y +3, level +5); AX
-- called from `FUN_1000_37ac`, `FUN_1000_39bf`
+- called from `FUN_1000_39bf`
+- `_move_ships_and_shots` calls the C function. The asm label remains for `FUN_1000_39bf`.
 - The body is `_step_position`. AL is the heading and AH is the speed. Heading bits 2 and 3 rotate the pair from `turn_pairs`, and both axes are masked with `0x3FFF`. `cdecl_gate` passes DI, then AX, and leaves DI. `_turn_pair` reads the CS table.
 
 ### `1000:3974` `FUN_1000_3974`

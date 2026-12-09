@@ -93,6 +93,15 @@
  * speed byte minus 1 selects a row of turn_pairs. Heading
  * bits 0 and 1 select the pair. Bits 2 and 3 rotate it.
  * Both axes are masked with 0x3FFF.
+ *
+ * move_ships_and_shots is FUN_1000_37ac. It walks the eight
+ * records at 0x8A8C and then the sixteen ships. Flag bit 7
+ * steps the ship from the impulse nibble. Impulse 0x0B or
+ * more, a nonzero warp byte, and energy of at least 0x07D0
+ * decrement warp, charge 0x64, and add 9 to that step.
+ * A shot below 4 stores shot << 2 in the high byte of
+ * ship_shot_heading. The shot byte then counts down, and
+ * 0x80 or 0xC0 becomes 0.
  */
 
 #include "game.h"
@@ -650,4 +659,52 @@ void cdecl step_position(POS *pos, unsigned short motion)
     }
     pos->pos_x = (pos->pos_x + step_x) & 0x3FFF;
     pos->pos_y = (pos->pos_y + step_y) & 0x3FFF;
+}
+
+static void move_one_record(SHIP *ship)
+{
+    unsigned char speed;
+    unsigned short motion;
+
+    if (ship->ship_flags & 0x80) {
+        speed = (unsigned char)(ship->ship_impulse & 0x0F);
+        if (speed >= 0x0B && ship->ship_warp != 0
+            && ship->ship_energy >= 0x07D0) {
+            ship->ship_warp--;
+            add_pending_charge(ship, 0x64);
+            speed = (unsigned char)(speed + 9);
+        }
+        speed = (unsigned char)(speed & 0x1F);
+        if (speed != 0) {
+            motion = (unsigned short)((ship->ship_heading & 0x0F)
+                | ((unsigned short)speed << 8));
+            step_position((POS *)ship, motion);
+        }
+    }
+    if (ship->ship_shot != 0) {
+        if (ship->ship_shot < 4) {
+            ship->ship_shot_heading =
+                (unsigned short)((ship->ship_shot_heading & 0x00FF)
+                | ((unsigned short)(ship->ship_shot << 2) << 8));
+        }
+        speed = (unsigned char)((ship->ship_shot_heading >> 8) & 0x1F);
+        if (speed != 0) {
+            motion = (unsigned short)((ship->ship_shot_heading & 0x0F)
+                | ((unsigned short)speed << 8));
+            step_position((POS *)&ship->ship_shot, motion);
+        }
+        ship->ship_shot--;
+        if (ship->ship_shot == 0x80 || ship->ship_shot == 0xC0)
+            ship->ship_shot = 0;
+    }
+}
+
+void cdecl move_ships_and_shots(void)
+{
+    unsigned char index;
+
+    for (index = 0; index < 8; index++)
+        move_one_record(&game.extra_records[index]);
+    for (index = 0; index < 16; index++)
+        move_one_record(&game.ships[index]);
 }

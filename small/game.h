@@ -22,9 +22,10 @@
  * stays within 32767 bytes. sizeof(GAME) is 0xA345, under the
  * 64KB struct limit.
  *
- * sizeof(SHIP) is 0x3B. Sixteen ships sit at 0x8C64, four per
- * side. The side stride 0xEC is 4 * 0x3B. Bases, mines, planets,
- * and wrecks follow in the same image.
+ * sizeof(SHIP) is 0x3B. Eight records sit at 0x8A8C, then
+ * sixteen ships at 0x8C64, four per side. The side stride
+ * 0xEC is 4 * 0x3B. Bases, mines, planets, and wrecks follow
+ * in the same image.
  */
 
 #ifndef GAME_H
@@ -191,7 +192,8 @@ typedef struct GAME {
     unsigned char  side_89dc[4];        /* 0x89DC Alive ships plus ships remaining. */
     unsigned char  side_end[4];         /* 0x89E0 Nonzero selects the end text. */
     unsigned short side_score[4];       /* 0x89E4 One word per side. */
-    unsigned char  pad_89ec[0x278];     /* 0x89EC through 0x8C63. */
+    unsigned char  pad_89ec[0xA0];      /* 0x89EC through 0x8A8B. */
+    SHIP           extra_records[8];    /* 0x8A8C Eight records ahead of the ships. */
     SHIP           ships[16];           /* 0x8C64 Four sides, four ships. */
     BASE           bases[4];            /* 0x9014 One base per side. */
     MINE           mines[80];           /* 0x904C Twenty slots per side. */
@@ -387,6 +389,7 @@ CHECK_AT(GAME, side_89dc, 0x89DC);
 CHECK_AT(GAME, side_end, 0x89E0);
 CHECK_AT(GAME, side_score, 0x89E4);
 CHECK_AT(GAME, pad_89ec, 0x89EC);
+CHECK_AT(GAME, extra_records, 0x8A8C);
 CHECK_AT(GAME, ships, 0x8C64);
 CHECK_AT(GAME, bases, 0x9014);
 CHECK_AT(GAME, mines, 0x904C);
