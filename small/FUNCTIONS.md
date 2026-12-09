@@ -231,7 +231,13 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `unsigned char cdecl poll_key(void)`
 - Reads through `platform_key`. Insert and Delete, and a zero ASCII byte, return the scancode with bit 7 set. Key `0x86` and Ctrl-D are swallowed. Ctrl-S toggles `speaker` with 3. The Ctrl-C that lands on 2 returns `0x85` and leaves `ctrl_c_count` at 2. Ctrl-F toggles `font_pointer` between `0x28CD` and `0x311D`. Ctrl-P toggles `palette` and calls `set_palette`. Those keys continue the poll. Any other key clears `ctrl_c_count` and returns.
-- `cdecl_gate` has no argument. `FUN_1000_178f` tests AL.
+- `cdecl_gate` has no argument. `_fill_key_ring` returns when the byte is 0.
+
+`_fill_key_ring` in `ship.c`, called from `FUN_1000_178f`.
+
+- `void cdecl fill_key_ring(void)`
+- Polls until `poll_key` returns 0. Each key is stored at `key_write`. The pointer increments, and `0x00ED` wraps to `0x00E5`. When the incremented pointer equals `key_read`, the key is dropped and `sound_beep` is set to 2.
+- `cdecl_gate` has no argument. `play_game` and `FUN_1000_5d22` read nothing back.
 
 `_bios_key` in `trek.asm`, called from `_platform_key`.
 
@@ -615,18 +621,18 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_1473`
 - The body is `_drain_key_ring`. Up to four nonzero keys move from the ring at `0x00E5` into `key_packet`. The read pointer wraps from `0x00ED` to `0x00E5`. An empty ring or a zero key fills the remaining packet bytes with `0`, or with `0x86` when `clock_enable` is 0. A zero key is consumed first. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
-### `1000:178f` `FUN_1000_178f`
+### `1000:178f` `FUN_1000_178f` — fill_key_ring
 
 - args: none
-- calls: `FUN_1000_17c1`
 - called from `FUN_1000_1473`, `FUN_1000_5d22`
+- The body is `_fill_key_ring`. It polls until `poll_key` returns 0. Each key is stored at `key_write`. The pointer increments, and `0x00ED` wraps to `0x00E5`. When the incremented pointer equals `key_read`, the key is dropped and `sound_beep` is set to 2. `cdecl_gate` has no argument. The callers read nothing back.
 
 ### `1000:17c1` `FUN_1000_17c1` — poll_key
 
 - args: none
 - returns: AL
 - only called from `FUN_1000_178f`
-- The body is `_poll_key`. It reads through `_platform_key`, which calls `_bios_key`. Insert and Delete, and a zero ASCII byte, return the scancode with bit 7 set. Key `0x86` and Ctrl-D are swallowed. Ctrl-S toggles the speaker. The second Ctrl-C returns `0x85`. Ctrl-F toggles the font. Ctrl-P toggles the palette and calls `set_palette`. `cdecl_gate` has no argument. `FUN_1000_178f` tests AL.
+- The body is `_poll_key`. It reads through `_platform_key`, which calls `_bios_key`. Insert and Delete, and a zero ASCII byte, return the scancode with bit 7 set. Key `0x86` and Ctrl-D are swallowed. Ctrl-S toggles the speaker. The second Ctrl-C returns `0x85`. Ctrl-F toggles the font. Ctrl-P toggles the palette and calls `set_palette`. `cdecl_gate` has no argument. `_fill_key_ring` returns when the byte is 0.
 
 ### `1000:1837` `FUN_1000_1837` — dispatch_ship_keys
 

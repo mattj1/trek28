@@ -161,7 +161,14 @@
  * the font between 0x28CD and 0x311D. Ctrl-P toggles the
  * palette and calls set_palette. Those keys continue the
  * poll. Any other key clears ctrl_c_count and returns.
- * FUN_1000_178f tests AL.
+ * fill_key_ring returns when this byte is 0.
+ *
+ * fill_key_ring is FUN_1000_178f. It polls until the byte
+ * is 0. Each key is stored at key_write. The pointer
+ * increments, and 0x00ED wraps to 0x00E5. When that
+ * pointer equals key_read, the key is dropped and
+ * sound_beep is set to 2. play_game and FUN_1000_5d22
+ * read nothing back.
  *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
@@ -1039,5 +1046,27 @@ unsigned char cdecl poll_key(void)
             continue;
         }
         return key;
+    }
+}
+
+void cdecl fill_key_ring(void)
+{
+    unsigned char key;
+    unsigned short next;
+
+    for (;;) {
+        key = poll_key();
+        if (key == 0)
+            return;
+        next = game.key_write;
+        next++;
+        if (next == 0x00ED)
+            next = 0x00E5;
+        if (next == game.key_read) {
+            game.sound_beep = 2;
+            continue;
+        }
+        game.key_ring[game.key_write - 0x00E5] = key;
+        game.key_write = next;
     }
 }

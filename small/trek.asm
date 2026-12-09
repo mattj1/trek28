@@ -36,7 +36,8 @@
 ; _edit_message_line in that file. FUN_1000_1884 is
 ; _lookup_key in that file. FUN_1000_1837 is
 ; _dispatch_ship_keys in that file. FUN_1000_17c1 is
-; _poll_key in that file. platform_key is in platform.c.
+; _poll_key in that file. FUN_1000_178f is
+; _fill_key_ring in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -108,6 +109,7 @@ EXTRN _edit_message_line:NEAR
 EXTRN _lookup_key:NEAR
 EXTRN _dispatch_ship_keys:NEAR
 EXTRN _poll_key:NEAR
+EXTRN _fill_key_ring:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -2959,40 +2961,13 @@ FUN_1000_1759:
 
 ; ------------------------------------------------------------
 ; 1000:178f
+; play_game and FUN_1000_5d22 read nothing back.
 FUN_1000_178f:
-        CALL FUN_1000_17c1                              ; 1000:178f
-        AND AL, AL                                      ; 1000:1792
-        JNZ SHORT LAB_1000_1797                         ; 1000:1794
-        RET                                             ; 1000:1796
-; 1000:1797
-LAB_1000_1797:
-        PUSH BX                                         ; 1000:1797
-        PUSH SI                                         ; 1000:1798
-        MOV BX, WORD PTR DS:[key_write]                 ; 1000:1799
-        MOV SI, BX                                      ; 1000:179d
-        INC BX                                          ; 1000:179f
-        CMP BX, WORD PTR 0EDh                           ; 1000:17a0
-        JNZ SHORT LAB_1000_17a9                         ; 1000:17a4
-        MOV BX, 0E5h                                    ; 1000:17a6
-; 1000:17a9
-LAB_1000_17a9:
-        CMP BX, WORD PTR DS:[key_read]                  ; 1000:17a9
-        JZ SHORT LAB_1000_17b9                          ; 1000:17ad
-        MOV WORD PTR DS:[key_write], BX                 ; 1000:17af
-        MOV BYTE PTR [SI], AL                           ; 1000:17b3
-; 1000:17b5
-LAB_1000_17b5:
-        POP SI                                          ; 1000:17b5
-        POP BX                                          ; 1000:17b6
-        JMP SHORT FUN_1000_178f                         ; 1000:17b7
-; 1000:17b9
-LAB_1000_17b9:
-        MOV WORD PTR DS:[sound_beep], 2h                ; 1000:17b9
-        JMP SHORT LAB_1000_17b5                         ; 1000:17bf
+        cdecl_gate _fill_key_ring
 
 ; ------------------------------------------------------------
 ; 1000:17c1
-; 178f tests AL. A zero key returns.
+; fill_key_ring returns when this byte is 0.
 FUN_1000_17c1:
         cdecl_gate _poll_key
 
