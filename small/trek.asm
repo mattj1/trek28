@@ -34,7 +34,8 @@
 ; _tick_message_countdown in that file. FUN_1000_1970 is
 ; _to_upper in that file. FUN_1000_1998 is
 ; _edit_message_line in that file. FUN_1000_1884 is
-; _lookup_key in that file. FUN_1000_22a2 is
+; _lookup_key in that file. FUN_1000_1837 is
+; _dispatch_ship_keys in that file. FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
@@ -103,6 +104,7 @@ EXTRN _tick_message_countdown:NEAR
 EXTRN _to_upper:NEAR
 EXTRN _edit_message_line:NEAR
 EXTRN _lookup_key:NEAR
+EXTRN _dispatch_ship_keys:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -3053,52 +3055,31 @@ LAB_1000_1836:
 
 ; ------------------------------------------------------------
 ; 1000:1837
+; play_game reads nothing back. SI is the ship carried into a
+; side whose flag already has bit 0x10.
 FUN_1000_1837:
-        MOV BYTE PTR DS:[current_side], 0               ; 1000:1837
-        MOV BX, 0A212h                                  ; 1000:183c
-; 1000:183f
-LAB_1000_183f:
-        PUSH BX                                         ; 1000:183f
-        CALL FUN_1000_1ec1                              ; 1000:1840
-        MOV AL, BYTE PTR [BX]                           ; 1000:1843
-        TEST AL, 10h                                    ; 1000:1845
-        JNZ SHORT LAB_1000_1854                         ; 1000:1847
-        CALL FUN_1000_2a0c                              ; 1000:1849
-        TEST BYTE PTR [SI], 0FFh                        ; 1000:184c
-        JNZ SHORT LAB_1000_1854                         ; 1000:184f
-        CALL FUN_1000_1b78                              ; 1000:1851
-; 1000:1854
-LAB_1000_1854:
-        MOV CX, 4h                                      ; 1000:1854
-        POP BX                                          ; 1000:1857
-        PUSH BX                                         ; 1000:1858
-        MOV WORD PTR DS:[0A350h], SI                    ; 1000:1859
-; 1000:185d
-LAB_1000_185d:
-        MOV AL, BYTE PTR [BX]                           ; 1000:185d
-        INC BX                                          ; 1000:185f
-        AND AL, AL                                      ; 1000:1860
-        JZ SHORT LAB_1000_1874                          ; 1000:1862
-        MOV DS:[0A211h], AL                             ; 1000:1864
-        PUSH BX                                         ; 1000:1867
-        PUSH CX                                         ; 1000:1868
-        CALL FUN_1000_1884                              ; 1000:1869
-        MOV SI, WORD PTR DS:[0A350h]                    ; 1000:186c
-        POP CX                                          ; 1000:1870
-        POP BX                                          ; 1000:1871
-        LOOP LAB_1000_185d                              ; 1000:1872
-; 1000:1874
-LAB_1000_1874:
-        POP BX                                          ; 1000:1874
-        ADD BX, 5h                                      ; 1000:1875
-        INC BYTE PTR DS:[current_side]                  ; 1000:1878
-        CMP BYTE PTR DS:[current_side], 4h              ; 1000:187c
-        JC SHORT LAB_1000_183f                          ; 1000:1881
-        RET                                             ; 1000:1883
+        cdecl_gate _dispatch_ship_keys, SI
+
+; ------------------------------------------------------------
+; Near ship pointer in, then FUN_1000_1884.
+; command_gate pops one return and comes back here.
+PUBLIC _call_lookup_key
+_call_lookup_key:
+        PUSH BP
+        MOV BP, SP
+        PUSH SI
+        PUSH DI
+        MOV SI, WORD PTR [BP + 4]
+        CALL FUN_1000_1884
+        POP DI
+        POP SI
+        POP BP
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:1884
-; 1837 reloads SI. A match jumps onward. AX 0 returns.
+; A match jumps onward. AX 0 returns. DI is the edit line.
+; dispatch_ship_keys reloads the ship from DS:A350h.
 FUN_1000_1884:
         CALL _lookup_key
         PUSH AX
@@ -3469,7 +3450,7 @@ LAB_1000_1b77:
 
 ; ------------------------------------------------------------
 ; 1000:1b78
-; 1837 keeps SI. Both callers replace BX.
+; FUN_1000_15d2 calls this label. Key 0xC3 jumps here.
 FUN_1000_1b78:
         cdecl_gate _set_base_view
 LAB_1000_1b7f:

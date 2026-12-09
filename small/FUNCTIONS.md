@@ -54,7 +54,7 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `void cdecl set_base_view(void)`
 - ORs `0x10` into the current side's flag byte. `side_flag_ptr` masks `current_side` with 3.
-- `cdecl_gate` has no argument. `FUN_1000_1837` keeps SI. Both callers replace BX. Key `0xC3` also jumps here.
+- `cdecl_gate` has no argument. `_dispatch_ship_keys` calls the C function. `FUN_1000_15d2` calls the label. Key `0xC3` also jumps here.
 
 `_add_pending_charge` in `ship.c`, called from `FUN_1000_239b`.
 
@@ -213,7 +213,19 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `unsigned short cdecl lookup_key(void)`
 - `current_side` selects the edit line at `pad_89ec`. A nonzero first byte calls `edit_message_line`. A return of 0 from that call returns 0. A return of 1 returns `0x0200` plus the raw `message_char`. An idle line returns `0x0100` plus `to_upper` of `message_char`.
-- The gate sets DI to that line. AX 0 returns to `FUN_1000_1837`. AH 1 scans `cmd_dispatch`. AH 2 scans `cmd_dispatch_tail`. A match jumps to the handler. A zero table byte jumps to `FUN_1000_1a68`. The flight table falls through into the tail.
+- The gate sets DI to that line. AX 0 returns to `_call_lookup_key`. AH 1 scans `cmd_dispatch`. AH 2 scans `cmd_dispatch_tail`. A match jumps to the handler. A zero table byte jumps to `FUN_1000_1a68`. The flight table falls through into the tail.
+
+`_dispatch_ship_keys` in `ship.c`, called from `FUN_1000_1837`.
+
+- `void cdecl dispatch_ship_keys(SHIP near *ship)`
+- `ship` is SI. Sides 0 through 3 store `current_side`. A side flag with bit `0x10` keeps that ship. Otherwise `ship_ptr_from_al` selects the ship, and a zero `ship_flags` calls `set_base_view`.
+- The DS offset is stored in `selected_ship` before the keys. Each group in `pad_a212` is 5 bytes. At most four bytes are keys, and a zero ends the group. Each nonzero key is stored in `message_char` and passed to `_call_lookup_key`. The ship is reloaded from `selected_ship` after each key. `current_side` is 4 on return.
+- `cdecl_gate` pushes SI and pops the copy into CX. `play_game` reads nothing back.
+
+`_call_lookup_key` in `trek.asm`, called from `_dispatch_ship_keys`.
+
+- `void cdecl call_lookup_key(SHIP near *ship)`
+- Puts the near pointer in SI and calls `FUN_1000_1884`. Saves BP, SI, and DI. `command_gate` pops one return and comes back here.
 
 `_update_all_ships` in `ship.c`, called from `FUN_1000_1ee6`.
 
@@ -602,14 +614,14 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1837` `FUN_1000_1837` — dispatch_ship_keys
 
-- args: SI
-- calls: `FUN_1000_1ec1`, `FUN_1000_2a0c`, `FUN_1000_1b78`, `FUN_1000_1884`
+- args: SI: SHIP *
 - only called from `FUN_1000_1473`
+- The body is `_dispatch_ship_keys`. A side flag with bit `0x10` keeps SI. Otherwise the flag selects the ship, and a zero `ship_flags` calls `set_base_view`. The offset is stored at `selected_ship`. Up to four keys from each 5-byte group in `pad_a212` go to `_call_lookup_key`. A zero key ends the group. The ship is reloaded from `selected_ship` after each key. `current_side` is 4 on return. `cdecl_gate` pushes SI and pops the copy into CX. `play_game` reads nothing back.
 
 ### `1000:1884` `FUN_1000_1884` — lookup_key
 
 - args: none
-- only called from `FUN_1000_1837`
+- called from `_call_lookup_key`
 - The body is `_lookup_key`. `current_side` selects the edit line. A nonzero first byte edits it and a clear result returns. Carry scans `cmd_dispatch_tail` with the raw key. An idle line scans `cmd_dispatch` with the uppercased key. The gate sets DI. A match jumps to the handler. A zero table byte jumps to `FUN_1000_1a68`. The body calls `_edit_message_line` and `_to_upper`.
 
 ### `1000:1970` `FUN_1000_1970` — to_upper
@@ -824,8 +836,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:1b78` `FUN_1000_1b78` — base view
 
 - args: SI: SHIP * [selected ship]
-- called from `FUN_1000_15d2`, `FUN_1000_1837`
-- The body is `_set_base_view`. It ORs `0x10` into the current side's flag byte. The body calls `_side_flag_ptr`. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`. `FUN_1000_1837` keeps SI. Both callers replace BX. Key `0xC3` also jumps here.
+- called from `FUN_1000_15d2`
+- The body is `_set_base_view`. It ORs `0x10` into the current side's flag byte. The body calls `_side_flag_ptr`. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`. `_dispatch_ship_keys` calls the C function. Key `0xC3` also jumps here.
 
 ### `1000:1b7f` `LAB_1000_1b7f` — drop homing device
 
@@ -1013,8 +1025,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: none
 - returns: BX
-- called from `FUN_1000_1837`, `LAB_1000_1ae5`, `FUN_1000_1b78`, `LAB_1000_1bb0`, `FUN_1000_1e92`
-- BX comes back as `&game.side_flags[current_side & 3]` (`89D4h` plus the side). The body is `_side_flag_ptr`. That byte is the side's flag, not a ship, base, mine, wreck, or planet.
+- called from `LAB_1000_1ae5`, `LAB_1000_1bb0`, `FUN_1000_1e92`
+- BX comes back as `&game.side_flags[current_side & 3]` (`89D4h` plus the side). The body is `_side_flag_ptr`. `_dispatch_ship_keys` and `_set_base_view` call the C function. That byte is the side's flag, not a ship, base, mine, wreck, or planet.
 
 ### `1000:1ece` `pick_ptr` — pick_ptr
 
@@ -1169,8 +1181,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: AL
 - returns: SI: SHIP *, flags ZF
-- called from 8 places
-- The body is `_ship_ptr_from_al`. AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). The wrapper masks ship_flags with 80h, so ZF is set when bit 7 is clear, and it restores CX.
+- called from 7 places
+- The body is `_ship_ptr_from_al`. AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). The wrapper masks ship_flags with 80h, so ZF is set when bit 7 is clear, and it restores CX. `_dispatch_ship_keys` calls the C function.
 
 ### `1000:2a26` `FUN_1000_2a26`
 

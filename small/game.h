@@ -19,7 +19,7 @@
  * 0x literal.
  *
  * The gap from key_write to rng_seed is split so each member
- * stays within 32767 bytes. sizeof(GAME) is 0xA345, under the
+ * stays within 32767 bytes. sizeof(GAME) is 0xA352, under the
  * 64KB struct limit.
  *
  * sizeof(SHIP) is 0x3B. Eight records sit at 0x8A8C, then
@@ -253,6 +253,8 @@ typedef struct GAME {
     unsigned char  pad_a33f[2];         /* 0xA33F through 0xA340. */
     unsigned short menu_handler;        /* 0xA341 Menu handler offset. */
     unsigned short saved_sp;            /* 0xA343 SP saved across the menus. */
+    unsigned char  pad_a345[0x0B];      /* 0xA345 through 0xA34F. */
+    unsigned short selected_ship;       /* 0xA350. SI saved across a key. */
 } GAME;
 
 /* Near overlay. DS is DGROUP, and DGROUP begins at this image. */
@@ -455,6 +457,8 @@ CHECK_AT(GAME, setup_cursor, 0xA33E);
 CHECK_AT(GAME, pad_a33f, 0xA33F);
 CHECK_AT(GAME, menu_handler, 0xA341);
 CHECK_AT(GAME, saved_sp, 0xA343);
-CHECK_SIZE(GAME, 0xA345);
+CHECK_AT(GAME, pad_a345, 0xA345);
+CHECK_AT(GAME, selected_ship, 0xA350);
+CHECK_SIZE(GAME, 0xA352);
 
 #endif

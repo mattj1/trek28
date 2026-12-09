@@ -142,6 +142,16 @@
  * 1 scans the tail table with the raw message_char. An idle
  * line returns the uppercased key and scans the flight
  * table. The gate sets DI and jumps to a match.
+ *
+ * dispatch_ship_keys is FUN_1000_1837. SI is the ship.
+ * Four sides store current_side, then keep that ship when
+ * the side flag already has bit 0x10. Otherwise the flag
+ * selects a ship, and a zero ship_flags calls set_base_view.
+ * The offset is stored at selected_ship. Up to four keys
+ * from each 5-byte group in pad_a212 are stored in
+ * message_char and passed to call_lookup_key. A zero key
+ * ends the group. The ship is reloaded from selected_ship
+ * after each key. current_side is 4 on return.
  */
 
 #include "game.h"
@@ -934,4 +944,39 @@ unsigned short cdecl lookup_key(void)
     }
     key = to_upper(game.message_char);
     return (unsigned short)(0x0100 | key);
+}
+
+extern unsigned char * cdecl side_flag_ptr(void);
+extern void cdecl set_base_view(void);
+extern void cdecl call_lookup_key(SHIP *ship);
+
+void cdecl dispatch_ship_keys(SHIP *ship)
+{
+    unsigned char side;
+    unsigned char count;
+    unsigned char key;
+    unsigned char flags;
+    unsigned char *keys;
+
+    for (side = 0; side < 4; side++) {
+        game.current_side = side;
+        flags = *side_flag_ptr();
+        if ((flags & 0x10) == 0) {
+            ship = ship_ptr_from_al(flags);
+            if (ship->ship_flags == 0)
+                set_base_view();
+        }
+        game.selected_ship =
+            (unsigned short)((unsigned char *)ship - (unsigned char *)&game);
+        keys = &game.pad_a212[(side << 2) + side];
+        for (count = 4; count != 0; count--) {
+            key = *keys++;
+            if (key == 0)
+                break;
+            game.message_char = key;
+            call_lookup_key(ship);
+            ship = (SHIP *)((unsigned char *)&game + game.selected_ship);
+        }
+    }
+    game.current_side = 4;
 }
