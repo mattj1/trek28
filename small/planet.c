@@ -25,6 +25,16 @@
  * distance. With bit 2 clear and no live base, AX is 0.
  * The caller's BP stays as it was passed.
  *
+ * fill_extra_record is FUN_1000_4312. SI is one extra record.
+ * The first random's low 3 bits of 0 store flag 0x82. Any other
+ * value draws again and stores 0x80 or 0x81. X and Y are redrawn
+ * while reject_near_base carries, with radius 0x32 and limit
+ * 0x1388. Heading is the next low byte. Impulse is the next low
+ * 3 bits plus 5, and another 5 when the flag is 0x82. Energy is
+ * the next low byte plus 0x64. Mode bit 2 stores a plane byte
+ * below galaxy_levels. A zero galaxy_levels with that bit set
+ * does not return. The caller's CX stays.
+ *
  * Compile from this directory, then link with trek and data:
  *
  *   bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- planet.c
@@ -133,4 +143,32 @@ unsigned short cdecl reject_near_base(POS *self, unsigned short radius,
         base++;
     }
     return distance;
+}
+
+void cdecl fill_extra_record(SHIP *record)
+{
+    unsigned short rejected;
+    unsigned char roll;
+
+    if ((next_random() & 7) == 0)
+        record->ship_flags = 0x82;
+    else
+        record->ship_flags = (unsigned char)(0x80 | (next_random() & 1));
+    do {
+        record->ship_x = (unsigned short)(next_random() & 0x3FFF);
+        record->ship_y = (unsigned short)(next_random() & 0x3FFF);
+        reject_near_base((POS *)record, 0x32, 0x1388, &rejected);
+    } while (rejected);
+    record->ship_heading = (unsigned char)next_random();
+    roll = (unsigned char)((next_random() & 7) + 5);
+    if (record->ship_flags == 0x82)
+        roll = (unsigned char)(roll + 5);
+    record->ship_impulse = roll;
+    record->ship_energy = (unsigned short)((next_random() & 0x00FF) + 0x64);
+    if (game.mode_bits & 2) {
+        do {
+            roll = (unsigned char)(next_random() & 3);
+        } while (roll >= game.galaxy_levels);
+        record->ship_plane = roll;
+    }
 }

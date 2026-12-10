@@ -64,7 +64,8 @@
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
-; _reject_near_base in that file. FUN_1000_437a is
+; _reject_near_base in that file. FUN_1000_4312 is
+; _fill_extra_record in that file. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
 ; _toroidal_distance in that file. FUN_1000_23c4 is
@@ -160,6 +161,7 @@ EXTRN _cap_weapons_cooldown:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
+EXTRN _fill_extra_record:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
 EXTRN _toroidal_distance:NEAR
@@ -6668,57 +6670,16 @@ level_bytes:
 
 ; ------------------------------------------------------------
 ; 1000:4312
+; SI is one extra record. X and Y are redrawn while
+; reject_near_base carries. CX stays for the extra-record
+; LOOP. SI stays.
 FUN_1000_4312:
-        CALL FUN_1000_437a                              ; 1000:4312
-        AND AL, 7h                                      ; 1000:4315
-        MOV AL, 2h                                      ; 1000:4317
-        JZ SHORT LAB_1000_4320                          ; 1000:4319
-        CALL FUN_1000_437a                              ; 1000:431b
-        AND AL, 1h                                      ; 1000:431e
-; 1000:4320
-LAB_1000_4320:
-        OR AL, 80h                                      ; 1000:4320
-        MOV BYTE PTR [SI], AL                           ; 1000:4322
-; 1000:4324
-LAB_1000_4324:
-        CALL FUN_1000_437a                              ; 1000:4324
-        AND AX, WORD PTR 3FFFh                          ; 1000:4327
-        MOV WORD PTR [SI + 1h], AX                      ; 1000:432a
-        CALL FUN_1000_437a                              ; 1000:432d
-        AND AX, WORD PTR 3FFFh                          ; 1000:4330
-        MOV WORD PTR [SI + 3h], AX                      ; 1000:4333
-        MOV BP, 32h                                     ; 1000:4336
-        MOV DX, 1388h                                   ; 1000:4339
-        CALL FUN_1000_4217                              ; 1000:433c
-        JC SHORT LAB_1000_4324                          ; 1000:433f
-        CALL FUN_1000_437a                              ; 1000:4341
-        MOV BYTE PTR [SI + 0Ah], AL                     ; 1000:4344
-        CALL FUN_1000_437a                              ; 1000:4347
-        AND AL, 7h                                      ; 1000:434a
-        ADD AL, 5h                                      ; 1000:434c
-        CMP BYTE PTR [SI], 82h                          ; 1000:434e
-        JNZ SHORT LAB_1000_4355                         ; 1000:4351
-        ADD AL, 5h                                      ; 1000:4353
-; 1000:4355
-LAB_1000_4355:
-        MOV BYTE PTR [SI + 0Bh], AL                     ; 1000:4355
-        CALL FUN_1000_437a                              ; 1000:4358
-        AND AX, WORD PTR 0FFh                           ; 1000:435b
-; ADD AX, WORD PTR 64h  (opcode 05, which TASM SMART encodes as 83)
-        DB  05h, 64h, 00h                               ; 1000:435e
-        MOV WORD PTR [SI + 8h], AX                      ; 1000:4361
-        TEST BYTE PTR DS:[mode_bits], 2h                ; 1000:4364
-        JZ SHORT LAB_1000_4379                          ; 1000:4369
-; 1000:436b
-LAB_1000_436b:
-        CALL FUN_1000_437a                              ; 1000:436b
-        AND AL, 3h                                      ; 1000:436e
-        CMP AL, BYTE PTR DS:[galaxy_levels]             ; 1000:4370
-        JNC SHORT LAB_1000_436b                         ; 1000:4374
-        MOV BYTE PTR [SI + 5h], AL                      ; 1000:4376
-; 1000:4379
-LAB_1000_4379:
-        RET                                             ; 1000:4379
+        PUSH CX
+        PUSH SI
+        CALL _fill_extra_record
+        POP CX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:437a

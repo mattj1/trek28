@@ -316,6 +316,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned short cdecl reject_near_base(POS *self, unsigned short radius, unsigned short limit, unsigned short *rejected)`
 - `SI` is the position. `BP` is the base radius and `DX` is the multi-plane limit. Mode bit 2 measures the record at DS:0100 with shift 5 and rejects a distance at or above `DX`. A radius of `0x157C` then becomes `0x1F4` for the base tests. The four bases are measured at shift 4. `SI` itself and an energy word of 0 are skipped. A distance below the radius rejects. `AX` is the last measured distance. With bit 2 clear and no live base, `AX` is 0. The gate leaves the caller's `BP` alone. `CX` stays. `SI` stays.
 
+`_fill_extra_record` in `planet.c`, called from `FUN_1000_4312`.
+
+- `void cdecl fill_extra_record(SHIP *record)`
+- `SI` is one extra record. The first random's low 3 bits of 0 store flag `0x82`. Any other value draws again and stores `0x80` or `0x81`. X and Y are redrawn while `_reject_near_base` carries, with radius `0x32` and limit `0x1388`. Heading is the next low byte. Impulse is the next low 3 bits plus 5, and another 5 when the flag is `0x82`. Energy is the next low byte plus `0x64`. Mode bit 2 stores a plane below `galaxy_levels`. The gate saves `CX`. `SI` stays.
+
 `_cap_weapons_cooldown` in `ship.c`, called from `FUN_1000_37a1`.
 
 - `void cdecl cap_weapons_cooldown(SHIP *ship)`
@@ -1637,7 +1642,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); BP; DX
 - returns: AX; flags CF
 - calls: `_toroidal_distance`
-- called from `FUN_1000_2310`, `FUN_1000_3fd1`, `FUN_1000_41fa`, `FUN_1000_4312`
+- called from `FUN_1000_2310`, `FUN_1000_3fd1`, `FUN_1000_41fa`
+- `_fill_extra_record` calls `_reject_near_base`.
 - The body is `_reject_near_base`. Mode bit 2 measures DS:0100 at shift 5 and rejects a distance at or above `DX`. A radius of `0x157C` then becomes `0x1F4` for the base tests. The four bases are measured at shift 4. `SI` itself and an energy word of 0 are skipped. A distance below the radius rejects. `AX` is the last measured distance. With bit 2 clear and no live base, `AX` is 0. The gate leaves the caller's `BP` alone. `CX` stays. `SI` stays.
 
 ### `1000:425b` `FUN_1000_425b`
@@ -1680,11 +1686,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - returns: flags CF
 - only called from `FUN_1000_3fd1`
 
-### `1000:4312` `FUN_1000_4312`
+### `1000:4312` `FUN_1000_4312` — fill_extra_record
 
-- args: SI: SHIP * or BASE *
-- calls: `FUN_1000_437a`, `FUN_1000_4217`
+- args: SI: SHIP * (ship_flags, ship_x, ship_y, ship_plane, ship_energy, ship_heading, ship_impulse)
+- calls: `_next_random`, `_reject_near_base`
 - called from `FUN_1000_36b5`, `FUN_1000_3fd1`
+- The body is `_fill_extra_record`. The first random's low 3 bits of 0 store flag `0x82`. Any other value draws again and stores `0x80` or `0x81`. X and Y are redrawn while `_reject_near_base` carries, with radius `0x32` and limit `0x1388`. Heading is the next low byte. Impulse is the next low 3 bits plus 5, and another 5 when the flag is `0x82`. Energy is the next low byte plus `0x64`. Mode bit 2 stores a plane below `galaxy_levels`. The gate saves `CX`. `SI` stays.
 
 ### `1000:437a` `FUN_1000_437a` — next_random
 
