@@ -311,6 +311,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_cap_weapons_cooldown` in `ship.c`, called from `FUN_1000_37a1`.
+
+- `void cdecl cap_weapons_cooldown(SHIP *ship)`
+- `DI` is the ship. A weapons cooldown above `0x0C` is stored as `0x0C`. `0` and `0x0C` stay. The gate saves `BX`. `FUN_1000_36b5` passes that register to the next ship. `SI` and `DI` stay. `CX` is on the stack at that call.
+
 `_walk_base_shots` in `ship.c`, called from `FUN_1000_2ba7`.
 
 - `void cdecl walk_base_shots(void)`
@@ -1527,10 +1532,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_4312`, `FUN_1000_3fb3`, `FUN_1000_221e`, `FUN_1000_237b`, `FUN_1000_37a1`
 - only called from `FUN_1000_2b5b`
 
-### `1000:37a1` `FUN_1000_37a1`
+### `1000:37a1` `FUN_1000_37a1` — cap_weapons_cooldown
 
 - args: DI: SHIP * (ship_weapons_cooldown)
-- only called from `FUN_1000_36b5`
+- called from `FUN_1000_36b5` and from the handler bytes at original `3547h` and `35b6h`
+- The body is `_cap_weapons_cooldown`. A weapons cooldown above `0x0C` is stored as `0x0C`. The gate saves `BX`. `SI` and `DI` stay. `CX` is on the stack at the `FUN_1000_36b5` call.
 
 ### `1000:37ac` `FUN_1000_37ac` — move_ships_and_shots
 

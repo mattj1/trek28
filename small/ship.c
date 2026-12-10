@@ -403,6 +403,11 @@
  * the shot measured at shift 1.
  * FUN_1000_2b5b reads nothing back.
  *
+ * cap_weapons_cooldown is FUN_1000_37a1. DI is
+ * the ship. A weapons cooldown above 0x0C is
+ * stored as 0x0C. BX stays for FUN_1000_36b5.
+ * SI stays. CX is on the stack.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2070,4 +2075,10 @@ void cdecl walk_base_shots(void)
         }
         base++;
     }
+}
+
+void cdecl cap_weapons_cooldown(SHIP *ship)
+{
+    if (ship->ship_weapons_cooldown > 0x0C)
+        ship->ship_weapons_cooldown = 0x0C;
 }

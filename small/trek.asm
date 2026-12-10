@@ -59,7 +59,8 @@
 ; _decay_impulse in that file. FUN_1000_3109 is
 ; _sweep_mines in that file. FUN_1000_30ec is
 ; _sweep_ship_mines in that file. FUN_1000_2ba7 is
-; _walk_base_shots in that file. platform_key is in platform.c.
+; _walk_base_shots in that file. FUN_1000_37a1 is
+; _cap_weapons_cooldown in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -154,6 +155,7 @@ EXTRN _decay_impulse:NEAR
 EXTRN _sweep_mines:NEAR
 EXTRN _sweep_ship_mines:NEAR
 EXTRN _walk_base_shots:NEAR
+EXTRN _cap_weapons_cooldown:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -5200,13 +5202,17 @@ LAB_1000_37a0:
 
 ; ------------------------------------------------------------
 ; 1000:37a1
+; DI is the ship. A weapons cooldown above 0x0C
+; is stored as 0x0C. BX stays: FUN_1000_36b5
+; passes it to the next ship through FUN_1000_3fb3.
+; SI stays. CX is on the stack.
 FUN_1000_37a1:
-        CMP BYTE PTR [DI + 15h], 0Ch                    ; 1000:37a1
-        JBE SHORT LAB_1000_37ab                         ; 1000:37a5
-        MOV BYTE PTR [DI + 15h], 0Ch                    ; 1000:37a7
-; 1000:37ab
-LAB_1000_37ab:
-        RET                                             ; 1000:37ab
+        PUSH BX
+        PUSH DI
+        CALL _cap_weapons_cooldown
+        POP CX
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:37ac
