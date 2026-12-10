@@ -14,6 +14,17 @@
  * Any other nibble steps its orbit when (frame + remaining) & 7
  * is 0. step_orbit and relocate_planet stay in assembly.
  *
+ * reject_near_base is FUN_1000_4217. SI is the position.
+ * BP is the base radius and DX is the multi-plane limit.
+ * Carry set means reject. Mode bit 2 measures the position
+ * record at DS:0100 with shift 5 and rejects a distance at
+ * or above DX. A radius of 0x157C then becomes 0x1F4 for
+ * the base tests. The four bases are measured at shift 4.
+ * SI itself and an energy word of 0 are skipped. A distance
+ * below the radius rejects. AX is the last measured
+ * distance. With bit 2 clear and no live base, AX is 0.
+ * The caller's BP stays as it was passed.
+ *
  * Compile from this directory, then link with trek and data:
  *
  *   bcc -c -ms -1- -N- -r- -p- -u -O- -G- -f- planet.c
@@ -30,6 +41,8 @@
 extern unsigned short cdecl next_random(void);
 extern void cdecl step_orbit(PLANET *planet);
 extern void cdecl relocate_planet(PLANET *planet);
+extern unsigned short cdecl toroidal_distance(POS *self, POS *other,
+                                              unsigned char shift);
 
 PLANET * cdecl planet_array_for_level(unsigned char level)
 {
@@ -86,4 +99,38 @@ void cdecl walk_planets(void)
         if (level >= game.galaxy_levels)
             break;
     }
+}
+
+unsigned short cdecl reject_near_base(POS *self, unsigned short radius,
+                                      unsigned short limit,
+                                      unsigned short *rejected)
+{
+    unsigned short distance;
+    BASE *base;
+    unsigned char index;
+
+    distance = 0;
+    *rejected = 0;
+    if (game.mode_bits & 2) {
+        distance = toroidal_distance(self,
+            (POS *)((unsigned char *)&game + 0x0100), 5);
+        if (distance >= limit) {
+            *rejected = 1;
+            return distance;
+        }
+        if (radius == 0x157C)
+            radius = 0x1F4;
+    }
+    base = &game.bases[0];
+    for (index = 0; index < 4; index++) {
+        if (self != (POS *)base && base->base_energy != 0) {
+            distance = toroidal_distance(self, (POS *)base, 4);
+            if (distance < radius) {
+                *rejected = 1;
+                return distance;
+            }
+        }
+        base++;
+    }
+    return distance;
 }

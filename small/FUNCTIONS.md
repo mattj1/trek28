@@ -311,6 +311,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_reject_near_base` in `planet.c`, called from `FUN_1000_4217`.
+
+- `unsigned short cdecl reject_near_base(POS *self, unsigned short radius, unsigned short limit, unsigned short *rejected)`
+- `SI` is the position. `BP` is the base radius and `DX` is the multi-plane limit. Mode bit 2 measures the record at DS:0100 with shift 5 and rejects a distance at or above `DX`. A radius of `0x157C` then becomes `0x1F4` for the base tests. The four bases are measured at shift 4. `SI` itself and an energy word of 0 are skipped. A distance below the radius rejects. `AX` is the last measured distance. With bit 2 clear and no live base, `AX` is 0. The gate leaves the caller's `BP` alone. `CX` stays. `SI` stays.
+
 `_cap_weapons_cooldown` in `ship.c`, called from `FUN_1000_37a1`.
 
 - `void cdecl cap_weapons_cooldown(SHIP *ship)`
@@ -1326,7 +1331,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
 - calls: `_distance_sqrt`, which calls `FUN_1000_2470`
-- called from `FUN_1000_4217`
+- The gate remains. `_reject_near_base` and `_distance_or_far` call `_toroidal_distance`.
 - `_distance_or_far` calls `_toroidal_distance` when the level bytes match. `FUN_1000_23c4` returns from its own gate.
 - The body is `_toroidal_distance`. AX is the scaled distance, or `0xFFFF` with CF set when a shifted axis exceeds a byte or the sum of squares overflows. The gate restores CX, SI, DI, and ES.
 
@@ -1627,12 +1632,13 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_429b`, `FUN_1000_425b`, `FUN_1000_4217`
 - only called from `FUN_1000_3fd1`
 
-### `1000:4217` `FUN_1000_4217`
+### `1000:4217` `FUN_1000_4217` — reject_near_base
 
-- args: SI; BP; DX
-- returns: flags CF
-- calls: `FUN_1000_23cc`
+- args: SI: position record (x +1, y +3, level +5); BP; DX
+- returns: AX; flags CF
+- calls: `_toroidal_distance`
 - called from `FUN_1000_2310`, `FUN_1000_3fd1`, `FUN_1000_41fa`, `FUN_1000_4312`
+- The body is `_reject_near_base`. Mode bit 2 measures DS:0100 at shift 5 and rejects a distance at or above `DX`. A radius of `0x157C` then becomes `0x1F4` for the base tests. The four bases are measured at shift 4. `SI` itself and an energy word of 0 are skipped. A distance below the radius rejects. `AX` is the last measured distance. With bit 2 clear and no live base, `AX` is 0. The gate leaves the caller's `BP` alone. `CX` stays. `SI` stays.
 
 ### `1000:425b` `FUN_1000_425b`
 

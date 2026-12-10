@@ -63,7 +63,8 @@
 ; _cap_weapons_cooldown in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
-; _planet_array_for_level in planet.c. FUN_1000_437a is
+; _planet_array_for_level in planet.c. FUN_1000_4217 is
+; _reject_near_base in that file. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
 ; _distance_sqrt_index in distance.c. FUN_1000_23cc is
 ; _toroidal_distance in that file. FUN_1000_23c4 is
@@ -158,6 +159,7 @@ EXTRN _walk_base_shots:NEAR
 EXTRN _cap_weapons_cooldown:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
+EXTRN _reject_near_base:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
 EXTRN _toroidal_distance:NEAR
@@ -6531,47 +6533,30 @@ FUN_1000_41fa:
 
 ; ------------------------------------------------------------
 ; 1000:4217
+; SI is the position. BP is the base radius. DX is the
+; multi-plane limit. AX comes back as the last measured
+; distance. CF set rejects. CX stays for the extra-record
+; LOOP. BP stays as the caller passed it.
 FUN_1000_4217:
-        PUSH CX                                         ; 1000:4217
-        TEST BYTE PTR DS:[mode_bits], 2h                ; 1000:4218
-        JZ SHORT LAB_1000_4238                          ; 1000:421d
-        MOV DI, 100h                                    ; 1000:421f
-        MOV CL, 5h                                      ; 1000:4222
-        PUSH DX                                         ; 1000:4224
-        CALL FUN_1000_23cc                              ; 1000:4225
-        POP DX                                          ; 1000:4228
-        CMP AX, DX                                      ; 1000:4229
-        CMC                                             ; 1000:422b
-        JC SHORT LAB_1000_4259                          ; 1000:422c
-        CMP BP, WORD PTR 157Ch                          ; 1000:422e
-        CLC                                             ; 1000:4232
-        JNZ SHORT LAB_1000_4238                         ; 1000:4233
-        MOV BP, 1F4h                                    ; 1000:4235
-; 1000:4238
-LAB_1000_4238:
-        MOV DI, 9014h                                   ; 1000:4238
-        MOV CX, 4h                                      ; 1000:423b
-; 1000:423e
-LAB_1000_423e:
-        CMP SI, DI                                      ; 1000:423e
-        JZ SHORT LAB_1000_4253                          ; 1000:4240
-        CMP WORD PTR [DI + 8h], 0                       ; 1000:4242
-        JZ SHORT LAB_1000_4253                          ; 1000:4246
-        PUSH CX                                         ; 1000:4248
-        MOV CL, 4h                                      ; 1000:4249
-        CALL FUN_1000_23cc                              ; 1000:424b
-        POP CX                                          ; 1000:424e
-        CMP AX, BP                                      ; 1000:424f
-        JC SHORT LAB_1000_4259                          ; 1000:4251
-; 1000:4253
-LAB_1000_4253:
-        ADD DI, 0Eh                                     ; 1000:4253
-        LOOP LAB_1000_423e                              ; 1000:4256
-        CLC                                             ; 1000:4258
-; 1000:4259
-LAB_1000_4259:
-        POP CX                                          ; 1000:4259
-        RET                                             ; 1000:425a
+        PUSH CX
+        XOR BX, BX
+        PUSH BX
+        MOV BX, SP
+        PUSH BX
+        PUSH DX
+        PUSH BP
+        PUSH SI
+        CALL _reject_near_base
+        ADD SP, 8
+        POP BX
+        POP CX
+        TEST BX, BX
+        JZ SHORT clear_4217
+        STC
+        RET
+clear_4217:
+        CLC
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:425b
