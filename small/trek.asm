@@ -55,7 +55,8 @@
 ; _meet_ships in that file. FUN_1000_2f65 is
 ; _meet_ships_between_sides in that file. FUN_1000_3f57 is
 ; _planet_team_flag in that file. FUN_1000_32e5 is
-; _mark_planet_contact in that file. platform_key is in platform.c.
+; _mark_planet_contact in that file. FUN_1000_31d1 is
+; _decay_impulse in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -146,6 +147,7 @@ EXTRN _meet_ships:NEAR
 EXTRN _meet_ships_between_sides:NEAR
 EXTRN _planet_team_flag:NEAR
 EXTRN _mark_planet_contact:NEAR
+EXTRN _decay_impulse:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4862,21 +4864,15 @@ LAB_1000_31d0:
 
 ; ------------------------------------------------------------
 ; 1000:31d1
+; DI is the ship. A seek whose low 5 bits
+; are nonzero returns. Byte 0x16 bit 2 clear
+; returns. ship_byte_2a at or below 2 returns.
+; An impulse low nibble at or below 6 returns.
+; Otherwise the impulse byte decrements.
+; CX is on the stack. SI stays.
+; FUN_1000_3109 reads nothing else back.
 FUN_1000_31d1:
-        TEST BYTE PTR [DI + 11h], 1Fh                   ; 1000:31d1
-        JNZ SHORT LAB_1000_31ef                         ; 1000:31d5
-        TEST BYTE PTR [DI + 16h], 4h                    ; 1000:31d7
-        JZ SHORT LAB_1000_31ef                          ; 1000:31db
-        CMP BYTE PTR [DI + 2Ah], 2h                     ; 1000:31dd
-        JBE SHORT LAB_1000_31ef                         ; 1000:31e1
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:31e3
-        AND AL, 0Fh                                     ; 1000:31e6
-        CMP AL, 6h                                      ; 1000:31e8
-        JBE SHORT LAB_1000_31ef                         ; 1000:31ea
-        DEC BYTE PTR [DI + 0Bh]                         ; 1000:31ec
-; 1000:31ef
-LAB_1000_31ef:
-        RET                                             ; 1000:31ef
+        cdecl_gate _decay_impulse, DI
 
 ; ------------------------------------------------------------
 ; 1000:31f0

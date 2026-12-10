@@ -370,6 +370,15 @@
  * SI and DI stay. FUN_1000_3247 reads nothing
  * else back.
  *
+ * decay_impulse is FUN_1000_31d1. DI is the
+ * ship. A seek whose low 5 bits are nonzero
+ * returns. Byte 0x16 bit 2 clear returns.
+ * ship_byte_2a at or below 2 returns. An
+ * impulse low nibble at or below 6 returns.
+ * Otherwise the impulse byte decrements.
+ * CX is on the stack. SI stays.
+ * FUN_1000_3109 reads nothing else back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1920,4 +1929,17 @@ void cdecl mark_planet_contact(PLANET *planet, SHIP *ship,
     if (distance > 0xBB8)
         return;
     ship->ship_byte_28 |= contact_flag(planet->planet_type & 0x0F);
+}
+
+void cdecl decay_impulse(SHIP *ship)
+{
+    if ((ship->ship_seek & 0x1F) != 0)
+        return;
+    if ((ship->ship_byte_16 & 0x04) == 0)
+        return;
+    if (ship->ship_byte_2a <= 2)
+        return;
+    if ((ship->ship_impulse & 0x0F) <= 6)
+        return;
+    ship->ship_impulse--;
 }

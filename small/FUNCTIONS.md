@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_decay_impulse` in `ship.c`, called from `FUN_1000_31d1`.
+
+- `void cdecl decay_impulse(SHIP *ship)`
+- `DI` is the ship. A seek whose low 5 bits are nonzero returns. Byte `0x16` bit 2 clear returns. `ship_byte_2a` of 0, 1, or 2 returns, and `0xFF` continues. An impulse low nibble of 0 through 6 returns. Otherwise the whole impulse byte decrements by one.
+- `cdecl_gate` passes `DI`. `CX` is on the stack. `SI` stays. `FUN_1000_3109` reads nothing else back.
+
 `_mark_planet_contact` in `ship.c`, called from `FUN_1000_32e5`.
 
 - `void cdecl mark_planet_contact(PLANET *planet, SHIP *ship, unsigned short distance)`
@@ -1455,10 +1461,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_23c4`, `FUN_1000_31d1`, `FUN_1000_237b`, `FUN_1000_2ed4`
 - only called from `FUN_1000_30ec`
 
-### `1000:31d1` `FUN_1000_31d1`
+### `1000:31d1` `FUN_1000_31d1` — decay_impulse
 
 - args: DI: SHIP * (ship_seek, ship_byte_16, ship_byte_2a, ship_impulse)
 - only called from `FUN_1000_3109`
+- The body is `_decay_impulse`. A seek whose low 5 bits are nonzero returns. Byte `0x16` bit 2 clear returns. `ship_byte_2a` at or below 2 returns. An impulse low nibble at or below 6 returns. Otherwise the impulse byte decrements. `cdecl_gate` passes `DI`. `CX` is on the stack. `SI` stays.
 
 ### `1000:31f0` `FUN_1000_31f0`
 
