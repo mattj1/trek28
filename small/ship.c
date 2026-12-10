@@ -379,6 +379,23 @@
  * CX is on the stack. SI stays.
  * FUN_1000_3109 reads nothing else back.
  *
+ * sweep_mines is FUN_1000_3109. DI is the
+ * ship. team_tag starts at 0 and ends at 4.
+ * Eighty mine slots are walked. An empty
+ * slot, a dead ship, or a distance of at
+ * least 0x258 decays. A same-team mine inside
+ * 0x64 can be picked up. A different team
+ * sets byte 0x16 bit 2 and, inside 0x104,
+ * charges from the impulse nibble. The score
+ * uses the amount add_scaled_charge returns.
+ * CX is on the stack. DI stays.
+ * FUN_1000_30ec reads nothing else back.
+ *
+ * sweep_ship_mines is FUN_1000_30ec. DI walks
+ * the 16 ships. Flag bit 7 calls sweep_mines.
+ * A clear bit skips that ship.
+ * FUN_1000_2b5b reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -1942,4 +1959,84 @@ void cdecl decay_impulse(SHIP *ship)
     if ((ship->ship_impulse & 0x0F) <= 6)
         return;
     ship->ship_impulse--;
+}
+
+void cdecl sweep_mines(SHIP *ship)
+{
+    unsigned char side;
+    unsigned char slot;
+    MINE *mine;
+    unsigned short distance;
+    unsigned short nibble;
+    unsigned short stored;
+
+    game.team_tag = 0;
+    mine = game.mines;
+    for (side = 0; side < 4; side++) {
+        for (slot = 0; slot < 20; slot++) {
+            if (mine->mine_lifetime == 0 ||
+                (ship->ship_flags & 0x80) == 0) {
+                decay_impulse(ship);
+            } else {
+                distance = distance_or_far((POS *)mine, (POS *)ship, 2);
+                if (distance >= 0x258)
+                    decay_impulse(ship);
+                else if (mine->mine_team == ship->ship_team) {
+                    if (distance <= 0x64 &&
+                        mine->mine_side == ship->ship_own_side &&
+                        ship->ship_byte_2a != 0 &&
+                        (ship->ship_get_mine & 1) != 0) {
+                        if (ship->ship_mines >= 5)
+                            ship->ship_get_mine = 0;
+                        else {
+                            mine->mine_lifetime = 0;
+                            ship->ship_mines++;
+                        }
+                    }
+                } else {
+                    ship->ship_byte_16 |= 4;
+                    if (distance > 0x104)
+                        decay_impulse(ship);
+                    else {
+                        if (mine->mine_lifetime > 2)
+                            mine->mine_lifetime = 2;
+                        if ((ship->ship_flags & 0x44) == 0 &&
+                            mine->mine_lifetime == 1) {
+                            ship->ship_byte_2a--;
+                            if ((ship->ship_byte_2a & 0x80) != 0) {
+                                ship->ship_byte_2a = 0;
+                                stored = add_scaled_charge(ship, 0x1388);
+                                add_score_div100(mine->mine_side, stored);
+                            }
+                        }
+                        nibble = (unsigned short)(ship->ship_impulse & 0x0F);
+                        if (nibble > 10)
+                            nibble = 0x14;
+                        stored = add_scaled_charge(ship,
+                            (unsigned short)((nibble << 6) + 0xC8));
+                        add_score_div100(mine->mine_side, stored);
+                        decay_impulse(ship);
+                    }
+                }
+            }
+            mine++;
+        }
+        game.team_tag++;
+    }
+}
+
+void cdecl sweep_ship_mines(void)
+{
+    unsigned char side;
+    unsigned char slot;
+    SHIP *ship;
+
+    ship = game.ships;
+    for (side = 0; side < 4; side++) {
+        for (slot = 0; slot < 4; slot++) {
+            if ((ship->ship_flags & 0x80) != 0)
+                sweep_mines(ship);
+            ship++;
+        }
+    }
 }

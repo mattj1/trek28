@@ -311,6 +311,18 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_sweep_ship_mines` in `ship.c`, called from `FUN_1000_30ec`.
+
+- `void cdecl sweep_ship_mines(void)`
+- `DI` walks the 16 ships. Flag bit 7 calls `_sweep_mines`. A clear bit skips that ship.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
+`_sweep_mines` in `ship.c`, called from `FUN_1000_3109`.
+
+- `void cdecl sweep_mines(SHIP *ship)`
+- `DI` is the ship. `team_tag` starts at 0 and ends at 4. Eighty mine slots are walked. An empty slot, a ship whose flag bit 7 is clear, or a distance of at least `0x258` calls `_decay_impulse`. A same-team mine does not. Inside `0x64`, with the same owner side, a nonzero `ship_byte_2a`, and get-mine bit 0, fewer than 5 mines clears the slot and gains one mine. Holding 5 stores get-mine as 0. A different team sets byte `0x16` bit 2. Above `0x104` it decays. At `0x104` or below, a lifetime above 2 becomes 2. Lifetime 1 with flag bits `0x44` clear decrements `ship_byte_2a`, and a result with bit 7 set is stored as 0 and charges `0x1388`. The impulse low nibble, or `0x14` when that nibble is above 10, is shifted left 6 and added to `0xC8`. Both scores use `mine_side` and the amount `_add_scaled_charge` returns.
+- `cdecl_gate` passes `DI`. `CX` is on the stack. `DI` stays. `FUN_1000_30ec` reads nothing else back.
+
 `_decay_impulse` in `ship.c`, called from `FUN_1000_31d1`.
 
 - `void cdecl decay_impulse(SHIP *ship)`
@@ -1449,17 +1461,19 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_3066`
 - The body is `_scale_hit_charge`. A flag byte above `0x0C` returns. Otherwise that byte selects one of the 13 range words. A zero word returns. The charge is the square root of the low half of `AX` times `0x32`, times that word, divided by `AX`. `_add_scaled_charge` may shrink it, and the amount it returns scores the source side. `FUN_1000_3066` reads `AX` back. `DX` stays. `SI` and `DI` stay.
 
-### `1000:30ec` `FUN_1000_30ec`
+### `1000:30ec` `FUN_1000_30ec` — sweep_ship_mines
 
 - args: none
-- calls: `FUN_1000_3109`
+- calls: `_sweep_mines`
 - only called from `FUN_1000_2b5b`
+- The body is `_sweep_ship_mines`. `DI` walks the 16 ships. Flag bit 7 calls `_sweep_mines`. A clear bit skips that ship. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
-### `1000:3109` `FUN_1000_3109`
+### `1000:3109` `FUN_1000_3109` — sweep_mines
 
 - args: DI: SHIP * (ship_flags, ship_team, ship_own_side, ship_byte_2a, ship_get_mine, ship_mines, ship_byte_16, ship_impulse)
-- calls: `FUN_1000_23c4`, `FUN_1000_31d1`, `FUN_1000_237b`, `FUN_1000_2ed4`
+- calls: `_distance_or_far`, `_decay_impulse`, `_add_scaled_charge`, `_add_score_div100`
 - only called from `FUN_1000_30ec`
+- The body is `_sweep_mines`. `team_tag` starts at 0 and ends at 4. An empty slot, a dead ship, or a distance of at least `0x258` decays. A same-team mine inside `0x64` can be picked up. A different team sets byte `0x16` bit 2 and, inside `0x104`, charges from the impulse nibble. The score uses the amount `_add_scaled_charge` returns. `cdecl_gate` passes `DI`. `CX` is on the stack. `DI` stays.
 
 ### `1000:31d1` `FUN_1000_31d1` — decay_impulse
 

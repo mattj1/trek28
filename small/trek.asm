@@ -56,7 +56,9 @@
 ; _meet_ships_between_sides in that file. FUN_1000_3f57 is
 ; _planet_team_flag in that file. FUN_1000_32e5 is
 ; _mark_planet_contact in that file. FUN_1000_31d1 is
-; _decay_impulse in that file. platform_key is in platform.c.
+; _decay_impulse in that file. FUN_1000_3109 is
+; _sweep_mines in that file. FUN_1000_30ec is
+; _sweep_ship_mines in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -148,6 +150,8 @@ EXTRN _meet_ships_between_sides:NEAR
 EXTRN _planet_team_flag:NEAR
 EXTRN _mark_planet_contact:NEAR
 EXTRN _decay_impulse:NEAR
+EXTRN _sweep_mines:NEAR
+EXTRN _sweep_ship_mines:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4733,134 +4737,26 @@ FUN_1000_30a4:
 
 ; ------------------------------------------------------------
 ; 1000:30ec
+; DI walks the 16 ships. Flag bit 7 calls
+; _sweep_mines. A clear bit skips that ship.
+; FUN_1000_2b5b reads nothing back.
+; cdecl_gate is CALL / RET.
 FUN_1000_30ec:
-        MOV CX, 4h                                      ; 1000:30ec
-        MOV DI, ships                                   ; 1000:30ef
-; 1000:30f2
-LAB_1000_30f2:
-        PUSH CX                                         ; 1000:30f2
-        MOV CX, 4h                                      ; 1000:30f3
-; 1000:30f6
-LAB_1000_30f6:
-        TEST BYTE PTR [DI], 80h                         ; 1000:30f6
-        JZ SHORT LAB_1000_3100                          ; 1000:30f9
-        PUSH CX                                         ; 1000:30fb
-        CALL FUN_1000_3109                              ; 1000:30fc
-        POP CX                                          ; 1000:30ff
-; 1000:3100
-LAB_1000_3100:
-        ADD DI, 3Bh                                     ; 1000:3100
-        LOOP LAB_1000_30f6                              ; 1000:3103
-        POP CX                                          ; 1000:3105
-        LOOP LAB_1000_30f2                              ; 1000:3106
-        RET                                             ; 1000:3108
+        cdecl_gate _sweep_ship_mines
 
 ; ------------------------------------------------------------
 ; 1000:3109
+; DI is the ship. team_tag starts at 0 and
+; ends at 4. Eighty mine slots are walked.
+; An empty slot, a dead ship, or a distance
+; of at least 0x258 decays. A same-team mine
+; inside 0x64 can be picked up. A different
+; team sets byte 0x16 bit 2 and, inside
+; 0x104, charges from the impulse nibble.
+; CX is on the stack. DI stays.
+; FUN_1000_30ec reads nothing else back.
 FUN_1000_3109:
-        MOV BYTE PTR DS:[team_tag], 0                   ; 1000:3109
-        MOV SI, 904Ch                                   ; 1000:310e
-; 1000:3111
-LAB_1000_3111:
-        PUSH SI                                         ; 1000:3111
-        MOV CX, 14h                                     ; 1000:3112
-; 1000:3115
-LAB_1000_3115:
-        PUSH CX                                         ; 1000:3115
-        CMP BYTE PTR [SI], 0                            ; 1000:3116
-        JZ SHORT LAB_1000_312a                          ; 1000:3119
-        TEST BYTE PTR [DI], 80h                         ; 1000:311b
-        JZ SHORT LAB_1000_312a                          ; 1000:311e
-        MOV CL, 2h                                      ; 1000:3120
-        CALL FUN_1000_23c4                              ; 1000:3122
-        CMP AX, WORD PTR 258h                           ; 1000:3125
-        JC SHORT LAB_1000_312d                          ; 1000:3128
-; 1000:312a
-LAB_1000_312a:
-        JMP NEAR PTR LAB_1000_31b0                      ; 1000:312a
-; 1000:312d
-LAB_1000_312d:
-        MOV BL, BYTE PTR [SI + 7h]                      ; 1000:312d
-        CMP BL, BYTE PTR [DI + 18h]                     ; 1000:3130
-        JNZ SHORT LAB_1000_3162                         ; 1000:3133
-; CMP AX, WORD PTR 64h  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 64h, 00h                               ; 1000:3135
-        JA SHORT LAB_1000_31b3                          ; 1000:3138
-        MOV BL, BYTE PTR [SI + 6h]                      ; 1000:313a
-        CMP BL, BYTE PTR [DI + 17h]                     ; 1000:313d
-        JNZ SHORT LAB_1000_31b3                         ; 1000:3140
-        CMP BYTE PTR [DI + 2Ah], 0                      ; 1000:3142
-        JZ SHORT LAB_1000_31b3                          ; 1000:3146
-        TEST BYTE PTR [DI + 22h], 1h                    ; 1000:3148
-        JZ SHORT LAB_1000_31b3                          ; 1000:314c
-        CMP BYTE PTR [DI + 6h], 5h                      ; 1000:314e
-        JC SHORT LAB_1000_315a                          ; 1000:3152
-        MOV BYTE PTR [DI + 22h], 0                      ; 1000:3154
-        JMP SHORT LAB_1000_31b3                         ; 1000:3158
-; 1000:315a
-LAB_1000_315a:
-        MOV BYTE PTR [SI], 0                            ; 1000:315a
-        INC BYTE PTR [DI + 6h]                          ; 1000:315d
-        JMP SHORT LAB_1000_31b3                         ; 1000:3160
-; 1000:3162
-LAB_1000_3162:
-        OR BYTE PTR [DI + 16h], 4h                      ; 1000:3162
-        CMP AX, WORD PTR 104h                           ; 1000:3166
-        JA SHORT LAB_1000_31b0                          ; 1000:3169
-        CMP BYTE PTR [SI], 2h                           ; 1000:316b
-        JBE SHORT LAB_1000_3173                         ; 1000:316e
-        MOV BYTE PTR [SI], 2h                           ; 1000:3170
-; 1000:3173
-LAB_1000_3173:
-        TEST BYTE PTR [DI], 44h                         ; 1000:3173
-        JNZ SHORT LAB_1000_3192                         ; 1000:3176
-        CMP BYTE PTR [SI], 1h                           ; 1000:3178
-        JNZ SHORT LAB_1000_3192                         ; 1000:317b
-        DEC BYTE PTR [DI + 2Ah]                         ; 1000:317d
-        JNS SHORT LAB_1000_3192                         ; 1000:3180
-        MOV BYTE PTR [DI + 2Ah], 0                      ; 1000:3182
-        MOV AX, 1388h                                   ; 1000:3186
-        CALL FUN_1000_237b                              ; 1000:3189
-        MOV BL, BYTE PTR [SI + 6h]                      ; 1000:318c
-        CALL FUN_1000_2ed4                              ; 1000:318f
-; 1000:3192
-LAB_1000_3192:
-        MOV AL, BYTE PTR [DI + 0Bh]                     ; 1000:3192
-; AND AX, WORD PTR 0Fh  (opcode 25, which TASM SMART encodes as 83)
-        DB  25h, 0Fh, 00h                               ; 1000:3195
-; CMP AX, WORD PTR 0Ah  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 0Ah, 00h                               ; 1000:3198
-        JBE SHORT LAB_1000_31a0                         ; 1000:319b
-        MOV AX, 14h                                     ; 1000:319d
-; 1000:31a0
-LAB_1000_31a0:
-        MOV CL, 6h                                      ; 1000:31a0
-        SHL AX, CL                                      ; 1000:31a2
-        ADD AX, WORD PTR 0C8h                           ; 1000:31a4
-        CALL FUN_1000_237b                              ; 1000:31a7
-        MOV BL, BYTE PTR [SI + 6h]                      ; 1000:31aa
-        CALL FUN_1000_2ed4                              ; 1000:31ad
-; 1000:31b0
-LAB_1000_31b0:
-        CALL FUN_1000_31d1                              ; 1000:31b0
-; 1000:31b3
-LAB_1000_31b3:
-        ADD SI, 8h                                      ; 1000:31b3
-        POP CX                                          ; 1000:31b6
-        DEC CX                                          ; 1000:31b7
-        JZ SHORT LAB_1000_31bd                          ; 1000:31b8
-        JMP NEAR PTR LAB_1000_3115                      ; 1000:31ba
-; 1000:31bd
-LAB_1000_31bd:
-        POP SI                                          ; 1000:31bd
-        ADD SI, WORD PTR 0A0h                           ; 1000:31be
-        INC BYTE PTR DS:[team_tag]                      ; 1000:31c2
-        CMP BYTE PTR DS:[team_tag], 4h                  ; 1000:31c6
-        JNC SHORT LAB_1000_31d0                         ; 1000:31cb
-        JMP NEAR PTR LAB_1000_3111                      ; 1000:31cd
-; 1000:31d0
-LAB_1000_31d0:
-        RET                                             ; 1000:31d0
+        cdecl_gate _sweep_mines, DI
 
 ; ------------------------------------------------------------
 ; 1000:31d1
