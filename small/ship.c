@@ -396,6 +396,13 @@
  * A clear bit skips that ship.
  * FUN_1000_2b5b reads nothing back.
  *
+ * walk_base_shots is FUN_1000_2ba7. SI walks
+ * the four bases. DI walks the 16 ships.
+ * Flag bit 7, a different team, a nonzero
+ * shot, and a live base call hit_base with
+ * the shot measured at shift 1.
+ * FUN_1000_2b5b reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2038,5 +2045,29 @@ void cdecl sweep_ship_mines(void)
                 sweep_mines(ship);
             ship++;
         }
+    }
+}
+
+void cdecl walk_base_shots(void)
+{
+    unsigned char side;
+    unsigned char slot;
+    BASE *base;
+    SHIP *ship;
+
+    base = game.bases;
+    for (side = 0; side < 4; side++) {
+        ship = game.ships;
+        for (slot = 0; slot < 16; slot++) {
+            if ((ship->ship_flags & 0x80) != 0 &&
+                ship->ship_team != base->base_team &&
+                ship->ship_shot != 0 &&
+                base->base_alive != 0)
+                hit_base(base, ship,
+                    distance_or_far((POS *)base,
+                        (POS *)&ship->ship_shot, 1));
+            ship++;
+        }
+        base++;
     }
 }

@@ -311,6 +311,12 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `SI` walks the 16 ships. A shot byte of 0 skips that ship. Otherwise `DI` walks the same 16. Flag bit 7 clear skips a target, and so does the shooter itself. A nonzero `ship_byte_34` and the same team also skip. Every other target is passed to `_resolve_shot_hit`. A shot that changes is what the later targets see.
 - `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
+`_walk_base_shots` in `ship.c`, called from `FUN_1000_2ba7`.
+
+- `void cdecl walk_base_shots(void)`
+- `SI` walks the four bases. `DI` walks the 16 ships. Flag bit 7, a different team, a nonzero shot, and a live base call `_hit_base`. The shot at `ship_shot` is measured against the base at shift 1. The first base sees the original shot. A later base sees the shot after that store.
+- `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
+
 `_sweep_ship_mines` in `ship.c`, called from `FUN_1000_30ec`.
 
 - `void cdecl sweep_ship_mines(void)`
@@ -1371,11 +1377,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_1473`
 - The body is `_clear_frame_scratch`. The sixteen ships lose bytes `0x16` and `0x28`, the formation word, and byte `0x34`. Flag bit 7 clears flag bits 0 and 1. Each base HUD byte loses its low 3 bits. `cdecl_gate` has no argument, so the gate is `CALL` / `RET`.
 
-### `1000:2ba7` `FUN_1000_2ba7`
+### `1000:2ba7` `FUN_1000_2ba7` — walk_base_shots
 
 - args: none
-- calls: `FUN_1000_23c4`, `FUN_1000_2be8`
+- calls: `_distance_or_far`, `_hit_base`
 - only called from `FUN_1000_2b5b`
+- The body is `_walk_base_shots`. `SI` walks the four bases. `DI` walks the 16 ships. Flag bit 7, a different team, a nonzero shot, and a live base call `_hit_base`. The shot at `ship_shot` is measured against the base at shift 1. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:2be8` `FUN_1000_2be8` — hit_base
 

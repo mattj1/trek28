@@ -58,7 +58,8 @@
 ; _mark_planet_contact in that file. FUN_1000_31d1 is
 ; _decay_impulse in that file. FUN_1000_3109 is
 ; _sweep_mines in that file. FUN_1000_30ec is
-; _sweep_ship_mines in that file. platform_key is in platform.c.
+; _sweep_ship_mines in that file. FUN_1000_2ba7 is
+; _walk_base_shots in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_437a is
@@ -152,6 +153,7 @@ EXTRN _mark_planet_contact:NEAR
 EXTRN _decay_impulse:NEAR
 EXTRN _sweep_mines:NEAR
 EXTRN _sweep_ship_mines:NEAR
+EXTRN _walk_base_shots:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _next_random:NEAR
@@ -4520,41 +4522,14 @@ FUN_1000_2b74:
 
 ; ------------------------------------------------------------
 ; 1000:2ba7
+; SI walks the four bases. DI walks the 16
+; ships. Flag bit 7, a different team, a
+; nonzero shot, and a live base call hit_base
+; with the shot measured at shift 1.
+; FUN_1000_2b5b reads nothing back.
+; cdecl_gate is CALL / RET.
 FUN_1000_2ba7:
-        MOV SI, 9014h                                   ; 1000:2ba7
-        MOV CX, 4h                                      ; 1000:2baa
-; 1000:2bad
-LAB_1000_2bad:
-        PUSH CX                                         ; 1000:2bad
-        MOV DI, ships                                   ; 1000:2bae
-        MOV CX, 10h                                     ; 1000:2bb1
-; 1000:2bb4
-LAB_1000_2bb4:
-        TEST BYTE PTR [DI], 80h                         ; 1000:2bb4
-        JZ SHORT LAB_1000_2bdc                          ; 1000:2bb7
-        MOV AL, BYTE PTR [DI + 18h]                     ; 1000:2bb9
-        CMP AL, BYTE PTR [SI + 0Ch]                     ; 1000:2bbc
-        JZ SHORT LAB_1000_2bdc                          ; 1000:2bbf
-        TEST BYTE PTR [DI + 19h], 0FFh                  ; 1000:2bc1
-        JZ SHORT LAB_1000_2bdc                          ; 1000:2bc5
-        CMP BYTE PTR [SI + 0Dh], 0                      ; 1000:2bc7
-        JZ SHORT LAB_1000_2bdc                          ; 1000:2bcb
-        PUSH DI                                         ; 1000:2bcd
-        PUSH CX                                         ; 1000:2bce
-        ADD DI, 19h                                     ; 1000:2bcf
-        MOV CL, 1h                                      ; 1000:2bd2
-        CALL FUN_1000_23c4                              ; 1000:2bd4
-        POP CX                                          ; 1000:2bd7
-        POP DI                                          ; 1000:2bd8
-        CALL FUN_1000_2be8                              ; 1000:2bd9
-; 1000:2bdc
-LAB_1000_2bdc:
-        ADD DI, 3Bh                                     ; 1000:2bdc
-        LOOP LAB_1000_2bb4                              ; 1000:2bdf
-        POP CX                                          ; 1000:2be1
-        ADD SI, 0Eh                                     ; 1000:2be2
-        LOOP LAB_1000_2bad                              ; 1000:2be5
-        RET                                             ; 1000:2be7
+        cdecl_gate _walk_base_shots
 
 ; ------------------------------------------------------------
 ; 1000:2be8
