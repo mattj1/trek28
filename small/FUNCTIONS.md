@@ -1340,18 +1340,19 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - `_distance_or_far` calls `_toroidal_distance` when the level bytes match. `FUN_1000_23c4` returns from its own gate.
 - The body is `_toroidal_distance`. AX is the scaled distance, or `0xFFFF` with CF set when a shifted axis exceeds a byte or the sum of squares overflows. The gate restores CX, SI, DI, and ES.
 
-### `1000:241a` `FUN_1000_241a`
+### `1000:241a` `FUN_1000_241a` — distance_or_far
 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
-- calls: `FUN_1000_2470`
+- calls: `_distance_or_far`
 - only called from `FUN_1000_2a26`
+- The body is `_distance_or_far`. Different level bytes return `0xFFFE`. Each axis folds by `0x4000` when its magnitude reaches `0x2000`, then shifts by CL. A shifted axis above `0xFF`, or a sum of squares that wraps, returns `0xFFFF`. Otherwise the square root shifts back by CL. The gate passes SI, DI, and CL and restores CX and BX. CH is the heading and CL is the shift `FUN_1000_2a26` increments. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2470` `FUN_1000_2470` — distance_sqrt
 
 - args: AX
 - returns: AX, BX
-- called from `_distance_sqrt`, `FUN_1000_241a`, `FUN_1000_30a4`
+- called from `_distance_sqrt`, `FUN_1000_30a4`
 - The index is `_distance_sqrt_index`. AH is the XLAT table and AL is the index. The gate leaves the root in AX with AH clear and leaves BX as the table base. CX, DX, and ES stay.
 
 ### `1000:2a0c` `FUN_1000_2a0c` — ship_ptr_from_al

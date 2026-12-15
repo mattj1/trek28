@@ -4044,59 +4044,25 @@ LAB_1000_2410:
 
 ; ------------------------------------------------------------
 ; 1000:241a
+; SI and DI are position records. CL is the shift.
+; AX is the scaled distance from _distance_or_far.
+; 0FFFFh means a shifted axis or the sum of squares
+; did not fit. 0FFFEh means the level bytes differ.
+; CX comes back. CH is the heading. CL is the shift
+; FUN_1000_2a26 increments when AX is 0FFFFh.
+; BX comes back. The 3d06 compare uses it against 0FFF0h.
+; The flags, DX, and ES are dead.
 FUN_1000_241a:
-        MOV AL, BYTE PTR [SI + 5h]                      ; 1000:241a
-        CMP AL, BYTE PTR [DI + 5h]                      ; 1000:241d
-        JNZ SHORT LAB_1000_246b                         ; 1000:2420
-        MOV AX, WORD PTR [SI + 1h]                      ; 1000:2422
-        SUB AX, WORD PTR [DI + 1h]                      ; 1000:2425
-        JNS SHORT LAB_1000_242c                         ; 1000:2428
-        NEG AX                                          ; 1000:242a
-; 1000:242c
-LAB_1000_242c:
-        CMP AH, 20h                                     ; 1000:242c
-        JC SHORT LAB_1000_2436                          ; 1000:242f
-        SUB AX, WORD PTR 4000h                          ; 1000:2431
-        NEG AX                                          ; 1000:2434
-; 1000:2436
-LAB_1000_2436:
-        SHR AX, CL                                      ; 1000:2436
-        AND AH, AH                                      ; 1000:2438
-        JNZ SHORT LAB_1000_2466                         ; 1000:243a
-        MUL AL                                          ; 1000:243c
-        XCHG AX, DX                                     ; 1000:243e
-        MOV AX, WORD PTR [SI + 3h]                      ; 1000:243f
-        SUB AX, WORD PTR [DI + 3h]                      ; 1000:2442
-        JNS SHORT LAB_1000_2449                         ; 1000:2445
-        NEG AX                                          ; 1000:2447
-; 1000:2449
-LAB_1000_2449:
-        CMP AH, 20h                                     ; 1000:2449
-        JC SHORT LAB_1000_2453                          ; 1000:244c
-        SUB AX, WORD PTR 4000h                          ; 1000:244e
-        NEG AX                                          ; 1000:2451
-; 1000:2453
-LAB_1000_2453:
-        SHR AX, CL                                      ; 1000:2453
-        AND AH, AH                                      ; 1000:2455
-        JNZ SHORT LAB_1000_2466                         ; 1000:2457
-        MUL AL                                          ; 1000:2459
-        ADD AX, DX                                      ; 1000:245b
-        JC SHORT LAB_1000_2466                          ; 1000:245d
-        CALL FUN_1000_2470                              ; 1000:245f
-        SHL AX, CL                                      ; 1000:2462
-        CLC                                             ; 1000:2464
-        RET                                             ; 1000:2465
-; 1000:2466
-LAB_1000_2466:
-        MOV AX, 0FFFFh                                  ; 1000:2466
-        STC                                             ; 1000:2469
-        RET                                             ; 1000:246a
-; 1000:246b
-LAB_1000_246b:
-        MOV AX, 0FFFEh                                  ; 1000:246b
-        STC                                             ; 1000:246e
-        RET                                             ; 1000:246f
+        PUSH BX
+        PUSH CX
+        PUSH CX
+        PUSH DI
+        PUSH SI
+        CALL _distance_or_far
+        ADD SP, 6
+        POP CX
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2470
