@@ -1368,11 +1368,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2b36`, `FUN_1000_2b52`, `FUN_1000_241a`
 - called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`, `FUN_1000_3fb3`
 
-### `1000:2b36` `FUN_1000_2b36`
+### `1000:2b36` `FUN_1000_2b36` — short_delta
 
-- args: BX; flags SF
+- args: BX
 - returns: BX
 - only called from `FUN_1000_2a26`
+- The body is `_short_delta`. Both call sites subtract a word into BX and call here, so the sign flag is bit 15 of BX. Bit 15 clear and BX below `0x2000` returns BX. A larger word subtracts `0x4000`. Bit 15 set negates, and a magnitude below `0x2000` negates again. Otherwise `0x4000` is subtracted before the second negate. `0x8000` returns `0xC000`. `cdecl_gate` passes BX and moves AX back into BX. Both stores in `FUN_1000_2a26` read BX. AX, CX, DX, ES, and the flags are dead. SI and DI stay.
 
 ### `1000:2b52` `FUN_1000_2b52`
 

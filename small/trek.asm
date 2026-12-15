@@ -158,6 +158,7 @@ EXTRN _sweep_mines:NEAR
 EXTRN _sweep_ship_mines:NEAR
 EXTRN _walk_base_shots:NEAR
 EXTRN _cap_weapons_cooldown:NEAR
+EXTRN _short_delta:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -4478,24 +4479,15 @@ LAB_1000_2b35:
 
 ; ------------------------------------------------------------
 ; 1000:2b36
+; BX is a coordinate difference. Bit 15 clear and
+; BX below 0x2000 returns BX. A larger word
+; subtracts 0x4000. Bit 15 set negates, and a
+; magnitude below 0x2000 negates again.
+; Both callers in FUN_1000_2a26 store BX.
+; AX, CX, DX, ES, and the flags are dead.
+; cdecl_gate passes BX and moves AX back into BX.
 FUN_1000_2b36:
-        JS SHORT LAB_1000_2b43                          ; 1000:2b36
-        CMP BX, WORD PTR 2000h                          ; 1000:2b38
-        JC SHORT LAB_1000_2b51                          ; 1000:2b3c
-        SUB BX, WORD PTR 4000h                          ; 1000:2b3e
-        RET                                             ; 1000:2b42
-; 1000:2b43
-LAB_1000_2b43:
-        NEG BX                                          ; 1000:2b43
-        CMP BX, WORD PTR 2000h                          ; 1000:2b45
-        JC SHORT LAB_1000_2b4f                          ; 1000:2b49
-        SUB BX, WORD PTR 4000h                          ; 1000:2b4b
-; 1000:2b4f
-LAB_1000_2b4f:
-        NEG BX                                          ; 1000:2b4f
-; 1000:2b51
-LAB_1000_2b51:
-        RET                                             ; 1000:2b51
+        cdecl_gate _short_delta, BX, BX
 
 ; ------------------------------------------------------------
 ; 1000:2b52

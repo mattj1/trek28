@@ -408,6 +408,14 @@
  * stored as 0x0C. BX stays for FUN_1000_36b5.
  * SI stays. CX is on the stack.
  *
+ * short_delta is FUN_1000_2b36. BX is a
+ * coordinate difference. Bit 15 clear and BX
+ * below 0x2000 returns BX. A larger word
+ * subtracts 0x4000. Bit 15 set negates, and
+ * a magnitude below 0x2000 negates again.
+ * 0x8000 returns 0xC000. Both callers in
+ * FUN_1000_2a26 store BX.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2081,4 +2089,18 @@ void cdecl cap_weapons_cooldown(SHIP *ship)
 {
     if (ship->ship_weapons_cooldown > 0x0C)
         ship->ship_weapons_cooldown = 0x0C;
+}
+
+unsigned short cdecl short_delta(unsigned short bx)
+{
+    if ((bx & 0x8000) == 0) {
+        if (bx < 0x2000)
+            return bx;
+        return (unsigned short)(bx - 0x4000);
+    }
+    bx = (unsigned short)(-bx);
+    if (bx < 0x2000)
+        return (unsigned short)(-bx);
+    bx = (unsigned short)(bx - 0x4000);
+    return (unsigned short)(-bx);
 }
