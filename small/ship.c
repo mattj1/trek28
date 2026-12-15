@@ -416,6 +416,12 @@
  * 0x8000 returns 0xC000. Both callers in
  * FUN_1000_2a26 store BX.
  *
+ * abs_word is FUN_1000_2b52. BX is a word.
+ * Bit 15 clear returns BX. Bit 15 set
+ * negates. 0x8000 stays 0x8000. The second
+ * caller in FUN_1000_2a26 still has
+ * 10 * abs(Y) in DX:AX. Both callers store BX.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2102,5 +2108,12 @@ unsigned short cdecl short_delta(unsigned short bx)
     if (bx < 0x2000)
         return (unsigned short)(-bx);
     bx = (unsigned short)(bx - 0x4000);
+    return (unsigned short)(-bx);
+}
+
+unsigned short cdecl abs_word(unsigned short bx)
+{
+    if ((bx & 0x8000) == 0)
+        return bx;
     return (unsigned short)(-bx);
 }

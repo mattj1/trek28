@@ -159,6 +159,7 @@ EXTRN _sweep_ship_mines:NEAR
 EXTRN _walk_base_shots:NEAR
 EXTRN _cap_weapons_cooldown:NEAR
 EXTRN _short_delta:NEAR
+EXTRN _abs_word:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -4491,13 +4492,21 @@ FUN_1000_2b36:
 
 ; ------------------------------------------------------------
 ; 1000:2b52
+; BX is a word. Bit 15 clear returns BX.
+; Bit 15 set negates. 0x8000 stays 0x8000.
+; The second caller in FUN_1000_2a26 still
+; has 10 * abs(Y) in DX:AX. Both callers store BX.
+; The flags are dead. SI and DI stay.
 FUN_1000_2b52:
-        TEST BX, 8000h                                  ; 1000:2b52
-        JZ SHORT LAB_1000_2b5a                          ; 1000:2b56
-        NEG BX                                          ; 1000:2b58
-; 1000:2b5a
-LAB_1000_2b5a:
-        RET                                             ; 1000:2b5a
+        PUSH DX
+        PUSH AX
+        PUSH BX
+        CALL _abs_word
+        POP CX
+        MOV BX, AX
+        POP AX
+        POP DX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:2b5b
