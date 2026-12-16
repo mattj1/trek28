@@ -242,6 +242,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl blit_screen(void)`
 - Copies the 200 visible scanlines to CGA segment `B800`. Even lines start at offset 0 and odd lines start at `2000h`. Each copy is 80 bytes from `line[n].pixels`, and the 4-byte left margin is skipped. The gate saves BX and ES. `exec_script` command 0 still holds the script pointer in BX. `draw_hud` returns ES to `print_inline`.
 
+`_paint_bitmap` in `platform.c`, called from `FUN_1000_54ed`.
+
+- `void cdecl paint_bitmap(unsigned char *sprite, unsigned short bx, unsigned short cx, unsigned short dx)`
+- `BX` is the origin, `CX` is the pixel X, and the low byte of `DX` is the scanline. The bitmap's first word is the width and the height. Each later pair is a mask byte and a pixel byte. The byte column is `CX >> 2` and the in-byte shift is `(CX & 3) << 1`. The clip word is the second and third bytes of `pad_0004`. The gate saves `CX`, `DX`, and `ES`.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -2002,17 +2007,23 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:54e5` `FUN_1000_54e5`
 
 - args: SI: pointer (+0 word); CX; DL
+- calls: `FUN_1000_54ed`
 - called from 7 places
+- Stores `BX = 3F37h` and jumps to `FUN_1000_54ed`.
 
 ### `1000:54ea` `FUN_1000_54ea`
 
 - args: SI: pointer (+0 word); CX; DL
+- calls: `FUN_1000_54ed` (falls through)
 - called from `FUN_1000_52a4`, `FUN_1000_535f`
+- Stores `BX = 39C1h` and falls into `FUN_1000_54ed`.
 
 ### `1000:54ed` `FUN_1000_54ed`
 
 - args: SI: pointer (+0 word); BX; CX; DL
-- only called from `exec_script`
+- calls: `_paint_bitmap`
+- called from `exec_script`, `FUN_1000_54e5`, `FUN_1000_54ea`
+- The body is `_paint_bitmap` in `platform.c`. `BX` is the origin, `CX` is the pixel X, and the low byte of `DX` is the scanline. The bitmap's first word is the width and the height. Each later pair is a mask and a pixel byte. The clip word is DS:0005. The gate saves `CX`, `DX`, and `ES`. `LAB_1000_5513`, `LAB_1000_5516`, `LAB_1000_5531`, and `LAB_1000_553f` are gone.
 
 ### `1000:5554` `print_cstr` — print_cstr
 

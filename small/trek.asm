@@ -46,7 +46,8 @@
 ; _steer_every_side in that file. platform.c holds platform_key
 ; and FUN_1000_5450, _clear_offscreen. FUN_1000_5464 is
 ; _paint_frame in platform.c. blit_screen is
-; _blit_screen in that file.
+; _blit_screen in that file. FUN_1000_54ed is
+; _paint_bitmap in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -129,6 +130,7 @@ EXTRN _steer_every_side:NEAR
 EXTRN _clear_offscreen:NEAR
 EXTRN _paint_frame:NEAR
 EXTRN _blit_screen:NEAR
+EXTRN _paint_bitmap:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7541,73 +7543,25 @@ FUN_1000_54ea:
 
 ; ------------------------------------------------------------
 ; 1000:54ed
+; Bitmap at SI. CX is pixel X. DL is the scanline.
+; BX is the origin from 54e5, 54ea, or command 04.
+; CX, DX, and ES come back. Four arguments, so the
+; caller adds 8 to SP.
 FUN_1000_54ed:
-        PUSH CX                                         ; 1000:54ed
-        PUSH DX                                         ; 1000:54ee
-        PUSH BP                                         ; 1000:54ef
-        PUSH SI                                         ; 1000:54f0
-        PUSH DI                                         ; 1000:54f1
-        XOR AL, AL                                      ; 1000:54f2
-        SHR CX, 1h                                      ; 1000:54f4
-        RCR AL, 1h                                      ; 1000:54f6
-        SHR CX, 1h                                      ; 1000:54f8
-        RCL AL, 1h                                      ; 1000:54fa
-        RCL AL, 1h                                      ; 1000:54fc
-        MOV BP, CX                                      ; 1000:54fe
-        ADD AL, AL                                      ; 1000:5500
-        MOV CL, AL                                      ; 1000:5502
-        MOV CH, 8h                                      ; 1000:5504
-        SUB CH, AL                                      ; 1000:5506
-        MOV AX, 54h                                     ; 1000:5508
-        MUL DL                                          ; 1000:550b
-        ADD BX, AX                                      ; 1000:550d
-        MOV DX, WORD PTR [SI]                           ; 1000:550f
-        INC SI                                          ; 1000:5511
-        INC SI                                          ; 1000:5512
-; 1000:5513
-LAB_1000_5513:
-        MOV DI, BP                                      ; 1000:5513
-        PUSH DX                                         ; 1000:5515
-; 1000:5516
-LAB_1000_5516:
-        MOV AH, BYTE PTR [SI]                           ; 1000:5516
-        INC SI                                          ; 1000:5518
-        MOV AL, 0FFh                                    ; 1000:5519
-        ROR AX, CL                                      ; 1000:551b
-        CMP DI, WORD PTR DS:[5h]                        ; 1000:551d
-        JNC SHORT LAB_1000_5531                         ; 1000:5521
-        AND BYTE PTR [BX + DI + 1h], AL                 ; 1000:5523
-        MOV AL, BYTE PTR [SI]                           ; 1000:5526
-; XCHG CL, CH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0CDh                                   ; 1000:5528
-        SHL AL, CL                                      ; 1000:552a
-; XCHG CL, CH  (ModRM byte of XCHG reg, reg)
-        DB  86h, 0CDh                                   ; 1000:552c
-        OR BYTE PTR [BX + DI + 1h], AL                  ; 1000:552e
-; 1000:5531
-LAB_1000_5531:
-        CMP DI, WORD PTR DS:[5h]                        ; 1000:5531
-        JA SHORT LAB_1000_553f                          ; 1000:5535
-        AND BYTE PTR [BX + DI], AH                      ; 1000:5537
-        MOV AL, BYTE PTR [SI]                           ; 1000:5539
-        SHR AL, CL                                      ; 1000:553b
-        OR BYTE PTR [BX + DI], AL                       ; 1000:553d
-; 1000:553f
-LAB_1000_553f:
-        INC SI                                          ; 1000:553f
-        INC DI                                          ; 1000:5540
-        SUB DL, 4h                                      ; 1000:5541
-        JA SHORT LAB_1000_5516                          ; 1000:5544
-        ADD BX, 54h                                     ; 1000:5546
-        POP DX                                          ; 1000:5549
-        DEC DH                                          ; 1000:554a
-        JNZ SHORT LAB_1000_5513                         ; 1000:554c
-        POP DI                                          ; 1000:554e
-        POP SI                                          ; 1000:554f
-        POP BP                                          ; 1000:5550
-        POP DX                                          ; 1000:5551
-        POP CX                                          ; 1000:5552
-        RET                                             ; 1000:5553
+        PUSH ES
+        PUSH DX
+        PUSH CX
+        PUSH DX
+        PUSH CX
+        PUSH BX
+        PUSH SI
+        CALL _paint_bitmap
+        ADD SP, 8
+        POP CX
+        POP DX
+        POP ES
+        RET
+
 ; 1000:5554
 print_cstr:
         POP AX                                          ; 1000:5554

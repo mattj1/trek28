@@ -14,6 +14,10 @@
  * B800. Even lines start at offset 0 and odd lines
  * start at offset 2000h. Each copy is 80 bytes, and
  * the 4-byte left margin is skipped.
+ * paint_bitmap is FUN_1000_54ed. BX is the origin,
+ * CX is the pixel X, and the low byte of DX is the
+ * scanline. The bitmap's first word is width and
+ * height. Each later pair is a mask and a pixel byte.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -126,4 +130,75 @@ void cdecl blit_screen(void)
         src += 4;
         pairs--;
     } while (pairs != 0);
+}
+
+void cdecl paint_bitmap(unsigned char *sprite, unsigned short bx,
+                        unsigned short cx, unsigned short dx)
+{
+    unsigned char *origin;
+    unsigned char *pair;
+    unsigned short clip;
+    unsigned short col;
+    unsigned char shift;
+    unsigned char width;
+    unsigned char height;
+    unsigned char rows;
+    unsigned char wide;
+
+    clip = (unsigned short)game.pad_0004[1]
+         | ((unsigned short)game.pad_0004[2] << 8);
+    shift = (unsigned char)((cx & 3) << 1);
+    col = (unsigned short)(cx >> 2);
+    origin = (unsigned char *)&game + bx;
+    rows = (unsigned char)dx;
+    while (rows != 0) {
+        origin += 0x54;
+        rows--;
+    }
+    width = sprite[0];
+    height = sprite[1];
+    pair = sprite + 2;
+    do {
+        unsigned short di;
+
+        wide = width;
+        di = col;
+        do {
+            unsigned char mask;
+            unsigned char pix;
+            unsigned short rotated;
+            unsigned char n;
+            unsigned char ah;
+            unsigned char al;
+
+            mask = pair[0];
+            pix = pair[1];
+            rotated = ((unsigned short)mask << 8) | 0x00FF;
+            n = shift;
+            while (n != 0) {
+                if ((rotated & 1) != 0)
+                    rotated = (unsigned short)((rotated >> 1) | 0x8000);
+                else
+                    rotated = (unsigned short)(rotated >> 1);
+                n--;
+            }
+            ah = (unsigned char)(rotated >> 8);
+            al = (unsigned char)rotated;
+            if (di < clip) {
+                origin[di + 1] &= al;
+                origin[di + 1] |= (unsigned char)(pix << (8 - shift));
+            }
+            if (di <= clip) {
+                origin[di] &= ah;
+                origin[di] |= (unsigned char)(pix >> shift);
+            }
+            pair += 2;
+            di++;
+            if (wide <= 4)
+                break;
+            wide = (unsigned char)(wide - 4);
+        } while (1);
+        origin += 0x54;
+        height--;
+    } while (height != 0);
 }
