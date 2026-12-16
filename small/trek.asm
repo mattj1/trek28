@@ -41,7 +41,8 @@
 ; _steer_shot in that file. FUN_1000_3fc1 is
 ; _store_desired_heading in that file. FUN_1000_3f6a is
 ; _paced_seek in that file. FUN_1000_39bf is
-; _dispatch_seek in that file. platform_key is in platform.c.
+; _dispatch_seek in that file. FUN_1000_3991 is
+; _steer_side_ships in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -119,6 +120,7 @@ EXTRN _steer_shot:NEAR
 EXTRN _store_desired_heading:NEAR
 EXTRN _paced_seek:NEAR
 EXTRN _dispatch_seek:NEAR
+EXTRN _steer_side_ships:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -4616,35 +4618,24 @@ FUN_1000_3974:
 
 ; ------------------------------------------------------------
 ; 1000:3991
+; AL is the side and is stored in current_side.
+; AH is the team tag passed to _dispatch_seek.
+; Slots 0 through 3 of that side are visited.
+; A shot from 4 through 7Fh calls _steer_shot.
+; Seek low 5 bits other than 0 call _dispatch_seek
+; with that tag and the BX and CX this call was
+; entered with. FUN_1000_3974 calls this four times
+; and pushes BX and CX again, so the gate restores
+; both. cdecl_gate takes two arguments.
 FUN_1000_3991:
-        MOV DS:[current_side], AL                       ; 1000:3991
-        MOV AL, 0                                       ; 1000:3994
-; 1000:3996
-LAB_1000_3996:
-        PUSH AX                                         ; 1000:3996
-        CALL FUN_1000_2a0c                              ; 1000:3997
-        POP AX                                          ; 1000:399a
-        PUSH AX                                         ; 1000:399b
-        CMP BYTE PTR [SI + 19h], 4h                     ; 1000:399c
-        JC SHORT LAB_1000_39ad                          ; 1000:39a0
-        CMP BYTE PTR [SI + 19h], 80h                    ; 1000:39a2
-        JNC SHORT LAB_1000_39ad                         ; 1000:39a6
-        CALL FUN_1000_3e85                              ; 1000:39a8
-        POP AX                                          ; 1000:39ab
-        PUSH AX                                         ; 1000:39ac
-; 1000:39ad
-LAB_1000_39ad:
-        MOV AL, BYTE PTR [SI + 11h]                     ; 1000:39ad
-        AND AL, 1Fh                                     ; 1000:39b0
-        JZ SHORT LAB_1000_39b7                          ; 1000:39b2
-        CALL FUN_1000_39bf                              ; 1000:39b4
-; 1000:39b7
-LAB_1000_39b7:
-        POP AX                                          ; 1000:39b7
-        INC AL                                          ; 1000:39b8
-        CMP AL, 4h                                      ; 1000:39ba
-        JC SHORT LAB_1000_3996                          ; 1000:39bc
-        RET                                             ; 1000:39be
+        PUSH CX
+        PUSH BX
+        PUSH AX
+        CALL _steer_side_ships
+        POP CX
+        POP BX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:39bf
@@ -4654,9 +4645,10 @@ LAB_1000_39b7:
 ; different plane. The seek distance becomes 0xFFFF
 ; first. Kinds 1 through 0x0E steer toward a planet,
 ; a base, or a ship. Bit 0x10 with no earlier kind
-; joins a ship on this side. FUN_1000_3991 pops AX
-; and reads nothing else back. The gate passes SI,
-; AX, BX, and CX. cdecl_gate takes two arguments.
+; joins a ship on this side. No remaining asm
+; caller. _steer_side_ships calls _dispatch_seek.
+; The gate passes SI, AX, BX, and CX. cdecl_gate
+; takes two arguments.
 FUN_1000_39bf:
         PUSH CX
         PUSH BX
@@ -4694,7 +4686,8 @@ FUN_1000_3e2a:
 ; heading. Shot bits 0x44 quarter the best distance.
 ; At 0x190 or below the saved heading is stored.
 ; Otherwise the low nibble steps toward it.
-; FUN_1000_3991 reads nothing back. cdecl_gate passes SI.
+; No remaining asm caller. _steer_side_ships calls
+; _steer_shot. cdecl_gate passes SI.
 FUN_1000_3e85:
         cdecl_gate _steer_shot, SI
 

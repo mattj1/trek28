@@ -475,7 +475,8 @@
  * 0x44 quarter the best distance. At 0x190 or below
  * the saved heading is stored. Otherwise the low
  * nibble steps toward it. The high byte of the shot
- * heading stays. FUN_1000_3991 reads nothing back.
+ * heading stays. _steer_side_ships calls this
+ * function and reads nothing back.
  *
  * store_desired_heading is FUN_1000_3fc1. SI is the
  * ship. CH is the heading byte. Four byte shifts
@@ -537,7 +538,19 @@
  * 0x34 values become 1, the target place, warp,
  * and heading are copied, the formation chain is
  * linked, and energy, torpedoes, and invisibility
- * are shared. FUN_1000_3991 reads nothing back.
+ * are shared. _steer_side_ships calls this function
+ * and reads nothing back.
+ *
+ * steer_side_ships is FUN_1000_3991. AL is the side
+ * and is stored in current_side. AH is the team tag
+ * passed to dispatch_seek. Slots 0 through 3 of that
+ * side are visited. A shot from 4 through 0x7F is
+ * steered. Seek low 5 bits other than 0 call
+ * dispatch_seek with that tag and the BX and CX
+ * this call was entered with. The same pair reaches
+ * every slot. FUN_1000_3974 calls this four times
+ * and pushes BX and CX again, so the gate restores
+ * both.
  *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
@@ -3063,4 +3076,27 @@ void cdecl dispatch_seek(SHIP *ship, unsigned short ax,
     if ((kind & 0x10) == 0)
         return;
     join_ship(ship, cx);
+}
+
+void cdecl steer_side_ships(unsigned short ax, unsigned short bx,
+                            unsigned short cx)
+{
+    unsigned char slot;
+    SHIP *ship;
+    unsigned char shot;
+    unsigned char kind;
+
+    game.current_side = (unsigned char)ax;
+    slot = 0;
+    do {
+        ship = ship_ptr_from_al(slot);
+        shot = ship->ship_shot;
+        if (shot >= 4 && shot < 0x80)
+            steer_shot(ship);
+        kind = (unsigned char)(ship->ship_seek & 0x1F);
+        if (kind != 0)
+            dispatch_seek(ship,
+                (unsigned short)((ax & 0xFF00) | kind), bx, cx);
+        slot++;
+    } while (slot < 4);
 }
