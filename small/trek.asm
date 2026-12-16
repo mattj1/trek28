@@ -62,7 +62,8 @@
 ; _walk_base_shots in that file. FUN_1000_37a1 is
 ; _cap_weapons_cooldown in that file. FUN_1000_2a26 is
 ; _range_heading in that file. FUN_1000_3fb3 is
-; _seek_in_range in that file. platform_key is in platform.c.
+; _seek_in_range in that file. FUN_1000_36b5 is
+; _tend_extra_records in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -164,6 +165,7 @@ EXTRN _short_delta:NEAR
 EXTRN _abs_word:NEAR
 EXTRN _range_heading:NEAR
 EXTRN _seek_in_range:NEAR
+EXTRN _tend_extra_records:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -4927,135 +4929,9 @@ LAB_1000_3685:
 
 ; ------------------------------------------------------------
 ; 1000:36b5
+; FUN_1000_2b5b reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_36b5:
-        MOV SI, 8A8Ch                                   ; 1000:36b5
-        MOV CL, BYTE PTR DS:[extra_record_count]        ; 1000:36b8
-        XOR CH, CH                                      ; 1000:36bc
-; 1000:36be
-LAB_1000_36be:
-        DEC WORD PTR [SI + 8h]                          ; 1000:36be
-        JNZ SHORT LAB_1000_36c6                         ; 1000:36c1
-        CALL FUN_1000_4312                              ; 1000:36c3
-; 1000:36c6
-LAB_1000_36c6:
-        PUSH SI                                         ; 1000:36c6
-        PUSH CX                                         ; 1000:36c7
-        MOV BX, 3E80h                                   ; 1000:36c8
-        MOV CX, 10h                                     ; 1000:36cb
-        MOV DI, ships                                   ; 1000:36ce
-; 1000:36d1
-LAB_1000_36d1:
-        PUSH CX                                         ; 1000:36d1
-        MOV AL, BYTE PTR [DI]                           ; 1000:36d2
-        TEST AL, 80h                                    ; 1000:36d4
-        JZ SHORT LAB_1000_36f3                          ; 1000:36d6
-        TEST AL, 44h                                    ; 1000:36d8
-        JNZ SHORT LAB_1000_36f3                         ; 1000:36da
-        MOV CL, BYTE PTR [SI]                           ; 1000:36dc
-        AND CL, 3h                                      ; 1000:36de
-        CMP CL, 2h                                      ; 1000:36e1
-        JNZ SHORT LAB_1000_36f6                         ; 1000:36e4
-        CMP WORD PTR [DI + 8h], WORD PTR 0BB8h          ; 1000:36e6
-        JBE SHORT LAB_1000_3700                         ; 1000:36eb
-        CMP BYTE PTR [DI + 0Eh], 9h                     ; 1000:36ed
-        JNC SHORT LAB_1000_3700                         ; 1000:36f1
-; 1000:36f3
-LAB_1000_36f3:
-        JMP NEAR PTR LAB_1000_3786                      ; 1000:36f3
-; 1000:36f6
-LAB_1000_36f6:
-        TEST BYTE PTR [DI + 19h], 0F0h                  ; 1000:36f6
-        JNZ SHORT LAB_1000_3700                         ; 1000:36fa
-        TEST AL, 10h                                    ; 1000:36fc
-        JNZ SHORT LAB_1000_36f3                         ; 1000:36fe
-; 1000:3700
-LAB_1000_3700:
-        CALL FUN_1000_3fb3                              ; 1000:3700
-        CMP AX, WORD PTR 15Eh                           ; 1000:3703
-        JA SHORT LAB_1000_36f3                          ; 1000:3706
-        MOV CL, BYTE PTR [SI]                           ; 1000:3708
-        AND CL, 3h                                      ; 1000:370a
-        CMP CL, 0                                       ; 1000:370d
-        JNZ SHORT LAB_1000_3745                         ; 1000:3710
-        OR BYTE PTR [DI + 16h], 10h                     ; 1000:3712
-        TEST BYTE PTR [DI + 19h], 80h                   ; 1000:3716
-        JZ SHORT LAB_1000_3726                          ; 1000:371a
-        CMP WORD PTR [SI + 8h], 15h                     ; 1000:371c
-        JC SHORT LAB_1000_373d                          ; 1000:3720
-        SUB WORD PTR [SI + 8h], 14h                     ; 1000:3722
-; 1000:3726
-LAB_1000_3726:
-; CMP AX, WORD PTR 64h  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 64h, 00h                               ; 1000:3726
-        JA SHORT LAB_1000_3786                          ; 1000:3729
-        PUSH DX                                         ; 1000:372b
-        MOV CX, 3Ch                                     ; 1000:372c
-        MOV AX, WORD PTR [DI + 8h]                      ; 1000:372f
-        XOR DX, DX                                      ; 1000:3732
-        DIV CX                                          ; 1000:3734
-        CALL FUN_1000_237b                              ; 1000:3736
-        POP DX                                          ; 1000:3739
-        JMP SHORT LAB_1000_3757                         ; 1000:373a
-; 1000:373c
-        DB  90h                                         ; 1000:373c  .
-
-; 1000:373d
-LAB_1000_373d:
-        MOV WORD PTR [SI + 8h], 1h                      ; 1000:373d
-        JMP SHORT LAB_1000_3786                         ; 1000:3742
-; 1000:3744
-        DB  90h                                         ; 1000:3744  .
-
-; 1000:3745
-LAB_1000_3745:
-        CMP CL, 1h                                      ; 1000:3745
-        JNZ SHORT LAB_1000_3764                         ; 1000:3748
-        OR BYTE PTR [DI + 16h], 8h                      ; 1000:374a
-; CMP AX, WORD PTR 55h  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 55h, 00h                               ; 1000:374e
-        JA SHORT LAB_1000_3786                          ; 1000:3751
-        ADD BYTE PTR [DI + 15h], 2h                     ; 1000:3753
-; 1000:3757
-LAB_1000_3757:
-        CMP WORD PTR [SI + 8h], 4h                      ; 1000:3757
-        JBE SHORT LAB_1000_3786                         ; 1000:375b
-        SUB WORD PTR [SI + 8h], 3h                      ; 1000:375d
-        JMP SHORT LAB_1000_3786                         ; 1000:3761
-; 1000:3763
-        DB  90h                                         ; 1000:3763  .
-
-; 1000:3764
-LAB_1000_3764:
-; CMP AX, WORD PTR 64h  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 64h, 00h                               ; 1000:3764
-        JA SHORT LAB_1000_3786                          ; 1000:3767
-        MOV WORD PTR [DI + 8h], 88B8h                   ; 1000:3769
-        MOV BYTE PTR [DI + 7h], 14h                     ; 1000:376e
-        MOV BYTE PTR [DI + 0Fh], 63h                    ; 1000:3772
-        MOV BYTE PTR [DI + 2Ah], 8h                     ; 1000:3776
-        MOV BYTE PTR [DI + 0Eh], 0                      ; 1000:377a
-        CALL FUN_1000_37a1                              ; 1000:377e
-        MOV WORD PTR [SI + 8h], 1h                      ; 1000:3781
-; 1000:3786
-LAB_1000_3786:
-        ADD DI, 3Bh                                     ; 1000:3786
-        POP CX                                          ; 1000:3789
-        DEC CX                                          ; 1000:378a
-        JZ SHORT LAB_1000_3790                          ; 1000:378b
-        JMP NEAR PTR LAB_1000_36d1                      ; 1000:378d
-; 1000:3790
-LAB_1000_3790:
-        MOV DI, SI                                      ; 1000:3790
-        CALL FUN_1000_221e                              ; 1000:3792
-        POP CX                                          ; 1000:3795
-        POP SI                                          ; 1000:3796
-        ADD SI, 3Bh                                     ; 1000:3797
-        DEC CX                                          ; 1000:379a
-        JZ SHORT LAB_1000_37a0                          ; 1000:379b
-        JMP NEAR PTR LAB_1000_36be                      ; 1000:379d
-; 1000:37a0
-LAB_1000_37a0:
-        RET                                             ; 1000:37a0
+        cdecl_gate _tend_extra_records
 
 ; ------------------------------------------------------------
 ; 1000:37a1

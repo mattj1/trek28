@@ -439,6 +439,27 @@
  * returns 0xFFFF. The caller's CH is used only
  * when that value is stored.
  *
+ * tend_extra_records is FUN_1000_36b5. The count
+ * byte selects how many records at 0x8A8C run.
+ * A count of 0 wraps through 65536 passes. Each
+ * pass decrements energy and refills on 0.
+ * Kind 2 engages a live ship at energy 0xBB8 or
+ * below, or at damage 9 or more. Other kinds
+ * engage on a shot high nibble, or when flag
+ * bit 4 is clear. Bits 0x44 and a dead ship
+ * skip. One limit starts at 0x3E80 and only
+ * shrinks. A distance above 0x15E skips the
+ * effect. Kind 0 sets byte 0x16 bit 4. Shot
+ * bit 7 below energy 0x15 stores 1 and returns.
+ * At 0x64 or below it charges energy / 0x3C.
+ * Kind 1 sets bit 3 and, at 0x55 or below,
+ * adds 2 to the weapons byte. Kinds 2 and 3
+ * at 0x64 or below repair the ship and store
+ * energy 1. Energy above 4 then drops by 3
+ * on the drain path. slew_heading runs after
+ * all sixteen ships. FUN_1000_2b5b reads
+ * nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2284,4 +2305,92 @@ unsigned short cdecl seek_in_range(SHIP *self, POS *other,
     self->ship_heading =
         (unsigned char)((self->ship_heading & 0x0F) | heading);
     return distance;
+}
+
+extern void cdecl fill_extra_record(SHIP *record);
+
+void cdecl tend_extra_records(void)
+{
+    SHIP *extra;
+    unsigned short count;
+
+    extra = game.extra_records;
+    count = game.extra_record_count;
+    do {
+        unsigned short ship_i;
+        unsigned short limit;
+        SHIP *ship;
+
+        extra->ship_energy--;
+        if (extra->ship_energy == 0)
+            fill_extra_record(extra);
+        limit = 0x3E80;
+        ship = game.ships;
+        for (ship_i = 0; ship_i < 16; ship_i++) {
+            unsigned char flags;
+            unsigned char kind;
+            unsigned short distance;
+            int engage;
+
+            flags = ship->ship_flags;
+            engage = 0;
+            if ((flags & 0x80) != 0 && (flags & 0x44) == 0) {
+                kind = (unsigned char)(extra->ship_flags & 3);
+                if (kind == 2) {
+                    if (ship->ship_energy <= 0x0BB8 ||
+                        ship->ship_damage >= 9)
+                        engage = 1;
+                } else if ((ship->ship_shot & 0xF0) != 0 ||
+                           (flags & 0x10) == 0)
+                    engage = 1;
+            }
+            if (engage) {
+                distance = seek_in_range(extra, (POS *)ship, &limit, 0);
+                if (distance <= 0x015E) {
+                    kind = (unsigned char)(extra->ship_flags & 3);
+                    if (kind == 0) {
+                        ship->ship_byte_16 =
+                            (unsigned char)(ship->ship_byte_16 | 0x10);
+                        if ((ship->ship_shot & 0x80) != 0 &&
+                            extra->ship_energy < 0x15) {
+                            extra->ship_energy = 1;
+                        } else {
+                            if ((ship->ship_shot & 0x80) != 0)
+                                extra->ship_energy = (unsigned short)
+                                    (extra->ship_energy - 0x14);
+                            if (distance <= 0x64) {
+                                add_scaled_charge(ship,
+                                    div_words(0, ship->ship_energy, 0x3C));
+                                if (extra->ship_energy > 4)
+                                    extra->ship_energy = (unsigned short)
+                                        (extra->ship_energy - 3);
+                            }
+                        }
+                    } else if (kind == 1) {
+                        ship->ship_byte_16 =
+                            (unsigned char)(ship->ship_byte_16 | 0x08);
+                        if (distance <= 0x55) {
+                            ship->ship_weapons_cooldown = (unsigned char)
+                                (ship->ship_weapons_cooldown + 2);
+                            if (extra->ship_energy > 4)
+                                extra->ship_energy = (unsigned short)
+                                    (extra->ship_energy - 3);
+                        }
+                    } else if (distance <= 0x64) {
+                        ship->ship_energy = 0x88B8;
+                        ship->ship_torpedoes = 0x14;
+                        ship->ship_invisibility = 0x63;
+                        ship->ship_byte_2a = 8;
+                        ship->ship_damage = 0;
+                        cap_weapons_cooldown(ship);
+                        extra->ship_energy = 1;
+                    }
+                }
+            }
+            ship++;
+        }
+        slew_heading(extra);
+        extra++;
+        count--;
+    } while (count != 0);
 }

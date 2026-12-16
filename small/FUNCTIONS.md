@@ -1274,7 +1274,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:221e` `FUN_1000_221e` — slew_heading
 
 - args: DI: SHIP * (ship_heading, ship_seek, ship_seek_distance)
-- called from `FUN_1000_218b`, `FUN_1000_36b5`
+- called from `FUN_1000_218b`. `_tend_extra_records` calls `_slew_heading`
 - The body is `_slew_heading`. The high nibble is the desired heading. A close seek copies it into the low nibble. Otherwise the low nibble steps toward it by +1, +2, -2, or -1. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:226c` `FUN_1000_226c` — drain_invisibility
@@ -1540,16 +1540,17 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_3247`
 - The body is `_mark_planet_contact`. A distance above `0xFA0` returns. A zero `team_tag` AND `planet_type` ORs `0x10` into `ship_byte_28` and returns. A distance above `0xBB8` returns. Otherwise the low nibble selects the contact flag and that byte is ORed in. The gate passes `AX`, `DI`, and `SI`. `CX` is on the stack. `SI` and `DI` stay. The sixteen `contact_flags` bytes and `contact_handlers` stay in `_TEXT`.
 
-### `1000:36b5` `FUN_1000_36b5`
+### `1000:36b5` `FUN_1000_36b5` — tend_extra_records
 
 - args: none
-- calls: `FUN_1000_4312`, `FUN_1000_3fb3`, `FUN_1000_221e`, `FUN_1000_237b`, `FUN_1000_37a1`
+- calls: `_fill_extra_record`, `_seek_in_range`, `_slew_heading`, `_add_scaled_charge`, `_cap_weapons_cooldown`
 - only called from `FUN_1000_2b5b`
+- The body is `_tend_extra_records`. The count byte is the outer loop. A count of 0 wraps through 65536 passes. Each record decrements energy and calls `_fill_extra_record` when that word hits 0. Sixteen ships are tested. Flag bit 7 clear, or bits `0x44` set, skips. Kind 2 engages when energy is at most `0xBB8` or damage is at least 9. Other kinds engage on a shot high nibble, or when flag bit 4 is clear. `_seek_in_range` threads one limit from `0x3E80`. A distance above `0x15E` skips the effect. Kind 0 sets byte `0x16` bit 4. Shot bit 7 with energy below `0x15` stores 1. Otherwise shot bit 7 subtracts `0x14`, and a distance of at most `0x64` charges `energy / 0x3C` and may drain 3. Kind 1 sets bit 3 and, at `0x55` or below, adds 2 to the weapons cooldown, then the same drain. Kinds 2 and 3 at `0x64` or below repair the ship, cap the weapons cooldown, and store energy 1. Energy above 4 drops by 3 on the drain path. Equal to 4 does not. `_slew_heading` runs after the sixteen ships. `cdecl_gate` has no argument. `FUN_1000_2b5b` reads nothing back.
 
 ### `1000:37a1` `FUN_1000_37a1` — cap_weapons_cooldown
 
 - args: DI: SHIP * (ship_weapons_cooldown)
-- called from `FUN_1000_36b5` and from the handler bytes at original `3547h` and `35b6h`
+- the handler bytes at original `3547h` and `35b6h` (listing `2549h` and `25B8h`) still compute `27A3h`, `0xE8` past this gate. `_tend_extra_records` calls `_cap_weapons_cooldown`
 - The body is `_cap_weapons_cooldown`. A weapons cooldown above `0x0C` is stored as `0x0C`. The gate saves `BX`. `SI` and `DI` stay. `CX` is on the stack at the `FUN_1000_36b5` call.
 
 ### `1000:37ac` `FUN_1000_37ac` — move_ships_and_shots
@@ -1614,7 +1615,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: SHIP * (ship_seek_distance, ship_heading); DI: SHIP * (ship_x, ship_y, ship_plane); BX
 - returns: AX, BX
 - calls: `_range_heading`
-- only called from `FUN_1000_36b5`
+- no remaining asm caller. `_tend_extra_records` calls `_seek_in_range`
 - The body is `_seek_in_range`. BX is the distance limit. A distance above BX returns that distance and leaves BX. Equal and below store the distance in `ship_seek_distance`, set BX to that distance, and replace the high nibble of `ship_heading`. CH is shifted left four times as a byte. A different plane returns `0xFFFF` and leaves the scratch words. The caller's CH is the heading nibble only when that `0xFFFF` is stored, which requires BX to be `0xFFFF`. The gate passes SI, DI, BX, and CX. The flags, DX, ES, and CX are dead. SI and DI stay.
 
 ### `1000:3fc1` `FUN_1000_3fc1`
@@ -1695,7 +1696,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: SHIP * (ship_flags, ship_x, ship_y, ship_plane, ship_energy, ship_heading, ship_impulse)
 - calls: `_next_random`, `_reject_near_base`
-- called from `FUN_1000_36b5`, `FUN_1000_3fd1`
+- called from `FUN_1000_3fd1`. `_tend_extra_records` calls `_fill_extra_record`
 - The body is `_fill_extra_record`. The first random's low 3 bits of 0 store flag `0x82`. Any other value draws again and stores `0x80` or `0x81`. X and Y are redrawn while `_reject_near_base` carries, with radius `0x32` and limit `0x1388`. Heading is the next low byte. Impulse is the next low 3 bits plus 5, and another 5 when the flag is `0x82`. Energy is the next low byte plus `0x64`. Mode bit 2 stores a plane below `galaxy_levels`. The gate saves `CX`. `SI` stays.
 
 ### `1000:437a` `FUN_1000_437a` — next_random
