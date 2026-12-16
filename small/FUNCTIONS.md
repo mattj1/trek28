@@ -360,7 +360,7 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 
 - `unsigned short cdecl planet_team_flag(SHIP *ship, PLANET *planet)`
 - `SI` is the ship and `DI` is the planet. A nonzero `planet_lifetime` returns 1. Owner `0xFF` returns 0. Otherwise 0 means `ship_team` equals `planet_byte_0a`. Callers test ZF with `JNZ`, so 0 sets ZF.
-- The gate saves `BX`. `FUN_1000_3247` indexes with it, and `FUN_1000_39bf` passes it to `FUN_1000_3f6a`. `SI` and `DI` stay.
+- The gate saves `BX`. `FUN_1000_3247` indexes with it. `_dispatch_seek` calls the C function. `SI` and `DI` stay.
 
 `_meet_ships_between_sides` in `ship.c`, called from `FUN_1000_2f65`.
 
@@ -1382,7 +1382,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5)
 - returns: AX, BX, CX
 - calls: `_short_delta`, `_abs_word`, `_distance_or_far`
-- called from `FUN_1000_39bf`. `_seek_in_range`, `_steer_shot`, and `_paced_seek` call `_range_heading`
+- no remaining asm caller. `_dispatch_seek`, `_seek_in_range`, `_steer_shot`, and `_paced_seek` call `_range_heading`
 - The body is `_range_heading`. Different level bytes return AX `0xFFFF` and leave CX, BX, and the four scratch words. The same plane stores the short deltas at DS:A283 and DS:A285 and the absolute values at DS:A287 and DS:A289. CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `_distance_or_far` return a distance other than `0xFFFF`. The gate passes SI, DI, and a slot for CX. A returned AX of `0xFFFF` keeps the caller's BX. Any other AX loads BX from DS:A287. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2b36` `FUN_1000_2b36` — short_delta
@@ -1546,7 +1546,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: position record (x +1, y +3, level +5)
 - returns: CX, AL, DI: PLANET *
-- called from `FUN_1000_3247`, `FUN_1000_39bf`, `FUN_1000_425b`, `FUN_1000_4d83`, `FUN_1000_6801`
+- called from `FUN_1000_3247`, `FUN_1000_425b`, `FUN_1000_4d83`, `FUN_1000_6801`
 - Reads the level at SI+5, then falls through into FUN_1000_3228. DI comes back as that level's planet array. CX is the object count.
 
 ### `1000:3228` `FUN_1000_3228` — planet_array_for_level
@@ -1554,7 +1554,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: AL
 - returns: CX, DI: PLANET *
 - called from `FUN_1000_22a2`, `FUN_1000_3fd1`
-- The body is `_planet_array_for_level`. AL is the level. DI comes back as 92CCh, 963Ch, 99ACh, or 9D1Ch. CX is objects_per_level. The wrapper restores AX, so AH still holds the side mask for `FUN_1000_39bf`.
+- The body is `_planet_array_for_level`. AL is the level. DI comes back as 92CCh, 963Ch, 99ACh, or 9D1Ch. CX is objects_per_level. The wrapper restores AX, so AH comes back unchanged. `_dispatch_seek` keeps the side mask in a local.
 
 ### `1000:3247` `FUN_1000_3247`
 
@@ -1593,8 +1593,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:382a` `FUN_1000_382a` — step_position
 
 - args: DI: position record (x +1, y +3, level +5); AX
-- called from `FUN_1000_39bf`
-- `_move_ships_and_shots` calls the C function. The asm label remains for `FUN_1000_39bf`.
+- no remaining asm caller. `_dispatch_seek` and `_move_ships_and_shots` call the C function. The asm label remains.
 - The body is `_step_position`. AL is the heading and AH is the speed. Heading bits 2 and 3 rotate the pair from `turn_pairs`, and both axes are masked with `0x3FFF`. `cdecl_gate` passes DI, then AX, and leaves DI. `_turn_pair` reads the CS table.
 
 ### `1000:3974` `FUN_1000_3974`
@@ -1609,18 +1608,19 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2a0c`, `FUN_1000_3e85`, `FUN_1000_39bf`
 - only called from `FUN_1000_3974`
 
-### `1000:39bf` `FUN_1000_39bf` — seek_steering
+### `1000:39bf` `FUN_1000_39bf` — dispatch_seek
 
-- args: SI: SHIP * (ship_seek_distance, ship_seek, ship_team, ship_fire_control, ship_own_side, ship_energy, ship_x, ship_impulse); AX
-- calls: `FUN_1000_3225`, `FUN_1000_2a26`, `FUN_1000_3fc1`, `FUN_1000_3f57`, `FUN_1000_3f6a`, `pick_ptr`, `FUN_1000_3e2a`, `FUN_1000_382a`
+- args: SI: SHIP *; AX; BX; CX
+- calls: `_planet_array_for_level`, `_range_heading`, `_store_desired_heading`, `_planet_team_flag`, `_paced_seek`, `_discount_seek_distance`, `_step_position`
 - only called from `FUN_1000_3991`
+- The body is `_dispatch_seek`. AL is the seek kind and AH is the side mask. The seek distance becomes `0xFFFF` first. Kind 1 keeps an untagged planet at or under the running limit and at or under `0x270F`. The first candidate drops the `0x9C40` sentinel even when the distance is rejected. Nothing found stores seek `0x80`. Kinds 2, 3, 5, 9, `0x0A`, and `0x0E` pace a planet whose tag bit is set, whose low nibble matches, and whose team flag is 0. Kind `0x0E` uses limit `0x4E20`. The others use `0x3E80`. Kind 4 stores this side's base distance, stores the heading at `0x3E80` or below, and paces nibble 4 against that distance. Base energy 0 stores seek `0x80`. Kind 6 clears seek bits above the low 6 and walks the four bases. A closer or equal raw distance is stored. The discounted distance ORs `0xC0` at `0x384` or below and adds 4, 2, and 1 to the heading at `0x2BC`, `0x1F4`, and `0x1DB`. Kind 7 walks the sixteen ships with limit `0x1D4C` and the same mask. At `0x190` or below the impulse low nibble counts down by `0x32`. Kind 8 uses limit `0x1770` and adds `(ship_x high byte & 7) + 4` to the heading. Kind `0x0B` returns when energy is above `0x0BB8`, then paces nibble 7 inside `0x4E20`. Kind `0x0C` tests the team flag before nibbles `0x0A` through `0x0D`, then paces when `bases[nibble]` has energy. `current_side` stays. Kind `0x0D` measures the homing record. A probe above `0xFFF0` stores seek `0x80`. The probe is the incoming BX when the distance is `0xFFFF`, and absolute X otherwise. A distance at `0x28` or below clears impulse and stores seek `0x80`. Bit `0x10` joins `ships[((current_side & 3) << 2) + (ship_seek & 3)]`. A dead target stores seek `0x80`. Past `0xFA` the distance and heading are stored. Inside `0xFA` both byte `0x34` values become 1, the target place, warp, and heading are copied, the formation chain is linked, and energy, torpedoes, and invisibility are shared. The gate passes SI, AX, BX, and CX. `cdecl_gate` takes two arguments. `FUN_1000_3991` pops AX and reads nothing else back.
 
 ### `1000:3e2a` `FUN_1000_3e2a` — discount_seek_distance
 
 - args: SI: SHIP * (ship_energy); AX
 - returns: AX
-- only called from `FUN_1000_39bf`
-- The body is `_discount_seek_distance`. Six unsigned thresholds, descending: `0x61A8`, `0x4E20`, `0x3A98`, `0x2710`, `0x1D4C`, `0x0FA0`. Energy above a threshold returns AX. Otherwise AX below `0x12C` returns, and AX at or above `0x12C` loses `0x12C`. Energy above `0x61A8` subtracts nothing. Energy at or below `0x0FA0` can subtract six times. `CH` is the heading nibble from `FUN_1000_2a26`. `BX` is the seek limit. The gate saves both. `FUN_1000_3fc1` ORs `CH` into the heading. The next base pushes `BX`. `SI` and `DI` stay. The flags, `DX`, and `ES` are dead.
+- no remaining asm caller. `_dispatch_seek` calls `_discount_seek_distance`
+- The body is `_discount_seek_distance`. Six unsigned thresholds, descending: `0x61A8`, `0x4E20`, `0x3A98`, `0x2710`, `0x1D4C`, `0x0FA0`. Energy above a threshold returns AX. Otherwise AX below `0x12C` returns, and AX at or above `0x12C` loses `0x12C`. Energy above `0x61A8` subtracts nothing. Energy at or below `0x0FA0` can subtract six times. `CH` is the heading nibble from `_range_heading`. `BX` is the raw distance `_dispatch_seek` keeps as the next limit. The gate saves both. `SI` and `DI` stay. The flags, `DX`, and `ES` are dead.
 
 ### `1000:3e85` `FUN_1000_3e85` — steer_shot
 
@@ -1632,7 +1632,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 - args: SI: SHIP * (ship_team); DI: PLANET * (planet_lifetime, planet_byte_0a)
 - returns: flags ZF
-- called from `FUN_1000_3247`, `FUN_1000_39bf`
+- called from `FUN_1000_3247`. `_dispatch_seek` calls `_planet_team_flag`
 - The body is `_planet_team_flag`. A nonzero lifetime returns ZF clear. Owner `0xFF` returns ZF set. Otherwise ZF is set when the ship team matches `planet_byte_0a`. The gate saves `BX`. `SI` and `DI` stay. Callers test ZF with `JNZ`.
 
 ### `1000:3f6a` `FUN_1000_3f6a` — paced_seek
@@ -1640,8 +1640,8 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: SHIP * (ship_seek_distance, ship_warp, ship_impulse, ship_heading); DI: position record (x +1, y +3, level +5); BX
 - returns: BX
 - calls: `_range_heading`, `_store_desired_heading`
-- only called from `FUN_1000_39bf` (nine calls)
-- The body is `_paced_seek`. BX is the distance limit. A distance at or above BX returns that limit and leaves the ship. A closer distance is stored in `ship_seek_distance` and becomes BX. At `0xC8` and below, warp is cleared and the impulse low nibble steps down from 5. The bounds are `0x96`, `0x6E`, `0x55`, `0x3C`, and `0x28`, and an equal bound steps too. The heading is stored when the distance is above 10. `CH` is masked to a nibble before that store. A different plane returns `0xFFFF` and leaves the scratch words. The gate passes SI, DI, and BX and moves AX back into BX. `FUN_1000_39bf` pops AX and CX and keeps BX for the next planet. SI and DI stay. AX, CX, DX, ES, and the flags are dead.
+- no remaining asm caller. `_dispatch_seek` calls `_paced_seek`
+- The body is `_paced_seek`. BX is the distance limit. A distance at or above BX returns that limit and leaves the ship. A closer distance is stored in `ship_seek_distance` and becomes BX. At `0xC8` and below, warp is cleared and the impulse low nibble steps down from 5. The bounds are `0x96`, `0x6E`, `0x55`, `0x3C`, and `0x28`, and an equal bound steps too. The heading is stored when the distance is above 10. `CH` is masked to a nibble before that store. A different plane returns `0xFFFF` and leaves the scratch words. The gate passes SI, DI, and BX and moves AX back into BX. `_dispatch_seek` keeps the returned limit for the next planet. SI and DI stay. AX, CX, DX, ES, and the flags are dead.
 
 ### `1000:3fb3` `FUN_1000_3fb3` — seek_in_range
 
@@ -1655,7 +1655,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:3fc1` `FUN_1000_3fc1` — store_desired_heading
 
 - args: SI: SHIP * (ship_heading); CX (CH is the heading byte)
-- called from `FUN_1000_39bf` (seven calls). `_paced_seek` calls `_store_desired_heading`
+- no remaining asm caller. `_dispatch_seek` and `_paced_seek` call `_store_desired_heading`
 - The body is `_store_desired_heading`. CH is shifted left four times as a byte, so bits above the low nibble fall off. That nibble replaces the high nibble of `ship_heading`. The low nibble stays. The gate saves `BX`. `SI` and `DI` stay. `CX` comes back. `AX`, `DX`, `ES`, and the flags are dead.
 
 ### `1000:3fd1` `FUN_1000_3fd1` — build_universe

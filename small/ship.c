@@ -354,8 +354,7 @@
  * returns 1. Owner 0xFF returns 0. Otherwise
  * 0 means the ship team matches planet_byte_0a.
  * Callers test ZF with JNZ. BX stays.
- * FUN_1000_3247 indexes with it, and
- * FUN_1000_39bf passes it to FUN_1000_3f6a.
+ * FUN_1000_3247 indexes with it.
  * SI and DI stay.
  *
  * mark_planet_contact is FUN_1000_32e5. SI is
@@ -493,8 +492,52 @@
  * 0xC8 and below, warp is cleared and the impulse
  * low nibble steps down from 5. An equal bound
  * steps too. The heading is stored when the
- * distance is above 10. FUN_1000_39bf keeps the
- * returned BX for the next planet.
+ * distance is above 10. _dispatch_seek keeps the
+ * returned limit for the next planet.
+ *
+ * dispatch_seek is FUN_1000_39bf. SI is the ship.
+ * AL is the seek kind and AH is the side mask.
+ * BX is the kind 0x0D probe. CX is the heading
+ * word a different plane keeps. The seek distance
+ * becomes 0xFFFF first. Kind 1 scans untagged
+ * planets. The first candidate drops the 0x9C40
+ * sentinel. A distance above the running limit,
+ * or above 0x270F, is skipped. Nothing found
+ * stores seek 0x80. Kinds 2, 3, 5, 9, 0x0A, and
+ * 0x0E pace a planet whose tag bit is set, whose
+ * low nibble matches, and whose team flag is 0.
+ * Kind 0x0E and kind 0x0B use limit 0x4E20.
+ * Kind 0x0B returns first when energy is above
+ * 0x0BB8. Kind 4 reads this side's base. Energy 0
+ * stores seek 0x80. Otherwise the base distance
+ * is stored, and the heading is stored at 0x3E80
+ * or below. Nibble 4 planets then pace against
+ * that distance. Kind 6 walks the four bases and
+ * clears seek bits above the low 6. The same
+ * team, energy 0, and a fire-control miss are
+ * skipped. A closer or equal raw distance is
+ * stored. The discounted distance ORs 0xC0 at
+ * 0x384 or below and adds 4, 2, and 1 to the
+ * heading at 0x2BC, 0x1F4, and 0x1DB. Kind 7
+ * walks the sixteen ships with limit 0x1D4C and
+ * the same seek mask. Kind 8 uses limit 0x1770
+ * and adds the ship X high bits. Kind 0x0C
+ * requires the team flag before the nibble, then
+ * a live base selected by that nibble.
+ * current_side stays. Kind 0x0D measures the
+ * homing record at ship+0x2C. A probe above
+ * 0xFFF0 stores seek 0x80. The probe is the
+ * incoming BX when the distance is 0xFFFF, and
+ * the absolute X word otherwise. A distance at
+ * 0x28 or below clears impulse and stores seek
+ * 0x80. Bit 0x10 joins the ship selected by
+ * current_side and the low two seek bits. A dead
+ * target stores seek 0x80. Past 0xFA the distance
+ * and heading are stored. Inside 0xFA both byte
+ * 0x34 values become 1, the target place, warp,
+ * and heading are copied, the formation chain is
+ * linked, and energy, torpedoes, and invisibility
+ * are shared. FUN_1000_3991 reads nothing back.
  *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
@@ -2580,4 +2623,444 @@ unsigned short cdecl paced_seek(SHIP *ship, POS *other, unsigned short limit)
     if (distance > 0x0A)
         store_desired_heading(ship, (unsigned short)(packed & 0x0F00));
     return distance;
+}
+
+extern PLANET * cdecl planet_array_for_level(unsigned char level);
+
+static SHIP *ship_from_offset(unsigned short offset)
+{
+    return (SHIP *)((unsigned char *)&game + offset);
+}
+
+static unsigned short ship_offset(SHIP *ship)
+{
+    return (unsigned short)((unsigned char *)ship - (unsigned char *)&game);
+}
+
+static unsigned short scratch_abs_x(void)
+{
+    return (unsigned short)(game.pad_a283[4]
+        | ((unsigned short)game.pad_a283[5] << 8));
+}
+
+static unsigned short pace_matching_planets(SHIP *ship,
+    unsigned char team_tag, unsigned char nibble, unsigned short limit)
+{
+    PLANET *planet;
+    unsigned short count;
+
+    planet = planet_array_for_level(ship->ship_plane);
+    count = game.objects_per_level;
+    do {
+        if ((planet->planet_type & team_tag) != 0 &&
+            (unsigned char)(planet->planet_type & 0x0F) == nibble &&
+            planet_team_flag(ship, planet) == 0)
+            limit = paced_seek(ship, (POS *)planet, limit);
+        planet++;
+        count--;
+    } while (count != 0);
+    return limit;
+}
+
+static void seek_untagged_planet(SHIP *ship, unsigned char team_tag)
+{
+    PLANET *planet;
+    unsigned short count;
+    unsigned short limit;
+    unsigned short distance;
+    unsigned short packed;
+
+    planet = planet_array_for_level(ship->ship_plane);
+    count = game.objects_per_level;
+    limit = 0x9C40;
+    do {
+        if ((planet->planet_type & team_tag) == 0) {
+            if (limit == 0x9C40)
+                limit--;
+            packed = 0;
+            distance = range_heading((POS *)ship, (POS *)planet, &packed);
+            if (distance <= limit && distance <= 0x270F) {
+                ship->ship_seek_distance = distance;
+                limit = distance;
+                store_desired_heading(ship, packed);
+            }
+        }
+        planet++;
+        count--;
+    } while (count != 0);
+    if (limit == 0x9C40)
+        ship->ship_seek = 0x80;
+}
+
+static void seek_base_and_planets(SHIP *ship, unsigned char team_tag)
+{
+    BASE *base;
+    unsigned short distance;
+    unsigned short packed;
+
+    base = &game.bases[game.current_side & 3];
+    if (base->base_energy == 0) {
+        ship->ship_seek = 0x80;
+        return;
+    }
+    packed = 0;
+    distance = range_heading((POS *)ship, (POS *)base, &packed);
+    ship->ship_seek_distance = distance;
+    if (distance <= 0x3E80)
+        store_desired_heading(ship, packed);
+    pace_matching_planets(ship, team_tag, 4, distance);
+}
+
+static void seek_enemy_bases(SHIP *ship)
+{
+    BASE *base;
+    unsigned short count;
+    unsigned short limit;
+    unsigned short distance;
+    unsigned short adjusted;
+    unsigned short packed;
+    unsigned char heading;
+
+    ship->ship_seek = (unsigned char)(ship->ship_seek & 0x3F);
+    base = game.bases;
+    count = 4;
+    limit = 0x3E80;
+    do {
+        if (base->base_team != ship->ship_team &&
+            base->base_energy != 0 &&
+            (ship->ship_fire_control == ship->ship_own_side ||
+             ship->ship_fire_control == base->base_side)) {
+            packed = 0;
+            distance = range_heading((POS *)ship, (POS *)base, &packed);
+            if (distance <= limit) {
+                ship->ship_seek_distance = distance;
+                limit = distance;
+                adjusted = discount_seek_distance(ship, distance);
+                heading = (unsigned char)(packed >> 8);
+                if (adjusted <= 0x384) {
+                    ship->ship_seek =
+                        (unsigned char)(ship->ship_seek | 0xC0);
+                    if (adjusted <= 0x2BC) {
+                        heading = (unsigned char)(heading + 4);
+                        if (adjusted <= 0x1F4) {
+                            heading = (unsigned char)(heading + 2);
+                            if (adjusted <= 0x1DB)
+                                heading = (unsigned char)(heading + 1);
+                        }
+                    }
+                }
+                store_desired_heading(ship,
+                    (unsigned short)((heading & 0x0F) << 8));
+            }
+        }
+        base++;
+        count--;
+    } while (count != 0);
+}
+
+static void nudge_impulse(SHIP *ship, unsigned short distance)
+{
+    unsigned char cl;
+    unsigned short ax;
+
+    cl = (unsigned char)(ship->ship_impulse >> 4);
+    ax = distance;
+    while ((cl & 0x0F) != 0) {
+        cl--;
+        ax = (unsigned short)(ax + 0x32);
+        if (ax >= 0x190)
+            break;
+    }
+    if (ship->ship_impulse >= cl)
+        ship->ship_impulse =
+            (unsigned char)((ship->ship_impulse & 0xF0) | cl);
+}
+
+static void seek_enemy_ships(SHIP *ship)
+{
+    SHIP *target;
+    unsigned short count;
+    unsigned short limit;
+    unsigned short distance;
+    unsigned short packed;
+
+    ship->ship_seek = (unsigned char)(ship->ship_seek & 0x3F);
+    target = game.ships;
+    count = 16;
+    limit = 0x1D4C;
+    do {
+        if (target->ship_team != ship->ship_team &&
+            (target->ship_flags & 0x80) != 0 &&
+            (target->ship_flags & 0x44) == 0 &&
+            (ship->ship_energy > 0x9C40 ||
+             (target->ship_flags & 0x10) == 0 ||
+             (target->ship_shot & 0xF0) != 0) &&
+            (ship->ship_fire_control == ship->ship_own_side ||
+             ship->ship_fire_control == target->ship_own_side)) {
+            packed = 0;
+            distance = range_heading((POS *)ship, (POS *)target, &packed);
+            if (distance <= limit) {
+                ship->ship_seek_distance = distance;
+                limit = distance;
+                if (distance <= 0x384) {
+                    ship->ship_seek =
+                        (unsigned char)(ship->ship_seek | 0xC0);
+                    if (distance <= 0x190)
+                        nudge_impulse(ship, distance);
+                }
+                store_desired_heading(ship,
+                    (unsigned short)(((packed >> 8) & 0x0F) << 8));
+            }
+        }
+        target++;
+        count--;
+    } while (count != 0);
+}
+
+static void seek_marked_ships(SHIP *ship)
+{
+    SHIP *target;
+    unsigned short count;
+    unsigned short limit;
+    unsigned short distance;
+    unsigned short packed;
+    unsigned char heading;
+    unsigned char add;
+
+    target = game.ships;
+    count = 16;
+    limit = 0x1770;
+    do {
+        if (target->ship_team != ship->ship_team &&
+            (target->ship_flags & 0x80) != 0 &&
+            (ship->ship_energy > 0x9C40 ||
+             (target->ship_shot & 0xF0) != 0 ||
+             (target->ship_flags & 0x10) == 0)) {
+            packed = 0;
+            distance = range_heading((POS *)ship, (POS *)target, &packed);
+            if (distance <= limit) {
+                ship->ship_seek_distance = distance;
+                limit = distance;
+                add = (unsigned char)(((ship->ship_x >> 8) & 7) + 4);
+                heading = (unsigned char)((packed >> 8) + add);
+                store_desired_heading(ship,
+                    (unsigned short)((heading & 0x0F) << 8));
+            }
+        }
+        target++;
+        count--;
+    } while (count != 0);
+}
+
+static void pace_owned_planets(SHIP *ship, unsigned char team_tag)
+{
+    PLANET *planet;
+    unsigned short count;
+    unsigned short limit;
+    unsigned char raw;
+    unsigned char nibble;
+
+    limit = 0x3E80;
+    planet = planet_array_for_level(ship->ship_plane);
+    count = game.objects_per_level;
+    do {
+        if ((planet->planet_type & team_tag) != 0 &&
+            planet_team_flag(ship, planet) == 0) {
+            raw = (unsigned char)(planet->planet_type & 0x0F);
+            if (raw >= 0x0A) {
+                nibble = (unsigned char)(raw - 0x0A);
+                if (nibble <= 3 &&
+                    (ship->ship_fire_control == ship->ship_own_side ||
+                     nibble == ship->ship_fire_control) &&
+                    game.bases[nibble].base_energy != 0)
+                    limit = paced_seek(ship, (POS *)planet, limit);
+            }
+        }
+        planet++;
+        count--;
+    } while (count != 0);
+}
+
+static void seek_homing(SHIP *ship, unsigned short bx, unsigned short cx)
+{
+    unsigned short packed;
+    unsigned short distance;
+    unsigned short probe;
+
+    packed = cx;
+    distance = range_heading((POS *)ship,
+        (POS *)&ship->ship_pad_2c, &packed);
+    if (distance == 0xFFFF)
+        probe = bx;
+    else
+        probe = scratch_abs_x();
+    if (probe > 0xFFF0) {
+        ship->ship_seek = 0x80;
+        return;
+    }
+    ship->ship_seek_distance = distance;
+    store_desired_heading(ship, packed);
+    if (distance <= 0x28) {
+        ship->ship_impulse = 0;
+        ship->ship_seek = 0x80;
+    }
+}
+
+static void share_resources(SHIP *from, SHIP *to)
+{
+    SHIP *hold;
+    unsigned short gap;
+    unsigned char byte_gap;
+
+    if (from->ship_energy <= to->ship_energy) {
+        hold = from;
+        from = to;
+        to = hold;
+    }
+    gap = (unsigned short)(from->ship_energy - to->ship_energy);
+    gap = (unsigned short)(gap >> 4);
+    from->ship_energy = (unsigned short)(from->ship_energy - gap);
+    to->ship_energy = (unsigned short)(to->ship_energy + gap);
+    if (from->ship_torpedoes <= to->ship_torpedoes) {
+        hold = from;
+        from = to;
+        to = hold;
+    }
+    byte_gap = (unsigned char)(from->ship_torpedoes - to->ship_torpedoes);
+    if (byte_gap >= 2) {
+        from->ship_torpedoes--;
+        to->ship_torpedoes++;
+    }
+    if (from->ship_invisibility <= to->ship_invisibility) {
+        hold = from;
+        from = to;
+        to = hold;
+    }
+    byte_gap = (unsigned char)
+        (from->ship_invisibility - to->ship_invisibility);
+    byte_gap = (unsigned char)(byte_gap >> 1);
+    from->ship_invisibility =
+        (unsigned char)(from->ship_invisibility - byte_gap);
+    to->ship_invisibility =
+        (unsigned char)(to->ship_invisibility + byte_gap);
+}
+
+static void join_ship(SHIP *ship, unsigned short cx)
+{
+    unsigned char side;
+    unsigned char slot;
+    SHIP *target;
+    SHIP *link;
+    unsigned short packed;
+    unsigned short distance;
+    unsigned char heading;
+    unsigned char adjust;
+
+    side = (unsigned char)(game.current_side & 3);
+    slot = (unsigned char)(ship->ship_seek & 3);
+    target = &game.ships[(side << 2) + slot];
+    if ((target->ship_flags & 0x80) == 0) {
+        ship->ship_seek = 0x80;
+        return;
+    }
+    packed = cx;
+    distance = range_heading((POS *)ship, (POS *)target, &packed);
+    ship->ship_seek_distance = distance;
+    store_desired_heading(ship, packed);
+    if (distance > 0xFA)
+        return;
+    ship->ship_byte_34 = 1;
+    target->ship_byte_34 = 1;
+    heading = target->ship_heading;
+    ship->ship_x = target->ship_x;
+    ship->ship_y = target->ship_y;
+    ship->ship_warp = target->ship_warp;
+    ship->ship_heading = target->ship_heading;
+    ship->ship_impulse = target->ship_impulse;
+    adjust = 4;
+    link = target;
+    if (link->ship_formation != 0) {
+        link = ship_from_offset(link->ship_formation);
+        adjust = (unsigned char)(adjust + 8);
+        if (link->ship_formation != 0) {
+            link = ship_from_offset(link->ship_formation);
+            adjust = (unsigned char)(adjust - 4);
+        }
+    }
+    link->ship_formation = ship_offset(ship);
+    ship->ship_formation = 0;
+    heading = (unsigned char)(heading + adjust);
+    step_position((POS *)ship, (unsigned short)(heading | 0x0B00));
+    share_resources(target, ship);
+}
+
+void cdecl dispatch_seek(SHIP *ship, unsigned short ax,
+                         unsigned short bx, unsigned short cx)
+{
+    unsigned char kind;
+    unsigned char team_tag;
+
+    kind = (unsigned char)ax;
+    team_tag = (unsigned char)(ax >> 8);
+    ship->ship_seek_distance = 0xFFFF;
+    if (kind == 1) {
+        seek_untagged_planet(ship, team_tag);
+        return;
+    }
+    if (kind == 2) {
+        pace_matching_planets(ship, team_tag, 2, 0x3E80);
+        return;
+    }
+    if (kind == 3) {
+        pace_matching_planets(ship, team_tag, 3, 0x3E80);
+        return;
+    }
+    if (kind == 4) {
+        seek_base_and_planets(ship, team_tag);
+        return;
+    }
+    if (kind == 5) {
+        pace_matching_planets(ship, team_tag, 1, 0x3E80);
+        return;
+    }
+    if (kind == 6) {
+        seek_enemy_bases(ship);
+        return;
+    }
+    if (kind == 7) {
+        seek_enemy_ships(ship);
+        return;
+    }
+    if (kind == 8) {
+        seek_marked_ships(ship);
+        return;
+    }
+    if (kind == 9) {
+        pace_matching_planets(ship, team_tag, 5, 0x3E80);
+        return;
+    }
+    if (kind == 0x0A) {
+        pace_matching_planets(ship, team_tag, 6, 0x3E80);
+        return;
+    }
+    if (kind == 0x0B) {
+        if (ship->ship_energy <= 0x0BB8)
+            pace_matching_planets(ship, team_tag, 7, 0x4E20);
+        return;
+    }
+    if (kind == 0x0C) {
+        pace_owned_planets(ship, team_tag);
+        return;
+    }
+    if (kind == 0x0D) {
+        seek_homing(ship, bx, cx);
+        return;
+    }
+    if (kind == 0x0E) {
+        pace_matching_planets(ship, team_tag, 0x0E, 0x4E20);
+        return;
+    }
+    if ((kind & 0x10) == 0)
+        return;
+    join_ship(ship, cx);
 }
