@@ -11,58 +11,31 @@
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
 ; _add_pending_charge in that file. FUN_1000_2a0c is
-; _ship_ptr_from_al in that file. FUN_1000_20e3 is
-; _enforce_damage in that file. FUN_1000_2002 is
-; _spawn_debris in that file. FUN_1000_221e is
-; _slew_heading in that file. FUN_1000_1d64 is
-; _fill_mine_slot in that file. FUN_1000_2055 is
-; _charge_impulse_and_heal in that file. FUN_1000_21af is
-; _step_impulse in that file. FUN_1000_218b is
-; _slew_impulse in that file. FUN_1000_226c is
-; _drain_invisibility in that file. FUN_1000_4459 is
-; _spawn_ship in that file. FUN_1000_210a is
-; _apply_energy_charge in that file. FUN_1000_1f1c is
-; _update_side_ships in that file. FUN_1000_1ee6 is
-; _update_all_ships in that file. FUN_1000_202f is
-; _age_debris in that file. FUN_1000_2343 is
+; _ship_ptr_from_al in that file. FUN_1000_1d64 is
+; _fill_mine_slot in that file. FUN_1000_4459 is
+; _spawn_ship in that file. FUN_1000_1ee6 is
+; _update_all_ships in that file. FUN_1000_2343 is
 ; _tick_mine_lifetimes in that file. FUN_1000_382a is
 ; _step_position in that file. FUN_1000_37ac is
 ; _move_ships_and_shots in that file. FUN_1000_2b74 is
 ; _clear_frame_scratch in that file. FUN_1000_1759 is
-; _drain_key_ring in that file. FUN_1000_1a4d is
-; _scroll_message_queue in that file. FUN_1000_197b is
-; _tick_message_countdown in that file. FUN_1000_1970 is
-; _to_upper in that file. FUN_1000_1998 is
-; _edit_message_line in that file. FUN_1000_1884 is
+; _drain_key_ring in that file. FUN_1000_197b is
+; _tick_message_countdown in that file. FUN_1000_1884 is
 ; _lookup_key in that file. FUN_1000_1837 is
 ; _dispatch_ship_keys in that file. FUN_1000_17c1 is
 ; _poll_key in that file. FUN_1000_178f is
 ; _fill_key_ring in that file. FUN_1000_16e9 is
 ; _end_two_player_sides in that file. FUN_1000_1696 is
-; _add_energy_score in that file. FUN_1000_2ed4 is
-; _add_score_div100 in that file. FUN_1000_2be8 is
-; _hit_base in that file. FUN_1000_2c6d is
-; _close_on_base in that file. FUN_1000_2d70 is
-; _transfer_base_stock in that file. FUN_1000_2cfa is
-; _reach_base in that file. FUN_1000_2c1e is
-; _approach_bases in that file. FUN_1000_2f24 is
-; _cancel_close_shots in that file. FUN_1000_2ef3 is
-; _cancel_shots_between_sides in that file. FUN_1000_2e3d is
-; _resolve_shot_hit in that file. FUN_1000_2e02 is
-; _walk_shots in that file. FUN_1000_30a4 is
-; _scale_hit_charge in that file. FUN_1000_3066 is
-; _bump_close_ships in that file. FUN_1000_2f9d is
-; _meet_ships in that file. FUN_1000_2f65 is
+; _add_energy_score in that file. FUN_1000_2c1e is
+; _approach_bases in that file. FUN_1000_2ef3 is
+; _cancel_shots_between_sides in that file. FUN_1000_2e02 is
+; _walk_shots in that file. FUN_1000_2f65 is
 ; _meet_ships_between_sides in that file. FUN_1000_3f57 is
 ; _planet_team_flag in that file. FUN_1000_32e5 is
-; _mark_planet_contact in that file. FUN_1000_31d1 is
-; _decay_impulse in that file. FUN_1000_3109 is
-; _sweep_mines in that file. FUN_1000_30ec is
+; _mark_planet_contact in that file. FUN_1000_30ec is
 ; _sweep_ship_mines in that file. FUN_1000_2ba7 is
-; _walk_base_shots in that file. FUN_1000_37a1 is
-; _cap_weapons_cooldown in that file. FUN_1000_2a26 is
-; _range_heading in that file. FUN_1000_3fb3 is
-; _seek_in_range in that file. FUN_1000_36b5 is
+; _walk_base_shots in that file. FUN_1000_2a26 is
+; _range_heading in that file. FUN_1000_36b5 is
 ; _tend_extra_records in that file. FUN_1000_3e2a is
 ; _discount_seek_distance in that file. FUN_1000_3e85 is
 ; _steer_shot in that file. FUN_1000_3fc1 is
@@ -73,8 +46,7 @@
 ; _reject_near_base in that file. FUN_1000_4312 is
 ; _fill_extra_record in that file. FUN_1000_437a is
 ; _next_random in rng.c. FUN_1000_2470 is
-; _distance_sqrt_index in distance.c. FUN_1000_23cc is
-; _toroidal_distance in that file. FUN_1000_23c4 is
+; _distance_sqrt_index in distance.c. FUN_1000_23c4 is
 ; _distance_or_far in that file. side.c is the body of
 ; FUN_1000_1ec1. FUN_1000_1a97 is _store_if_local in that
 ; file. FUN_1000_23b3 is _read_handicap in that file.
@@ -115,59 +87,30 @@ EXTRN _arm_invisible:NEAR
 EXTRN _warp_ship:NEAR
 EXTRN _add_pending_charge:NEAR
 EXTRN _ship_ptr_from_al:NEAR
-EXTRN _enforce_damage:NEAR
-EXTRN _spawn_debris:NEAR
-EXTRN _slew_heading:NEAR
 EXTRN _fill_mine_slot:NEAR
-EXTRN _charge_impulse_and_heal:NEAR
-EXTRN _step_impulse:NEAR
-EXTRN _slew_impulse:NEAR
-EXTRN _drain_invisibility:NEAR
 EXTRN _spawn_ship:NEAR
-EXTRN _apply_energy_charge:NEAR
-EXTRN _update_side_ships:NEAR
 EXTRN _update_all_ships:NEAR
-EXTRN _age_debris:NEAR
 EXTRN _tick_mine_lifetimes:NEAR
 EXTRN _step_position:NEAR
 EXTRN _move_ships_and_shots:NEAR
 EXTRN _clear_frame_scratch:NEAR
 EXTRN _drain_key_ring:NEAR
-EXTRN _scroll_message_queue:NEAR
 EXTRN _tick_message_countdown:NEAR
-EXTRN _to_upper:NEAR
-EXTRN _edit_message_line:NEAR
 EXTRN _lookup_key:NEAR
 EXTRN _dispatch_ship_keys:NEAR
 EXTRN _poll_key:NEAR
 EXTRN _fill_key_ring:NEAR
 EXTRN _end_two_player_sides:NEAR
 EXTRN _add_energy_score:NEAR
-EXTRN _add_score_div100:NEAR
-EXTRN _hit_base:NEAR
-EXTRN _close_on_base:NEAR
-EXTRN _transfer_base_stock:NEAR
-EXTRN _reach_base:NEAR
 EXTRN _approach_bases:NEAR
-EXTRN _cancel_close_shots:NEAR
 EXTRN _cancel_shots_between_sides:NEAR
-EXTRN _resolve_shot_hit:NEAR
 EXTRN _walk_shots:NEAR
-EXTRN _scale_hit_charge:NEAR
-EXTRN _bump_close_ships:NEAR
-EXTRN _meet_ships:NEAR
 EXTRN _meet_ships_between_sides:NEAR
 EXTRN _planet_team_flag:NEAR
 EXTRN _mark_planet_contact:NEAR
-EXTRN _decay_impulse:NEAR
-EXTRN _sweep_mines:NEAR
 EXTRN _sweep_ship_mines:NEAR
 EXTRN _walk_base_shots:NEAR
-EXTRN _cap_weapons_cooldown:NEAR
-EXTRN _short_delta:NEAR
-EXTRN _abs_word:NEAR
 EXTRN _range_heading:NEAR
-EXTRN _seek_in_range:NEAR
 EXTRN _tend_extra_records:NEAR
 EXTRN _discount_seek_distance:NEAR
 EXTRN _steer_shot:NEAR
@@ -178,7 +121,6 @@ EXTRN _reject_near_base:NEAR
 EXTRN _fill_extra_record:NEAR
 EXTRN _next_random:NEAR
 EXTRN _distance_sqrt_index:NEAR
-EXTRN _toroidal_distance:NEAR
 EXTRN _distance_or_far:NEAR
 EXTRN _side_flag_ptr:NEAR
 EXTRN _store_if_local:NEAR
@@ -3175,48 +3117,10 @@ cmd_dispatch_tail:
 
 
 ; ------------------------------------------------------------
-; 1000:1970
-; 1884 keeps BX and reads AL. AH is reloaded from the table.
-FUN_1000_1970:
-        PUSH BX
-        PUSH AX
-        CALL _to_upper
-        POP CX
-        POP BX
-        RET
-
-; ------------------------------------------------------------
 ; 1000:197b
 ; play_game reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_197b:
         cdecl_gate _tick_message_countdown
-
-; ------------------------------------------------------------
-; 1000:1998
-; 1884 tests CF. On carry, AL is the key and DI is the line.
-FUN_1000_1998:
-        PUSH DI
-        CALL _edit_message_line
-        POP CX
-        CMP AL, 0
-        MOV AL, DS:[0A211h]
-        JZ SHORT clear_1998
-        STC
-        RET
-clear_1998:
-        CLC
-        RET
-
-; ------------------------------------------------------------
-; 1000:1a4d
-; Both C callers call _scroll_message_queue. The gate stays.
-FUN_1000_1a4d:
-        PUSH ES
-        PUSH CX
-        CALL _scroll_message_queue
-        POP CX
-        POP ES
-        RET
 
 ; ------------------------------------------------------------
 ; 1000:1a68
@@ -3824,75 +3728,6 @@ FUN_1000_1ee6:
         cdecl_gate _update_all_ships
 
 ; ------------------------------------------------------------
-; 1000:1f1c
-; DI is the first of four ships. cdecl_gate pops the copy into CX, so DI stays.
-FUN_1000_1f1c:
-        cdecl_gate _update_side_ships, DI
-
-; ------------------------------------------------------------
-; 1000:2002
-; DI is the destroyed ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_2002:
-        cdecl_gate _spawn_debris, DI
-
-; ------------------------------------------------------------
-; 1000:202f
-; Nothing live in the caller. cdecl_gate is CALL / RET.
-FUN_1000_202f:
-        cdecl_gate _age_debris
-
-; ------------------------------------------------------------
-; 1000:2055
-; DI is the ship and stays.
-FUN_1000_2055:
-        cdecl_gate _charge_impulse_and_heal, DI
-
-; ------------------------------------------------------------
-; 1000:20e3
-; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_20e3:
-        cdecl_gate _enforce_damage, DI
-
-; ------------------------------------------------------------
-; 1000:210a
-; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_210a:
-        cdecl_gate _apply_energy_charge, DI
-
-; ------------------------------------------------------------
-; 1000:218b
-; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_218b:
-        cdecl_gate _slew_impulse, DI
-
-; ------------------------------------------------------------
-; 1000:21af
-; AL is the impulse byte. BL comes back as the actual nibble.
-; BH stays, so the caller can OR it with BL.
-FUN_1000_21af:
-        PUSH BX
-        PUSH AX
-        PUSH DI
-        CALL _step_impulse
-        POP CX
-        POP CX
-        POP BX
-        MOV BL, AL
-        RET
-
-; ------------------------------------------------------------
-; 1000:221e
-; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_221e:
-        cdecl_gate _slew_heading, DI
-
-; ------------------------------------------------------------
-; 1000:226c
-; DI is the ship. cdecl_gate pops the argument into CX, so DI stays.
-FUN_1000_226c:
-        cdecl_gate _drain_invisibility, DI
-
-; ------------------------------------------------------------
 ; 1000:22a2
 ; The caller uses no register afterward. cdecl_gate is CALL / RET.
 FUN_1000_22a2:
@@ -4028,52 +3863,6 @@ FUN_1000_23c4:
         RET
 LAB_1000_23d2:
         CLC
-        RET
-
-; ------------------------------------------------------------
-; 1000:23cc
-; AX is the scaled distance. CF is set when AX is 0FFFFh.
-; SI and DI are position records. CL is the shift.
-; CX, SI, DI, and ES stay.
-FUN_1000_23cc:
-        PUSH ES
-        PUSH CX
-        PUSH DI
-        PUSH SI
-        CALL _toroidal_distance
-        POP SI
-        POP DI
-        POP CX
-        POP ES
-        CMP AX, 0FFFFh
-        JE SHORT LAB_1000_2410
-        CLC
-        RET
-; 1000:2410
-LAB_1000_2410:
-        STC
-        RET
-
-; ------------------------------------------------------------
-; 1000:241a
-; SI and DI are position records. CL is the shift.
-; AX is the scaled distance from _distance_or_far.
-; 0FFFFh means a shifted axis or the sum of squares
-; did not fit. 0FFFEh means the level bytes differ.
-; CX comes back. CH is the heading. CL is the shift
-; FUN_1000_2a26 increments when AX is 0FFFFh.
-; BX comes back. The 3d06 compare uses it against 0FFF0h.
-; The flags, DX, and ES are dead.
-FUN_1000_241a:
-        PUSH BX
-        PUSH CX
-        PUSH CX
-        PUSH DI
-        PUSH SI
-        CALL _distance_or_far
-        ADD SP, 6
-        POP CX
-        POP BX
         RET
 
 ; ------------------------------------------------------------
@@ -4339,36 +4128,6 @@ LAB_1000_2a26_done:
         RET
 
 ; ------------------------------------------------------------
-; 1000:2b36
-; BX is a coordinate difference. Bit 15 clear and
-; BX below 0x2000 returns BX. A larger word
-; subtracts 0x4000. Bit 15 set negates, and a
-; magnitude below 0x2000 negates again.
-; Both callers in FUN_1000_2a26 store BX.
-; AX, CX, DX, ES, and the flags are dead.
-; cdecl_gate passes BX and moves AX back into BX.
-FUN_1000_2b36:
-        cdecl_gate _short_delta, BX, BX
-
-; ------------------------------------------------------------
-; 1000:2b52
-; BX is a word. Bit 15 clear returns BX.
-; Bit 15 set negates. 0x8000 stays 0x8000.
-; The second caller in FUN_1000_2a26 still
-; has 10 * abs(Y) in DX:AX. Both callers store BX.
-; The flags are dead. SI and DI stay.
-FUN_1000_2b52:
-        PUSH DX
-        PUSH AX
-        PUSH BX
-        CALL _abs_word
-        POP CX
-        MOV BX, AX
-        POP AX
-        POP DX
-        RET
-
-; ------------------------------------------------------------
 ; 1000:2b5b
 FUN_1000_2b5b:
         CALL FUN_1000_2c1e                              ; 1000:2b5b
@@ -4399,70 +4158,10 @@ FUN_1000_2ba7:
         cdecl_gate _walk_base_shots
 
 ; ------------------------------------------------------------
-; 1000:2be8
-; SI is the base and DI is the ship. AX is the distance.
-; CX stays: FUN_1000_2ba7 loops the ships on it.
-; SI and DI stay. The caller reads nothing else back.
-FUN_1000_2be8:
-        PUSH CX
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _hit_base
-        POP CX
-        POP CX
-        POP CX
-        POP CX
-        RET
-
-; ------------------------------------------------------------
 ; 1000:2c1e
 ; FUN_1000_2b5b reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_2c1e:
         cdecl_gate _approach_bases
-
-; ------------------------------------------------------------
-; 1000:2c6d
-; SI is the base and DI is the ship. AX is the distance.
-; SI and DI stay. FUN_1000_2c1e has CX on the stack.
-; The caller reads nothing else back.
-FUN_1000_2c6d:
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _close_on_base
-        POP CX
-        POP CX
-        POP CX
-        RET
-
-; ------------------------------------------------------------
-; 1000:2cfa
-; SI is the base and DI is the ship. AX is the distance.
-; SI and DI stay. FUN_1000_2c1e has CX on the stack.
-; The caller reads nothing else back.
-FUN_1000_2cfa:
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _reach_base
-        POP CX
-        POP CX
-        POP CX
-        RET
-
-; ------------------------------------------------------------
-; 1000:2d70
-; SI is the base and DI is the ship.
-; SI and DI stay. FUN_1000_2cfa sets the carry after the call
-; and reads nothing else back.
-FUN_1000_2d70:
-        PUSH DI
-        PUSH SI
-        CALL _transfer_base_stock
-        POP CX
-        POP CX
-        RET
 
 ; ------------------------------------------------------------
 ; 1000:2e02
@@ -4473,57 +4172,12 @@ FUN_1000_2e02:
         cdecl_gate _walk_shots
 
 ; ------------------------------------------------------------
-; 1000:2e3d
-; SI is the shooter and DI is the target.
-; FUN_1000_2e02 has CX on the stack.
-; SI and DI stay. The caller reads nothing else back.
-FUN_1000_2e3d:
-        PUSH DI
-        PUSH SI
-        CALL _resolve_shot_hit
-        POP CX
-        POP CX
-        RET
-
-; ------------------------------------------------------------
-; 1000:2ed4
-; CX stays: FUN_1000_2ba7 loops on it after FUN_1000_2be8.
-; DX stays: the original restores it around DIV.
-; SI and DI stay. Callers read nothing else back.
-FUN_1000_2ed4:
-        PUSH DX
-        PUSH CX
-        PUSH AX
-        PUSH BX
-        CALL _add_score_div100
-        POP CX
-        POP CX
-        POP CX
-        POP DX
-        RET
-
-; ------------------------------------------------------------
 ; 1000:2ef3
 ; SI walks one side. DI walks each later ship.
 ; A zero flag is still compared. FUN_1000_2b5b
 ; reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_2ef3:
         cdecl_gate _cancel_shots_between_sides
-
-; ------------------------------------------------------------
-; 1000:2f24
-; SI and DI are ships. Both shot bytes are tested.
-; CX stays: FUN_1000_2ef3 loops on it.
-; SI and DI stay. The caller reads nothing else back.
-FUN_1000_2f24:
-        PUSH CX
-        PUSH DI
-        PUSH SI
-        CALL _cancel_close_shots
-        POP CX
-        POP CX
-        POP CX
-        RET
 
 ; ------------------------------------------------------------
 ; 1000:2f65
@@ -4536,48 +4190,6 @@ FUN_1000_2f65:
         cdecl_gate _meet_ships_between_sides
 
 ; ------------------------------------------------------------
-; 1000:2f9d
-; SI and DI are the two ships.
-; FUN_1000_2f65 has CX on the stack. SI and DI stay.
-FUN_1000_2f9d:
-        cdecl_gate _meet_ships, SI, , DI
-
-; ------------------------------------------------------------
-; 1000:3066
-; SI and DI are the two ships. AX is the distance.
-; FUN_1000_2f9d reads that distance back. SI and DI stay.
-FUN_1000_3066:
-        PUSH AX
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _bump_close_ships
-        POP CX
-        POP CX
-        POP CX
-        POP AX
-        RET
-
-; ------------------------------------------------------------
-; 1000:30a4
-; SI is the source ship. DI receives the charge.
-; AX is the amount. FUN_1000_3066 reads AX back.
-; DX stays. SI and DI stay.
-FUN_1000_30a4:
-        PUSH DX
-        PUSH AX
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _scale_hit_charge
-        POP CX
-        POP CX
-        POP CX
-        POP AX
-        POP DX
-        RET
-
-; ------------------------------------------------------------
 ; 1000:30ec
 ; DI walks the 16 ships. Flag bit 7 calls
 ; _sweep_mines. A clear bit skips that ship.
@@ -4585,32 +4197,6 @@ FUN_1000_30a4:
 ; cdecl_gate is CALL / RET.
 FUN_1000_30ec:
         cdecl_gate _sweep_ship_mines
-
-; ------------------------------------------------------------
-; 1000:3109
-; DI is the ship. team_tag starts at 0 and
-; ends at 4. Eighty mine slots are walked.
-; An empty slot, a dead ship, or a distance
-; of at least 0x258 decays. A same-team mine
-; inside 0x64 can be picked up. A different
-; team sets byte 0x16 bit 2 and, inside
-; 0x104, charges from the impulse nibble.
-; CX is on the stack. DI stays.
-; FUN_1000_30ec reads nothing else back.
-FUN_1000_3109:
-        cdecl_gate _sweep_mines, DI
-
-; ------------------------------------------------------------
-; 1000:31d1
-; DI is the ship. A seek whose low 5 bits
-; are nonzero returns. Byte 0x16 bit 2 clear
-; returns. ship_byte_2a at or below 2 returns.
-; An impulse low nibble at or below 6 returns.
-; Otherwise the impulse byte decrements.
-; CX is on the stack. SI stays.
-; FUN_1000_3109 reads nothing else back.
-FUN_1000_31d1:
-        cdecl_gate _decay_impulse, DI
 
 ; ------------------------------------------------------------
 ; 1000:31f0
@@ -4938,20 +4524,6 @@ LAB_1000_3685:
 ; FUN_1000_2b5b reads nothing back. cdecl_gate is CALL / RET.
 FUN_1000_36b5:
         cdecl_gate _tend_extra_records
-
-; ------------------------------------------------------------
-; 1000:37a1
-; DI is the ship. A weapons cooldown above 0x0C
-; is stored as 0x0C. BX stays: FUN_1000_36b5
-; passes it to the next ship through FUN_1000_3fb3.
-; SI stays. CX is on the stack.
-FUN_1000_37a1:
-        PUSH BX
-        PUSH DI
-        CALL _cap_weapons_cooldown
-        POP CX
-        POP BX
-        RET
 
 ; ------------------------------------------------------------
 ; 1000:37ac
@@ -5819,27 +5391,6 @@ LAB_1000_3faa:
 ; 1000:3fb2
 LAB_1000_3fb2:
         RET                                             ; 1000:3fb2
-
-; ------------------------------------------------------------
-; 1000:3fb3
-; SI is the extra record and DI is the ship. BX is the
-; distance limit. A distance above BX returns AX and
-; leaves BX. Equal and below store the seek distance,
-; set BX to AX, and replace the high heading nibble
-; from CH. A different plane returns 0xFFFF and uses
-; the caller's CH only when BX is 0xFFFF. The flags,
-; DX, ES, and CX are dead. SI and DI stay.
-FUN_1000_3fb3:
-        PUSH BX
-        MOV AX, SP
-        PUSH CX
-        PUSH AX
-        PUSH DI
-        PUSH SI
-        CALL _seek_in_range
-        ADD SP, 8
-        POP BX
-        RET
 
 ; ------------------------------------------------------------
 ; 1000:3fc1

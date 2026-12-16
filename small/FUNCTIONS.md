@@ -802,6 +802,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1970` `FUN_1000_1970` — to_upper
 
+- The asm label is gone.
 - args: AL
 - returns: AL
 - `_lookup_key` calls the C function directly.
@@ -815,6 +816,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1998` `FUN_1000_1998` — edit_message_line
 
+- The asm label is gone.
 - args: DI: pointer (+1 byte, +2 byte, +3 byte, +1 byte, +1 byte)
 - returns: AL, flags CF
 - `_lookup_key` calls the C function directly.
@@ -822,6 +824,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1a4d` `FUN_1000_1a4d` — scroll_message_queue
 
+- The asm label is gone.
 - args: none
 - `_edit_message_line` and `_tick_message_countdown` call the C function directly.
 - The body is `_scroll_message_queue`. Lines 1, 2, and 3 move onto lines 0, 1, and 2, and line 3 is cleared. The gate saves CX and ES. Borland keeps DI.
@@ -1220,6 +1223,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:1f1c` `FUN_1000_1f1c` — update_side_ships
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_flags)
 - calls: `_charge_impulse_and_heal`, `_slew_impulse`, `_drain_invisibility`, `_enforce_damage`, `_apply_energy_charge`, `_spawn_ship`, `_spawn_debris`
 - called from `_update_all_ships`
@@ -1227,12 +1231,14 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2002` `FUN_1000_2002` — spawn_debris
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_x, ship_y, ship_team, ship_plane)
 - only called from `FUN_1000_1f1c`
 - The body is `_spawn_debris`. The first empty wreck gets lifetime 0xC8, the ship position, ship_team, and ship_plane in wreck_level. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:202f` `FUN_1000_202f` — age_debris
 
+- The asm label is gone.
 - args: none
 - calls: `_checksum_stub`
 - called from `_update_all_ships`
@@ -1240,18 +1246,21 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2055` `FUN_1000_2055` — charge_impulse_and_heal
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_energy, ship_weapons_cooldown, ship_warp, ship_impulse, ship_flags, ship_damage)
 - only called from `FUN_1000_1f1c`
 - The body is `_charge_impulse_and_heal`. A side byte of exactly 1 stores energy 0. Otherwise the impulse nibble spends energy every fourth frame, flag bit 0x20 adds energy / 0x4B, and a slow ship heals one damage. The charge goes through `add_pending_charge`. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:20e3` `FUN_1000_20e3` — enforce_damage
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_damage, ship_flags, ship_seek, ship_weapons_cooldown, ship_byte_2a, ship_get_mine)
 - only called from `FUN_1000_1f1c`
 - The body is `_enforce_damage`. Damage of 8 or more clears ship_flags bits 0x30, 0x0C or more clears ship_seek, 0x10 or more sets ship_weapons_cooldown to 0x18, and 0x14 or more clears ship_byte_2a and ship_get_mine. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:210a` `FUN_1000_210a` — apply_energy_charge
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_pending_charge, ship_energy, ship_flags, ship_mines)
 - calls: `_read_handicap`, `_fill_mine_slot`
 - only called from `FUN_1000_1f1c`
@@ -1259,6 +1268,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:218b` `FUN_1000_218b` — slew_impulse
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_warp, ship_impulse, ship_heading, ship_impulse_wait)
 - calls: `_slew_heading`, `_step_impulse`
 - only called from `FUN_1000_1f1c`
@@ -1266,6 +1276,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:21af` `FUN_1000_21af` — step_impulse
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_impulse_wait); AL
 - returns: BL
 - only called from `FUN_1000_218b`
@@ -1273,12 +1284,14 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:221e` `FUN_1000_221e` — slew_heading
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_heading, ship_seek, ship_seek_distance)
 - called from `FUN_1000_218b`. `_tend_extra_records` calls `_slew_heading`
 - The body is `_slew_heading`. The high nibble is the desired heading. A close seek copies it into the low nibble. Otherwise the low nibble steps toward it by +1, +2, -2, or -1. `cdecl_gate` leaves DI as the ship.
 
 ### `1000:226c` `FUN_1000_226c` — drain_invisibility
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_shot, ship_flags, ship_invisibility)
 - calls: `_read_handicap`
 - only called from `FUN_1000_1f1c`
@@ -1333,6 +1346,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:23cc` `FUN_1000_23cc` — toroidal_distance
 
+- The asm label is gone.
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
 - calls: `_distance_sqrt`, which calls `FUN_1000_2470`
@@ -1342,6 +1356,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:241a` `FUN_1000_241a` — distance_or_far
 
+- The asm label is gone.
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
 - calls: `_distance_or_far`
@@ -1372,6 +1387,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2b36` `FUN_1000_2b36` — short_delta
 
+- The asm label is gone.
 - args: BX
 - returns: BX
 - no remaining asm caller. `_range_heading` calls `_short_delta`
@@ -1379,6 +1395,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2b52` `FUN_1000_2b52` — abs_word
 
+- The asm label is gone.
 - args: BX
 - returns: BX
 - no remaining asm caller. `_range_heading` calls `_abs_word`
@@ -1405,6 +1422,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2be8` `FUN_1000_2be8` — hit_base
 
+- The asm label is gone.
 - args: SI: BASE *; DI: SHIP * (ship_shot, ship_own_side); AX
 - only called from `FUN_1000_2ba7`
 - The body is `_hit_base`. A distance above `0xA0` returns. Otherwise `base_hud` bit 7 is set, and a shot below 4 returns. A base whose side equals `local_side` stores `0x00EE` in `sound_list`. The ship's own side scores `0x1388` through `_add_score_div100`. The shot becomes 3. Base energy loses `0x1F4`, and a difference with the high bit set is stored as 0. The gate saves `CX`. `SI` and `DI` stay. The caller reads nothing else back.
@@ -1417,18 +1435,21 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2c6d` `FUN_1000_2c6d` — close_on_base
 
+- The asm label is gone.
 - args: SI: BASE * (base_energy, base_hud, base_alive); DI: SHIP * (ship_flags, ship_byte_16, ship_weapons_cooldown, ship_own_side); AX
 - only called from `FUN_1000_2c1e`
 - The body is `_close_on_base`. A distance of `0x7D0` or more returns. A flag byte of `0x0C` or less drains the base when the distance is at most `0x3E8` and the flags are at least 2. The drain is `(flags - 2)` shifted left 3, then right once at `0x12C` and again at `0x1F4`. A larger flag byte sets `ship_byte_16` bit 0 and `base_hud` bits by distance. Below `0xFA` the charge goes through `_add_scaled_charge`. A charge below `0x96` is that amount. Otherwise the cooldown becomes `0x10`, the side scores `0x3E8`, the base loses `0x64`, and the charge is `0x1F4`. A difference with the high bit set is stored as 0. `SI` and `DI` stay. The caller has `CX` on the stack and reads nothing else back.
 
 ### `1000:2cfa` `FUN_1000_2cfa` — reach_base
 
+- The asm label is gone.
 - args: SI: BASE * (base_alive, base_hud); DI: SHIP * (ship_flags, ship_pending_charge, ship_formation, ship_seek, ship_impulse, ship_own_side, ship_fire_control, ship_damage); AX
 - only called from `FUN_1000_2c1e`
 - The body is `_reach_base`. Flag bit 7 clear returns. A `base_alive` other than 4 stores `ship_pending_charge` `0xC350` when the distance is at most `0xFA`. Alive 4 returns above `0xA0`, and above `0x5F` when `ship_formation` is nonzero. Otherwise flag bit 2 is set. A seek nibble of 4 becomes seek `0x80` and counts as nibble 0. While flag bit 6 is clear, a distance below `0x3C` stores impulse `0x11` when that byte is 0. A distance of `0x3C` or more sets bit 6, and nibble 0 clears the impulse, stores seek 7, and copies `ship_own_side` into `ship_fire_control`. The dock path clears `ship_damage`, clears `base_hud` bit 7, and calls `_transfer_base_stock`. `SI` and `DI` stay. `FUN_1000_2c1e` has `CX` on the stack and reads nothing else back.
 
 ### `1000:2d70` `FUN_1000_2d70` — transfer_base_stock
 
+- The asm label is gone.
 - args: SI: BASE * (base_energy, base_torpedoes, base_mines); DI: SHIP * (ship_energy, ship_torpedoes, ship_mines)
 - only called from `FUN_1000_2cfa`
 - The body is `_transfer_base_stock`. The low 3 bits of `frame_count` nonzero only OR bit 2 into `byte_a29c`. Otherwise the byte is cleared. Ship energy at or below `0x2710` with base energy above `0x64` takes `0x32` from the base and adds `0x1F4` to the ship. Otherwise bit 0 is set. In that case ship energy at or above `0x3A98` and base energy in `[0x19, 0x4E20)` moves `0x64` onto the base, takes `0x3E8` from the ship, and increments a base torpedo stock of `0x63` or less. A ship with fewer than 10 torpedoes takes one from a nonzero base stock, or bit 1 is set. Frame bit 3 skips the mines. Otherwise a ship with fewer than 5 mines takes one, or bit 2 is set. The compare of the byte with 7 falls through. `SI` and `DI` stay. `FUN_1000_2cfa` sets the carry and reads nothing else back.
@@ -1441,12 +1462,14 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2e3d` `FUN_1000_2e3d` — resolve_shot_hit
 
+- The asm label is gone.
 - args: SI: SHIP * (ship_team, ship_shot, ship_own_side); DI: SHIP * (ship_flags, ship_team, ship_byte_16)
 - only called from `FUN_1000_2e02`
 - The body is `_resolve_shot_hit`. Flag bits `0x44` and the same team return before the distance. The shot is measured at shift 2. Bit 7 sets `ship_byte_16` bit 5 within `0x258`, and inside `0x1C2` charges 5 times the gap from `0x1EA`. Bit 6 makes that 7 times the gap plus `0x19`. A nibble below 4 charges nothing. Any other shot sets bit 1 when the teams differ and the distance is within `0x258`. Inside `0x8C` the charge is the shot times 8 times the gap from `0xC8`, plus `0x96`. A shot of 4 or more with flag bits `0x44` returns. Otherwise that shot becomes 3 and the factor is `0x41`. The multiply keeps the old shot and the low 16 bits. `_add_scaled_charge` charges the target. The amount it returns scores the shooter's own side. `FUN_1000_2e02` has `CX` on the stack. `SI` and `DI` stay. The caller reads nothing else back.
 
 ### `1000:2ed4` `FUN_1000_2ed4` — add_score_div100
 
+- The asm label is gone.
 - args: AX; BL
 - called from `FUN_1000_2be8`, `FUN_1000_2c6d`, `FUN_1000_2e3d`, `FUN_1000_30a4`, `FUN_1000_3109`
 - The body is `_add_score_div100`. `BL` is the side and `AX` is the amount. A side of 4 or more returns. `BH` is ignored. The amount is divided by 100, and a remainder of 50 rounds up. The word is added to `side_score` and wraps. The gate saves `CX` and `DX`. `FUN_1000_2ba7` loops on `CX` after `FUN_1000_2be8`. Callers read nothing else back.
@@ -1459,6 +1482,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2f24` `FUN_1000_2f24` — cancel_close_shots
 
+- The asm label is gone.
 - args: SI: SHIP * (ship_shot); DI: SHIP * (ship_shot)
 - only called from `FUN_1000_2ef3`
 - The body is `_cancel_close_shots`. Both shot bytes must be in `3..0x7F`. The shot position at `ship_shot` is measured at shift 1. A distance above `0x5A` leaves both shots. Otherwise a shot of 4 or more is stored as 3. A shot of 3 stays 3. The gate saves `CX`. `FUN_1000_2ef3` loops on it. `SI` and `DI` stay. The caller reads nothing else back.
@@ -1471,18 +1495,21 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:2f9d` `FUN_1000_2f9d` — meet_ships
 
+- The asm label is gone.
 - args: SI: SHIP * (ship_flags, ship_team, ship_weapons_cooldown); DI: SHIP * (ship_team, ship_flags, ship_weapons_cooldown, ship_impulse)
 - only called from `FUN_1000_2f65`
 - The body is `_meet_ships`. A zero flag on `SI` returns. Otherwise the ships are measured at shift 3. A distance above `0x7D0` returns. The same team returns above `0x12C`, unless both team bytes are `0x20` and `DI` flag bits `0x44` are clear. Both weapon bytes are stored as 2. `DI`'s impulse nibble above 6 is decremented twice. Different teams call `_bump_close_ships`. `DI` is marked, then `SI`. The limit is `0x7D0`, or `0x3E8` when that ship's energy is at most `0x9C40`, the other shot's high nibble is 0, and the other flag has bit `0x10`. Inside the limit, byte `0x16` gains bit 6. A living flag stores a greater byte whose low bits are 1, 2, or 3 by half and quarter of the limit. `FUN_1000_2f65` has `CX` on the stack. `SI` and `DI` stay.
 
 ### `1000:3066` `FUN_1000_3066` — bump_close_ships
 
+- The asm label is gone.
 - args: SI: SHIP *; DI: SHIP *; AX
 - only called from `FUN_1000_2f9d`
 - The body is `_bump_close_ships`. Two is added, and a sum above `0x9C4` returns. Each ship then scale-charges the other with that sum. A sum above `0x78` returns. Otherwise both weapon bytes add 2, and each ship is charged its own energy shifted right 3. `FUN_1000_2f9d` reads the original distance back. `SI` and `DI` stay.
 
 ### `1000:30a4` `FUN_1000_30a4` — scale_hit_charge
 
+- The asm label is gone.
 - args: SI: SHIP * (ship_flags, ship_own_side); DI: SHIP *; AX
 - only called from `FUN_1000_3066`
 - The body is `_scale_hit_charge`. A flag byte above `0x0C` returns. Otherwise that byte selects one of the 13 range words. A zero word returns. The charge is the square root of the low half of `AX` times `0x32`, times that word, divided by `AX`. `_add_scaled_charge` may shrink it, and the amount it returns scores the source side. `FUN_1000_3066` reads `AX` back. `DX` stays. `SI` and `DI` stay.
@@ -1496,6 +1523,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:3109` `FUN_1000_3109` — sweep_mines
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_flags, ship_team, ship_own_side, ship_byte_2a, ship_get_mine, ship_mines, ship_byte_16, ship_impulse)
 - calls: `_distance_or_far`, `_decay_impulse`, `_add_scaled_charge`, `_add_score_div100`
 - only called from `FUN_1000_30ec`
@@ -1503,6 +1531,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:31d1` `FUN_1000_31d1` — decay_impulse
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_seek, ship_byte_16, ship_byte_2a, ship_impulse)
 - only called from `FUN_1000_3109`
 - The body is `_decay_impulse`. A seek whose low 5 bits are nonzero returns. Byte `0x16` bit 2 clear returns. `ship_byte_2a` at or below 2 returns. An impulse low nibble at or below 6 returns. Otherwise the impulse byte decrements. `cdecl_gate` passes `DI`. `CX` is on the stack. `SI` stays.
@@ -1549,6 +1578,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:37a1` `FUN_1000_37a1` — cap_weapons_cooldown
 
+- The asm label is gone.
 - args: DI: SHIP * (ship_weapons_cooldown)
 - the handler bytes at original `3547h` and `35b6h` (listing `2549h` and `25B8h`) still compute `27A3h`, `0xE8` past this gate. `_tend_extra_records` calls `_cap_weapons_cooldown`
 - The body is `_cap_weapons_cooldown`. A weapons cooldown above `0x0C` is stored as `0x0C`. The gate saves `BX`. `SI` and `DI` stay. `CX` is on the stack at the `FUN_1000_36b5` call.
@@ -1613,6 +1643,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:3fb3` `FUN_1000_3fb3` — seek_in_range
 
+- The asm label is gone.
 - args: SI: SHIP * (ship_seek_distance, ship_heading); DI: SHIP * (ship_x, ship_y, ship_plane); BX
 - returns: AX, BX
 - calls: `_range_heading`
