@@ -1367,7 +1367,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5)
 - returns: AX, BX, CX
 - calls: `_short_delta`, `_abs_word`, `_distance_or_far`
-- called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`, `FUN_1000_3fb3`
+- called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`. `_seek_in_range` calls `_range_heading`
 - The body is `_range_heading`. Different level bytes return AX `0xFFFF` and leave CX, BX, and the four scratch words. The same plane stores the short deltas at DS:A283 and DS:A285 and the absolute values at DS:A287 and DS:A289. CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `_distance_or_far` return a distance other than `0xFFFF`. The gate passes SI, DI, and a slot for CX. A returned AX of `0xFFFF` keeps the caller's BX. Any other AX loads BX from DS:A287. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2b36` `FUN_1000_2b36` — short_delta
@@ -1609,12 +1609,13 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_2a26`
 - only called from `FUN_1000_39bf`
 
-### `1000:3fb3` `FUN_1000_3fb3`
+### `1000:3fb3` `FUN_1000_3fb3` — seek_in_range
 
-- args: SI: SHIP * (ship_seek_distance, ship_heading); BX
-- returns: AX, DX
-- calls: `FUN_1000_2a26`
+- args: SI: SHIP * (ship_seek_distance, ship_heading); DI: SHIP * (ship_x, ship_y, ship_plane); BX
+- returns: AX, BX
+- calls: `_range_heading`
 - only called from `FUN_1000_36b5`
+- The body is `_seek_in_range`. BX is the distance limit. A distance above BX returns that distance and leaves BX. Equal and below store the distance in `ship_seek_distance`, set BX to that distance, and replace the high nibble of `ship_heading`. CH is shifted left four times as a byte. A different plane returns `0xFFFF` and leaves the scratch words. The caller's CH is the heading nibble only when that `0xFFFF` is stored, which requires BX to be `0xFFFF`. The gate passes SI, DI, BX, and CX. The flags, DX, ES, and CX are dead. SI and DI stay.
 
 ### `1000:3fc1` `FUN_1000_3fc1`
 

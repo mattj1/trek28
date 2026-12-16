@@ -430,6 +430,15 @@
  * CL is the shift passed to distance_or_far.
  * AX is the distance.
  *
+ * seek_in_range is FUN_1000_3fb3. SI is the extra
+ * record and DI is the ship. BX is the distance
+ * limit. A distance above BX returns that distance
+ * and leaves BX. Equal and below store the seek
+ * distance, set BX to the distance, and replace
+ * the high heading nibble. A different plane
+ * returns 0xFFFF. The caller's CH is used only
+ * when that value is stored.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2253,5 +2262,26 @@ unsigned short cdecl range_heading(POS *self, POS *other,
     bytes = (unsigned char *)packed;
     bytes[0] = shift;
     bytes[1] = heading;
+    return distance;
+}
+
+unsigned short cdecl seek_in_range(SHIP *self, POS *other,
+                                   unsigned short *limit,
+                                   unsigned short incoming_cx)
+{
+    unsigned short packed;
+    unsigned short distance;
+    unsigned char heading;
+
+    packed = incoming_cx;
+    distance = range_heading((POS *)self, other, &packed);
+    if (distance > *limit)
+        return distance;
+    self->ship_seek_distance = distance;
+    *limit = distance;
+    heading = (unsigned char)(packed >> 8);
+    heading = (unsigned char)(heading << 4);
+    self->ship_heading =
+        (unsigned char)((self->ship_heading & 0x0F) | heading);
     return distance;
 }

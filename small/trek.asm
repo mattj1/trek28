@@ -61,7 +61,8 @@
 ; _sweep_ship_mines in that file. FUN_1000_2ba7 is
 ; _walk_base_shots in that file. FUN_1000_37a1 is
 ; _cap_weapons_cooldown in that file. FUN_1000_2a26 is
-; _range_heading in that file. platform_key is in platform.c.
+; _range_heading in that file. FUN_1000_3fb3 is
+; _seek_in_range in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -162,6 +163,7 @@ EXTRN _cap_weapons_cooldown:NEAR
 EXTRN _short_delta:NEAR
 EXTRN _abs_word:NEAR
 EXTRN _range_heading:NEAR
+EXTRN _seek_in_range:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -6061,14 +6063,24 @@ LAB_1000_3fb2:
 
 ; ------------------------------------------------------------
 ; 1000:3fb3
+; SI is the extra record and DI is the ship. BX is the
+; distance limit. A distance above BX returns AX and
+; leaves BX. Equal and below store the seek distance,
+; set BX to AX, and replace the high heading nibble
+; from CH. A different plane returns 0xFFFF and uses
+; the caller's CH only when BX is 0xFFFF. The flags,
+; DX, ES, and CX are dead. SI and DI stay.
 FUN_1000_3fb3:
-        PUSH BX                                         ; 1000:3fb3
-        CALL FUN_1000_2a26                              ; 1000:3fb4
-        POP BX                                          ; 1000:3fb7
-        CMP AX, BX                                      ; 1000:3fb8
-        JA SHORT LAB_1000_3fd0                          ; 1000:3fba
-        MOV WORD PTR [SI + 12h], AX                     ; 1000:3fbc
-        MOV BX, AX                                      ; 1000:3fbf
+        PUSH BX
+        MOV AX, SP
+        PUSH CX
+        PUSH AX
+        PUSH DI
+        PUSH SI
+        CALL _seek_in_range
+        ADD SP, 8
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3fc1
