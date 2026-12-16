@@ -469,6 +469,15 @@
  * nothing. Energy at or below 0x0FA0 can subtract
  * six times.
  *
+ * steer_shot is FUN_1000_3e85. SI is the ship. The
+ * low byte of the shot heading is saved, then each
+ * live base and each living ship of another team
+ * can replace it with a closer heading. Shot bits
+ * 0x44 quarter the best distance. At 0x190 or below
+ * the saved heading is stored. Otherwise the low
+ * nibble steps toward it. The high byte of the shot
+ * heading stays. FUN_1000_3991 reads nothing back.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2437,4 +2446,77 @@ unsigned short cdecl discount_seek_distance(SHIP *ship, unsigned short distance)
         return distance;
     distance = (unsigned short)(distance - 0x12C);
     return distance;
+}
+
+void cdecl steer_shot(SHIP *ship)
+{
+    BASE *base;
+    SHIP *target;
+    unsigned short best;
+    unsigned short distance;
+    unsigned short packed;
+    unsigned short count;
+    unsigned char heading;
+    unsigned char actual;
+    unsigned char delta;
+
+    game.pad_a281[0] = (unsigned char)ship->ship_shot_heading;
+    best = 0x0BB8;
+    base = game.bases;
+    for (count = 4; count != 0; count--) {
+        if (base->base_energy != 0 &&
+            base->base_team != ship->ship_team &&
+            (ship->ship_fire_control == ship->ship_own_side ||
+             ship->ship_fire_control == base->base_side)) {
+            distance = range_heading((POS *)&ship->ship_shot,
+                                     (POS *)base, &packed);
+            if (distance <= best) {
+                best = distance;
+                game.pad_a281[0] = (unsigned char)(packed >> 8);
+            }
+        }
+        base++;
+    }
+    target = game.ships;
+    for (count = 16; count != 0; count--) {
+        if (target->ship_team != ship->ship_team &&
+            (target->ship_flags & 0x80) != 0 &&
+            ((target->ship_flags & 0x10) == 0 ||
+             (game.frame_count & 1) == 0) &&
+            (ship->ship_fire_control == ship->ship_own_side ||
+             ship->ship_fire_control == target->ship_own_side)) {
+            distance = range_heading((POS *)&ship->ship_shot,
+                                     (POS *)target, &packed);
+            if (distance <= best) {
+                best = distance;
+                game.pad_a281[0] = (unsigned char)(packed >> 8);
+            }
+        }
+        target++;
+    }
+    if ((ship->ship_shot & 0x44) != 0) {
+        best = (unsigned short)(best >> 1);
+        best = (unsigned short)(best >> 1);
+    }
+    heading = game.pad_a281[0];
+    actual = (unsigned char)ship->ship_shot_heading;
+    if (best <= 0x190)
+        actual = heading;
+    actual = (unsigned char)(actual & 0x0F);
+    delta = (unsigned char)(heading - actual);
+    if ((signed char)delta < 0)
+        delta = (unsigned char)(delta + 16);
+    if (delta != 0) {
+        actual++;
+        if (delta > 4) {
+            actual++;
+            if (delta > 8) {
+                actual = (unsigned char)(actual - 4);
+                if (delta > 0x0B)
+                    actual++;
+            }
+        }
+    }
+    ship->ship_shot_heading = (unsigned short)
+        ((ship->ship_shot_heading & 0xFF00) | (actual & 0x0F));
 }

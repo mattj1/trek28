@@ -1367,7 +1367,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5)
 - returns: AX, BX, CX
 - calls: `_short_delta`, `_abs_word`, `_distance_or_far`
-- called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`. `_seek_in_range` calls `_range_heading`
+- called from `FUN_1000_39bf`, `FUN_1000_3f6a`. `_seek_in_range` and `_steer_shot` call `_range_heading`
 - The body is `_range_heading`. Different level bytes return AX `0xFFFF` and leave CX, BX, and the four scratch words. The same plane stores the short deltas at DS:A283 and DS:A285 and the absolute values at DS:A287 and DS:A289. CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `_distance_or_far` return a distance other than `0xFFFF`. The gate passes SI, DI, and a slot for CX. A returned AX of `0xFFFF` keeps the caller's BX. Any other AX loads BX from DS:A287. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2b36` `FUN_1000_2b36` — short_delta
@@ -1592,11 +1592,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - only called from `FUN_1000_39bf`
 - The body is `_discount_seek_distance`. Six unsigned thresholds, descending: `0x61A8`, `0x4E20`, `0x3A98`, `0x2710`, `0x1D4C`, `0x0FA0`. Energy above a threshold returns AX. Otherwise AX below `0x12C` returns, and AX at or above `0x12C` loses `0x12C`. Energy above `0x61A8` subtracts nothing. Energy at or below `0x0FA0` can subtract six times. `CH` is the heading nibble from `FUN_1000_2a26`. `BX` is the seek limit. The gate saves both. `FUN_1000_3fc1` ORs `CH` into the heading. The next base pushes `BX`. `SI` and `DI` stay. The flags, `DX`, and `ES` are dead.
 
-### `1000:3e85` `FUN_1000_3e85`
+### `1000:3e85` `FUN_1000_3e85` — steer_shot
 
 - args: SI: SHIP * (ship_shot_heading, ship_team, ship_fire_control, ship_own_side, ship_shot)
-- calls: `FUN_1000_2a26`
 - only called from `FUN_1000_3991`
+- The body is `_steer_shot`. The low byte of `ship_shot_heading` is saved at `pad_a281`. The best distance starts at `0x0BB8`. A base with nonzero energy, a different team, and fire control equal to `ship_own_side` or `base_side` is measured from the shot at `ship_shot`. A living ship of another team is measured the same way. Flag bit `0x10` skips that ship when the low byte of `frame_count` is odd. Fire control must equal this ship's own side or the target's own side. A distance above the best is ignored. An equal distance replaces it and stores `CH` at `pad_a281`. A different plane returns `0xFFFF` and leaves the best. Shot bits `0x44` shift the best right twice. Above `0x190` the low nibble steps toward the saved byte. At `0x190` or below that byte is stored. The high byte stays. `pad_a281` keeps the chosen heading. `cdecl_gate` passes `SI`. `FUN_1000_3991` reads nothing back.
 
 ### `1000:3f57` `FUN_1000_3f57` — planet_team_flag
 
