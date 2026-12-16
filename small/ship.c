@@ -422,6 +422,14 @@
  * caller in FUN_1000_2a26 still has
  * 10 * abs(Y) in DX:AX. Both callers store BX.
  *
+ * range_heading is FUN_1000_2a26. SI and DI are
+ * position records. Different levels return
+ * 0xFFFF and leave the scratch words. The same
+ * plane stores the short deltas and their
+ * absolute values. CH is the heading nibble.
+ * CL is the shift passed to distance_or_far.
+ * AX is the distance.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2116,4 +2124,134 @@ unsigned short cdecl abs_word(unsigned short bx)
     if ((bx & 0x8000) == 0)
         return bx;
     return (unsigned short)(-bx);
+}
+
+static void store_scratch(unsigned char *cell, unsigned short value)
+{
+    cell[0] = (unsigned char)value;
+    cell[1] = (unsigned char)(value >> 8);
+}
+
+static void mul10(unsigned short value, unsigned short *hi, unsigned short *lo)
+{
+    unsigned short lo1;
+    unsigned short hi1;
+    unsigned short lo3;
+    unsigned short hi3;
+    unsigned short sum;
+
+    lo1 = (unsigned short)(value << 1);
+    hi1 = (unsigned short)(value >> 15);
+    lo3 = (unsigned short)(value << 3);
+    hi3 = (unsigned short)(value >> 13);
+    sum = (unsigned short)(lo1 + lo3);
+    *lo = sum;
+    *hi = (unsigned short)(hi1 + hi3);
+    if (sum < lo1)
+        *hi = (unsigned short)(*hi + 1);
+}
+
+static unsigned short div_words(unsigned short hi, unsigned short lo,
+                                unsigned short divisor)
+{
+    unsigned short quot;
+    unsigned char i;
+    unsigned short new_hi;
+
+    quot = 0;
+    i = 0;
+    while (i < 16) {
+        new_hi = (unsigned short)((hi << 1) | (lo >> 15));
+        lo = (unsigned short)(lo << 1);
+        hi = new_hi;
+        quot = (unsigned short)(quot << 1);
+        if (hi >= divisor) {
+            hi = (unsigned short)(hi - divisor);
+            quot = (unsigned short)(quot | 1);
+        }
+        i++;
+    }
+    return quot;
+}
+
+static unsigned char heading_nibble(unsigned short delta_x,
+                                    unsigned short delta_y,
+                                    unsigned short abs_x,
+                                    unsigned short abs_y)
+{
+    unsigned short hi;
+    unsigned short lo;
+    unsigned short quot;
+    unsigned char x_neg;
+    unsigned char y_neg;
+
+    mul10(abs_y, &hi, &lo);
+    y_neg = (unsigned char)((delta_y & 0x8000) != 0);
+    if (abs_x == 0 || (hi != 0 && abs_x < 10))
+        return (unsigned char)(y_neg ? 0 : 8);
+    quot = div_words(hi, lo, abs_x);
+    x_neg = (unsigned char)((delta_x & 0x8000) != 0);
+    if (quot <= 2)
+        return (unsigned char)(x_neg ? 4 : 0x0C);
+    if (quot <= 7) {
+        if (x_neg == 0)
+            return (unsigned char)(y_neg ? 0x0D : 0x0B);
+        return (unsigned char)(y_neg ? 3 : 5);
+    }
+    if (quot <= 0x0F) {
+        if (x_neg == 0)
+            return (unsigned char)(y_neg ? 0x0E : 0x0A);
+        return (unsigned char)(y_neg ? 2 : 6);
+    }
+    if (quot >= 0x32)
+        return (unsigned char)(y_neg ? 0 : 8);
+    if (x_neg == 0)
+        return (unsigned char)(y_neg ? 0x0F : 9);
+    return (unsigned char)(y_neg ? 1 : 7);
+}
+
+unsigned short cdecl range_heading(POS *self, POS *other,
+                                   unsigned short *packed)
+{
+    unsigned short delta_x;
+    unsigned short delta_y;
+    unsigned short abs_x;
+    unsigned short abs_y;
+    unsigned short span;
+    unsigned char heading;
+    unsigned char shift;
+    unsigned short distance;
+    unsigned char *bytes;
+
+    if (self->pos_level != other->pos_level)
+        return 0xFFFF;
+
+    delta_x = short_delta((unsigned short)(self->pos_x - other->pos_x));
+    delta_y = short_delta((unsigned short)(self->pos_y - other->pos_y));
+    store_scratch(game.pad_a283, delta_x);
+    store_scratch(game.pad_a283 + 2, delta_y);
+    abs_y = abs_word(delta_y);
+    store_scratch(game.pad_a283 + 6, abs_y);
+    abs_x = abs_word(delta_x);
+    store_scratch(game.pad_a283 + 4, abs_x);
+
+    heading = heading_nibble(delta_x, delta_y, abs_x, abs_y);
+    span = abs_x;
+    if (span <= abs_y)
+        span = abs_y;
+    shift = 0;
+    while ((span & 0xFF00) != 0) {
+        shift++;
+        span = (unsigned short)(span >> 1);
+    }
+    for (;;) {
+        distance = distance_or_far(self, other, shift);
+        if (distance != 0xFFFF)
+            break;
+        shift++;
+    }
+    bytes = (unsigned char *)packed;
+    bytes[0] = shift;
+    bytes[1] = heading;
+    return distance;
 }

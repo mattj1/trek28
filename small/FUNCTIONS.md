@@ -1345,7 +1345,7 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5); CL
 - returns: AX
 - calls: `_distance_or_far`
-- only called from `FUN_1000_2a26`
+- no remaining asm caller. `_range_heading` calls `_distance_or_far`
 - The body is `_distance_or_far`. Different level bytes return `0xFFFE`. Each axis folds by `0x4000` when its magnitude reaches `0x2000`, then shifts by CL. A shifted axis above `0xFF`, or a sum of squares that wraps, returns `0xFFFF`. Otherwise the square root shifts back by CL. The gate passes SI, DI, and CL and restores CX and BX. CH is the heading and CL is the shift `FUN_1000_2a26` increments. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2470` `FUN_1000_2470` — distance_sqrt
@@ -1362,25 +1362,26 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - called from 7 places
 - The body is `_ship_ptr_from_al`. AL & 3 is the ship index. current_side selects the side. SI comes back as ships + ((side * 4 + index) * 0x3B). The wrapper masks ship_flags with 80h, so ZF is set when bit 7 is clear, and it restores CX. `_dispatch_ship_keys` calls the C function.
 
-### `1000:2a26` `FUN_1000_2a26`
+### `1000:2a26` `FUN_1000_2a26` — range_heading
 
 - args: SI: position record (x +1, y +3, level +5); DI: position record (x +1, y +3, level +5)
-- returns: AX, BX, CH
-- calls: `FUN_1000_2b36`, `FUN_1000_2b52`, `FUN_1000_241a`
+- returns: AX, BX, CX
+- calls: `_short_delta`, `_abs_word`, `_distance_or_far`
 - called from `FUN_1000_39bf`, `FUN_1000_3e85`, `FUN_1000_3f6a`, `FUN_1000_3fb3`
+- The body is `_range_heading`. Different level bytes return AX `0xFFFF` and leave CX, BX, and the four scratch words. The same plane stores the short deltas at DS:A283 and DS:A285 and the absolute values at DS:A287 and DS:A289. CH is the heading nibble from `(10 * abs Y) / abs X` and the short-delta signs. Abs X of 0, a quotient of at least `0x32`, or a product past 16 bits with abs X below 10, uses only the Y sign. CL is the shift that lets `_distance_or_far` return a distance other than `0xFFFF`. The gate passes SI, DI, and a slot for CX. A returned AX of `0xFFFF` keeps the caller's BX. Any other AX loads BX from DS:A287. The flags, DX, and ES are dead. SI and DI stay.
 
 ### `1000:2b36` `FUN_1000_2b36` — short_delta
 
 - args: BX
 - returns: BX
-- only called from `FUN_1000_2a26`
+- no remaining asm caller. `_range_heading` calls `_short_delta`
 - The body is `_short_delta`. Both call sites subtract a word into BX and call here, so the sign flag is bit 15 of BX. Bit 15 clear and BX below `0x2000` returns BX. A larger word subtracts `0x4000`. Bit 15 set negates, and a magnitude below `0x2000` negates again. Otherwise `0x4000` is subtracted before the second negate. `0x8000` returns `0xC000`. `cdecl_gate` passes BX and moves AX back into BX. Both stores in `FUN_1000_2a26` read BX. AX, CX, DX, ES, and the flags are dead. SI and DI stay.
 
 ### `1000:2b52` `FUN_1000_2b52` — abs_word
 
 - args: BX
 - returns: BX
-- only called from `FUN_1000_2a26`
+- no remaining asm caller. `_range_heading` calls `_abs_word`
 - The body is `_abs_word`. Bit 15 clear returns BX. Bit 15 set negates. `0x8000` stays `0x8000`. The gate saves DX and AX. The second call still has `10 * abs(Y)` in DX:AX for `CMP DX, 0` and `DIV BX`. Both stores read BX. The flags are dead. SI and DI stay.
 
 ### `1000:2b5b` `FUN_1000_2b5b`
