@@ -44,7 +44,8 @@
 ; _dispatch_seek in that file. FUN_1000_3991 is
 ; _steer_side_ships in that file. FUN_1000_3974 is
 ; _steer_every_side in that file. platform.c holds platform_key
-; and FUN_1000_5450, _clear_offscreen.
+; and FUN_1000_5450, _clear_offscreen. FUN_1000_5464 is
+; _paint_frame in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -125,6 +126,7 @@ EXTRN _dispatch_seek:NEAR
 EXTRN _steer_side_ships:NEAR
 EXTRN _steer_every_side:NEAR
 EXTRN _clear_offscreen:NEAR
+EXTRN _paint_frame:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7504,36 +7506,10 @@ FUN_1000_5450:
 
 ; ------------------------------------------------------------
 ; 1000:5464
+; Low 2 bits of AX select the frame color. SI stays.
+; cdecl_gate pops AX into CX. fill_colors stays in _TEXT.
 FUN_1000_5464:
-; AND AX, WORD PTR 3h  (opcode 25, which TASM SMART encodes as 83)
-        DB  25h, 03h, 00h                               ; 1000:5464
-        SHL AX, 1h                                      ; 1000:5467
-        MOV BX, OFFSET fill_colors                                   ; 1000:5469
-        ADD BX, AX                                      ; 1000:546c
-        MOV AX, WORD PTR CS:[BX]                        ; 1000:546e
-        MOV DI, 3F05h                                   ; 1000:5471
-        AND AX, WORD PTR 0F00Fh                         ; 1000:5474
-        MOV CX, 0C8h                                    ; 1000:5477
-; 1000:547a
-LAB_1000_547a:
-        MOV BYTE PTR [DI], AH                           ; 1000:547a
-        MOV BYTE PTR [DI + 31h], AL                     ; 1000:547c
-        ADD DI, 54h                                     ; 1000:547f
-        LOOP LAB_1000_547a                              ; 1000:5482
-        MOV DI, 3F05h                                   ; 1000:5484
-        MOV AX, WORD PTR CS:[BX]                        ; 1000:5487
-        MOV CX, 19h                                     ; 1000:548a
-        REP STOSW                                       ; 1000:548d
-        MOV DI, 3F59h                                   ; 1000:548f
-        MOV CX, 19h                                     ; 1000:5492
-        REP STOSW                                       ; 1000:5495
-        MOV DI, 7FFDh                                   ; 1000:5497
-        MOV CX, 19h                                     ; 1000:549a
-        REP STOSW                                       ; 1000:549d
-        MOV DI, 8051h                                   ; 1000:549f
-        MOV CX, 19h                                     ; 1000:54a2
-        REP STOSW                                       ; 1000:54a5
-        RET                                             ; 1000:54a7
+        cdecl_gate _paint_frame, AX
 ; 1000:54a8
 fill_colors:
         DB  55h, 55h, 0FFh, 0FFh, 0BBh, 0BBh, 0AAh, 0AAh; 1000:54a8  UU......

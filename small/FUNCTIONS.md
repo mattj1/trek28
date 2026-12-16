@@ -232,6 +232,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl clear_offscreen(void)`
 - Zeros `game.offscreen`, 216 scanlines from DS:39C1 through DS:80A0 (`0x2370` words). Each scanline is 4 bytes of left margin and 80 pixel bytes. The gate saves BX and ES.
 
+`_paint_frame` in `platform.c`, called from `FUN_1000_5464`.
+
+- `void cdecl paint_frame(unsigned short ax)`
+- The low 2 bits of `ax` select `5555`, `FFFF`, `BBBB`, or `AAAA`. All 200 visible scanlines store the masked high byte at column 0 and the low nibble at column `0x31`. Then 25 words of the unmasked color are stored on `line[0]`, `line[1]`, `line[198]`, and `line[199]`. `cdecl_gate` passes AX and pops it into CX. `fill_colors` stays in `_TEXT`.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -1975,10 +1980,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - called from `FUN_1000_4530`, `exec_script`
 - The body is `_clear_offscreen` in `platform.c`. It zeros `game.offscreen`, 216 scanlines from DS:39C1 through DS:80A0 (`0x2370` words). The gate saves BX and ES. `draw_hud` skips the call when `demo_flag` is 1. `exec_script` command `0B` then stores the cursor `3F05`. Both callers read nothing back.
 
-### `1000:5464` `FUN_1000_5464`
+### `1000:5464` `FUN_1000_5464` — paint_frame
 
 - args: AL
+- calls: `_paint_frame`
 - only called from `FUN_1000_4530`
+- The body is `_paint_frame` in `platform.c`. The low 2 bits of AX select the color word. Edges are stored on every visible scanline, then the four bars overwrite the first two and last two lines. `cdecl_gate` passes AX. The second call in `draw_hud` still reads SI. `fill_colors` stays in `_TEXT`. `LAB_1000_547a` is gone.
 
 ### `1000:54b0` `blit_screen` — blit_screen
 

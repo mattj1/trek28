@@ -6,6 +6,10 @@
  *
  * clear_offscreen is FUN_1000_5450. It zeros game.offscreen,
  * the 216 scanlines from DS:39C1 through DS:80A0.
+ * paint_frame is FUN_1000_5464. The low 2 bits of AX
+ * select one of the four fill_colors words. Edges are
+ * written on all 200 visible scanlines, then 50-byte
+ * bars replace the first two and last two lines.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -40,4 +44,49 @@ void cdecl clear_offscreen(void)
         p += 2;
         count--;
     } while (count != 0);
+}
+
+static void store_color_words(unsigned char *p, unsigned short color)
+{
+    unsigned short count;
+
+    count = 0x19;
+    do {
+        p[0] = (unsigned char)color;
+        p[1] = (unsigned char)(color >> 8);
+        p += 2;
+        count--;
+    } while (count != 0);
+}
+
+void cdecl paint_frame(unsigned short ax)
+{
+    unsigned short color;
+    unsigned char *p;
+    unsigned short count;
+    unsigned char left;
+    unsigned char right;
+
+    if ((ax & 3) == 0)
+        color = 0x5555;
+    else if ((ax & 3) == 1)
+        color = 0xFFFF;
+    else if ((ax & 3) == 2)
+        color = 0xBBBB;
+    else
+        color = 0xAAAA;
+    left = (unsigned char)((color >> 8) & 0xF0);
+    right = (unsigned char)(color & 0x0F);
+    p = game.offscreen.line[0].pixels;
+    count = 0xC8;
+    do {
+        p[0] = left;
+        p[0x31] = right;
+        p += 0x54;
+        count--;
+    } while (count != 0);
+    store_color_words(game.offscreen.line[0].pixels, color);
+    store_color_words(game.offscreen.line[1].pixels, color);
+    store_color_words(game.offscreen.line[198].pixels, color);
+    store_color_words(game.offscreen.line[199].pixels, color);
 }
