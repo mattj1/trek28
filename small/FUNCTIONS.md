@@ -1585,11 +1585,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_3225`, `FUN_1000_2a26`, `FUN_1000_3fc1`, `FUN_1000_3f57`, `FUN_1000_3f6a`, `pick_ptr`, `FUN_1000_3e2a`, `FUN_1000_382a`
 - only called from `FUN_1000_3991`
 
-### `1000:3e2a` `FUN_1000_3e2a`
+### `1000:3e2a` `FUN_1000_3e2a` — discount_seek_distance
 
-- args: SI: SHIP * or BASE *; AX
+- args: SI: SHIP * (ship_energy); AX
 - returns: AX
 - only called from `FUN_1000_39bf`
+- The body is `_discount_seek_distance`. Six unsigned thresholds, descending: `0x61A8`, `0x4E20`, `0x3A98`, `0x2710`, `0x1D4C`, `0x0FA0`. Energy above a threshold returns AX. Otherwise AX below `0x12C` returns, and AX at or above `0x12C` loses `0x12C`. Energy above `0x61A8` subtracts nothing. Energy at or below `0x0FA0` can subtract six times. `CH` is the heading nibble from `FUN_1000_2a26`. `BX` is the seek limit. The gate saves both. `FUN_1000_3fc1` ORs `CH` into the heading. The next base pushes `BX`. `SI` and `DI` stay. The flags, `DX`, and `ES` are dead.
 
 ### `1000:3e85` `FUN_1000_3e85`
 

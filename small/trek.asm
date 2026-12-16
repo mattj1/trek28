@@ -63,7 +63,8 @@
 ; _cap_weapons_cooldown in that file. FUN_1000_2a26 is
 ; _range_heading in that file. FUN_1000_3fb3 is
 ; _seek_in_range in that file. FUN_1000_36b5 is
-; _tend_extra_records in that file. platform_key is in platform.c.
+; _tend_extra_records in that file. FUN_1000_3e2a is
+; _discount_seek_distance in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -166,6 +167,7 @@ EXTRN _abs_word:NEAR
 EXTRN _range_heading:NEAR
 EXTRN _seek_in_range:NEAR
 EXTRN _tend_extra_records:NEAR
+EXTRN _discount_seek_distance:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -5720,40 +5722,23 @@ LAB_1000_3e19:
 
 ; ------------------------------------------------------------
 ; 1000:3e2a
+; SI is the ship. AX is the distance. Six energy
+; thresholds, descending. Energy above a threshold
+; returns AX. Otherwise AX below 0x12C returns, and
+; AX at or above 0x12C loses 0x12C. CH is the heading
+; nibble from FUN_1000_2a26. BX is the seek limit.
+; The gate saves both. FUN_1000_3fc1 ORs CH into
+; the heading. The next base pushes BX.
 FUN_1000_3e2a:
-        CMP WORD PTR [SI + 8h], WORD PTR 61A8h          ; 1000:3e2a
-        JA SHORT LAB_1000_3e84                          ; 1000:3e2f
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e31
-        JC SHORT LAB_1000_3e84                          ; 1000:3e34
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e36
-        CMP WORD PTR [SI + 8h], WORD PTR 4E20h          ; 1000:3e39
-        JA SHORT LAB_1000_3e84                          ; 1000:3e3e
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e40
-        JC SHORT LAB_1000_3e84                          ; 1000:3e43
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e45
-        CMP WORD PTR [SI + 8h], WORD PTR 3A98h          ; 1000:3e48
-        JA SHORT LAB_1000_3e84                          ; 1000:3e4d
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e4f
-        JC SHORT LAB_1000_3e84                          ; 1000:3e52
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e54
-        CMP WORD PTR [SI + 8h], WORD PTR 2710h          ; 1000:3e57
-        JA SHORT LAB_1000_3e84                          ; 1000:3e5c
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e5e
-        JC SHORT LAB_1000_3e84                          ; 1000:3e61
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e63
-        CMP WORD PTR [SI + 8h], WORD PTR 1D4Ch          ; 1000:3e66
-        JA SHORT LAB_1000_3e84                          ; 1000:3e6b
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e6d
-        JC SHORT LAB_1000_3e84                          ; 1000:3e70
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e72
-        CMP WORD PTR [SI + 8h], WORD PTR 0FA0h          ; 1000:3e75
-        JA SHORT LAB_1000_3e84                          ; 1000:3e7a
-        CMP AX, WORD PTR 12Ch                           ; 1000:3e7c
-        JC SHORT LAB_1000_3e84                          ; 1000:3e7f
-        SUB AX, WORD PTR 12Ch                           ; 1000:3e81
-; 1000:3e84
-LAB_1000_3e84:
-        RET                                             ; 1000:3e84
+        PUSH CX
+        PUSH BX
+        PUSH AX
+        PUSH SI
+        CALL _discount_seek_distance
+        ADD SP, 4
+        POP BX
+        POP CX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3e85

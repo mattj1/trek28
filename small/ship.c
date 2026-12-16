@@ -460,6 +460,15 @@
  * all sixteen ships. FUN_1000_2b5b reads
  * nothing back.
  *
+ * discount_seek_distance is FUN_1000_3e2a. SI is
+ * the ship and AX is the distance. Six unsigned
+ * thresholds, descending. Energy above a threshold
+ * returns the distance. Otherwise a distance below
+ * 0x12C returns, and a distance at or above 0x12C
+ * loses 0x12C. Energy above 0x61A8 subtracts
+ * nothing. Energy at or below 0x0FA0 can subtract
+ * six times.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2393,4 +2402,39 @@ void cdecl tend_extra_records(void)
         extra++;
         count--;
     } while (count != 0);
+}
+
+unsigned short cdecl discount_seek_distance(SHIP *ship, unsigned short distance)
+{
+    if (ship->ship_energy > 0x61A8)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    if (ship->ship_energy > 0x4E20)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    if (ship->ship_energy > 0x3A98)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    if (ship->ship_energy > 0x2710)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    if (ship->ship_energy > 0x1D4C)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    if (ship->ship_energy > 0x0FA0)
+        return distance;
+    if (distance < 0x12C)
+        return distance;
+    distance = (unsigned short)(distance - 0x12C);
+    return distance;
 }
