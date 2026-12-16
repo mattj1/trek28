@@ -478,6 +478,13 @@
  * nibble steps toward it. The high byte of the shot
  * heading stays. FUN_1000_3991 reads nothing back.
  *
+ * store_desired_heading is FUN_1000_3fc1. SI is the
+ * ship. CH is the heading byte. Four byte shifts
+ * move its low nibble to the high nibble. That
+ * value replaces the high nibble of ship_heading.
+ * The low nibble stays. BX is the seek distance
+ * the callers still read.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2519,4 +2526,13 @@ void cdecl steer_shot(SHIP *ship)
     }
     ship->ship_shot_heading = (unsigned short)
         ((ship->ship_shot_heading & 0xFF00) | (actual & 0x0F));
+}
+
+void cdecl store_desired_heading(SHIP *ship, unsigned short packed)
+{
+    unsigned char heading;
+
+    heading = (unsigned char)(packed >> 8);
+    heading = (unsigned char)(heading << 4);
+    ship->ship_heading = (unsigned char)((ship->ship_heading & 0x0F) | heading);
 }

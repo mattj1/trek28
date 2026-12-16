@@ -1619,10 +1619,11 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - no remaining asm caller. `_tend_extra_records` calls `_seek_in_range`
 - The body is `_seek_in_range`. BX is the distance limit. A distance above BX returns that distance and leaves BX. Equal and below store the distance in `ship_seek_distance`, set BX to that distance, and replace the high nibble of `ship_heading`. CH is shifted left four times as a byte. A different plane returns `0xFFFF` and leaves the scratch words. The caller's CH is the heading nibble only when that `0xFFFF` is stored, which requires BX to be `0xFFFF`. The gate passes SI, DI, BX, and CX. The flags, DX, ES, and CX are dead. SI and DI stay.
 
-### `1000:3fc1` `FUN_1000_3fc1`
+### `1000:3fc1` `FUN_1000_3fc1` — store_desired_heading
 
-- args: SI: SHIP * or BASE * or PLANET *; CH
-- only called from `FUN_1000_39bf`
+- args: SI: SHIP * (ship_heading); CX (CH is the heading byte)
+- called from `FUN_1000_39bf` (seven calls) and the JA in `FUN_1000_3f6a`
+- The body is `_store_desired_heading`. CH is shifted left four times as a byte, so bits above the low nibble fall off. That nibble replaces the high nibble of `ship_heading`. The low nibble stays. The gate saves `BX`. `SI` and `DI` stay. `CX` comes back. `AX`, `DX`, `ES`, and the flags are dead.
 
 ### `1000:3fd1` `FUN_1000_3fd1` — build_universe
 

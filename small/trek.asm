@@ -65,7 +65,8 @@
 ; _seek_in_range in that file. FUN_1000_36b5 is
 ; _tend_extra_records in that file. FUN_1000_3e2a is
 ; _discount_seek_distance in that file. FUN_1000_3e85 is
-; _steer_shot in that file. platform_key is in platform.c.
+; _steer_shot in that file. FUN_1000_3fc1 is
+; _store_desired_heading in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -170,6 +171,7 @@ EXTRN _seek_in_range:NEAR
 EXTRN _tend_extra_records:NEAR
 EXTRN _discount_seek_distance:NEAR
 EXTRN _steer_shot:NEAR
+EXTRN _store_desired_heading:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -5841,16 +5843,22 @@ FUN_1000_3fb3:
 
 ; ------------------------------------------------------------
 ; 1000:3fc1
+; SI is the ship. CH is the heading byte. Four byte
+; adds shift it left by four and the high nibble
+; falls off. That nibble replaces the high nibble
+; of ship_heading. The low nibble stays. BX is the
+; seek distance the callers still read. The gate
+; passes SI and CX and restores BX and CX. SI and
+; DI stay. AX, DX, ES, and the flags are dead.
 FUN_1000_3fc1:
-        ADD CH, CH                                      ; 1000:3fc1
-        ADD CH, CH                                      ; 1000:3fc3
-        ADD CH, CH                                      ; 1000:3fc5
-        ADD CH, CH                                      ; 1000:3fc7
-        AND BYTE PTR [SI + 0Ah], 0Fh                    ; 1000:3fc9
-        OR BYTE PTR [SI + 0Ah], CH                      ; 1000:3fcd
-; 1000:3fd0
-LAB_1000_3fd0:
-        RET                                             ; 1000:3fd0
+        PUSH BX
+        PUSH CX
+        PUSH SI
+        CALL _store_desired_heading
+        POP CX
+        POP CX
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3fd1
