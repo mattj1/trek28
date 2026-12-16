@@ -1596,18 +1596,19 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - no remaining asm caller. `_dispatch_seek` and `_move_ships_and_shots` call the C function. The asm label remains.
 - The body is `_step_position`. AL is the heading and AH is the speed. Heading bits 2 and 3 rotate the pair from `turn_pairs`, and both axes are masked with `0x3FFF`. `cdecl_gate` passes DI, then AX, and leaves DI. `_turn_pair` reads the CS table.
 
-### `1000:3974` `FUN_1000_3974`
+### `1000:3974` `FUN_1000_3974` — steer_every_side
 
-- args: none
-- calls: `FUN_1000_3991`
+- args: BX; CX
+- calls: `_steer_side_ships`
 - only called from `FUN_1000_1473`
+- The body is `_steer_every_side`. Sides 0 through 3 are visited with AH `0x80`, `0x40`, `0x20`, and `0x10`. The same BX and CX reach every side. `cdecl_gate` passes BX and CX. The pops land in CX, so CX comes back and BX is left as the C call left it. `play_game` reads nothing back.
 
 ### `1000:3991` `FUN_1000_3991` — steer_side_ships
 
 - args: AX; BX; CX
 - calls: `_ship_ptr_from_al`, `_steer_shot`, `_dispatch_seek`
-- only called from `FUN_1000_3974`
-- The body is `_steer_side_ships`. AL is stored in `current_side`. AH is the team tag. Slots 0 through 3 of that side are visited. A shot from 4 through `0x7F` calls `_steer_shot`. Seek low 5 bits other than 0 call `_dispatch_seek` with that tag and the BX and CX this call was entered with. The same pair reaches every slot. `FUN_1000_3974` calls this four times, with AH `0x80`, `0x40`, `0x20`, and `0x10`, and pushes BX and CX again, so the gate restores both. `cdecl_gate` takes two arguments. `FUN_1000_3974` reads nothing else back.
+- no remaining asm caller. `_steer_every_side` calls `_steer_side_ships`. The asm label remains.
+- The body is `_steer_side_ships`. AL is stored in `current_side`. AH is the team tag. Slots 0 through 3 of that side are visited. A shot from 4 through `0x7F` calls `_steer_shot`. Seek low 5 bits other than 0 call `_dispatch_seek` with that tag and the BX and CX this call was entered with. The same pair reaches every slot. `_steer_every_side` calls this four times, with AH `0x80`, `0x40`, `0x20`, and `0x10`. No remaining asm caller. The gate still passes CX, BX, and AX and restores BX and CX. `cdecl_gate` takes two arguments.
 
 ### `1000:39bf` `FUN_1000_39bf` — dispatch_seek
 

@@ -548,9 +548,13 @@
  * steered. Seek low 5 bits other than 0 call
  * dispatch_seek with that tag and the BX and CX
  * this call was entered with. The same pair reaches
- * every slot. FUN_1000_3974 calls this four times
- * and pushes BX and CX again, so the gate restores
- * both.
+ * every slot. _steer_every_side calls this four
+ * times, with AH 0x80, 0x40, 0x20, and 0x10, and
+ * passes the same BX and CX to every side.
+ *
+ * steer_every_side is FUN_1000_3974. It visits sides
+ * 0 through 3 with those tags. play_game reads
+ * nothing back.
  *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
@@ -3099,4 +3103,12 @@ void cdecl steer_side_ships(unsigned short ax, unsigned short bx,
                 (unsigned short)((ax & 0xFF00) | kind), bx, cx);
         slot++;
     } while (slot < 4);
+}
+
+void cdecl steer_every_side(unsigned short bx, unsigned short cx)
+{
+    steer_side_ships(0x8000, bx, cx);
+    steer_side_ships(0x4001, bx, cx);
+    steer_side_ships(0x2002, bx, cx);
+    steer_side_ships(0x1003, bx, cx);
 }

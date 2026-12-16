@@ -42,7 +42,8 @@
 ; _store_desired_heading in that file. FUN_1000_3f6a is
 ; _paced_seek in that file. FUN_1000_39bf is
 ; _dispatch_seek in that file. FUN_1000_3991 is
-; _steer_side_ships in that file. platform_key is in platform.c.
+; _steer_side_ships in that file. FUN_1000_3974 is
+; _steer_every_side in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -121,6 +122,7 @@ EXTRN _store_desired_heading:NEAR
 EXTRN _paced_seek:NEAR
 EXTRN _dispatch_seek:NEAR
 EXTRN _steer_side_ships:NEAR
+EXTRN _steer_every_side:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -4601,20 +4603,12 @@ turn_pairs:
 
 ; ------------------------------------------------------------
 ; 1000:3974
+; BX and CX reach every side. Sides 0 through 3 use
+; AH 80h, 40h, 20h, and 10h. play_game reads nothing
+; back. The pops land in CX, so CX comes back and BX
+; is left as the C call left it.
 FUN_1000_3974:
-        MOV AL, 0                                       ; 1000:3974
-        MOV AH, 80h                                     ; 1000:3976
-        CALL FUN_1000_3991                              ; 1000:3978
-        MOV AL, 1h                                      ; 1000:397b
-        MOV AH, 40h                                     ; 1000:397d
-        CALL FUN_1000_3991                              ; 1000:397f
-        MOV AL, 2h                                      ; 1000:3982
-        MOV AH, 20h                                     ; 1000:3984
-        CALL FUN_1000_3991                              ; 1000:3986
-        MOV AL, 3h                                      ; 1000:3989
-        MOV AH, 10h                                     ; 1000:398b
-        CALL FUN_1000_3991                              ; 1000:398d
-        RET                                             ; 1000:3990
+        cdecl_gate _steer_every_side, BX, , CX
 
 ; ------------------------------------------------------------
 ; 1000:3991
@@ -4624,9 +4618,10 @@ FUN_1000_3974:
 ; A shot from 4 through 7Fh calls _steer_shot.
 ; Seek low 5 bits other than 0 call _dispatch_seek
 ; with that tag and the BX and CX this call was
-; entered with. FUN_1000_3974 calls this four times
-; and pushes BX and CX again, so the gate restores
-; both. cdecl_gate takes two arguments.
+; entered with. _steer_every_side calls this four
+; times. No remaining asm caller. The gate still
+; passes CX, BX, and AX and restores BX and CX.
+; cdecl_gate takes two arguments.
 FUN_1000_3991:
         PUSH CX
         PUSH BX
