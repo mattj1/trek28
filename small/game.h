@@ -19,8 +19,9 @@
  * 0x literal.
  *
  * The gap from key_write to rng_seed is split so each member
- * stays within 32767 bytes. sizeof(GAME) is 0xA352, under the
- * 64KB struct limit.
+ * stays within 32767 bytes. The picture at 0x39C1 is 216
+ * scanlines of 84 bytes, inside that limit. sizeof(GAME)
+ * is 0xA352, under the 64KB struct limit.
  *
  * sizeof(SHIP) is 0x3B. Eight records sit at 0x8A8C, then
  * sixteen ships at 0x8C64, four per side. The side stride
@@ -153,6 +154,22 @@ typedef struct PLANET {
     unsigned char  planet_byte_0a;
 } PLANET;
 
+/* One buffered scanline, 84 bytes. left is the margin
+ * blit_screen skips. pixels is the 80-byte CGA line,
+ * 320 pixels at 2 bits each. */
+typedef struct SCANLINE {
+    unsigned char left[4];
+    unsigned char pixels[80];
+} SCANLINE;
+
+/* DS:39C1 through DS:80A0. 16 scanlines sit above the
+ * screen. line[0].left is DS:3F01. line[0].pixels is the
+ * visible origin DS:3F05. FUN_1000_5450 zeros the block. */
+typedef struct OFFSCREEN {
+    SCANLINE above[16];
+    SCANLINE line[200];
+} OFFSCREEN;
+
 /* Data image from DS:0 through saved_sp. Offsets match the EQUs. */
 typedef struct GAME {
     unsigned char  objects_per_level;   /* 0x0000 Objects placed on a level. */
@@ -184,8 +201,9 @@ typedef struct GAME {
     unsigned short key_read;            /* 0x00E1 Read pointer into the key ring. */
     unsigned short key_write;           /* 0x00E3 Write pointer into the key ring. */
     unsigned char  key_ring[8];         /* 0x00E5 through 0x00EC. */
-    unsigned char  pad_00ed[0x3FF8];    /* 0x00ED through 0x40E4. */
-    unsigned char  pad_40e5[0x4000];    /* 0x40E5 through 0x80E4. */
+    unsigned char  pad_00ed[0x38D4];    /* 0x00ED through 0x39C0. */
+    OFFSCREEN      offscreen;           /* 0x39C1 through 0x80A0. */
+    unsigned char  pad_80a1[0x44];      /* 0x80A1 through 0x80E4. */
     unsigned char  pad_80e5[0x8EB];     /* 0x80E5 through 0x89CF. */
     unsigned short rng_seed;            /* 0x89D0 Universe id and RNG seed. */
     unsigned short frame_count;         /* 0x89D2 Frame counter during play. */
@@ -391,8 +409,17 @@ CHECK_AT(GAME, key_read, 0x00E1);
 CHECK_AT(GAME, key_write, 0x00E3);
 CHECK_AT(GAME, key_ring, 0x00E5);
 CHECK_AT(GAME, pad_00ed, 0x00ED);
-CHECK_AT(GAME, pad_40e5, 0x40E5);
+CHECK_AT(GAME, offscreen, 0x39C1);
+CHECK_AT(GAME, pad_80a1, 0x80A1);
 CHECK_AT(GAME, pad_80e5, 0x80E5);
+CHECK_AT(SCANLINE, left, 0);
+CHECK_AT(SCANLINE, pixels, 4);
+CHECK_SIZE(SCANLINE, 0x54);
+CHECK_AT(OFFSCREEN, above, 0);
+CHECK_AT(OFFSCREEN, line, 0x540);
+CHECK_SIZE(OFFSCREEN, 0x46E0);
+typedef char offscreen_visible_pixels_at[
+    (offsetof(GAME, offscreen.line[0].pixels) == 0x3F05) ? 1 : -1];
 CHECK_AT(GAME, rng_seed, 0x89D0);
 CHECK_AT(GAME, frame_count, 0x89D2);
 CHECK_AT(GAME, side_flags, 0x89D4);

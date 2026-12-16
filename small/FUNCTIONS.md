@@ -227,6 +227,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `unsigned short cdecl platform_key(void)`
 - Returns the next key. AL is the ASCII byte and AH is the scancode. AX 0 means no key. Another platform replaces this function. The DOS build calls `_bios_key`.
 
+`_clear_offscreen` in `platform.c`, called from `FUN_1000_5450`.
+
+- `void cdecl clear_offscreen(void)`
+- Zeros `game.offscreen`, 216 scanlines from DS:39C1 through DS:80A0 (`0x2370` words). Each scanline is 4 bytes of left margin and 80 pixel bytes. The gate saves BX and ES.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -1963,10 +1968,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - calls: `FUN_1000_5577`
 - called from `FUN_1000_466f`, `FUN_1000_491f`, `FUN_1000_4a3f`
 
-### `1000:5450` `FUN_1000_5450`
+### `1000:5450` `FUN_1000_5450` — clear_offscreen
 
 - args: none
+- calls: `_clear_offscreen`
 - called from `FUN_1000_4530`, `exec_script`
+- The body is `_clear_offscreen` in `platform.c`. It zeros `game.offscreen`, 216 scanlines from DS:39C1 through DS:80A0 (`0x2370` words). The gate saves BX and ES. `draw_hud` skips the call when `demo_flag` is 1. `exec_script` command `0B` then stores the cursor `3F05`. Both callers read nothing back.
 
 ### `1000:5464` `FUN_1000_5464`
 

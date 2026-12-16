@@ -43,7 +43,8 @@
 ; _paced_seek in that file. FUN_1000_39bf is
 ; _dispatch_seek in that file. FUN_1000_3991 is
 ; _steer_side_ships in that file. FUN_1000_3974 is
-; _steer_every_side in that file. platform_key is in platform.c.
+; _steer_every_side in that file. platform.c holds platform_key
+; and FUN_1000_5450, _clear_offscreen.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -123,6 +124,7 @@ EXTRN _paced_seek:NEAR
 EXTRN _dispatch_seek:NEAR
 EXTRN _steer_side_ships:NEAR
 EXTRN _steer_every_side:NEAR
+EXTRN _clear_offscreen:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7490,20 +7492,15 @@ LAB_1000_544b:
 
 ; ------------------------------------------------------------
 ; 1000:5450
+; Zeros the 216 scanlines at DS:39C1. exec_script still
+; needs BX and ES. cdecl_gate pops into CX.
 FUN_1000_5450:
-        PUSH ES                                         ; 1000:5450
-        PUSH DS                                         ; 1000:5451
-        POP ES                                          ; 1000:5452
-        MOV AX, 0                                       ; 1000:5453
-        PUSH CX                                         ; 1000:5456
-        PUSH DI                                         ; 1000:5457
-        MOV DI, 39C1h                                   ; 1000:5458
-        MOV CX, 2370h                                   ; 1000:545b
-        REP STOSW                                       ; 1000:545e
-        POP DI                                          ; 1000:5460
-        POP CX                                          ; 1000:5461
-        POP ES                                          ; 1000:5462
-        RET                                             ; 1000:5463
+        PUSH BX
+        PUSH ES
+        CALL _clear_offscreen
+        POP ES
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:5464
