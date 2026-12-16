@@ -45,7 +45,8 @@
 ; _steer_side_ships in that file. FUN_1000_3974 is
 ; _steer_every_side in that file. platform.c holds platform_key
 ; and FUN_1000_5450, _clear_offscreen. FUN_1000_5464 is
-; _paint_frame in platform.c.
+; _paint_frame in platform.c. blit_screen is
+; _blit_screen in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -127,6 +128,7 @@ EXTRN _steer_side_ships:NEAR
 EXTRN _steer_every_side:NEAR
 EXTRN _clear_offscreen:NEAR
 EXTRN _paint_frame:NEAR
+EXTRN _blit_screen:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7515,36 +7517,16 @@ fill_colors:
         DB  55h, 55h, 0FFh, 0FFh, 0BBh, 0BBh, 0AAh, 0AAh; 1000:54a8  UU......
 
 ; 1000:54b0
+; Copies 200 visible scanlines to B800. Even lines at
+; offset 0, odd lines at 2000h. exec_script needs BX.
+; draw_hud returns ES. cdecl_gate would drop both.
 blit_screen:
-        PUSH CX                                         ; 1000:54b0
-        PUSH DI                                         ; 1000:54b1
-        PUSH SI                                         ; 1000:54b2
-        PUSH ES                                         ; 1000:54b3
-        MOV AX, 0B800h                                  ; 1000:54b4
-        MOV ES, AX                                      ; 1000:54b7
-        MOV SI, 3F05h                                   ; 1000:54b9
-        MOV DI, 0                                       ; 1000:54bc
-        MOV CX, 64h                                     ; 1000:54bf
-; 1000:54c2
-LAB_1000_54c2:
-        PUSH CX                                         ; 1000:54c2
-        PUSH DI                                         ; 1000:54c3
-        MOV CX, 28h                                     ; 1000:54c4
-        REP MOVSW                                       ; 1000:54c7
-        ADD SI, 4h                                      ; 1000:54c9
-        POP DI                                          ; 1000:54cc
-        OR DI, WORD PTR 2000h                           ; 1000:54cd
-        MOV CX, 28h                                     ; 1000:54d1
-        REP MOVSW                                       ; 1000:54d4
-        ADD SI, 4h                                      ; 1000:54d6
-        XOR DI, WORD PTR 2000h                          ; 1000:54d9
-        POP CX                                          ; 1000:54dd
-        LOOP LAB_1000_54c2                              ; 1000:54de
-        POP ES                                          ; 1000:54e0
-        POP SI                                          ; 1000:54e1
-        POP DI                                          ; 1000:54e2
-        POP CX                                          ; 1000:54e3
-        RET                                             ; 1000:54e4
+        PUSH BX
+        PUSH ES
+        CALL _blit_screen
+        POP ES
+        POP BX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:54e5

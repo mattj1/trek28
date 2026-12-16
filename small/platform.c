@@ -10,6 +10,10 @@
  * select one of the four fill_colors words. Edges are
  * written on all 200 visible scanlines, then 50-byte
  * bars replace the first two and last two lines.
+ * blit_screen copies those 200 lines to CGA segment
+ * B800. Even lines start at offset 0 and odd lines
+ * start at offset 2000h. Each copy is 80 bytes, and
+ * the 4-byte left margin is skipped.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -89,4 +93,37 @@ void cdecl paint_frame(unsigned short ax)
     store_color_words(game.offscreen.line[1].pixels, color);
     store_color_words(game.offscreen.line[198].pixels, color);
     store_color_words(game.offscreen.line[199].pixels, color);
+}
+
+void cdecl blit_screen(void)
+{
+    unsigned char far *even;
+    unsigned char far *odd;
+    unsigned char *src;
+    unsigned short pairs;
+    unsigned short count;
+
+    even = (unsigned char far *)0xB8000000UL;
+    odd = (unsigned char far *)0xB8002000UL;
+    src = game.offscreen.line[0].pixels;
+    pairs = 100;
+    do {
+        count = 80;
+        do {
+            *even = *src;
+            even++;
+            src++;
+            count--;
+        } while (count != 0);
+        src += 4;
+        count = 80;
+        do {
+            *odd = *src;
+            odd++;
+            src++;
+            count--;
+        } while (count != 0);
+        src += 4;
+        pairs--;
+    } while (pairs != 0);
 }

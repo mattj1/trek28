@@ -237,6 +237,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl paint_frame(unsigned short ax)`
 - The low 2 bits of `ax` select `5555`, `FFFF`, `BBBB`, or `AAAA`. All 200 visible scanlines store the masked high byte at column 0 and the low nibble at column `0x31`. Then 25 words of the unmasked color are stored on `line[0]`, `line[1]`, `line[198]`, and `line[199]`. `cdecl_gate` passes AX and pops it into CX. `fill_colors` stays in `_TEXT`.
 
+`_blit_screen` in `platform.c`, called from `blit_screen`.
+
+- `void cdecl blit_screen(void)`
+- Copies the 200 visible scanlines to CGA segment `B800`. Even lines start at offset 0 and odd lines start at `2000h`. Each copy is 80 bytes from `line[n].pixels`, and the 4-byte left margin is skipped. The gate saves BX and ES. `exec_script` command 0 still holds the script pointer in BX. `draw_hud` returns ES to `print_inline`.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -1990,7 +1995,9 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 ### `1000:54b0` `blit_screen` — blit_screen
 
 - args: none
+- calls: `_blit_screen`
 - called from `FUN_1000_4530`, `exec_script`
+- The body is `_blit_screen` in `platform.c`. Even visible lines go to `B800:0000` and odd lines go to `B800:2000`. Each line copies 80 bytes and skips the 4-byte left margin. The last copied byte is DS:80A0. The gate saves BX and ES. `LAB_1000_54c2` is gone.
 
 ### `1000:54e5` `FUN_1000_54e5`
 
