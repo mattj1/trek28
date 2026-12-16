@@ -485,6 +485,17 @@
  * The low nibble stays. BX is the seek distance
  * the callers still read.
  *
+ * paced_seek is FUN_1000_3f6a. SI is the ship and
+ * DI is the other record. BX is the distance limit.
+ * A distance at or above BX returns that limit and
+ * leaves the ship. A closer distance is stored in
+ * ship_seek_distance and becomes the limit. At
+ * 0xC8 and below, warp is cleared and the impulse
+ * low nibble steps down from 5. An equal bound
+ * steps too. The heading is stored when the
+ * distance is above 10. FUN_1000_39bf keeps the
+ * returned BX for the next planet.
+ *
  * platform_key, in platform.c, is the key source. Another
  * platform replaces that function. The DOS build calls bios_key.
  */
@@ -2535,4 +2546,38 @@ void cdecl store_desired_heading(SHIP *ship, unsigned short packed)
     heading = (unsigned char)(packed >> 8);
     heading = (unsigned char)(heading << 4);
     ship->ship_heading = (unsigned char)((ship->ship_heading & 0x0F) | heading);
+}
+
+unsigned short cdecl paced_seek(SHIP *ship, POS *other, unsigned short limit)
+{
+    unsigned short distance;
+    unsigned short packed;
+    unsigned char nibble;
+    unsigned char al;
+
+    packed = 0;
+    distance = range_heading((POS *)ship, other, &packed);
+    if (distance >= limit)
+        return limit;
+    ship->ship_seek_distance = distance;
+    if (distance <= 0xC8) {
+        ship->ship_warp = 0;
+        al = (unsigned char)distance;
+        nibble = 5;
+        if (al <= 0x96)
+            nibble--;
+        if (al <= 0x6E)
+            nibble--;
+        if (al <= 0x55)
+            nibble--;
+        if (al <= 0x3C)
+            nibble--;
+        if (al <= 0x28)
+            nibble--;
+        ship->ship_impulse =
+            (unsigned char)((ship->ship_impulse & 0xF0) | nibble);
+    }
+    if (distance > 0x0A)
+        store_desired_heading(ship, (unsigned short)(packed & 0x0F00));
+    return distance;
 }

@@ -39,7 +39,8 @@
 ; _tend_extra_records in that file. FUN_1000_3e2a is
 ; _discount_seek_distance in that file. FUN_1000_3e85 is
 ; _steer_shot in that file. FUN_1000_3fc1 is
-; _store_desired_heading in that file. platform_key is in platform.c.
+; _store_desired_heading in that file. FUN_1000_3f6a is
+; _paced_seek in that file. platform_key is in platform.c.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -115,6 +116,7 @@ EXTRN _tend_extra_records:NEAR
 EXTRN _discount_seek_distance:NEAR
 EXTRN _steer_shot:NEAR
 EXTRN _store_desired_heading:NEAR
+EXTRN _paced_seek:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -5350,47 +5352,25 @@ FUN_1000_3f57:
 
 ; ------------------------------------------------------------
 ; 1000:3f6a
+; SI is the ship and DI is the other record.
+; BX is the distance limit. A distance at or
+; above BX returns that limit and leaves the
+; ship. A closer distance is stored and becomes
+; BX. At 0xC8 and below, warp is cleared and the
+; impulse low nibble steps down from 5. The
+; heading is stored when the distance is above
+; 10. The gate passes SI, DI, and BX and moves
+; AX back into BX. SI and DI stay. AX, CX, DX,
+; ES, and the flags are dead. FUN_1000_39bf
+; pops AX and CX and keeps BX for the next planet.
 FUN_1000_3f6a:
-        PUSH BX                                         ; 1000:3f6a
-        CALL FUN_1000_2a26                              ; 1000:3f6b
-        POP BX                                          ; 1000:3f6e
-        CMP AX, BX                                      ; 1000:3f6f
-        JNC SHORT LAB_1000_3fb2                         ; 1000:3f71
-        MOV WORD PTR [SI + 12h], AX                     ; 1000:3f73
-        MOV BX, AX                                      ; 1000:3f76
-        CMP AX, WORD PTR 0C8h                           ; 1000:3f78
-        JA SHORT LAB_1000_3faa                          ; 1000:3f7b
-        MOV BYTE PTR [SI + 14h], 0                      ; 1000:3f7d
-        MOV AH, 5h                                      ; 1000:3f81
-        CMP AL, 96h                                     ; 1000:3f83
-        JA SHORT LAB_1000_3fa1                          ; 1000:3f85
-        DEC AH                                          ; 1000:3f87
-        CMP AL, 6Eh                                     ; 1000:3f89
-        JA SHORT LAB_1000_3fa1                          ; 1000:3f8b
-        DEC AH                                          ; 1000:3f8d
-        CMP AL, 55h                                     ; 1000:3f8f
-        JA SHORT LAB_1000_3fa1                          ; 1000:3f91
-        DEC AH                                          ; 1000:3f93
-        CMP AL, 3Ch                                     ; 1000:3f95
-        JA SHORT LAB_1000_3fa1                          ; 1000:3f97
-        DEC AH                                          ; 1000:3f99
-        CMP AL, 28h                                     ; 1000:3f9b
-        JA SHORT LAB_1000_3fa1                          ; 1000:3f9d
-        DEC AH                                          ; 1000:3f9f
-; 1000:3fa1
-LAB_1000_3fa1:
-        AND BYTE PTR [SI + 0Bh], 0F0h                   ; 1000:3fa1
-        OR BYTE PTR [SI + 0Bh], AH                      ; 1000:3fa5
-        XOR AH, AH                                      ; 1000:3fa8
-; 1000:3faa
-LAB_1000_3faa:
-        AND CH, 0Fh                                     ; 1000:3faa
-; CMP AX, WORD PTR 0Ah  (opcode 3D, which TASM SMART encodes as 83)
-        DB  3Dh, 0Ah, 00h                               ; 1000:3fad
-        JA SHORT FUN_1000_3fc1                          ; 1000:3fb0
-; 1000:3fb2
-LAB_1000_3fb2:
-        RET                                             ; 1000:3fb2
+        PUSH BX
+        PUSH DI
+        PUSH SI
+        CALL _paced_seek
+        ADD SP, 6
+        MOV BX, AX
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:3fc1
