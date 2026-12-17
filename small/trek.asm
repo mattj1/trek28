@@ -81,8 +81,8 @@
 ; .STACK is only the stack named in the EXE header. start replaces
 ; SS:SP before the first call. Both checksums are gone.
 ; FUN_1000_0c7c still reloads port 21h from DS:[pic_mask], and
-; FUN_1000_ac37 returns. Script text stays encrypted. decode_script_byte
-; starts every script with key 0A9h, so those bytes can move.
+; FUN_1000_ac37 returns. print_inline scripts are plaintext.
+; print_encoded and the title strings still use decode_script_byte.
 
 .MODEL SMALL
 .STACK 200h
@@ -587,12 +587,12 @@ FUN_1000_0166:
         CALL print_inline                               ; 1000:0182
         ; inline script -> 1000:01af  <c3><clear>      PRIMARY MENU    <c1>  INSTRUCTIONS
 ; 1000:0185
-        DB  24h, 0EBh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:0185  $.....{[
-        DB  3Bh, 1Bh, 2Bh, 0DDh, 82h, 3Dh, 0E4h, 0B4h   ; 1000:018d  ;.+..=..
-        DB  69h, 0D7h, 0E4h, 8Fh, 53h, 0Ch, 6Fh, 5Fh    ; 1000:0195  i...S.o_
-        DB  55h, 4Bh, 38h, 56h, 36h, 3Fh, 0FBh, 0B2h    ; 1000:019d  UK8V6?..
-        DB  60h, 0Ah, 0BBh, 54h, 22h, 0C3h, 80h, 30h    ; 1000:01a5  `..T"..0
-        DB  0E7h, 40h                                   ; 1000:01ad  .@
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:0185  ..    
+        DB  20h, 20h, 50h, 52h, 49h, 4Dh, 41h, 52h      ; 1000:018d    PRIMAR
+        DB  59h, 20h, 4Dh, 45h, 4Eh, 55h, 0Dh, 0Ah      ; 1000:0195  Y MENU..
+        DB  0Ah, 0Ah, 01h, 20h, 20h, 49h, 4Eh, 53h      ; 1000:019d  ...  INS
+        DB  54h, 52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:01a5  TRUCTION
+        DB  53h, 0FFh                                   ; 1000:01ad  S.
 
 ; 1000:01af
 LAB_1000_01af:
@@ -601,19 +601,19 @@ LAB_1000_01af:
         CALL print_inline                               ; 1000:01b6
         ; inline script -> 1000:01cf  <c2>(REQUIRED READING)
 ; 1000:01b9
-        DB  0F0h, 0EAh, 0ABh, 0CFh, 0D1h, 72h, 39h, 0ECh; 1000:01b9  .....r9.
-        DB  8Bh, 4Bh, 0ECh, 0A6h, 3Eh, 50h, 0F1h, 0A8h  ; 1000:01c1  .K..>P..
-        DB  6Ah, 2Bh, 0E7h, 92h, 2Dh, 0DAh              ; 1000:01c9  j+..-.
+        DB  02h, 28h, 52h, 45h, 51h, 55h                ; 1000:01b9  .(REQU
+        DB  49h, 52h, 45h, 44h, 20h, 52h, 45h, 41h      ; 1000:01c1  IRED REA
+        DB  44h, 49h, 4Eh, 47h, 29h, 0FFh               ; 1000:01c9  DING).
 
 ; 1000:01cf
 LAB_1000_01cf:
         CALL print_inline                               ; 1000:01cf
         ; inline script -> 1000:01f0  <c1>     DISPLAY STATISTICS
 ; 1000:01d2
-        DB  0D7h, 0EAh, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h; 1000:01d2  ........
-        DB  8Bh, 4Ch, 0Dh, 0B7h, 63h, 0Ch, 0E3h, 51h    ; 1000:01da  .L..c..Q
-        DB  64h, 12h, 0ABh, 7Dh, 1Eh, 0DFh, 8Dh, 2Eh    ; 1000:01e2  d..}....
-        DB  0DFh, 0ACh, 13h, 03h, 0F9h, 0E4h            ; 1000:01ea  ......
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:01d2  ....  
+        DB  44h, 49h, 53h, 50h, 4Ch, 41h, 59h, 20h      ; 1000:01da  DISPLAY 
+        DB  53h, 54h, 41h, 54h, 49h, 53h, 54h, 49h      ; 1000:01e2  STATISTI
+        DB  43h, 53h, 0Dh, 0Ah, 0Ah, 0FFh               ; 1000:01ea  CS....
 
 ; 1000:01f0
 LAB_1000_01f0:
@@ -622,10 +622,10 @@ LAB_1000_01f0:
         CALL print_inline                               ; 1000:01f7
         ; inline script -> 1000:0214  <c1>  ENTER YOUR INITIALS
 ; 1000:01fa
-        DB  0AFh, 0EAh, 0AAh, 0C8h, 0A8h, 0ADh, 71h, 29h; 1000:01fa  ......q)
-        DB  0C6h, 8Eh, 0Ah, 23h, 0C0h, 77h, 1Fh, 9Bh    ; 1000:0202  ...#.w..
-        DB  0A4h, 60h, 0Dh, 0CFh, 70h, 1Fh, 0E9h, 0A4h  ; 1000:020a  .`..p...
-        DB  1Eh, 0DDh                                   ; 1000:0212  ..
+        DB  01h, 20h, 20h, 45h, 4Eh, 54h                ; 1000:01fa  .  ENT
+        DB  45h, 52h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:0202  ER YOUR 
+        DB  49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch, 53h      ; 1000:020a  INITIALS
+        DB  20h, 0FFh                                   ; 1000:0212   .
 
 ; 1000:0214
 LAB_1000_0214:
@@ -638,10 +638,10 @@ LAB_1000_0217:
         CALL print_inline                               ; 1000:0217
         ; inline script -> 1000:0236  <c1>  CHANGE YOUR INITIALS (
 ; 1000:021a
-        DB  8Fh, 0EAh, 0AAh, 0C8h, 0A8h, 0ABh, 6Dh, 1Eh ; 1000:021a  ......m.
-        DB  0EAh, 95h, 4Ch, 0E2h, 0FBh, 98h, 4Fh, 0F7h  ; 1000:0222  ..L...O.
-        DB  73h, 7Ch, 38h, 0E5h, 0A7h, 48h, 0F7h, 0C1h  ; 1000:022a  s|8..H..
-        DB  7Ch, 0F6h, 0DEh, 8Dh                        ; 1000:0232  |...
+        DB  01h, 20h, 20h, 43h, 48h, 41h                ; 1000:021a  .  CHA
+        DB  4Eh, 47h, 45h, 20h, 59h, 4Fh, 55h, 52h      ; 1000:0222  NGE YOUR
+        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:022a   INITIAL
+        DB  53h, 20h, 28h, 0FFh                         ; 1000:0232  S (.
 
 ; 1000:0236
 LAB_1000_0236:
@@ -649,16 +649,16 @@ LAB_1000_0236:
         CALL print_inline                               ; 1000:0239
         ; inline script -> 1000:0241  <c1>)
 ; 1000:023c
-        DB  6Dh, 0EAh, 0AAh, 0D1h, 7Eh                  ; 1000:023c  m...~
+        DB  01h, 29h, 0FFh                              ; 1000:023c  .).
 
 ; 1000:0241
 LAB_1000_0241:
         CALL print_inline                               ; 1000:0241
         ; inline script -> 1000:0259  <c1>     SETUP GAME (
 ; 1000:0244
-        DB  65h, 0EAh, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:0244  e.......
-        DB  9Ah, 39h, 03h, 0B0h, 56h, 0D6h, 0DDh, 90h   ; 1000:024c  .9..V...
-        DB  5Bh, 06h, 9Ch, 84h, 33h                     ; 1000:0254  [...3
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0244  ....  
+        DB  53h, 45h, 54h, 55h, 50h, 20h, 47h, 41h      ; 1000:024c  SETUP GA
+        DB  4Dh, 45h, 20h, 28h, 0FFh                    ; 1000:0254  ME (.
 
 ; 1000:0259
 LAB_1000_0259:
@@ -667,8 +667,8 @@ LAB_1000_0259:
         CALL print_inline                               ; 1000:0260
         ; inline script -> 1000:026e  <c1>1 Plyr,
 ; 1000:0263
-        DB  46h, 0EAh, 0AAh, 0D9h, 97h, 0A7h, 73h, 14h  ; 1000:0263  F.....s.
-        DB  94h, 0DCh, 83h                              ; 1000:026b  ...
+        DB  01h, 31h, 20h, 50h, 6Ch, 79h                ; 1000:0263  .1 Ply
+        DB  72h, 2Ch, 0FFh                              ; 1000:026b  r,.
 
 ; 1000:026e
 LAB_1000_026e:
@@ -682,8 +682,8 @@ LAB_1000_026e:
         CALL print_inline                               ; 1000:0280
         ; inline script -> 1000:028f  <c1>1 Enemy)
 ; 1000:0283
-        DB  26h, 0EAh, 0AAh, 0D9h, 97h, 9Ch, 80h, 09h   ; 1000:0283  &.......
-        DB  0ACh, 4Bh, 82h, 2Fh                         ; 1000:028b  .K./
+        DB  01h, 31h, 20h, 45h, 6Eh, 65h                ; 1000:0283  .1 Ene
+        DB  6Dh, 79h, 29h, 0FFh                         ; 1000:028b  my).
 
 ; 1000:028f
 LAB_1000_028f:
@@ -698,8 +698,8 @@ LAB_1000_0292:
         CALL print_inline                               ; 1000:0297
         ; inline script -> 1000:02a7  <c1> Enemies)
 ; 1000:029a
-        DB  0Fh, 0EAh, 0AAh, 0C8h, 0CDh, 0B1h, 3Ah, 0DDh; 1000:029a  ......:.
-        DB  6Ch, 0FFh, 0A8h, 0EBh, 98h                  ; 1000:02a2  l....
+        DB  01h, 20h, 45h, 6Eh, 65h, 6Dh                ; 1000:029a  . Enem
+        DB  69h, 65h, 73h, 29h, 0FFh                    ; 1000:02a2  ies).
 
 ; 1000:02a7
 LAB_1000_02a7:
@@ -712,8 +712,8 @@ LAB_1000_02aa:
         CALL print_inline                               ; 1000:02aa
         ; inline script -> 1000:02b8  <c1>2 Plyr,
 ; 1000:02ad
-        DB  0FCh, 0E9h, 0AAh, 0DAh, 96h, 0A6h, 72h, 13h ; 1000:02ad  ......r.
-        DB  93h, 0DBh, 82h                              ; 1000:02b5  ...
+        DB  01h, 32h, 20h, 50h, 6Ch, 79h                ; 1000:02ad  .2 Ply
+        DB  72h, 2Ch, 0FFh                              ; 1000:02b5  r,.
 
 ; 1000:02b8
 LAB_1000_02b8:
@@ -721,8 +721,8 @@ LAB_1000_02b8:
         CALL print_inline                               ; 1000:02bb
         ; inline script -> 1000:02cb  <c1> BAUD,COM
 ; 1000:02be
-        DB  0EBh, 0E9h, 0AAh, 0C8h, 0CAh, 87h, 5Ah, 0F4h; 1000:02be  ......Z.
-        DB  98h, 83h, 4Ch, 0FBh, 60h                    ; 1000:02c6  ..L.`
+        DB  01h, 20h, 42h, 41h, 55h, 44h                ; 1000:02be  . BAUD
+        DB  2Ch, 43h, 4Fh, 4Dh, 0FFh                    ; 1000:02c6  ,COM.
 
 ; 1000:02cb
 LAB_1000_02cb:
@@ -735,7 +735,7 @@ LAB_1000_02cb:
         CALL print_inline                               ; 1000:02da
         ; inline script -> 1000:02e5  <c1>,AC)
 ; 1000:02dd
-        DB  0CCh, 0E9h, 0AAh, 0D4h, 0BDh, 7Eh, 21h, 0CEh; 1000:02dd  .....~!.
+        DB  01h, 2Ch, 41h, 43h, 29h, 0FFh               ; 1000:02dd  .,AC).
 
 ; 1000:02e5
 LAB_1000_02e5:
@@ -748,7 +748,7 @@ LAB_1000_02e8:
         CALL print_inline                               ; 1000:02e8
         ; inline script -> 1000:02f3  <c1>,SM)
 ; 1000:02eb
-        DB  0BEh, 0E9h, 0AAh, 0D4h, 0CFh, 76h, 05h, 0B2h; 1000:02eb  .....v..
+        DB  01h, 2Ch, 53h, 4Dh, 29h, 0FFh               ; 1000:02eb  .,SM).
 
 ; 1000:02f3
 LAB_1000_02f3:
@@ -756,16 +756,16 @@ LAB_1000_02f3:
         ; inline script -> 1000:0346  <c1>     ENTER TERMINAL MODE     PLAY GAME     SAVE DEFAULTS TO
         ; DISK     QUIT
 ; 1000:02f6
-        DB  0B3h, 0E9h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h; 1000:02f6  ........
-        DB  8Ch, 50h, 08h, 0A5h, 6Dh, 0E9h, 0FDh, 9Ah   ; 1000:02fe  .P..m...
-        DB  62h, 0Bh, 0BAh, 76h, 1Bh, 0E5h, 6Dh, 7Ah    ; 1000:0306  b..v..mz
-        DB  2Fh, 0D5h, 92h, 15h, 05h, 0FBh, 07h, 0E7h   ; 1000:030e  /.......
-        DB  0F7h, 0A3h, 4Ch, 23h, 91h, 98h, 4Bh, 16h    ; 1000:0316  ..L#..K.
-        DB  0C1h, 44h, 34h, 2Ah, 36h, 16h, 29h, 0C4h    ; 1000:031e  .D4*6.).
-        DB  98h, 31h, 0C7h, 0CBh, 88h, 44h, 0F9h, 0CCh  ; 1000:0326  .1...D..
-        DB  6Eh, 2Ah, 0D5h, 4Fh, 63h, 0Ah, 8Ch, 90h     ; 1000:032e  n*.Oc...
-        DB  51h, 12h, 0B7h, 2Eh, 1Eh, 14h, 20h, 00h     ; 1000:0336  Q..... .
-        DB  11h, 0C4h, 63h, 25h, 8Ah, 7Ah, 70h, 5Bh     ; 1000:033e  ..c%.zp[
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:02f6  ....  
+        DB  45h, 4Eh, 54h, 45h, 52h, 20h, 54h, 45h      ; 1000:02fe  ENTER TE
+        DB  52h, 4Dh, 49h, 4Eh, 41h, 4Ch, 20h, 4Dh      ; 1000:0306  RMINAL M
+        DB  4Fh, 44h, 45h, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:030e  ODE...  
+        DB  50h, 4Ch, 41h, 59h, 20h, 47h, 41h, 4Dh      ; 1000:0316  PLAY GAM
+        DB  45h, 0Dh, 0Ah, 0Ah, 20h, 20h, 53h, 41h      ; 1000:031e  E...  SA
+        DB  56h, 45h, 20h, 44h, 45h, 46h, 41h, 55h      ; 1000:0326  VE DEFAU
+        DB  4Ch, 54h, 53h, 20h, 54h, 4Fh, 20h, 44h      ; 1000:032e  LTS TO D
+        DB  49h, 53h, 4Bh, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:0336  ISK...  
+        DB  51h, 55h, 49h, 54h, 0Dh, 0Ah, 0Ah, 0FFh     ; 1000:033e  QUIT....
 
 ; 1000:0346
 LAB_1000_0346:
@@ -856,11 +856,11 @@ LAB_1000_03fa:
         CALL print_inline                               ; 1000:03fa
         ; inline script -> 1000:0425  <c3><box> ** SAVING DEFAULTS TO DISK **
 ; 1000:03fd
-        DB  0ACh, 0E8h, 0ACh, 0ABh, 00h, 00h, 0B4h, 00h ; 1000:03fd  ........
-        DB  0C1h, 0ABh, 81h, 4Dh, 60h, 0FBh, 0CFh, 6Ch  ; 1000:0405  ...M`..l
-        DB  28h, 0D3h, 65h, 69h, 26h, 0E2h, 97h, 6Ah    ; 1000:040d  (.ei&..j
-        DB  0Ch, 0C8h, 73h, 0EDh, 01h, 0A8h, 2Ah, 2Eh   ; 1000:0415  ..s...*.
-        DB  0EFh, 0B0h, 55h, 0DFh, 0C9h, 9Fh, 6Bh, 2Bh  ; 1000:041d  ..U...k+
+        DB  03h, 05h, 00h, 00h, 0B4h, 00h               ; 1000:03fd  ......
+        DB  20h, 2Ah, 2Ah, 20h, 53h, 41h, 56h, 49h      ; 1000:0405   ** SAVI
+        DB  4Eh, 47h, 20h, 44h, 45h, 46h, 41h, 55h      ; 1000:040d  NG DEFAU
+        DB  4Ch, 54h, 53h, 20h, 54h, 4Fh, 20h, 44h      ; 1000:0415  LTS TO D
+        DB  49h, 53h, 4Bh, 20h, 2Ah, 2Ah, 20h, 00h      ; 1000:041d  ISK ** .
 
 ; 1000:0425
 LAB_1000_0425:
@@ -870,18 +870,18 @@ LAB_1000_0428:
         ; inline script -> 1000:0489  <c3><clear>     READY TO ABORT TREK.   HIT Esc TO CONTINUE PLAYING
         ; or  HIT ANY OTHER KEY TO REBOOT
 ; 1000:042b
-        DB  7Eh, 0E8h, 0ACh, 0B1h, 0A5h, 9Bh, 91h, 87h  ; 1000:042b  ~.......
-        DB  7Dh, 0BBh, 5Ch, 13h, 0D5h, 0A6h, 14h, 28h   ; 1000:0433  }.\....(
-        DB  0CFh, 51h, 52h, 12h, 0DDh, 91h, 41h, 0B9h   ; 1000:043b  .QR...A.
-        DB  0CDh, 77h, 18h, 0D9h, 71h, 22h, 12h, 08h    ; 1000:0443  .w..q"..
-        DB  3Ch, 0F5h, 0B7h, 2Fh, 34h, 1Dh, 9Ah, 0F4h   ; 1000:044b  <../4...
-        DB  08h, 0AFh, 31h, 34h, 0FDh, 0ADh, 65h, 06h   ; 1000:0453  ..14..e.
-        DB  0C2h, 7Bh, 16h, 0ACh, 0BCh, 68h, 11h, 0E8h  ; 1000:045b  .{...h..
-        DB  7Fh, 3Bh, 0E6h, 78h, 0A7h, 3Bh, 64h, 54h    ; 1000:0463  .;.x.;dT
-        DB  88h, 41h, 03h, 7Bh, 7Ch, 48h, 05h, 73h      ; 1000:046b  .A.{|H.s
-        DB  82h, 38h, 0D8h, 8Dh, 55h, 0D1h, 0DCh, 8Bh   ; 1000:0473  .8..U...
-        DB  5Ah, 0C8h, 0DCh, 83h, 05h, 17h, 0B8h, 70h   ; 1000:047b  Z......p
-        DB  3Bh, 0ECh, 0A2h, 07h, 0F7h, 0E3h            ; 1000:0483  ;.....
+        DB  03h, 0Bh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:042b  ......
+        DB  0Ah, 52h, 45h, 41h, 44h, 59h, 20h, 54h      ; 1000:0433  .READY T
+        DB  4Fh, 20h, 41h, 42h, 4Fh, 52h, 54h, 20h      ; 1000:043b  O ABORT 
+        DB  54h, 52h, 45h, 4Bh, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:0443  TREK....
+        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:044b  HIT Esc 
+        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:0453  TO CONTI
+        DB  4Eh, 55h, 45h, 20h, 50h, 4Ch, 41h, 59h      ; 1000:045b  NUE PLAY
+        DB  49h, 4Eh, 47h, 20h, 6Fh, 72h, 0Dh, 0Ah      ; 1000:0463  ING or..
+        DB  48h, 49h, 54h, 20h, 41h, 4Eh, 59h, 20h      ; 1000:046b  HIT ANY 
+        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 4Bh, 45h      ; 1000:0473  OTHER KE
+        DB  59h, 20h, 54h, 4Fh, 20h, 52h, 45h, 42h      ; 1000:047b  Y TO REB
+        DB  4Fh, 4Fh, 54h, 0Dh, 0Ah, 00h                ; 1000:0483  OOT...
 
 ; 1000:0489
 LAB_1000_0489:
@@ -925,10 +925,10 @@ LAB_1000_04d0:
         CALL print_inline                               ; 1000:04d1
         ; inline script -> 1000:04ef  <c3><clear>CURRENT INITIALS ARE:
 ; 1000:04d4
-        DB  0D5h, 0E7h, 0ACh, 0B1h, 0DEh, 0ADh, 55h, 03h; 1000:04d4  ......U.
-        DB  0A4h, 68h, 20h, 98h, 0A1h, 5Dh, 0Ah, 0CCh   ; 1000:04dc  .h ..]..
-        DB  6Dh, 1Ch, 0E6h, 0A1h, 1Bh, 1Ch, 0ECh, 8Dh   ; 1000:04e4  m.......
-        DB  3Dh, 0E9h, 0A8h                             ; 1000:04ec  =..
+        DB  03h, 0Bh, 43h, 55h, 52h, 52h                ; 1000:04d4  ..CURR
+        DB  45h, 4Eh, 54h, 20h, 49h, 4Eh, 49h, 54h      ; 1000:04dc  ENT INIT
+        DB  49h, 41h, 4Ch, 53h, 20h, 41h, 52h, 45h      ; 1000:04e4  IALS ARE
+        DB  3Ah, 20h, 0FFh                              ; 1000:04ec  : .
 
 ; 1000:04ef
 LAB_1000_04ef:
@@ -936,11 +936,11 @@ LAB_1000_04ef:
         CALL print_inline                               ; 1000:04f2
         ; inline script -> 1000:051d  <c3>   Hit Esc to return to primary menu
 ; 1000:04f5
-        DB  0B4h, 0E7h, 0ACh, 0B3h, 0A3h, 99h, 0CDh, 0A6h; 1000:04f5  ........
-        DB  48h, 80h, 85h, 6Eh, 0EBh, 45h, 79h, 00h     ; 1000:04fd  H..n.Ey.
-        DB  42h, 74h, 0F5h, 9Fh, 2Ch, 0B4h, 3Eh, 82h    ; 1000:0505  Bt..,.>.
-        DB  0B6h, 3Dh, 7Fh, 0AFh, 41h, 0C6h, 61h, 0E8h  ; 1000:050d  .=..A.a.
-        DB  98h, 2Dh, 5Bh, 88h, 13h, 0B7h, 50h, 66h     ; 1000:0515  .-[...Pf
+        DB  03h, 0Dh, 0Ah, 0Ah, 48h, 69h                ; 1000:04f5  ....Hi
+        DB  74h, 20h, 45h, 73h, 63h, 20h, 74h, 6Fh      ; 1000:04fd  t Esc to
+        DB  20h, 72h, 65h, 74h, 75h, 72h, 6Eh, 20h      ; 1000:0505   return 
+        DB  74h, 6Fh, 20h, 70h, 72h, 69h, 6Dh, 61h      ; 1000:050d  to prima
+        DB  72h, 79h, 20h, 6Dh, 65h, 6Eh, 75h, 00h      ; 1000:0515  ry menu.
 
 ; 1000:051d
 LAB_1000_051d:
@@ -1055,10 +1055,10 @@ LAB_1000_05c5:
         CALL print_inline                               ; 1000:05e1
         ; inline script -> 1000:0602  <c3><clear>          SETUP MENU    <c1>
 ; 1000:05e4
-        DB  0C5h, 0E6h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh ; 1000:05e4  ......{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 0AEh, 4Dh  ; 1000:05ec  ;......M
-        DB  17h, 0C4h, 6Ah, 0EAh, 0F7h, 0A2h, 66h, 1Fh  ; 1000:05f4  ..j...f.
-        DB  82h, 72h, 68h, 5Eh, 4Bh, 48h                ; 1000:05fc  .rh^KH
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:05e4  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:05ec        SE
+        DB  54h, 55h, 50h, 20h, 4Dh, 45h, 4Eh, 55h      ; 1000:05f4  TUP MENU
+        DB  0Dh, 0Ah, 0Ah, 0Ah, 01h, 0FFh               ; 1000:05fc  ......
 
 ; 1000:0602
 LAB_1000_0602:
@@ -1070,13 +1070,13 @@ LAB_1000_060c:
         CALL print_inline                               ; 1000:060c
         ; inline script -> 1000:0641  <c1>  ONE PLAYER (PRACTICE MODE)     GAME MODE IS
 ; 1000:060f
-        DB  9Ah, 0E6h, 0AAh, 0C8h, 0A8h, 0B7h, 67h, 10h ; 1000:060f  ......g.
-        DB  0A6h, 0B6h, 62h, 0Bh, 0E2h, 75h, 3Dh, 0B9h  ; 1000:0617  ..b..u=.
-        DB  0A1h, 0A1h, 53h, 0F0h, 0B1h, 7Fh, 20h, 0D1h ; 1000:061f  ..S... .
-        DB  90h, 26h, 33h, 0E8h, 8Eh, 4Bh, 0EAh, 0A5h   ; 1000:0627  .&3..K..
-        DB  95h, 8Bh, 97h, 77h, 7Eh, 31h, 0FCh, 0A7h    ; 1000:062f  ...w~1..
-        DB  3Dh, 4Ah, 0FFh, 0A5h, 62h, 0F8h, 01h, 0C2h  ; 1000:0637  =J..b...
-        DB  3Ch, 0FBh                                   ; 1000:063f  <.
+        DB  01h, 20h, 20h, 4Fh, 4Eh, 45h                ; 1000:060f  .  ONE
+        DB  20h, 50h, 4Ch, 41h, 59h, 45h, 52h, 20h      ; 1000:0617   PLAYER 
+        DB  28h, 50h, 52h, 41h, 43h, 54h, 49h, 43h      ; 1000:061f  (PRACTIC
+        DB  45h, 20h, 4Dh, 4Fh, 44h, 45h, 29h, 0Dh      ; 1000:0627  E MODE).
+        DB  0Ah, 0Ah, 20h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:062f  ..  GAME
+        DB  20h, 4Dh, 4Fh, 44h, 45h, 20h, 49h, 53h      ; 1000:0637   MODE IS
+        DB  20h, 0FFh                                   ; 1000:063f   .
 
 ; 1000:0641
 LAB_1000_0641:
@@ -1084,10 +1084,10 @@ LAB_1000_0641:
         CALL print_inline                               ; 1000:0644
         ; inline script -> 1000:0663  <c1>     PLAYER HANDICAP IS
 ; 1000:0647
-        DB  62h, 0E6h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:0647  b.......
-        DB  97h, 43h, 0ECh, 0C3h, 56h, 1Eh, 9Ah, 0A2h   ; 1000:064f  .C..V...
-        DB  53h, 1Fh, 0C7h, 88h, 39h, 0F4h, 0C2h, 42h   ; 1000:0657  S...9..B
-        DB  4Bh, 0Ch, 86h, 45h                          ; 1000:065f  K..E
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0647  ....  
+        DB  50h, 4Ch, 41h, 59h, 45h, 52h, 20h, 48h      ; 1000:064f  PLAYER H
+        DB  41h, 4Eh, 44h, 49h, 43h, 41h, 50h, 20h      ; 1000:0657  ANDICAP 
+        DB  49h, 53h, 20h, 0FFh                         ; 1000:065f  IS .
 
 ; 1000:0663
 LAB_1000_0663:
@@ -1096,10 +1096,10 @@ LAB_1000_0663:
         CALL print_inline                               ; 1000:0669
         ; inline script -> 1000:068a  <c1>     COMPUTER HANDICAP IS
 ; 1000:066c
-        DB  3Dh, 0E6h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:066c  =.......
-        DB  8Ah, 53h, 02h, 0B8h, 6Dh, 17h, 0B4h, 7Ch    ; 1000:0674  .S..m..|
-        DB  0F8h, 00h, 0B1h, 7Dh, 25h, 0E6h, 97h, 52h   ; 1000:067c  ...}%..R
-        DB  20h, 0A0h, 0A9h, 6Ah, 0E4h, 0A3h            ; 1000:0684   ..j..
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:066c  ....  
+        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:0674  COMPUTER
+        DB  20h, 48h, 41h, 4Eh, 44h, 49h, 43h, 41h      ; 1000:067c   HANDICA
+        DB  50h, 20h, 49h, 53h, 20h, 0FFh               ; 1000:0684  P IS .
 
 ; 1000:068a
 LAB_1000_068a:
@@ -1108,10 +1108,10 @@ LAB_1000_068a:
         CALL print_inline                               ; 1000:0690
         ; inline script -> 1000:06ae  <c1>     COMPUTER SPEED IS
 ; 1000:0693
-        DB  16h, 0E6h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:0693  ........
-        DB  8Ah, 53h, 02h, 0B8h, 6Dh, 17h, 0B4h, 7Ch    ; 1000:069b  .S..m..|
-        DB  0F8h, 0Bh, 0B5h, 5Ah, 15h, 0CFh, 67h, 70h   ; 1000:06a3  ...Z..gp
-        DB  31h, 0ABh, 6Ah                              ; 1000:06ab  1.j
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0693  ....  
+        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:069b  COMPUTER
+        DB  20h, 53h, 50h, 45h, 45h, 44h, 20h, 49h      ; 1000:06a3   SPEED I
+        DB  53h, 20h, 0FFh                              ; 1000:06ab  S .
 
 ; 1000:06ae
 LAB_1000_06ae:
@@ -1120,11 +1120,11 @@ LAB_1000_06ae:
         CALL print_inline                               ; 1000:06b4
         ; inline script -> 1000:06dc  <c1>     NUMBER OF COMPUTER BASES IS
 ; 1000:06b7
-        DB  0F2h, 0E5h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h; 1000:06b7  ........
-        DB  95h, 4Eh, 0F1h, 99h, 5Ah, 22h, 9Eh, 0ADh    ; 1000:06bf  .N..Z"..
-        DB  55h, 0E9h, 0ECh, 0B5h, 64h, 1Ah, 0CFh, 79h  ; 1000:06c7  U...d..y
-        DB  16h, 0DEh, 5Ah, 5Ch, 19h, 0EAh, 89h, 52h    ; 1000:06cf  ..Z\...R
-        DB  0CCh, 0D5h, 96h, 10h, 0CFh                  ; 1000:06d7  .....
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:06b7  ....  
+        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:06bf  NUMBER O
+        DB  46h, 20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h      ; 1000:06c7  F COMPUT
+        DB  45h, 52h, 20h, 42h, 41h, 53h, 45h, 53h      ; 1000:06cf  ER BASES
+        DB  20h, 49h, 53h, 20h, 0FFh                    ; 1000:06d7   IS .
 
 ; 1000:06dc
 LAB_1000_06dc:
@@ -1134,10 +1134,10 @@ LAB_1000_06dc:
         CALL print_inline                               ; 1000:06e4
         ; inline script -> 1000:0701  <c1>     PLAYING SPEED IS
 ; 1000:06e7
-        DB  0C2h, 0E5h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h; 1000:06e7  ........
-        DB  97h, 43h, 0ECh, 0C3h, 5Ah, 16h, 0C1h, 53h   ; 1000:06ef  .C..Z..S
-        DB  66h, 10h, 0B5h, 70h, 2Ah, 0C2h, 0CBh, 8Ch   ; 1000:06f7  f..p*...
-        DB  06h, 0C5h                                   ; 1000:06ff  ..
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:06e7  ....  
+        DB  50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h, 20h      ; 1000:06ef  PLAYING 
+        DB  53h, 50h, 45h, 45h, 44h, 20h, 49h, 53h      ; 1000:06f7  SPEED IS
+        DB  20h, 0FFh                                   ; 1000:06ff   .
 
 ; 1000:0701
 LAB_1000_0701:
@@ -1255,7 +1255,7 @@ FUN_1000_07ef:
         CALL print_inline                               ; 1000:07f3
         ; inline script -> 1000:07fe  <c1>SLOW
 ; 1000:07f6
-        DB  0B3h, 0E4h, 0AAh, 0FBh, 0A1h, 58h, 11h, 62h ; 1000:07f6  .....X.b
+        DB  01h, 53h, 4Ch, 4Fh, 57h, 0FFh               ; 1000:07f6  .SLOW.
 
 ; 1000:07fe
 LAB_1000_07fe:
@@ -1267,8 +1267,8 @@ LAB_1000_07ff:
         CALL print_inline                               ; 1000:0803
         ; inline script -> 1000:0810  <c1>MEDIUM
 ; 1000:0806
-        DB  0A3h, 0E4h, 0AAh, 0F5h, 0A0h, 5Ah, 1Bh, 0DEh; 1000:0806  .....Z..
-        DB  81h, 0E6h                                   ; 1000:080e  ..
+        DB  01h, 4Dh, 45h, 44h, 49h, 55h                ; 1000:0806  .MEDIU
+        DB  4Dh, 0FFh                                   ; 1000:080e  M.
 
 ; 1000:0810
 LAB_1000_0810:
@@ -1280,7 +1280,7 @@ LAB_1000_0811:
         CALL print_inline                               ; 1000:0815
         ; inline script -> 1000:0820  <c1>FAST
 ; 1000:0818
-        DB  91h, 0E4h, 0AAh, 0EEh, 0A3h, 74h, 22h, 79h  ; 1000:0818  .....t"y
+        DB  01h, 46h, 41h, 53h, 54h, 0FFh               ; 1000:0818  .FAST.
 
 ; 1000:0820
 LAB_1000_0820:
@@ -1290,8 +1290,8 @@ LAB_1000_0821:
         CALL print_inline                               ; 1000:0821
         ; inline script -> 1000:082f  <c1>MAXIMUM
 ; 1000:0824
-        DB  85h, 0E4h, 0AAh, 0F5h, 9Ch, 72h, 0Bh, 0C6h  ; 1000:0824  .....r..
-        DB  81h, 24h, 89h                               ; 1000:082c  .$.
+        DB  01h, 4Dh, 41h, 58h, 49h, 4Dh                ; 1000:0824  .MAXIM
+        DB  55h, 4Dh, 0FFh                              ; 1000:082c  UM.
 
 ; 1000:082f
 LAB_1000_082f:
@@ -1306,8 +1306,8 @@ FUN_1000_0830:
         CALL print_inline                               ; 1000:0837
         ; inline script -> 1000:0844  <c1>LONG,
 ; 1000:083a
-        DB  6Fh, 0E4h, 0AAh, 0F4h, 0ABh, 5Bh, 06h, 0A4h ; 1000:083a  o....[..
-        DB  6Ch, 2Bh                                    ; 1000:0842  l+
+        DB  01h, 4Ch, 4Fh, 4Eh, 47h, 2Ch                ; 1000:083a  .LONG,
+        DB  20h, 0FFh                                   ; 1000:0842   .
 
 ; 1000:0844
 LAB_1000_0844:
@@ -1317,8 +1317,8 @@ LAB_1000_0846:
         CALL print_inline                               ; 1000:0846
         ; inline script -> 1000:0854  <c1>TIMED,
 ; 1000:0849
-        DB  60h, 0E4h, 0AAh, 0FCh, 9Dh, 58h, 03h, 0BDh  ; 1000:0849  `....X..
-        DB  61h, 29h, 0E8h                              ; 1000:0851  a).
+        DB  01h, 54h, 49h, 4Dh, 45h, 44h                ; 1000:0849  .TIMED
+        DB  2Ch, 20h, 0FFh                              ; 1000:0851  , .
 
 ; 1000:0854
 LAB_1000_0854:
@@ -1328,8 +1328,8 @@ LAB_1000_0854:
         CALL print_inline                               ; 1000:085b
         ; inline script -> 1000:086e  <c1>SINGLE-PLANE
 ; 1000:085e
-        DB  4Bh, 0E4h, 0AAh, 0FBh, 9Eh, 5Ah, 05h, 0C3h  ; 1000:085e  K....Z..
-        DB  70h, 13h, 09h, 0B5h, 5Eh, 2Ah, 0D3h, 48h    ; 1000:0866  p...^*.H
+        DB  01h, 53h, 49h, 4Eh, 47h, 4Ch                ; 1000:085e  .SINGL
+        DB  45h, 2Dh, 50h, 4Ch, 41h, 4Eh, 45h, 0FFh     ; 1000:0866  E-PLANE.
 
 ; 1000:086e
 LAB_1000_086e:
@@ -1339,8 +1339,8 @@ LAB_1000_086f:
         CALL print_inline                               ; 1000:086f
         ; inline script -> 1000:0881  <c1>MULTI-PLANE
 ; 1000:0872
-        DB  37h, 0E4h, 0AAh, 0F5h, 0B0h, 52h, 0Eh, 0AFh ; 1000:0872  7....R..
-        DB  4Ah, 40h, 0ECh, 95h, 61h, 0Ah, 7Fh          ; 1000:087a  J@..a..
+        DB  01h, 4Dh, 55h, 4Ch, 54h, 49h                ; 1000:0872  .MULTI
+        DB  2Dh, 50h, 4Ch, 41h, 4Eh, 45h, 0FFh          ; 1000:087a  -PLANE.
 
 ; 1000:0881
 LAB_1000_0881:
@@ -1354,8 +1354,8 @@ FUN_1000_0882:
         CALL print_inline                               ; 1000:0886
         ; inline script -> 1000:0893  <c1>EXPERT
 ; 1000:0889
-        DB  20h, 0E4h, 0AAh, 0EDh, 0BBh, 5Bh, 00h, 0C8h ; 1000:0889   ....[..
-        DB  78h, 0CFh                                   ; 1000:0891  x.
+        DB  01h, 45h, 58h, 50h, 45h, 52h                ; 1000:0889  .EXPER
+        DB  54h, 0FFh                                   ; 1000:0891  T.
 
 ; 1000:0893
 LAB_1000_0893:
@@ -1367,8 +1367,8 @@ LAB_1000_0894:
         CALL print_inline                               ; 1000:0898
         ; inline script -> 1000:08a5  <c1>NORMAL
 ; 1000:089b
-        DB  0Eh, 0E4h, 0AAh, 0F6h, 0A9h, 5Dh, 06h, 0ADh ; 1000:089b  .....]..
-        DB  77h, 0DEh                                   ; 1000:08a3  w.
+        DB  01h, 4Eh, 4Fh, 52h, 4Dh, 41h                ; 1000:089b  .NORMA
+        DB  4Ch, 0FFh                                   ; 1000:08a3  L.
 
 ; 1000:08a5
 LAB_1000_08a5:
@@ -1380,8 +1380,8 @@ LAB_1000_08a6:
         CALL print_inline                               ; 1000:08aa
         ; inline script -> 1000:08b7  <c1>NOVICE
 ; 1000:08ad
-        DB  0FCh, 0E3h, 0AAh, 0F6h, 0A9h, 61h, 0FEh, 0AFh; 1000:08ad  .....a..
-        DB  6Eh, 0E3h                                   ; 1000:08b5  n.
+        DB  01h, 4Eh, 4Fh, 56h, 49h, 43h                ; 1000:08ad  .NOVIC
+        DB  45h, 0FFh                                   ; 1000:08b5  E.
 
 ; 1000:08b7
 LAB_1000_08b7:
@@ -1391,8 +1391,8 @@ LAB_1000_08b8:
         CALL print_inline                               ; 1000:08b8
         ; inline script -> 1000:08c7  <c1>BEGINNER
 ; 1000:08bb
-        DB  0EEh, 0E3h, 0AAh, 0EAh, 0ABh, 68h, 23h, 0DFh; 1000:08bb  .....h#.
-        DB  91h, 3Ah, 02h, 5Dh                          ; 1000:08c3  .:.]
+        DB  01h, 42h, 45h, 47h, 49h, 4Eh                ; 1000:08bb  .BEGIN
+        DB  4Eh, 45h, 52h, 0FFh                         ; 1000:08c3  NER.
 
 ; 1000:08c7
 LAB_1000_08c7:
@@ -1404,12 +1404,12 @@ FUN_1000_08c8:
         CALL print_inline                               ; 1000:08c8
         ; inline script -> 1000:08fa  <c1>  TWO PLAYER (MODEM MODE)     GAME MODE IS
 ; 1000:08cb
-        DB  0DEh, 0E3h, 0AAh, 0C8h, 0A8h, 0BCh, 6Bh, 0Ch; 1000:08cb  ......k.
-        DB  8Eh, 9Eh, 4Ah, 0F3h, 0CAh, 5Dh, 25h, 0A1h   ; 1000:08d3  ..J..]%.
-        DB  89h, 86h, 3Bh, 0E1h, 9Eh, 61h, 0E7h, 0F4h   ; 1000:08db  ..;..a..
-        DB  0A9h, 4Fh, 0Ch, 0ABh, 66h, 56h, 4Ch, 58h    ; 1000:08e3  .O..fVLX
-        DB  38h, 3Fh, 0F2h, 0BDh, 68h, 0FEh, 0Bh, 0C0h  ; 1000:08eb  8?..h...
-        DB  66h, 23h, 0B9h, 0C2h, 83h, 0FDh, 0BCh       ; 1000:08f3  f#.....
+        DB  01h, 20h, 20h, 54h, 57h, 4Fh                ; 1000:08cb  .  TWO
+        DB  20h, 50h, 4Ch, 41h, 59h, 45h, 52h, 20h      ; 1000:08d3   PLAYER 
+        DB  28h, 4Dh, 4Fh, 44h, 45h, 4Dh, 20h, 4Dh      ; 1000:08db  (MODEM M
+        DB  4Fh, 44h, 45h, 29h, 0Dh, 0Ah, 0Ah, 20h      ; 1000:08e3  ODE)... 
+        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 4Dh, 4Fh      ; 1000:08eb   GAME MO
+        DB  44h, 45h, 20h, 49h, 53h, 20h, 0FFh          ; 1000:08f3  DE IS .
 
 ; 1000:08fa
 LAB_1000_08fa:
@@ -1417,17 +1417,17 @@ LAB_1000_08fa:
         CALL print_inline                               ; 1000:08fd
         ; inline script -> 1000:0907  <c1>
 ; 1000:0900
-        DB  0A9h, 0E3h, 0AAh, 0B5h, 0A5h, 9Bh, 86h      ; 1000:0900  .......
+        DB  01h, 0Dh, 0Ah, 0Ah, 0FFh                    ; 1000:0900  .....
 
 ; 1000:0907
 LAB_1000_0907:
         CALL print_inline                               ; 1000:0907
         ; inline script -> 1000:0923  <c1>  PLAYER HANDICAP IS
 ; 1000:090a
-        DB  9Fh, 0E3h, 0AAh, 0C8h, 0A8h, 0B8h, 64h, 0Dh ; 1000:090a  ......d.
-        DB  0E4h, 77h, 3Fh, 0BBh, 0C3h, 74h, 40h, 0E8h  ; 1000:0912  .w?..t@.
-        DB  0A9h, 5Ah, 15h, 0E3h, 63h, 6Ch, 2Dh, 0A7h   ; 1000:091a  .Z..cl-.
-        DB  66h                                         ; 1000:0922  f
+        DB  01h, 20h, 20h, 50h, 4Ch, 41h                ; 1000:090a  .  PLA
+        DB  59h, 45h, 52h, 20h, 48h, 41h, 4Eh, 44h      ; 1000:0912  YER HAND
+        DB  49h, 43h, 41h, 50h, 20h, 49h, 53h, 20h      ; 1000:091a  ICAP IS 
+        DB  0FFh                                        ; 1000:0922  .
 
 ; 1000:0923
 LAB_1000_0923:
@@ -1436,9 +1436,9 @@ LAB_1000_0923:
         CALL print_inline                               ; 1000:0929
         ; inline script -> 1000:0942  <c1>     BAUD RATE IS
 ; 1000:092c
-        DB  7Dh, 0E3h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:092c  }.......
-        DB  89h, 46h, 19h, 0B3h, 4Bh, 5Dh, 0FAh, 0CCh   ; 1000:0934  .F..K]..
-        DB  69h, 0FFh, 08h, 0C9h, 43h, 02h              ; 1000:093c  i...C.
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:092c  ....  
+        DB  42h, 41h, 55h, 44h, 20h, 52h, 41h, 54h      ; 1000:0934  BAUD RAT
+        DB  45h, 20h, 49h, 53h, 20h, 0FFh               ; 1000:093c  E IS .
 
 ; 1000:0942
 LAB_1000_0942:
@@ -1446,10 +1446,10 @@ LAB_1000_0942:
         CALL print_inline                               ; 1000:0945
         ; inline script -> 1000:0961  <c1>     COMM PORT IS COM
 ; 1000:0948
-        DB  61h, 0E3h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:0948  a.......
-        DB  8Ah, 53h, 02h, 0B5h, 3Bh, 4Bh, 0FAh, 0AEh   ; 1000:0950  .S..;K..
-        DB  5Eh, 0D6h, 0DFh, 0A0h, 1Ah, 1Dh, 0E6h, 95h  ; 1000:0958  ^.......
-        DB  0FAh                                        ; 1000:0960  .
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0948  ....  
+        DB  43h, 4Fh, 4Dh, 4Dh, 20h, 50h, 4Fh, 52h      ; 1000:0950  COMM POR
+        DB  54h, 20h, 49h, 53h, 20h, 43h, 4Fh, 4Dh      ; 1000:0958  T IS COM
+        DB  0FFh                                        ; 1000:0960  .
 
 ; 1000:0961
 LAB_1000_0961:
@@ -1459,7 +1459,7 @@ LAB_1000_0961:
         CALL print_inline                               ; 1000:0969
         ; inline script -> 1000:0973  <c1>: (
 ; 1000:096c
-        DB  3Dh, 0E3h, 0AAh, 0E2h, 8Eh, 76h, 25h        ; 1000:096c  =....v%
+        DB  01h, 3Ah, 20h, 28h, 0FFh                    ; 1000:096c  .: (.
 
 ; 1000:0973
 LAB_1000_0973:
@@ -1470,10 +1470,10 @@ LAB_1000_0973:
         CALL print_inline                               ; 1000:097f
         ; inline script -> 1000:099b  <c1>H)     CONNECTION IS
 ; 1000:0982
-        DB  27h, 0E3h, 0AAh, 0F0h, 89h, 44h, 34h, 2Ah   ; 1000:0982  '....D4*
-        DB  36h, 16h, 19h, 0E2h, 92h, 44h, 0EDh, 0A6h   ; 1000:098a  6....D..
-        DB  74h, 15h, 0D2h, 82h, 06h, 0Fh, 0D0h, 4Ah    ; 1000:0992  t......J
-        DB  09h                                         ; 1000:099a  .
+        DB  01h, 48h, 29h, 0Dh, 0Ah, 0Ah                ; 1000:0982  .H)...
+        DB  20h, 20h, 43h, 4Fh, 4Eh, 4Eh, 45h, 43h      ; 1000:098a    CONNEC
+        DB  54h, 49h, 4Fh, 4Eh, 20h, 49h, 53h, 20h      ; 1000:0992  TION IS 
+        DB  0FFh                                        ; 1000:099a  .
 
 ; 1000:099b
 LAB_1000_099b:
@@ -1483,9 +1483,9 @@ LAB_1000_099b:
         CALL print_inline                               ; 1000:09a2
         ; inline script -> 1000:09b9  <c1>ACOUSTIC COUPLER
 ; 1000:09a5
-        DB  04h, 0E3h, 0AAh, 0E9h, 0AAh, 73h, 2Ah, 0D3h ; 1000:09a5  .....s*.
-        DB  81h, 22h, 0D3h, 6Dh, 70h, 39h, 0F0h, 96h    ; 1000:09ad  .".mp9..
-        DB  42h, 0EFh, 0B7h, 12h                        ; 1000:09b5  B...
+        DB  01h, 41h, 43h, 4Fh, 55h, 53h                ; 1000:09a5  .ACOUS
+        DB  54h, 49h, 43h, 20h, 43h, 4Fh, 55h, 50h      ; 1000:09ad  TIC COUP
+        DB  4Ch, 45h, 52h, 0FFh                         ; 1000:09b5  LER.
 
 ; 1000:09b9
 LAB_1000_09b9:
@@ -1498,18 +1498,18 @@ LAB_1000_09bc:
         CALL print_inline                               ; 1000:09bc
         ; inline script -> 1000:09ce  <c1>SMART MODEM
 ; 1000:09bf
-        DB  0EAh, 0E2h, 0AAh, 0FBh, 0A2h, 49h, 19h, 0C9h; 1000:09bf  .....I..
-        DB  41h, 4Eh, 03h, 0A9h, 66h, 29h, 8Eh          ; 1000:09c7  AN..f).
+        DB  01h, 53h, 4Dh, 41h, 52h, 54h                ; 1000:09bf  .SMART
+        DB  20h, 4Dh, 4Fh, 44h, 45h, 4Dh, 0FFh          ; 1000:09c7   MODEM.
 
 ; 1000:09ce
 LAB_1000_09ce:
         CALL print_inline                               ; 1000:09ce
         ; inline script -> 1000:09f1  <c1>     NUMBER OF COMPUTERS IS
 ; 1000:09d1
-        DB  0D8h, 0E2h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h; 1000:09d1  ........
-        DB  95h, 4Eh, 0F1h, 99h, 5Ah, 22h, 9Eh, 0ADh    ; 1000:09d9  .N..Z"..
-        DB  55h, 0E9h, 0ECh, 0B5h, 64h, 1Ah, 0CFh, 79h  ; 1000:09e1  U...d..y
-        DB  16h, 0DEh, 8Dh, 07h, 10h, 0D1h, 4Bh, 0Ah    ; 1000:09e9  ......K.
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:09d1  ....  
+        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:09d9  NUMBER O
+        DB  46h, 20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h      ; 1000:09e1  F COMPUT
+        DB  45h, 52h, 53h, 20h, 49h, 53h, 20h, 0FFh     ; 1000:09e9  ERS IS .
 
 ; 1000:09f1
 LAB_1000_09f1:
@@ -1526,10 +1526,10 @@ LAB_1000_0a05:
         CALL print_inline                               ; 1000:0a08
         ; inline script -> 1000:0a25  <c1>     PLAYING SPEED IS
 ; 1000:0a0b
-        DB  9Eh, 0E2h, 0AAh, 0B5h, 0A5h, 9Bh, 0A7h, 87h ; 1000:0a0b  ........
-        DB  97h, 43h, 0ECh, 0C3h, 5Ah, 16h, 0C1h, 53h   ; 1000:0a13  .C..Z..S
-        DB  66h, 10h, 0B5h, 70h, 2Ah, 0C2h, 0CBh, 8Ch   ; 1000:0a1b  f..p*...
-        DB  06h, 0C5h                                   ; 1000:0a23  ..
+        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0a0b  ....  
+        DB  50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h, 20h      ; 1000:0a13  PLAYING 
+        DB  53h, 50h, 45h, 45h, 44h, 20h, 49h, 53h      ; 1000:0a1b  SPEED IS
+        DB  20h, 0FFh                                   ; 1000:0a23   .
 
 ; 1000:0a25
 LAB_1000_0a25:
@@ -1772,12 +1772,12 @@ FUN_1000_0bbe:
         CALL print_inline                               ; 1000:0bbe
         ; inline script -> 1000:0bec  <c1><box>Hit Esc to return to primary menu.
 ; 1000:0bc1
-        DB  0E8h, 0E0h, 0AAh, 0ADh, 00h, 00h, 0ABh, 00h ; 1000:0bc1  ........
-        DB  0EBh, 0C4h, 66h, 9Eh, 0A3h, 8Ch, 09h, 63h   ; 1000:0bc9  ..f....c
-        DB  97h, 1Eh, 60h, 92h, 13h, 0BDh, 4Ah, 0D2h    ; 1000:0bd1  ..`...J.
-        DB  5Ch, 0A0h, 0D4h, 5Bh, 9Dh, 0CDh, 5Fh, 0E4h  ; 1000:0bd9  \..[.._.
-        DB  7Fh, 06h, 0B6h, 4Bh, 79h, 0A6h, 31h, 0D5h   ; 1000:0be1  ...Ky.1.
-        DB  6Eh, 0B2h, 55h                              ; 1000:0be9  n.U
+        DB  01h, 05h, 00h, 00h, 0ABh, 00h               ; 1000:0bc1  ......
+        DB  48h, 69h, 74h, 20h, 45h, 73h, 63h, 20h      ; 1000:0bc9  Hit Esc 
+        DB  74h, 6Fh, 20h, 72h, 65h, 74h, 75h, 72h      ; 1000:0bd1  to retur
+        DB  6Eh, 20h, 74h, 6Fh, 20h, 70h, 72h, 69h      ; 1000:0bd9  n to pri
+        DB  6Dh, 61h, 72h, 79h, 20h, 6Dh, 65h, 6Eh      ; 1000:0be1  mary men
+        DB  75h, 2Eh, 0FFh                              ; 1000:0be9  u..
 
 ; 1000:0bec
 LAB_1000_0bec:
@@ -1790,11 +1790,11 @@ FUN_1000_0bee:
         CALL print_inline                               ; 1000:0bef
         ; inline script -> 1000:0c17  <c1><box><c3><c1> or <c3><c1> to select,    to
 ; 1000:0bf2
-        DB  0B7h, 0E0h, 0AAh, 0ADh, 00h, 00h, 0B4h, 00h ; 1000:0bf2  ........
-        DB  0A6h, 21h, 20h, 3Eh, 6Dh, 01h, 3Dh, 00h     ; 1000:0bfa  .! >m.=.
-        DB  7Ch, 79h, 97h, 0CBh, 52h, 94h, 0C7h, 46h    ; 1000:0c02  |y..R..F
-        DB  0E8h, 75h, 0Eh, 0BCh, 00h, 0C8h, 0A8h, 88h  ; 1000:0c0a  .u......
-        DB  68h, 9Ch, 23h, 65h, 24h                     ; 1000:0c12  h.#e$
+        DB  01h, 05h, 00h, 00h, 0B4h, 00h               ; 1000:0bf2  ......
+        DB  03h, 81h, 01h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:0bfa  ... or .
+        DB  82h, 01h, 20h, 74h, 6Fh, 20h, 73h, 65h      ; 1000:0c02  .. to se
+        DB  6Ch, 65h, 63h, 74h, 2Ch, 20h, 20h, 20h      ; 1000:0c0a  lect,   
+        DB  20h, 74h, 6Fh, 20h, 0FFh                    ; 1000:0c12   to .
 
 ; 1000:0c17
 LAB_1000_0c17:
@@ -1804,8 +1804,8 @@ LAB_1000_0c17:
         CALL print_inline                               ; 1000:0c1c
         ; inline script -> 1000:0c2b  <c1>execute.
 ; 1000:0c1f
-        DB  8Ah, 0E0h, 0AAh, 0Dh, 0BBh, 30h, 0C9h, 78h  ; 1000:0c1f  .....0.x
-        DB  02h, 7Fh, 0E3h, 86h                         ; 1000:0c27  ....
+        DB  01h, 65h, 78h, 65h, 63h, 75h                ; 1000:0c1f  .execu
+        DB  74h, 65h, 2Eh, 0FFh                         ; 1000:0c27  te..
 
 ; 1000:0c2b
 LAB_1000_0c2b:
@@ -1818,16 +1818,16 @@ LAB_1000_0c2e:
         CALL print_inline                               ; 1000:0c2e
         ; inline script -> 1000:0c3d  <c1>change.
 ; 1000:0c31
-        DB  78h, 0E0h, 0AAh, 0Bh, 0ADh, 3Eh, 0EAh, 75h  ; 1000:0c31  x....>.u
-        DB  0Ch, 70h, 34h, 0F3h                         ; 1000:0c39  .p4.
+        DB  01h, 63h, 68h, 61h, 6Eh, 67h                ; 1000:0c31  .chang
+        DB  65h, 2Eh, 20h, 0FFh                         ; 1000:0c39  e. .
 
 ; 1000:0c3d
 LAB_1000_0c3d:
         CALL print_inline                               ; 1000:0c3d
         ; inline script -> 1000:0c4b  <c1><pic>
 ; 1000:0c40
-        DB  69h, 0E0h, 0AAh, 0ACh, 54h, 00h, 93h, 00h   ; 1000:0c40  i...T...
-        DB  0B4h, 00h, 0A4h                             ; 1000:0c48  ...
+        DB  01h, 04h, 54h, 00h, 93h, 00h                ; 1000:0c40  ..T...
+        DB  0B4h, 00h, 00h                              ; 1000:0c48  ...
 
 ; 1000:0c4b
 LAB_1000_0c4b:
@@ -1891,7 +1891,7 @@ LAB_1000_0d70:
         CALL print_inline                               ; 1000:0d70
         ; inline script -> 1000:0d7b  <c3><clear>
 ; 1000:0d73
-        DB  36h, 0DFh, 0ACh, 0B1h, 0A5h, 9Bh, 91h, 7Dh  ; 1000:0d73  6......}
+        DB  03h, 0Bh, 0Ah, 0Ah, 0Ah, 00h                ; 1000:0d73  ......
 
 ; 1000:0d7b
 LAB_1000_0d7b:
@@ -2385,11 +2385,11 @@ LAB_1000_125e:
         CALL print_inline                               ; 1000:1266
         ; inline script -> 1000:128b  <c3><clear>         PLAYING LONG GAME
 ; 1000:1269
-        DB  40h, 0DAh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:1269  @.....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 0CBh, 77h, 20h  ; 1000:1271  ;.....w 
-        DB  0F7h, 8Eh, 4Ah, 0F5h, 87h, 93h, 4Ah, 0FAh   ; 1000:1279  ..J...J.
-        DB  0A5h, 37h, 3Eh, 0F1h, 0BCh, 67h, 0EAh, 0DAh ; 1000:1281  .7>..g..
-        DB  0D0h, 0BBh                                  ; 1000:1289  ..
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:1269  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:1271       PLA
+        DB  59h, 49h, 4Eh, 47h, 20h, 4Ch, 4Fh, 4Eh      ; 1000:1279  YING LON
+        DB  47h, 20h, 47h, 41h, 4Dh, 45h, 0Dh, 0Ah      ; 1000:1281  G GAME..
+        DB  0Ah, 0FFh                                   ; 1000:1289  ..
 
 ; 1000:128b
 LAB_1000_128b:
@@ -2402,11 +2402,11 @@ LAB_1000_128e:
         CALL print_inline                               ; 1000:128e
         ; inline script -> 1000:12b4  <c3><clear>         PLAYING TIMED GAME
 ; 1000:1291
-        DB  18h, 0DAh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:1291  ......{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 0CBh, 77h, 20h  ; 1000:1299  ;.....w 
-        DB  0F7h, 8Eh, 4Ah, 0F5h, 87h, 9Bh, 3Ch, 0F7h   ; 1000:12a1  ..J...<.
-        DB  0A2h, 5Ch, 0F4h, 0FBh, 0AEh, 79h, 24h, 0A7h ; 1000:12a9  .\...y$.
-        DB  97h, 8Dh, 78h                               ; 1000:12b1  ..x
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:1291  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:1299       PLA
+        DB  59h, 49h, 4Eh, 47h, 20h, 54h, 49h, 4Dh      ; 1000:12a1  YING TIM
+        DB  45h, 44h, 20h, 47h, 41h, 4Dh, 45h, 0Dh      ; 1000:12a9  ED GAME.
+        DB  0Ah, 0Ah, 0FFh                              ; 1000:12b1  ...
 
 ; 1000:12b4
 LAB_1000_12b4:
@@ -2415,11 +2415,11 @@ LAB_1000_12b4:
         CALL print_inline                               ; 1000:12bb
         ; inline script -> 1000:12df  <c3>         IN MULTI-GALAXIES
 ; 1000:12be
-        DB  0EBh, 0D9h, 0ACh, 0C6h, 0A6h, 86h, 66h, 46h ; 1000:12be  ......fF
-        DB  26h, 06h, 0E6h, 0C6h, 0CFh, 8Bh, 0Fh, 1Ch   ; 1000:12c6  &.......
-        DB  0D7h, 79h, 35h, 0D6h, 71h, 5Eh, 11h, 0DBh   ; 1000:12ce  .y5.q^..
-        DB  84h, 5Ah, 0F3h, 0A6h, 6Fh, 0D6h, 0C6h, 0BCh ; 1000:12d6  .Z..o...
-        DB  0A7h                                        ; 1000:12de  .
+        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:12be  .     
+        DB  20h, 20h, 20h, 20h, 49h, 4Eh, 20h, 4Dh      ; 1000:12c6      IN M
+        DB  55h, 4Ch, 54h, 49h, 2Dh, 47h, 41h, 4Ch      ; 1000:12ce  ULTI-GAL
+        DB  41h, 58h, 49h, 45h, 53h, 0Dh, 0Ah, 0Ah      ; 1000:12d6  AXIES...
+        DB  0FFh                                        ; 1000:12de  .
 
 ; 1000:12df
 LAB_1000_12df:
@@ -2432,10 +2432,10 @@ LAB_1000_12e2:
         CALL print_inline                               ; 1000:12e2
         ; inline script -> 1000:1304  <c3>           IN ONE GALAXY
 ; 1000:12e5
-        DB  0C4h, 0D9h, 0ACh, 0C6h, 0A6h, 86h, 66h, 46h ; 1000:12e5  ......fF
-        DB  26h, 06h, 0E6h, 0C6h, 0A6h, 86h, 8Fh, 4Bh   ; 1000:12ed  &......K
-        DB  0CFh, 0DEh, 8Eh, 37h, 0CDh, 0D4h, 87h, 51h  ; 1000:12f5  ...7...Q
-        DB  0FAh, 0D0h, 79h, 0D4h, 0C4h, 0BAh, 0A5h     ; 1000:12fd  ..y....
+        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:12e5  .     
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 49h, 4Eh      ; 1000:12ed        IN
+        DB  20h, 4Fh, 4Eh, 45h, 20h, 47h, 41h, 4Ch      ; 1000:12f5   ONE GAL
+        DB  41h, 58h, 59h, 0Dh, 0Ah, 0Ah, 0FFh          ; 1000:12fd  AXY....
 
 ; 1000:1304
 LAB_1000_1304:
@@ -2448,16 +2448,16 @@ LAB_1000_1304:
         CALL print_inline                               ; 1000:130e
         ; inline script -> 1000:131d  <c3>
 ; 1000:1311
-        DB  98h, 0D9h, 0ACh, 0C6h, 0A6h, 86h, 66h, 46h  ; 1000:1311  ......fF
-        DB  26h, 06h, 0E6h, 0A5h                        ; 1000:1319  &...
+        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:1311  .     
+        DB  20h, 20h, 20h, 0FFh                         ; 1000:1319     .
 
 ; 1000:131d
 LAB_1000_131d:
         CALL print_inline                               ; 1000:131d
         ; inline script -> 1000:1330  <c3>    AGAINST
 ; 1000:1320
-        DB  89h, 0D9h, 0ACh, 0B0h, 0BCh, 9Ch, 7Ch, 7Dh  ; 1000:1320  ......|}
-        DB  42h, 0F5h, 0BCh, 78h, 2Fh, 0DDh, 55h, 14h   ; 1000:1328  B..x/.U.
+        DB  03h, 0Ah, 20h, 20h, 20h, 41h                ; 1000:1320  ..   A
+        DB  47h, 41h, 49h, 4Eh, 53h, 54h, 20h, 0FFh     ; 1000:1328  GAINST .
 
 ; 1000:1330
 LAB_1000_1330:
@@ -2468,8 +2468,8 @@ LAB_1000_1330:
         CALL print_inline                               ; 1000:1337
         ; inline script -> 1000:1344  <c3> HUMAN
 ; 1000:133a
-        DB  6Fh, 0D9h, 0ACh, 0C6h, 0CEh, 93h, 36h, 0DDh ; 1000:133a  o.....6.
-        DB  0A9h, 0Ch                                   ; 1000:1342  ..
+        DB  03h, 20h, 48h, 55h, 4Dh, 41h                ; 1000:133a  . HUMA
+        DB  4Eh, 0FFh                                   ; 1000:1342  N.
 
 ; 1000:1344
 LAB_1000_1344:
@@ -2480,7 +2480,7 @@ LAB_1000_1344:
         CALL print_inline                               ; 1000:134a
         ; inline script -> 1000:1352  <c3>S
 ; 1000:134d
-        DB  5Ch, 0D9h, 0ACh, 0F9h, 52h                  ; 1000:134d  \...R
+        DB  03h, 53h, 0FFh                              ; 1000:134d  .S.
 
 ; 1000:1352
 LAB_1000_1352:
@@ -2491,8 +2491,8 @@ LAB_1000_1352:
         CALL print_inline                               ; 1000:1358
         ; inline script -> 1000:1364  <c3> AND
 ; 1000:135b
-        DB  4Eh, 0D9h, 0ACh, 0C6h, 0C7h, 93h, 3Bh, 0D3h ; 1000:135b  N.....;.
-        DB  92h                                         ; 1000:1363  .
+        DB  03h, 20h, 41h, 4Eh, 44h, 20h                ; 1000:135b  . AND 
+        DB  0FFh                                        ; 1000:1363  .
 
 ; 1000:1364
 LAB_1000_1364:
@@ -2505,9 +2505,9 @@ LAB_1000_1367:
         CALL print_inline                               ; 1000:1367
         ; inline script -> 1000:137e  <c3>        AGAINST
 ; 1000:136a
-        DB  3Fh, 0D9h, 0ACh, 0C6h, 0A6h, 86h, 66h, 46h  ; 1000:136a  ?.....fF
-        DB  26h, 06h, 0E6h, 0E7h, 0ACh, 5Fh, 26h, 0E2h  ; 1000:1372  &...._&.
-        DB  99h, 47h, 0BFh, 7Eh                         ; 1000:137a  .G.~
+        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:136a  .     
+        DB  20h, 20h, 20h, 41h, 47h, 41h, 49h, 4Eh      ; 1000:1372     AGAIN
+        DB  53h, 54h, 20h, 0FFh                         ; 1000:137a  ST .
 
 ; 1000:137e
 LAB_1000_137e:
@@ -2518,8 +2518,8 @@ LAB_1000_137e:
         CALL print_inline                               ; 1000:1385
         ; inline script -> 1000:1395  <c3> COMPUTER
 ; 1000:1388
-        DB  21h, 0D9h, 0ACh, 0C6h, 0C9h, 92h, 41h, 0F7h ; 1000:1388  !.....A.
-        DB  0ACh, 56h, 0F3h, 0BBh, 16h                  ; 1000:1390  .V...
+        DB  03h, 20h, 43h, 4Fh, 4Dh, 50h                ; 1000:1388  . COMP
+        DB  55h, 54h, 45h, 52h, 0FFh                    ; 1000:1390  UTER.
 
 ; 1000:1395
 LAB_1000_1395:
@@ -2530,7 +2530,7 @@ LAB_1000_1395:
         CALL print_inline                               ; 1000:139c
         ; inline script -> 1000:13a4  <c3>S
 ; 1000:139f
-        DB  0Ah, 0D9h, 0ACh, 0F9h, 52h                  ; 1000:139f  ....R
+        DB  03h, 53h, 0FFh                              ; 1000:139f  .S.
 
 ; 1000:13a4
 LAB_1000_13a4:
@@ -2602,7 +2602,7 @@ FUN_1000_140e:
         CALL print_inline                               ; 1000:1412
         ; inline script -> 1000:141c  <c3>ONE
 ; 1000:1415
-        DB  94h, 0D8h, 0ACh, 0F5h, 0A5h, 4Eh, 0C3h      ; 1000:1415  .....N.
+        DB  03h, 4Fh, 4Eh, 45h, 0FFh                    ; 1000:1415  .ONE.
 
 ; 1000:141c
 LAB_1000_141c:
@@ -2614,7 +2614,7 @@ LAB_1000_141d:
         CALL print_inline                               ; 1000:1421
         ; inline script -> 1000:142b  <c3>TWO
 ; 1000:1424
-        DB  85h, 0D8h, 0ACh, 0FAh, 0A9h, 4Ah, 0ABh      ; 1000:1424  .....J.
+        DB  03h, 54h, 57h, 4Fh, 0FFh                    ; 1000:1424  .TWO.
 
 ; 1000:142b
 LAB_1000_142b:
@@ -2626,8 +2626,8 @@ LAB_1000_142c:
         CALL print_inline                               ; 1000:1430
         ; inline script -> 1000:143c  <c3>THREE
 ; 1000:1433
-        DB  76h, 0D8h, 0ACh, 0FAh, 9Ah, 5Ch, 0FDh, 0B8h ; 1000:1433  v....\..
-        DB  2Dh                                         ; 1000:143b  -
+        DB  03h, 54h, 48h, 52h, 45h, 45h                ; 1000:1433  .THREE
+        DB  0FFh                                        ; 1000:143b  .
 
 ; 1000:143c
 LAB_1000_143c:
@@ -2637,7 +2637,7 @@ LAB_1000_143d:
         CALL print_inline                               ; 1000:143d
         ; inline script -> 1000:1448  <c3>FOUR
 ; 1000:1440
-        DB  69h, 0D8h, 0ACh, 0ECh, 0AFh, 66h, 0Eh, 69h  ; 1000:1440  i....f.i
+        DB  03h, 46h, 4Fh, 55h, 52h, 0FFh               ; 1000:1440  .FOUR.
 
 ; 1000:1448
 LAB_1000_1448:
@@ -2686,11 +2686,11 @@ FUN_1000_1473:
         CALL print_inline                               ; 1000:1486
         ; inline script -> 1000:14ac  <c3>          SETTING UP UNIVERSE #
 ; 1000:1489
-        DB  20h, 0D8h, 0ACh, 0B3h, 0A3h, 99h, 8Fh, 9Bh  ; 1000:1489   .......
-        DB  7Bh, 5Bh, 3Bh, 1Bh, 0FBh, 0Eh, 0ADh, 77h    ; 1000:1491  {[;....w
-        DB  23h, 0C4h, 80h, 2Bh, 0BDh, 0D2h, 78h, 0F8h  ; 1000:1499  #..+..x.
-        DB  0Dh, 0B1h, 5Eh, 22h, 0BBh, 83h, 32h, 0D1h   ; 1000:14a1  ..^"..2.
-        DB  67h, 4Ah, 03h                               ; 1000:14a9  gJ.
+        DB  03h, 0Dh, 0Ah, 0Ah, 0Ah, 20h                ; 1000:1489  ..... 
+        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 54h      ; 1000:1491       SET
+        DB  54h, 49h, 4Eh, 47h, 20h, 55h, 50h, 20h      ; 1000:1499  TING UP 
+        DB  55h, 4Eh, 49h, 56h, 45h, 52h, 53h, 45h      ; 1000:14a1  UNIVERSE
+        DB  20h, 23h, 0FFh                              ; 1000:14a9   #.
 
 ; 1000:14ac
 LAB_1000_14ac:
@@ -2709,11 +2709,11 @@ LAB_1000_14ac:
         CALL print_inline                               ; 1000:14c7
         ; inline script -> 1000:14ef  <c3>             ** PLEASE STANDBY **
 ; 1000:14ca
-        DB  0DFh, 0D7h, 0ACh, 0B3h, 0A3h, 99h, 8Fh, 85h ; 1000:14ca  ........
-        DB  91h, 71h, 51h, 31h, 11h, 0F1h, 0D1h, 0B1h   ; 1000:14d2  .qQ1....
-        DB  9Bh, 71h, 3Dh, 4Dh, 0F9h, 0A6h, 5Dh, 2Eh    ; 1000:14da  .q=M..].
-        DB  0CDh, 63h, 76h, 24h, 0BDh, 89h, 31h, 0EBh   ; 1000:14e2  .cv$..1.
-        DB  0C0h, 2Eh, 18h, 0EEh, 9Ah                   ; 1000:14ea  .....
+        DB  03h, 0Dh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:14ca  ......
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:14d2          
+        DB  2Ah, 2Ah, 20h, 50h, 4Ch, 45h, 41h, 53h      ; 1000:14da  ** PLEAS
+        DB  45h, 20h, 53h, 54h, 41h, 4Eh, 44h, 42h      ; 1000:14e2  E STANDB
+        DB  59h, 20h, 2Ah, 2Ah, 00h                     ; 1000:14ea  Y **.
 
 ; 1000:14ef
 LAB_1000_14ef:
@@ -2882,10 +2882,10 @@ LAB_1000_164f:
         CALL print_inline                               ; 1000:1656
         ; inline script -> 1000:1675  <c3><box>HIT Esc TO CONTINUE
 ; 1000:1659
-        DB  50h, 0D6h, 0ACh, 0ABh, 06h, 00h, 98h, 00h   ; 1000:1659  P.......
-        DB  0E9h, 0A2h, 64h, 0DCh, 0E1h, 0CAh, 47h, 0A1h; 1000:1661  ..d...G.
-        DB  0B5h, 5Ch, 0DEh, 0E1h, 0AAh, 5Ah, 12h, 0B3h ; 1000:1669  .\...Z..
-        DB  6Fh, 28h, 0C3h, 39h                         ; 1000:1671  o(.9
+        DB  03h, 05h, 06h, 00h, 98h, 00h                ; 1000:1659  ......
+        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:1661  HIT Esc 
+        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:1669  TO CONTI
+        DB  4Eh, 55h, 45h, 00h                          ; 1000:1671  NUE.
 
 ; 1000:1675
 LAB_1000_1675:
@@ -7025,9 +7025,9 @@ FUN_1000_5102:
         CALL print_inline                               ; 1000:5105
         ; inline script -> 1000:511a  <c1><box>GAME OVER
 ; 1000:5108
-        DB  0A1h, 9Bh, 0AAh, 0ADh, 10h, 00h, 7Ch, 00h   ; 1000:5108  ......|.
-        DB  0EAh, 9Dh, 68h, 13h, 0A9h, 0B8h, 70h, 09h   ; 1000:5110  ..h...p.
-        DB  0D1h, 2Dh                                   ; 1000:5118  .-
+        DB  01h, 05h, 10h, 00h, 7Ch, 00h                ; 1000:5108  ....|.
+        DB  47h, 41h, 4Dh, 45h, 20h, 4Fh, 56h, 45h      ; 1000:5110  GAME OVE
+        DB  52h, 00h                                    ; 1000:5118  R.
 
 ; 1000:511a
 LAB_1000_511a:
@@ -7047,9 +7047,9 @@ LAB_1000_5123:
         CALL print_inline                               ; 1000:512d
         ; inline script -> 1000:5141  <c1><box> PAUSED
 ; 1000:5130
-        DB  79h, 9Bh, 0AAh, 0ADh, 11h, 00h, 7Ch, 00h    ; 1000:5130  y.....|.
-        DB  0C3h, 0D3h, 74h, 47h, 0F0h, 8Fh, 49h, 0E1h  ; 1000:5138  ..tG..I.
-        DB  0A0h                                        ; 1000:5140  .
+        DB  01h, 05h, 11h, 00h, 7Ch, 00h                ; 1000:5130  ....|.
+        DB  20h, 50h, 41h, 55h, 53h, 45h, 44h, 20h      ; 1000:5138   PAUSED 
+        DB  0FFh                                        ; 1000:5140  .
 
 ; 1000:5141
 LAB_1000_5141:
@@ -7058,10 +7058,10 @@ LAB_1000_5141:
         CALL print_inline                               ; 1000:5148
         ; inline script -> 1000:5167  <c3><box>HIT Esc TO CONTINUE
 ; 1000:514b
-        DB  5Eh, 9Bh, 0ACh, 0ABh, 06h, 00h, 98h, 00h    ; 1000:514b  ^.......
-        DB  0E9h, 0A2h, 64h, 0DCh, 0E1h, 0CAh, 47h, 0A1h; 1000:5153  ..d...G.
-        DB  0B5h, 5Ch, 0DEh, 0E1h, 0AAh, 5Ah, 12h, 0B3h ; 1000:515b  .\...Z..
-        DB  6Fh, 28h, 0C3h, 38h                         ; 1000:5163  o(.8
+        DB  03h, 05h, 06h, 00h, 98h, 00h                ; 1000:514b  ......
+        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:5153  HIT Esc 
+        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:515b  TO CONTI
+        DB  4Eh, 55h, 45h, 0FFh                         ; 1000:5163  NUE.
 
 ; 1000:5167
 LAB_1000_5167:
@@ -7074,9 +7074,9 @@ LAB_1000_5168:
         CALL print_inline                               ; 1000:5172
         ; inline script -> 1000:5187  <c1><box> PAUSING
 ; 1000:5175
-        DB  34h, 9Bh, 0AAh, 0ADh, 10h, 00h, 7Ch, 00h    ; 1000:5175  4.....|.
-        DB  0C3h, 0D3h, 74h, 47h, 0F0h, 93h, 4Fh, 0FAh  ; 1000:517d  ..tG..O.
-        DB  8Ch, 4Bh                                    ; 1000:5185  .K
+        DB  01h, 05h, 10h, 00h, 7Ch, 00h                ; 1000:5175  ....|.
+        DB  20h, 50h, 41h, 55h, 53h, 49h, 4Eh, 47h      ; 1000:517d   PAUSING
+        DB  20h, 0FFh                                   ; 1000:5185   .
 
 ; 1000:5187
 LAB_1000_5187:
@@ -7088,17 +7088,17 @@ FUN_1000_5188:
         CALL print_inline                               ; 1000:5188
         ; inline script -> 1000:51dc  <c1><pic><pic><pic><pic><pic><pic><pic><pic><pic><pic><pic>
 ; 1000:518b
-        DB  1Eh, 9Bh, 0AAh, 0ACh, 4Fh, 28h, 3Ch, 00h    ; 1000:518b  ....O(<.
-        DB  78h, 00h, 0A8h, 6Fh, 28h, 40h, 00h, 78h     ; 1000:5193  x..o(@.x
-        DB  00h, 0A4h, 6Fh, 28h, 48h, 00h, 78h, 00h     ; 1000:519b  ..o(H.x.
-        DB  0A0h, 6Fh, 28h, 50h, 00h, 78h, 00h, 9Ch     ; 1000:51a3  .o(P.x..
-        DB  6Fh, 28h, 58h, 00h, 78h, 00h, 98h, 6Fh      ; 1000:51ab  o(X.x..o
-        DB  28h, 60h, 00h, 78h, 00h, 94h, 6Fh, 28h      ; 1000:51b3  (`.x..o(
-        DB  68h, 00h, 78h, 00h, 90h, 6Fh, 28h, 70h      ; 1000:51bb  h.x..o(p
-        DB  00h, 78h, 00h, 8Ch, 6Fh, 28h, 78h, 00h      ; 1000:51c3  .x..o(x.
-        DB  78h, 00h, 88h, 6Fh, 28h, 80h, 00h, 78h      ; 1000:51cb  x..o(..x
-        DB  00h, 84h, 0ADh, 28h, 88h, 00h, 78h, 00h     ; 1000:51d3  ...(..x.
-        DB  7Bh                                         ; 1000:51db  {
+        DB  01h, 04h, 4Fh, 28h, 3Ch, 00h                ; 1000:518b  ..O(<.
+        DB  78h, 00h, 04h, 6Fh, 28h, 40h, 00h, 78h      ; 1000:5193  x..o(@.x
+        DB  00h, 04h, 6Fh, 28h, 48h, 00h, 78h, 00h      ; 1000:519b  ..o(H.x.
+        DB  04h, 6Fh, 28h, 50h, 00h, 78h, 00h, 04h      ; 1000:51a3  .o(P.x..
+        DB  6Fh, 28h, 58h, 00h, 78h, 00h, 04h, 6Fh      ; 1000:51ab  o(X.x..o
+        DB  28h, 60h, 00h, 78h, 00h, 04h, 6Fh, 28h      ; 1000:51b3  (`.x..o(
+        DB  68h, 00h, 78h, 00h, 04h, 6Fh, 28h, 70h      ; 1000:51bb  h.x..o(p
+        DB  00h, 78h, 00h, 04h, 6Fh, 28h, 78h, 00h      ; 1000:51c3  .x..o(x.
+        DB  78h, 00h, 04h, 6Fh, 28h, 80h, 00h, 78h      ; 1000:51cb  x..o(..x
+        DB  00h, 04h, 0ADh, 28h, 88h, 00h, 78h, 00h     ; 1000:51d3  ...(..x.
+        DB  0FFh                                        ; 1000:51db  .
 
 ; 1000:51dc
 LAB_1000_51dc:
@@ -7973,8 +7973,8 @@ LAB_1000_57f0:
         CALL FUN_1000_54e5                              ; 1000:57f7
         RET                                             ; 1000:57fa
 ; 1000:57fb
+; The bytes after the CALL are plaintext script commands.
 print_inline:
-        MOV BYTE PTR DS:[0A264h], 1h                    ; 1000:57fb
         POP BX                                          ; 1000:5800
         PUSH ES                                         ; 1000:5801
         MOV AX, CS                                      ; 1000:5802
@@ -7986,14 +7986,13 @@ print_inline:
 
 ; ------------------------------------------------------------
 ; 1000:580c
+; The bytes at BX are a plaintext script in the data segment.
 FUN_1000_580c:
-        MOV BYTE PTR DS:[0A264h], 2h                    ; 1000:580c
         MOV AX, DS                                      ; 1000:5811
         MOV ES, AX                                      ; 1000:5813
 ; 1000:5815
 exec_script:
         MOV AL, BYTE PTR ES:[BX]                        ; 1000:5815
-        CALL decode_script_byte                         ; 1000:5818
         INC BX                                          ; 1000:581b
         CMP AL, 0FFh                                    ; 1000:581c
         JZ SHORT LAB_1000_5827                          ; 1000:581e
@@ -8137,10 +8136,10 @@ FUN_1000_58ff:
         DB  0FBh                                        ; 1000:596b  .
 
 ; 1000:596c
-; A script's first word is a header. At the original COM address, BX
-; plus that word was 0ECA9h, so the start key was 0A9h and the sum
-; ORed into DS:A201 was 0. The key is the constant here. Moving a
-; script no longer changes the text, and DS:A201 stays 0.
+; print_encoded and the title strings still use this. A script's first
+; word is a header. At the original COM address, BX plus that word was
+; 0ECA9h, so the start key was 0A9h and the sum ORed into DS:A201 was
+; 0. The key is the constant here. print_inline does not call this.
 decode_script_byte:
         CMP BYTE PTR DS:[0A264h], 2h                    ; 1000:596c
         JZ SHORT LAB_1000_599e                          ; 1000:5971
@@ -8167,11 +8166,11 @@ FUN_1000_59a0:
         CALL print_inline                               ; 1000:59a0
         ; inline script -> 1000:59c7  <c1><clear>  WAITING FOR FIRST RESPONSE.
 ; 1000:59a3
-        DB  06h, 93h, 0AAh, 0B3h, 0AAh, 9Ah, 0DDh, 70h  ; 1000:59a3  .......p
-        DB  37h, 0F9h, 9Ah, 56h, 01h, 93h, 99h, 5Ch     ; 1000:59ab  7..V...\
-        DB  10h, 8Ch, 92h, 4Fh, 0Fh, 0BEh, 6Ch, 0E4h    ; 1000:59b3  ...O..l.
-        DB  0F6h, 97h, 60h, 0Ah, 0B9h, 69h, 20h, 0BFh   ; 1000:59bb  ..`..i .
-        DB  63h, 14h, 04h, 0F0h                         ; 1000:59c3  c...
+        DB  01h, 0Bh, 0Dh, 0Ah, 57h, 41h                ; 1000:59a3  ....WA
+        DB  49h, 54h, 49h, 4Eh, 47h, 20h, 46h, 4Fh      ; 1000:59ab  ITING FO
+        DB  52h, 20h, 46h, 49h, 52h, 53h, 54h, 20h      ; 1000:59b3  R FIRST 
+        DB  52h, 45h, 53h, 50h, 4Fh, 4Eh, 53h, 45h      ; 1000:59bb  RESPONSE
+        DB  2Eh, 0Dh, 0Ah, 00h                          ; 1000:59c3  ....
 
 ; 1000:59c7
 LAB_1000_59c7:
@@ -8211,9 +8210,9 @@ LAB_1000_5a06:
         CALL print_inline                               ; 1000:5a06
         ; inline script -> 1000:5a1f  <c1>STILL TRYING....
 ; 1000:5a09
-        DB  0A0h, 92h, 0AAh, 0FBh, 0A9h, 4Ah, 04h, 0B8h ; 1000:5a09  .....J..
-        DB  40h, 54h, 0FEh, 0B3h, 4Ah, 06h, 0B1h, 51h   ; 1000:5a11  @T..J..Q
-        DB  23h, 0F5h, 0C7h, 78h, 68h, 54h              ; 1000:5a19  #..xhT
+        DB  01h, 53h, 54h, 49h, 4Ch, 4Ch                ; 1000:5a09  .STILL
+        DB  20h, 54h, 52h, 59h, 49h, 4Eh, 47h, 2Eh      ; 1000:5a11   TRYING.
+        DB  2Eh, 2Eh, 2Eh, 0Dh, 0Ah, 00h                ; 1000:5a19  ......
 
 ; 1000:5a1f
 LAB_1000_5a1f:
@@ -8417,23 +8416,23 @@ LAB_1000_5bb8:
         ; inline script -> 1000:5c3f  <c2>  BOTH ENDS HAVE SAME INITIALS.  CAN NOT ESTABLISH LINK UNTIL
         ; ONE  PLAYER CHANGES HIS INITIALS.   <c3>HIT Esc KEY TO RETURN TO MENU
 ; 1000:5bbb
-        DB  0EEh, 90h, 0ABh, 0B4h, 0A4h, 0D2h, 9Dh, 53h ; 1000:5bbb  .......S
-        DB  0F3h, 83h, 88h, 4Ch, 0F4h, 0BFh, 39h, 41h   ; 1000:5bc3  ...L..9A
-        DB  0F2h, 0C6h, 5Fh, 0F5h, 08h, 0A3h, 6Eh, 19h  ; 1000:5bcb  .._...n.
-        DB  0AFh, 0B8h, 74h, 21h, 0E3h, 84h, 33h, 0FDh  ; 1000:5bd3  ..t!..3.
-        DB  0B8h, 40h, 0F1h, 0E1h, 10h, 0CBh, 97h, 1Bh  ; 1000:5bdb  .@......
-        DB  29h, 0DCh, 92h, 0Ah, 0Fh, 0D8h, 86h, 1Fh    ; 1000:5be3  ).......
-        DB  0DFh, 0A7h, 58h, 19h, 0BBh, 4Bh, 57h, 08h   ; 1000:5beb  ..X..KW.
-        DB  0C4h, 73h, 0FDh, 12h, 0B6h, 6Eh, 0Fh, 0C9h  ; 1000:5bf3  .s...n..
-        DB  51h, 60h, 10h, 0B9h, 3Ch, 2Ch, 68h, 14h     ; 1000:5bfb  Q`..<,h.
-        DB  0BDh, 94h, 27h, 0EFh, 6Bh, 6Eh, 30h, 0E1h   ; 1000:5c03  ..'.kn0.
-        DB  0ADh, 58h, 0Fh, 0D8h, 52h, 5Ah, 13h, 0D4h   ; 1000:5c0b  .X..RZ..
-        DB  4Eh, 57h, 13h, 0C0h, 82h, 23h, 0D2h, 9Ch    ; 1000:5c13  NW...#..
-        DB  57h, 0DFh, 90h, 80h, 76h, 65h, 0A7h, 60h    ; 1000:5c1b  W...ve.`
-        DB  22h, 9Ah, 9Fh, 88h, 05h, 5Fh, 6Ah, 19h      ; 1000:5c23  "...._j.
-        DB  0E8h, 56h, 6Ah, 11h, 93h, 0A5h, 46h, 10h    ; 1000:5c2b  .Vj...F.
-        DB  0BDh, 65h, 0Fh, 93h, 0A7h, 4Eh, 0D0h, 0DDh  ; 1000:5c33  .e...N..
-        DB  88h, 4Ch, 05h, 5Bh                          ; 1000:5c3b  .L.[
+        DB  02h, 0Dh, 0Ah, 42h, 4Fh, 54h                ; 1000:5bbb  ...BOT
+        DB  48h, 20h, 45h, 4Eh, 44h, 53h, 20h, 48h      ; 1000:5bc3  H ENDS H
+        DB  41h, 56h, 45h, 20h, 53h, 41h, 4Dh, 45h      ; 1000:5bcb  AVE SAME
+        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:5bd3   INITIAL
+        DB  53h, 2Eh, 0Dh, 0Ah, 43h, 41h, 4Eh, 20h      ; 1000:5bdb  S...CAN 
+        DB  4Eh, 4Fh, 54h, 20h, 45h, 53h, 54h, 41h      ; 1000:5be3  NOT ESTA
+        DB  42h, 4Ch, 49h, 53h, 48h, 20h, 4Ch, 49h      ; 1000:5beb  BLISH LI
+        DB  4Eh, 4Bh, 20h, 55h, 4Eh, 54h, 49h, 4Ch      ; 1000:5bf3  NK UNTIL
+        DB  20h, 4Fh, 4Eh, 45h, 0Dh, 0Ah, 50h, 4Ch      ; 1000:5bfb   ONE..PL
+        DB  41h, 59h, 45h, 52h, 20h, 43h, 48h, 41h      ; 1000:5c03  AYER CHA
+        DB  4Eh, 47h, 45h, 53h, 20h, 48h, 49h, 53h      ; 1000:5c0b  NGES HIS
+        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:5c13   INITIAL
+        DB  53h, 2Eh, 0Dh, 0Ah, 0Ah, 03h, 48h, 49h      ; 1000:5c1b  S.....HI
+        DB  54h, 20h, 45h, 73h, 63h, 20h, 4Bh, 45h      ; 1000:5c23  T Esc KE
+        DB  59h, 20h, 54h, 4Fh, 20h, 52h, 45h, 54h      ; 1000:5c2b  Y TO RET
+        DB  55h, 52h, 4Eh, 20h, 54h, 4Fh, 20h, 4Dh      ; 1000:5c33  URN TO M
+        DB  45h, 4Eh, 55h, 00h                          ; 1000:5c3b  ENU.
 
 ; 1000:5c3f
 LAB_1000_5c3f:
@@ -8444,12 +8443,12 @@ LAB_1000_5c42:
         CALL print_inline                               ; 1000:5c44
         ; inline script -> 1000:5c71  <c2>  OPPONENT HAS A DOWN-LEVEL PROGRAM!
 ; 1000:5c47
-        DB  62h, 90h, 0ABh, 0B4h, 0A4h, 0DFh, 91h, 41h  ; 1000:5c47  b......A
-        DB  0F0h, 0A0h, 49h, 0Dh, 0C5h, 3Dh, 45h, 0F6h  ; 1000:5c4f  ..I..=E.
-        DB  0C7h, 41h, 42h, 0E0h, 0E4h, 0ABh, 64h, 04h  ; 1000:5c57  .AB...d.
-        DB  95h, 87h, 34h, 00h, 99h, 5Bh, 0E3h, 0F3h    ; 1000:5c5f  ..4..[..
-        DB  0A5h, 50h, 0F9h, 0BDh, 5Ah, 25h, 0ACh, 77h  ; 1000:5c67  .P..Z%.w
-        DB  67h, 53h                                    ; 1000:5c6f  gS
+        DB  02h, 0Dh, 0Ah, 4Fh, 50h, 50h                ; 1000:5c47  ...OPP
+        DB  4Fh, 4Eh, 45h, 4Eh, 54h, 20h, 48h, 41h      ; 1000:5c4f  ONENT HA
+        DB  53h, 20h, 41h, 20h, 44h, 4Fh, 57h, 4Eh      ; 1000:5c57  S A DOWN
+        DB  2Dh, 4Ch, 45h, 56h, 45h, 4Ch, 20h, 50h      ; 1000:5c5f  -LEVEL P
+        DB  52h, 4Fh, 47h, 52h, 41h, 4Dh, 21h, 0Dh      ; 1000:5c67  ROGRAM!.
+        DB  0Ah, 00h                                    ; 1000:5c6f  ..
 
 ; 1000:5c71
 LAB_1000_5c71:
@@ -8462,11 +8461,11 @@ LAB_1000_5c74:
         CALL print_inline                               ; 1000:5c74
         ; inline script -> 1000:5c9d  <c2>  YOU HAVE A DOWN-LEVEL PROGRAM!
 ; 1000:5c77
-        DB  32h, 90h, 0ABh, 0B4h, 0A4h, 0E9h, 86h, 3Dh  ; 1000:5c77  2......=
-        DB  0B3h, 0BBh, 6Ch, 40h, 0D9h, 6Fh, 70h, 0Eh   ; 1000:5c7f  ..l@.op.
-        DB  12h, 0D9h, 92h, 32h, 0C3h, 0B5h, 62h, 2Eh   ; 1000:5c87  ...2..b.
-        DB  0C7h, 89h, 11h, 21h, 0D3h, 7Eh, 27h, 0EBh   ; 1000:5c8f  ...!.~'.
-        DB  88h, 53h, 0DAh, 0A5h, 95h, 81h              ; 1000:5c97  .S....
+        DB  02h, 0Dh, 0Ah, 59h, 4Fh, 55h                ; 1000:5c77  ...YOU
+        DB  20h, 48h, 41h, 56h, 45h, 20h, 41h, 20h      ; 1000:5c7f   HAVE A 
+        DB  44h, 4Fh, 57h, 4Eh, 2Dh, 4Ch, 45h, 56h      ; 1000:5c87  DOWN-LEV
+        DB  45h, 4Ch, 20h, 50h, 52h, 4Fh, 47h, 52h      ; 1000:5c8f  EL PROGR
+        DB  41h, 4Dh, 21h, 0Dh, 0Ah, 00h                ; 1000:5c97  AM!...
 
 ; 1000:5c9d
 LAB_1000_5c9d:
@@ -8474,17 +8473,17 @@ LAB_1000_5c9d:
         ; inline script -> 1000:5cf6  <c2>CAN NOT PROCEED UNTIL BOTH ENDS  HAVE SAME LEVEL PROGRAM.  HIT
         ; Esc TO EXIT TO MENU
 ; 1000:5ca0
-        DB  09h, 90h, 0ABh, 0EAh, 0A5h, 71h, 0F5h, 03h  ; 1000:5ca0  .....q..
-        DB  0B6h, 6Ch, 0E4h, 0F4h, 0A6h, 51h, 0F6h, 0B5h; 1000:5ca8  .l...Q..
-        DB  70h, 2Ah, 0C2h, 0D7h, 7Bh, 33h, 0D4h, 8Eh   ; 1000:5cb0  p*..{3..
-        DB  16h, 18h, 0E3h, 99h, 39h, 0C9h, 0CEh, 92h   ; 1000:5cb8  ....9...
-        DB  3Ah, 05h, 6Ch, 5Ch, 90h, 41h, 15h, 0AEh     ; 1000:5cc0  :.l\.A..
-        DB  44h, 57h, 0F2h, 0BDh, 68h, 0FEh, 0Ah, 0B7h  ; 1000:5cc8  DW..h...
-        DB  83h, 1Ch, 0DEh, 66h, 76h, 28h, 0D3h, 7Ch    ; 1000:5cd0  ...fv(.|
-        DB  40h, 0DDh, 0A8h, 3Ch, 0EDh, 0DDh, 11h, 0CAh ; 1000:5cd8  @..<....
-        DB  8Ch, 04h, 09h, 0F2h, 6Fh, 0C9h, 0DDh, 84h   ; 1000:5ce0  ....o...
-        DB  06h, 0Bh, 0D9h, 72h, 34h, 0ACh, 0C0h, 67h   ; 1000:5ce8  ...r4..g
-        DB  0E9h, 0F6h, 0A1h, 65h, 1Eh, 74h             ; 1000:5cf0  ...e.t
+        DB  02h, 43h, 41h, 4Eh, 20h, 4Eh                ; 1000:5ca0  .CAN N
+        DB  4Fh, 54h, 20h, 50h, 52h, 4Fh, 43h, 45h      ; 1000:5ca8  OT PROCE
+        DB  45h, 44h, 20h, 55h, 4Eh, 54h, 49h, 4Ch      ; 1000:5cb0  ED UNTIL
+        DB  20h, 42h, 4Fh, 54h, 48h, 20h, 45h, 4Eh      ; 1000:5cb8   BOTH EN
+        DB  44h, 53h, 0Dh, 0Ah, 48h, 41h, 56h, 45h      ; 1000:5cc0  DS..HAVE
+        DB  20h, 53h, 41h, 4Dh, 45h, 20h, 4Ch, 45h      ; 1000:5cc8   SAME LE
+        DB  56h, 45h, 4Ch, 20h, 50h, 52h, 4Fh, 47h      ; 1000:5cd0  VEL PROG
+        DB  52h, 41h, 4Dh, 2Eh, 0Dh, 0Ah, 48h, 49h      ; 1000:5cd8  RAM...HI
+        DB  54h, 20h, 45h, 73h, 63h, 20h, 54h, 4Fh      ; 1000:5ce0  T Esc TO
+        DB  20h, 45h, 58h, 49h, 54h, 20h, 54h, 4Fh      ; 1000:5ce8   EXIT TO
+        DB  20h, 4Dh, 45h, 4Eh, 55h, 00h                ; 1000:5cf0   MENU.
 
 ; 1000:5cf6
 LAB_1000_5cf6:
@@ -8542,20 +8541,20 @@ LAB_1000_5d35:
         ; inline script -> 1000:5dac  <c2><clear>  LOSS OF CARRIER,  OR SOMEBODY PULLED THE PLUG!
         ; SORRY. CAN NOT CONTINUE   <c3>HIT Esc TO START NEW GAME.
 ; 1000:5d3f
-        DB  6Ah, 8Fh, 0ABh, 0B2h, 0A6h, 9Ch, 0D4h, 8Bh  ; 1000:5d3f  j.......
-        DB  40h, 0EDh, 67h, 76h, 1Eh, 0B2h, 0B5h, 70h   ; 1000:5d47  @.gv...p
-        DB  40h, 0EEh, 93h, 46h, 0Eh, 96h, 4Bh, 3Bh     ; 1000:5d4f  @..F..K;
-        DB  76h, 2Ah, 0A6h, 0B9h, 62h, 11h, 0BCh, 74h   ; 1000:5d57  v*..b..t
-        DB  3Fh, 0E5h, 0B6h, 24h, 34h, 0E9h, 8Bh, 3Fh   ; 1000:5d5f  ?..$4..?
-        DB  0ECh, 0A6h, 3Eh, 52h, 0F2h, 0A7h, 3Dh, 4Dh  ; 1000:5d67  ..>R..=M
-        DB  0F9h, 0B6h, 53h, 0E6h, 0B1h, 0A1h, 97h, 0D6h; 1000:5d6f  ..S.....
-        DB  7Fh, 33h, 0E1h, 96h, 12h, 0D6h, 0D9h, 94h   ; 1000:5d77  .3......
-        DB  60h, 0E4h, 0F2h, 0A5h, 5Bh, 0D3h, 0D6h, 9Fh ; 1000:5d7f  `...[...
-        DB  4Fh, 07h, 0A8h, 64h, 1Dh, 0B8h, 3Bh, 2Bh    ; 1000:5d87  O..d..;+
-        DB  21h, 10h, 52h, 0Bh, 0CDh, 45h, 4Ah, 33h     ; 1000:5d8f  !.R..EJ3
-        DB  0B0h, 0Ah, 1Eh, 0C5h, 47h, 5Ah, 08h, 0A1h   ; 1000:5d97  ....GZ..
-        DB  71h, 21h, 99h, 0A7h, 50h, 1Dh, 8Fh, 96h     ; 1000:5d9f  q!..P...
-        DB  49h, 14h, 0BFh, 63h, 07h                    ; 1000:5da7  I..c.
+        DB  02h, 0Bh, 0Ah, 0Ah, 4Ch, 4Fh                ; 1000:5d3f  ....LO
+        DB  53h, 53h, 20h, 4Fh, 46h, 20h, 43h, 41h      ; 1000:5d47  SS OF CA
+        DB  52h, 52h, 49h, 45h, 52h, 2Ch, 0Dh, 0Ah      ; 1000:5d4f  RRIER,..
+        DB  4Fh, 52h, 20h, 53h, 4Fh, 4Dh, 45h, 42h      ; 1000:5d57  OR SOMEB
+        DB  4Fh, 44h, 59h, 20h, 50h, 55h, 4Ch, 4Ch      ; 1000:5d5f  ODY PULL
+        DB  45h, 44h, 20h, 54h, 48h, 45h, 20h, 50h      ; 1000:5d67  ED THE P
+        DB  4Ch, 55h, 47h, 21h, 0Dh, 0Ah, 0Ah, 53h      ; 1000:5d6f  LUG!...S
+        DB  4Fh, 52h, 52h, 59h, 2Eh, 20h, 43h, 41h      ; 1000:5d77  ORRY. CA
+        DB  4Eh, 20h, 4Eh, 4Fh, 54h, 20h, 43h, 4Fh      ; 1000:5d7f  N NOT CO
+        DB  4Eh, 54h, 49h, 4Eh, 55h, 45h, 0Dh, 0Ah      ; 1000:5d87  NTINUE..
+        DB  0Ah, 03h, 48h, 49h, 54h, 20h, 45h, 73h      ; 1000:5d8f  ..HIT Es
+        DB  63h, 20h, 54h, 4Fh, 20h, 53h, 54h, 41h      ; 1000:5d97  c TO STA
+        DB  52h, 54h, 20h, 4Eh, 45h, 57h, 20h, 47h      ; 1000:5d9f  RT NEW G
+        DB  41h, 4Dh, 45h, 2Eh, 00h                     ; 1000:5da7  AME..
 
 ; 1000:5dac
 LAB_1000_5dac:
@@ -10304,8 +10303,8 @@ int24_criterr:
         CALL print_inline                               ; 1000:6a1b
         ; inline script -> 1000:6a27  <c2><clear>
 ; 1000:6a1e
-        DB  8Bh, 82h, 0ABh, 0B2h, 0A6h, 9Ch, 92h, 88h   ; 1000:6a1e  ........
-        DB  73h                                         ; 1000:6a26  s
+        DB  02h, 0Bh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:6a1e  ......
+        DB  0FFh                                        ; 1000:6a26  .
 
 ; 1000:6a27
 LAB_1000_6a27:
@@ -10315,9 +10314,9 @@ LAB_1000_6a27:
         CALL print_inline                               ; 1000:6a2c
         ; inline script -> 1000:6a47  <c2>WRITE PROTECTED DISK
 ; 1000:6a2f
-        DB  7Ah, 82h, 0ABh, 0FEh, 0A2h, 47h, 09h, 0A6h  ; 1000:6a2f  z....G..
-        DB  3Ch, 4Ch, 0FEh, 0A9h, 5Fh, 0FCh, 0B5h, 83h  ; 1000:6a37  <L.._...
-        DB  20h, 0DAh, 72h, 76h, 37h, 0F8h, 9Dh, 06h    ; 1000:6a3f   .rv7...
+        DB  02h, 57h, 52h, 49h, 54h, 45h                ; 1000:6a2f  .WRITE
+        DB  20h, 50h, 52h, 4Fh, 54h, 45h, 43h, 54h      ; 1000:6a37   PROTECT
+        DB  45h, 44h, 20h, 44h, 49h, 53h, 4Bh, 0FFh     ; 1000:6a3f  ED DISK.
 
 ; 1000:6a47
 LAB_1000_6a47:
@@ -10330,22 +10329,22 @@ LAB_1000_6a4a:
         CALL print_inline                               ; 1000:6a4a
         ; inline script -> 1000:6a5f  <c2>DISK NOT READY
 ; 1000:6a4d
-        DB  5Ch, 82h, 0ABh, 0EBh, 0ACh, 6Dh, 12h, 9Ch   ; 1000:6a4d  \....m..
-        DB  0AAh, 5Dh, 13h, 8Bh, 9Dh, 3Eh, 0F5h, 0B7h   ; 1000:6a55  .]...>..
-        DB  88h, 0D5h                                   ; 1000:6a5d  ..
+        DB  02h, 44h, 49h, 53h, 4Bh, 20h                ; 1000:6a4d  .DISK 
+        DB  4Eh, 4Fh, 54h, 20h, 52h, 45h, 41h, 44h      ; 1000:6a55  NOT READ
+        DB  59h, 0FFh                                   ; 1000:6a5d  Y.
 
 ; 1000:6a5f
 LAB_1000_6a5f:
         CALL print_inline                               ; 1000:6a5f
         ; inline script -> 1000:6a99  <c2>  PLEASE CORRECT, THEN  HIT R TO RETRY OR Q TO QUIT
 ; 1000:6a62
-        DB  47h, 82h, 0ABh, 0B4h, 0A4h, 0E0h, 8Ch, 39h  ; 1000:6a62  G......9
-        DB  0F0h, 0C1h, 60h, 0F6h, 0F9h, 0C2h, 76h, 24h ; 1000:6a6a  ..`...v$
-        DB  0C5h, 7Eh, 4Ch, 0D0h, 98h, 0ACh, 4Ch, 01h   ; 1000:6a72  .~L...L.
-        DB  0C5h, 36h, 26h, 5Ah, 13h, 0D5h, 4Dh, 5Fh    ; 1000:6a7a  .6&Z..M_
-        DB  0DBh, 0EFh, 96h, 18h, 2Ah, 0CBh, 95h, 3Fh   ; 1000:6a82  ....*..?
-        DB  0F4h, 62h, 71h, 25h, 0A1h, 0B2h, 30h, 44h   ; 1000:6a8a  .bq%..0D
-        DB  0EBh, 6Dh, 7Eh, 31h, 0D0h, 92h, 0EAh        ; 1000:6a92  .m~1...
+        DB  02h, 0Dh, 0Ah, 50h, 4Ch, 45h                ; 1000:6a62  ...PLE
+        DB  41h, 53h, 45h, 20h, 43h, 4Fh, 52h, 52h      ; 1000:6a6a  ASE CORR
+        DB  45h, 43h, 54h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:6a72  ECT, THE
+        DB  4Eh, 0Dh, 0Ah, 48h, 49h, 54h, 20h, 52h      ; 1000:6a7a  N..HIT R
+        DB  20h, 54h, 4Fh, 20h, 52h, 45h, 54h, 52h      ; 1000:6a82   TO RETR
+        DB  59h, 20h, 4Fh, 52h, 20h, 51h, 20h, 54h      ; 1000:6a8a  Y OR Q T
+        DB  4Fh, 20h, 51h, 55h, 49h, 54h, 00h           ; 1000:6a92  O QUIT.
 
 ; 1000:6a99
 LAB_1000_6a99:
@@ -10535,10 +10534,10 @@ FUN_1000_6bc5:
         CALL print_inline                               ; 1000:6bc5
         ; inline script -> 1000:6be8  <c3><clear>    TREK RECORD  <c1>(# GAMES
 ; 1000:6bc8
-        DB  0E1h, 80h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:6bc8  ......{[
-        DB  6Fh, 19h, 0BAh, 7Bh, 05h, 17h, 0B8h, 71h    ; 1000:6bd0  o..{...q
-        DB  3Ah, 0EEh, 8Eh, 26h, 06h, 0C7h, 0EDh, 0C0h  ; 1000:6bd8  :..&....
-        DB  9Ah, 0A1h, 54h, 1Fh, 0CAh, 93h, 0Dh, 0CCh   ; 1000:6be0  ..T.....
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:6bc8  ..    
+        DB  54h, 52h, 45h, 4Bh, 20h, 52h, 45h, 43h      ; 1000:6bd0  TREK REC
+        DB  4Fh, 52h, 44h, 20h, 20h, 01h, 28h, 23h      ; 1000:6bd8  ORD  .(#
+        DB  20h, 47h, 41h, 4Dh, 45h, 53h, 20h, 0FFh     ; 1000:6be0   GAMES .
 
 ; 1000:6be8
 LAB_1000_6be8:
@@ -10548,7 +10547,7 @@ LAB_1000_6be8:
         CALL print_inline                               ; 1000:6bf0
         ; inline script -> 1000:6bfb  <c1>)
 ; 1000:6bf3
-        DB  0B6h, 80h, 0AAh, 0D1h, 8Ch, 7Ch, 72h, 5Eh   ; 1000:6bf3  .....|r^
+        DB  01h, 29h, 0Dh, 0Ah, 0Ah, 00h                ; 1000:6bf3  .)....
 
 ; 1000:6bfb
 LAB_1000_6bfb:
@@ -10561,7 +10560,7 @@ LAB_1000_6c01:
         CALL print_inline                               ; 1000:6c05
         ; inline script -> 1000:6c0f  <c1>
 ; 1000:6c08
-        DB  0A1h, 80h, 0AAh, 0C8h, 08h, 28h, 0E7h       ; 1000:6c08  .....(.
+        DB  01h, 20h, 80h, 20h, 0FFh                    ; 1000:6c08  . . .
 
 ; 1000:6c0f
 LAB_1000_6c0f:
@@ -10569,7 +10568,7 @@ LAB_1000_6c0f:
         CALL print_inline                               ; 1000:6c12
         ; inline script -> 1000:6c1b  <c1>
 ; 1000:6c15
-        DB  94h, 80h, 0AAh, 0B5h, 0A5h, 90h             ; 1000:6c15  ......
+        DB  01h, 0Dh, 0Ah, 0FFh                         ; 1000:6c15  ....
 
 ; 1000:6c1b
 LAB_1000_6c1b:
@@ -10578,11 +10577,11 @@ LAB_1000_6c1b:
         CALL print_inline                               ; 1000:6c1e
         ; inline script -> 1000:6c46  <c3><box>    HIT Esc FOR PRIMARY MENU
 ; 1000:6c21
-        DB  88h, 80h, 0ACh, 0ABh, 08h, 00h, 0ABh, 00h   ; 1000:6c21  ........
-        DB  0C1h, 0A1h, 81h, 61h, 69h, 22h, 0E4h, 5Ch   ; 1000:6c29  ...ai".\
-        DB  61h, 4Ah, 0C7h, 21h, 27h, 0EAh, 9Eh, 1Ah    ; 1000:6c31  aJ.!'...
-        DB  2Ah, 0DCh, 81h, 3Ch, 0E3h, 0B3h, 68h, 0D6h  ; 1000:6c39  *..<..h.
-        DB  0E3h, 8Eh, 52h, 0Bh, 61h                    ; 1000:6c41  ..R.a
+        DB  03h, 05h, 08h, 00h, 0ABh, 00h               ; 1000:6c21  ......
+        DB  20h, 20h, 20h, 20h, 48h, 49h, 54h, 20h      ; 1000:6c29      HIT 
+        DB  45h, 73h, 63h, 20h, 46h, 4Fh, 52h, 20h      ; 1000:6c31  Esc FOR 
+        DB  50h, 52h, 49h, 4Dh, 41h, 52h, 59h, 20h      ; 1000:6c39  PRIMARY 
+        DB  4Dh, 45h, 4Eh, 55h, 00h                     ; 1000:6c41  MENU.
 
 ; 1000:6c46
 LAB_1000_6c46:
@@ -10661,7 +10660,7 @@ FUN_1000_6cae:
         CALL print_inline                               ; 1000:6cca
         ; inline script -> 1000:6cd5  <c1> vs
 ; 1000:6ccd
-        DB  0DCh, 7Fh, 0AAh, 0C8h, 0FEh, 85h, 0BFh, 7Fh ; 1000:6ccd  ........
+        DB  01h, 20h, 76h, 73h, 20h, 00h                ; 1000:6ccd  . vs .
 
 ; 1000:6cd5
 LAB_1000_6cd5:
@@ -10684,9 +10683,9 @@ LAB_1000_6cf5:
         CALL print_inline                               ; 1000:6cf5
         ; inline script -> 1000:6d0e  <c1>
 ; 1000:6cf8
-        DB  0B1h, 7Fh, 0AAh, 0C8h, 0A8h, 88h, 68h, 48h  ; 1000:6cf8  ......hH
-        DB  28h, 08h, 0E8h, 0C8h, 0A8h, 88h, 68h, 48h   ; 1000:6d00  (.....hH
-        DB  28h, 08h, 0E8h, 0C8h, 0A8h, 67h             ; 1000:6d08  (....g
+        DB  01h, 20h, 20h, 20h, 20h, 20h                ; 1000:6cf8  .     
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:6d00          
+        DB  20h, 20h, 20h, 20h, 20h, 0FFh               ; 1000:6d08       .
 
 ; 1000:6d0e
 LAB_1000_6d0e:
@@ -10934,25 +10933,25 @@ FUN_1000_6f19:
         ; inline script -> 1000:6fb7  <c3><clear>                INSTRUCTIONS   <c1>    USE PgUp AND PgDn
         ; KEYS TO SCAN.       PRINT FILE "TREKCMDS" TO GET A      SUMMARY OF ALL THE COMMANDS.
 ; 1000:6f26
-        DB  83h, 7Dh, 0ACh, 0B1h, 0A8h, 98h, 8Eh, 84h   ; 1000:6f26  .}......
-        DB  90h, 70h, 50h, 30h, 10h, 0F0h, 0D0h, 0B0h   ; 1000:6f2e  .pP0....
-        DB  90h, 70h, 50h, 30h, 39h, 0F5h, 0ACh, 5Ah    ; 1000:6f36  .pP09..Z
-        DB  04h, 0B5h, 4Eh, 1Ch, 0BDh, 7Ah, 2Ah, 0E1h   ; 1000:6f3e  ..N..z*.
-        DB  48h, 38h, 2Eh, 1Bh, 39h, 19h, 0F9h, 0D9h    ; 1000:6f46  H8..9...
-        DB  0EEh, 97h, 36h, 0CCh, 0DCh, 0A3h, 2Ah, 0F0h ; 1000:6f4e  ..6...*.
-        DB  30h, 31h, 0FDh, 0A5h, 3Dh, 4Dh, 14h, 8Ah    ; 1000:6f56  01..=M..
-        DB  70h, 0B4h, 0BFh, 6Eh, 3Dh, 0DEh, 58h, 6Ch   ; 1000:6f5e  p..n=.Xl
-        DB  13h, 95h, 0A8h, 45h, 00h, 0CCh, 5Eh, 0Fh    ; 1000:6f66  ...E..^.
-        DB  0FFh, 0F5h, 01h, 0E1h, 0C1h, 0A1h, 0B1h, 63h; 1000:6f6e  .......c
-        DB  08h, 0C4h, 7Ch, 0F4h, 0FAh, 0B7h, 71h, 1Eh  ; 1000:6f76  ..|...q.
-        DB  0B4h, 96h, 0A6h, 50h, 0F1h, 0B2h, 5Fh, 26h  ; 1000:6f7e  ...P.._&
-        DB  0D0h, 9Bh, 17h, 0F3h, 07h, 0AEh, 30h, 37h   ; 1000:6f86  ......07
-        DB  0EEh, 0B8h, 30h, 31h, 0BCh, 0ACh, 0B8h, 98h ; 1000:6f8e  ..01....
-        DB  78h, 58h, 6Bh, 1Ah, 0BDh, 70h, 17h, 0E7h    ; 1000:6f96  xXk..p..
-        DB  9Ch, 0Ah, 19h, 0C1h, 55h, 56h, 20h, 0D4h    ; 1000:6f9e  ....UV .
-        DB  5Ch, 70h, 10h, 0C5h, 5Bh, 5Eh, 27h, 0D6h    ; 1000:6fa6  \p..[^'.
-        DB  89h, 30h, 0FCh, 0A4h, 6Fh, 0F7h, 0A8h, 98h  ; 1000:6fae  .0..o...
-        DB  83h                                         ; 1000:6fb6  .
+        DB  03h, 0Bh, 0Dh, 0Ah, 0Ah, 0Ah                ; 1000:6f26  ......
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:6f2e          
+        DB  20h, 20h, 20h, 20h, 49h, 4Eh, 53h, 54h      ; 1000:6f36      INST
+        DB  52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh, 53h      ; 1000:6f3e  RUCTIONS
+        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h      ; 1000:6f46  ....    
+        DB  55h, 53h, 45h, 20h, 50h, 67h, 55h, 70h      ; 1000:6f4e  USE PgUp
+        DB  20h, 41h, 4Eh, 44h, 20h, 50h, 67h, 44h      ; 1000:6f56   AND PgD
+        DB  6Eh, 20h, 4Bh, 45h, 59h, 53h, 20h, 54h      ; 1000:6f5e  n KEYS T
+        DB  4Fh, 20h, 53h, 43h, 41h, 4Eh, 2Eh, 0Dh      ; 1000:6f66  O SCAN..
+        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 50h, 52h      ; 1000:6f6e  ..    PR
+        DB  49h, 4Eh, 54h, 20h, 46h, 49h, 4Ch, 45h      ; 1000:6f76  INT FILE
+        DB  20h, 22h, 54h, 52h, 45h, 4Bh, 43h, 4Dh      ; 1000:6f7e   "TREKCM
+        DB  44h, 53h, 22h, 20h, 54h, 4Fh, 20h, 47h      ; 1000:6f86  DS" TO G
+        DB  45h, 54h, 20h, 41h, 0Dh, 0Ah, 20h, 20h      ; 1000:6f8e  ET A..  
+        DB  20h, 20h, 53h, 55h, 4Dh, 4Dh, 41h, 52h      ; 1000:6f96    SUMMAR
+        DB  59h, 20h, 4Fh, 46h, 20h, 41h, 4Ch, 4Ch      ; 1000:6f9e  Y OF ALL
+        DB  20h, 54h, 48h, 45h, 20h, 43h, 4Fh, 4Dh      ; 1000:6fa6   THE COM
+        DB  4Dh, 41h, 4Eh, 44h, 53h, 2Eh, 0Dh, 0Ah      ; 1000:6fae  MANDS...
+        DB  0FFh                                        ; 1000:6fb6  .
 
 ; 1000:6fb7
 LAB_1000_6fb7:
@@ -10961,7 +10960,7 @@ LAB_1000_6fb7:
         CALL print_inline                               ; 1000:6fbe
         ; inline script -> 1000:6fc5  <c3>
 ; 1000:6fc1
-        DB  0E8h, 7Ch, 0ACh, 0A6h                       ; 1000:6fc1  .|..
+        DB  03h, 00h                                    ; 1000:6fc1  ..
 
 ; 1000:6fc5
 LAB_1000_6fc5:
@@ -10973,28 +10972,28 @@ LAB_1000_6fc7:
         ; inline script -> 1000:7077  <c2>SINCE THIS IS YOUR FIRST TIME,  IT IS A REQUIREMENT THAT YOU
         ; READ ALL THE INSTRUCTIONS VERY  CAREFULLY.  THE GAME WILL NOT  START UNTIL I AM SURE YOU KNOW
 ; 1000:6fca
-        DB  0DFh, 7Ch, 0ABh, 0FAh, 9Dh, 59h, 00h, 0BFh  ; 1000:6fca  .|...Y..
-        DB  55h, 69h, 09h, 0C2h, 83h, 0FDh, 06h, 0C7h   ; 1000:6fd2  Ui......
-        DB  41h, 5Ah, 0F7h, 0AEh, 56h, 0D2h, 0D8h, 95h  ; 1000:6fda  AZ..V...
-        DB  55h, 04h, 0B2h, 2Ah, 3Eh, 0DFh, 9Ah, 45h    ; 1000:6fe2  U..*>..E
-        DB  0E7h, 9Ch, 8Ch, 0C1h, 83h, 0FBh, 04h, 0C5h  ; 1000:6fea  ........
-        DB  3Fh, 40h, 0DEh, 0F0h, 91h, 58h, 0Bh, 0AAh   ; 1000:6ff2  ?@...X..
-        DB  6Ah, 0Bh, 0CEh, 79h, 3Dh, 0F5h, 6Dh, 81h    ; 1000:6ffa  j..y=.m.
-        DB  21h, 0D2h, 0A4h, 1Ch, 35h, 0D2h, 89h, 0ECh  ; 1000:7002  !...5...
-        DB  0DCh, 1Ah, 0BBh, 72h, 34h, 0CCh, 0CDh, 97h  ; 1000:700a  ...r4...
-        DB  4Bh, 0D3h, 0E7h, 87h, 3Ch, 0D2h, 0DBh, 97h  ; 1000:7012  K...<...
-        DB  4Eh, 0FCh, 0A6h, 57h, 0F0h, 0BEh, 5Fh, 1Ch  ; 1000:701a  N..W.._.
-        DB  0CCh, 83h, 0FDh, 13h, 0ACh, 74h, 29h, 84h   ; 1000:7022  .....t).
-        DB  74h, 0A3h, 5Eh, 2Eh, 0CFh, 8Bh, 54h, 0F6h   ; 1000:702a  t.^...T.
-        DB  0AAh, 6Bh, 0E7h, 0ABh, 8Bh, 9Fh, 3Fh, 0F4h  ; 1000:7032  .k....?.
-        DB  8Ah, 91h, 44h, 0Fh, 0BAh, 50h, 67h, 02h     ; 1000:703a  ..D..Pg.
-        DB  0BCh, 70h, 0F8h, 06h, 0B9h, 6Fh, 0D4h, 0C4h ; 1000:7042  .p...o..
-        DB  03h, 0B1h, 4Ah, 1Ah, 0CAh, 42h, 57h, 0FBh   ; 1000:704a  ..J..BW.
-        DB  0B3h, 54h, 0Eh, 96h, 9Fh, 2Dh, 2Eh, 0F9h    ; 1000:7052  .T...-..
-        DB  7Fh, 92h, 41h, 0E9h, 8Ah, 20h, 39h, 0D6h    ; 1000:705a  ..A.. 9.
-        DB  8Dh, 03h, 0Eh, 0C6h, 79h, 32h, 91h, 81h     ; 1000:7062  ....y2..
-        DB  0B5h, 74h, 2Dh, 9Fh, 0B3h, 5Ah, 0DCh, 0ECh  ; 1000:706a  .t-..Z..
-        DB  98h, 41h, 18h, 87h, 45h                     ; 1000:7072  .A..E
+        DB  02h, 53h, 49h, 4Eh, 43h, 45h                ; 1000:6fca  .SINCE
+        DB  20h, 54h, 48h, 49h, 53h, 20h, 49h, 53h      ; 1000:6fd2   THIS IS
+        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 46h, 49h      ; 1000:6fda   YOUR FI
+        DB  52h, 53h, 54h, 20h, 54h, 49h, 4Dh, 45h      ; 1000:6fe2  RST TIME
+        DB  2Ch, 0Dh, 0Ah, 49h, 54h, 20h, 49h, 53h      ; 1000:6fea  ,..IT IS
+        DB  20h, 41h, 20h, 52h, 45h, 51h, 55h, 49h      ; 1000:6ff2   A REQUI
+        DB  52h, 45h, 4Dh, 45h, 4Eh, 54h, 20h, 54h      ; 1000:6ffa  REMENT T
+        DB  48h, 41h, 54h, 20h, 59h, 4Fh, 55h, 0Dh      ; 1000:7002  HAT YOU.
+        DB  0Ah, 52h, 45h, 41h, 44h, 20h, 41h, 4Ch      ; 1000:700a  .READ AL
+        DB  4Ch, 20h, 54h, 48h, 45h, 20h, 49h, 4Eh      ; 1000:7012  L THE IN
+        DB  53h, 54h, 52h, 55h, 43h, 54h, 49h, 4Fh      ; 1000:701a  STRUCTIO
+        DB  4Eh, 53h, 20h, 56h, 45h, 52h, 59h, 0Dh      ; 1000:7022  NS VERY.
+        DB  0Ah, 43h, 41h, 52h, 45h, 46h, 55h, 4Ch      ; 1000:702a  .CAREFUL
+        DB  4Ch, 59h, 2Eh, 20h, 20h, 54h, 48h, 45h      ; 1000:7032  LY.  THE
+        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 57h, 49h      ; 1000:703a   GAME WI
+        DB  4Ch, 4Ch, 20h, 4Eh, 4Fh, 54h, 0Dh, 0Ah      ; 1000:7042  LL NOT..
+        DB  53h, 54h, 41h, 52h, 54h, 20h, 55h, 4Eh      ; 1000:704a  START UN
+        DB  54h, 49h, 4Ch, 20h, 49h, 20h, 41h, 4Dh      ; 1000:7052  TIL I AM
+        DB  20h, 53h, 55h, 52h, 45h, 20h, 59h, 4Fh      ; 1000:705a   SURE YO
+        DB  55h, 20h, 4Bh, 4Eh, 4Fh, 57h, 0Dh, 0Ah      ; 1000:7062  U KNOW..
+        DB  48h, 4Fh, 57h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:706a  HOW TO P
+        DB  4Ch, 41h, 59h, 21h, 00h                     ; 1000:7072  LAY!.
 
 ; 1000:7077
 LAB_1000_7077:
@@ -11008,104 +11007,104 @@ FUN_1000_7079:
         ; inline script -> 1000:738b  <c2><clear>              GAME HISTORY   <c1>     TREK ORIGINATED
         ; ABOUT SIX YEARS  AGO AS A Z80 BASED, HARDWARE INDEPENDENT  GAME.  THE ORIGINAL GOAL WAS TO DESI
 ; 1000:707c
-        DB  2Dh, 7Ch, 0ABh, 0B2h, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:707c  -|....|\
-        DB  3Ch, 1Ch, 0FCh, 0DCh, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:7084  <.....|\
-        DB  3Ch, 1Ch, 23h, 0D6h, 0A1h, 4Ch, 0E2h, 0EAh  ; 1000:708c  <.#..L..
-        DB  0A3h, 64h, 12h, 0B9h, 6Dh, 22h, 7Dh, 6Dh    ; 1000:7094  .d..m"}m
-        DB  63h, 50h, 6Eh, 4Eh, 2Eh, 0Eh, 0EEh, 02h     ; 1000:709c  cPnN....
-        DB  0ACh, 4Dh, 0Eh, 98h, 0A7h, 5Bh, 00h, 0B5h   ; 1000:70a4  .M...[..
-        DB  70h, 2Ch, 0D1h, 0A3h, 40h, 0FAh, 92h, 93h   ; 1000:70ac  p,..@...
-        DB  53h, 1Eh, 0D5h, 7Fh, 0F7h, 0Ah, 0ADh, 73h   ; 1000:70b4  S......s
-        DB  0E3h, 0FCh, 8Fh, 46h, 16h, 0C5h, 2Ch, 1Ch   ; 1000:70bc  ...F..,.
-        DB  49h, 0Eh, 0CFh, 51h, 52h, 23h, 9Dh, 9Eh     ; 1000:70c4  I..QR#..
-        DB  3Ch, 56h, 0DAh, 9Ah, 5Ah, 5Ch, 19h, 0EAh    ; 1000:70cc  <V..Z\..
-        DB  89h, 43h, 0E7h, 0AFh, 0B7h, 68h, 38h, 0D8h  ; 1000:70d4  .C...h8.
-        DB  0A7h, 3Ah, 0Ah, 0ABh, 41h, 4Ah, 06h, 0AEh   ; 1000:70dc  .:..AJ..
-        DB  6Bh, 31h, 0D6h, 9Ah, 42h, 0FFh, 0C3h, 7Bh   ; 1000:70e4  k1..B..{
-        DB  0E0h, 0D0h, 03h, 0B6h, 81h, 2Ch, 0D0h, 94h  ; 1000:70ec  .....,..
-        DB  74h, 88h, 28h, 0DDh, 73h, 82h, 36h, 0DBh    ; 1000:70f4  t.(.s.6.
-        DB  90h, 4Bh, 07h, 0ACh, 76h, 0FEh, 05h, 0C6h   ; 1000:70fc  .K..v...
-        DB  69h, 33h, 0BBh, 0D2h, 65h, 36h, 0B0h, 0C4h  ; 1000:7104  i3..e6..
-        DB  6Bh, 0EDh, 0F1h, 0AEh, 77h, 1Ah, 0CFh, 8Fh  ; 1000:710c  k...w...
-        DB  13h, 14h, 9Fh, 8Fh, 0CBh, 7Dh, 28h, 0D1h    ; 1000:7114  .....}(.
-        DB  95h, 32h, 0FDh, 83h, 97h, 3Eh, 0C0h, 0C1h   ; 1000:711c  .2...>..
-        DB  82h, 50h, 0C8h, 0C9h, 9Ah, 14h, 15h, 0E1h   ; 1000:7124  .P......
-        DB  65h, 6Eh, 2Ah, 0E2h, 7Fh, 47h, 0F0h, 9Bh    ; 1000:712c  en*..G..
-        DB  55h, 16h, 0C5h, 97h, 3Eh, 0F2h, 6Eh, 74h    ; 1000:7134  U...>.nt
-        DB  37h, 0EBh, 54h, 44h, 84h, 33h, 0D4h, 56h    ; 1000:713c  7.TD.3.V
-        DB  5Eh, 23h, 0C6h, 6Dh, 39h, 0BDh, 0CDh, 79h   ; 1000:7144  ^#.m9..y
-        DB  22h, 0F9h, 8Ch, 54h, 03h, 7Dh, 92h, 3Bh     ; 1000:714c  "..T.}.;
-        DB  0DEh, 9Ah, 45h, 0D7h, 0EBh, 8Bh, 40h, 0D6h  ; 1000:7154  ..E...@.
-        DB  0D9h, 0A2h, 51h, 07h, 0BCh, 66h, 03h, 0CBh  ; 1000:715c  ..Q..f..
-        DB  47h, 5Bh, 02h, 71h, 61h, 9Fh, 40h, 06h      ; 1000:7164  G[.qa.@.
-        DB  0B2h, 5Bh, 1Ch, 0DBh, 71h, 72h, 10h, 17h    ; 1000:716c  .[..qr..
-        DB  0CAh, 95h, 40h, 0D6h, 0D8h, 0A3h, 46h, 16h  ; 1000:7174  ..@...F.
-        DB  0B6h, 5Ch, 20h, 00h, 09h, 97h, 9Dh, 56h     ; 1000:717c  .\ ....V
-        DB  11h, 0D3h, 5Bh, 6Fh, 0Fh, 0C0h, 92h, 0Ah    ; 1000:7184  ..[o....
-        DB  1Eh, 0BEh, 73h, 0F6h, 0E6h, 27h, 0C9h, 85h  ; 1000:718c  ..s..'..
-        DB  26h, 0E1h, 88h, 5Ah, 0F7h, 8Dh, 94h, 47h    ; 1000:7194  &..Z...G
-        DB  12h, 0BDh, 53h, 6Ah, 05h, 0BFh, 73h, 0FBh   ; 1000:719c  ..Sj..s.
-        DB  09h, 0BCh, 72h, 0EAh, 0ECh, 0ADh, 43h, 50h  ; 1000:71a4  ..r...CP
-        DB  0F7h, 0C3h, 47h, 48h, 0Dh, 0C0h, 87h, 43h   ; 1000:71ac  ..GH...C
-        DB  0FAh, 0A8h, 0Dh, 0FDh, 36h, 0DDh, 9Eh, 60h  ; 1000:71b4  ....6..`
-        DB  19h, 0D5h, 7Eh, 14h, 16h, 0E7h, 91h, 09h    ; 1000:71bc  ..~.....
-        DB  16h, 0BDh, 89h, 0Dh, 0Eh, 0D3h, 86h, 4Dh    ; 1000:71c4  .......M
-        DB  09h, 0C0h, 6Eh, 0E6h, 0F3h, 9Ah, 66h, 0EAh  ; 1000:71cc  ..n...f.
-        DB  0FFh, 0A8h, 4Bh, 07h, 0B2h, 44h, 45h, 0E3h  ; 1000:71d4  ..K..DE.
-        DB  0E6h, 0B0h, 65h, 0C8h, 0B8h, 0E5h, 0B6h, 30h; 1000:71dc  ..e....0
-        DB  44h, 0E4h, 99h, 2Fh, 3Fh, 0EBh, 94h, 6Bh    ; 1000:71e4  D../?..k
-        DB  02h, 0BEh, 69h, 0FBh, 01h, 0BEh, 71h, 33h   ; 1000:71ec  ..i...q3
-        DB  0DFh, 85h, 49h, 29h, 3Dh, 0DDh, 96h, 57h    ; 1000:71f4  ..I)=..W
-        DB  0D1h, 0D8h, 8Bh, 56h, 01h, 97h, 0A0h, 61h   ; 1000:71fc  ...V...a
-        DB  0DBh, 0EFh, 8Fh, 44h, 0C7h, 0B7h, 0F5h, 96h ; 1000:7204  ...D....
-        DB  5Fh, 0Eh, 0B0h, 6Ch, 0E4h, 0F3h, 9Bh, 2Fh   ; 1000:720c  _..l.../
-        DB  37h, 0FCh, 0A0h, 48h, 12h, 0B3h, 6Dh, 38h   ; 1000:7214  7..H..m8
-        DB  0B2h, 0C1h, 69h, 0FDh, 05h, 0C4h, 7Bh, 23h  ; 1000:721c  ..i...{#
-        DB  0D2h, 4Ch, 5Bh, 03h, 97h, 9Ah, 63h, 13h     ; 1000:7224  .L[...c.
-        DB  0CAh, 78h, 11h, 0DDh, 95h, 0FAh, 0EAh, 28h  ; 1000:722c  .x.....(
-        DB  0C9h, 85h, 42h, 0FEh, 0A7h, 6Ah, 15h, 0D9h  ; 1000:7234  ..B..j..
-        DB  91h, 09h, 1Dh, 0C4h, 46h, 53h, 0FAh, 0C3h   ; 1000:723c  ....FS..
-        DB  72h, 08h, 1Bh, 0C0h, 73h, 2Dh, 0E1h, 69h    ; 1000:7244  r...s-.i
-        DB  6Ah, 36h, 0DEh, 76h, 89h, 37h, 0E1h, 7Eh    ; 1000:724c  j6.v.7.~
-        DB  50h, 0EDh, 0AAh, 75h, 0D0h, 0C0h, 00h, 0A0h ; 1000:7254  P..u....
-        DB  55h, 0EBh, 0F8h, 9Fh, 66h, 22h, 0A6h, 0ACh  ; 1000:725c  U...f"..
-        DB  61h, 22h, 0F0h, 97h, 4Bh, 0FAh, 74h, 7Dh    ; 1000:7264  a"..K.t}
-        DB  39h, 0BDh, 0C1h, 7Eh, 48h, 0E5h, 0ADh, 56h  ; 1000:726c  9..~H..V
-        DB  05h, 0C1h, 6Eh, 2Ah, 0D5h, 67h, 7Bh, 1Bh    ; 1000:7274  ..n*.g{.
-        DB  0D0h, 53h, 43h, 86h, 21h, 0DDh, 8Fh, 38h    ; 1000:727c  .SC.!..8
-        DB  00h, 8Ah, 4Eh, 2Eh, 42h, 0E2h, 9Bh, 5Ch     ; 1000:7284  ..N.B..\
-        DB  0D6h, 0DDh, 90h, 5Bh, 06h, 9Ch, 0A5h, 66h   ; 1000:728c  ...[...f
-        DB  0E0h, 0EEh, 0A1h, 57h, 0CFh, 0D5h, 92h, 4Eh ; 1000:7294  ...W...N
-        DB  0FBh, 0BCh, 5Eh, 13h, 0CDh, 73h, 37h, 17h   ; 1000:729c  ..^..s7.
-        DB  18h, 0E9h, 50h, 40h, 78h, 2Fh, 0DFh, 8Ah    ; 1000:72a4  ..P@x/..
-        DB  1Ch, 1Dh, 0EEh, 68h, 77h, 2Dh, 0CDh, 82h    ; 1000:72ac  ...hw-..
-        DB  4Ah, 0C6h, 0D6h, 82h, 2Bh, 02h, 95h, 5Dh    ; 1000:72b4  J...+..]
-        DB  0Ch, 86h, 93h, 3Ah, 03h, 0B2h, 48h, 5Bh     ; 1000:72bc  ...:..H[
-        DB  0Ah, 0A7h, 60h, 17h, 0E0h, 8Eh, 2Fh, 0ECh   ; 1000:72c4  ..`.../.
-        DB  9Ch, 53h, 0BAh, 0AAh, 0E5h, 95h, 19h, 22h   ; 1000:72cc  .S....."
-        DB  0DDh, 93h, 45h, 0F0h, 0A8h, 41h, 04h, 0AFh  ; 1000:72d4  ..E..A..
-        DB  73h, 2Bh, 0D6h, 5Ch, 24h, 2Dh, 0BBh, 0D2h   ; 1000:72dc  s+.\$-..
-        DB  6Dh, 27h, 0DBh, 63h, 66h, 2Fh, 0DFh, 97h    ; 1000:72e4  m'.cf/..
-        DB  38h, 0F4h, 0ADh, 48h, 0DEh, 0F2h, 99h, 1Bh  ; 1000:72ec  8..H....
-        DB  2Fh, 0D9h, 8Eh, 0E9h, 0D9h, 19h, 0C0h, 42h  ; 1000:72f4  /......B
-        DB  4Bh, 06h, 0BCh, 68h, 15h, 0D8h, 83h, 47h    ; 1000:72fc  K..h...G
-        DB  0FFh, 77h, 8Bh, 2Bh, 0E0h, 0A3h, 37h, 0FBh  ; 1000:7304  .w.+..7.
-        DB  0DBh, 0E4h, 72h, 7Ah, 39h, 0EBh, 90h, 26h   ; 1000:730c  ..rz9..&
-        DB  3Ah, 0DAh, 93h, 54h, 0CEh, 0D7h, 98h, 12h   ; 1000:7314  :..T....
-        DB  21h, 0D1h, 81h, 42h, 9Dh, 8Dh, 0CDh, 6Dh    ; 1000:731c  !..B...m
-        DB  22h, 0B8h, 0BEh, 7Bh, 3Bh, 0EAh, 98h, 10h   ; 1000:7324  "..{;...
-        DB  19h, 0D5h, 59h, 5Ah, 0F8h, 0Bh, 0AAh, 72h   ; 1000:732c  ..YZ...r
-        DB  17h, 0CAh, 93h, 0Dh, 1Ch, 0C4h, 58h, 6Ch    ; 1000:7334  ......Xl
-        DB  1Bh, 0BCh, 4Bh, 41h, 0EDh, 96h, 6Dh, 00h    ; 1000:733c  ..KA..m.
-        DB  0C8h, 31h, 21h, 5Ah, 0Fh, 0B5h, 72h, 35h    ; 1000:7344  .1!Z..r5
-        DB  0C8h, 0B0h, 6Dh, 3Eh, 0DDh, 97h, 2Fh, 32h   ; 1000:734c  ..m>../2
-        DB  0FBh, 0AAh, 60h, 15h, 0BFh, 5Ch, 24h, 0A0h  ; 1000:7354  ..`..\$.
-        DB  0A7h, 5Ah, 25h, 0D0h, 99h, 21h, 0D2h, 0C2h  ; 1000:735c  .Z%..!..
-        DB  0B8h, 0E5h, 0A6h, 6Bh, 23h, 0D6h, 8Fh, 2Dh  ; 1000:7364  ...k#..-
-        DB  0DAh, 94h, 53h, 0Ah, 0CDh, 78h, 3Ch, 0F4h   ; 1000:736c  ..S..x<.
-        DB  9Fh, 19h, 2Dh, 0D4h, 56h, 61h, 15h, 0ADh    ; 1000:7374  ..-.Va..
-        DB  9Fh, 58h, 0EAh, 0DFh, 92h, 24h, 1Eh, 0C6h   ; 1000:737c  .X...$..
-        DB  5Ah, 55h, 06h, 84h, 73h, 35h, 95h           ; 1000:7384  ZU..s5.
+        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:707c  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7084          
+        DB  20h, 20h, 47h, 41h, 4Dh, 45h, 20h, 48h      ; 1000:708c    GAME H
+        DB  49h, 53h, 54h, 4Fh, 52h, 59h, 0Dh, 0Ah      ; 1000:7094  ISTORY..
+        DB  0Ah, 01h, 20h, 20h, 20h, 20h, 20h, 54h      ; 1000:709c  ..     T
+        DB  52h, 45h, 4Bh, 20h, 4Fh, 52h, 49h, 47h      ; 1000:70a4  REK ORIG
+        DB  49h, 4Eh, 41h, 54h, 45h, 44h, 20h, 41h      ; 1000:70ac  INATED A
+        DB  42h, 4Fh, 55h, 54h, 20h, 53h, 49h, 58h      ; 1000:70b4  BOUT SIX
+        DB  20h, 59h, 45h, 41h, 52h, 53h, 0Dh, 0Ah      ; 1000:70bc   YEARS..
+        DB  41h, 47h, 4Fh, 20h, 41h, 53h, 20h, 41h      ; 1000:70c4  AGO AS A
+        DB  20h, 5Ah, 38h, 30h, 20h, 42h, 41h, 53h      ; 1000:70cc   Z80 BAS
+        DB  45h, 44h, 2Ch, 20h, 48h, 41h, 52h, 44h      ; 1000:70d4  ED, HARD
+        DB  57h, 41h, 52h, 45h, 20h, 49h, 4Eh, 44h      ; 1000:70dc  WARE IND
+        DB  45h, 50h, 45h, 4Eh, 44h, 45h, 4Eh, 54h      ; 1000:70e4  EPENDENT
+        DB  0Dh, 0Ah, 47h, 41h, 4Dh, 45h, 2Eh, 20h      ; 1000:70ec  ..GAME. 
+        DB  20h, 54h, 48h, 45h, 20h, 4Fh, 52h, 49h      ; 1000:70f4   THE ORI
+        DB  47h, 49h, 4Eh, 41h, 4Ch, 20h, 47h, 4Fh      ; 1000:70fc  GINAL GO
+        DB  41h, 4Ch, 20h, 57h, 41h, 53h, 20h, 54h      ; 1000:7104  AL WAS T
+        DB  4Fh, 20h, 44h, 45h, 53h, 49h, 47h, 4Eh      ; 1000:710c  O DESIGN
+        DB  20h, 41h, 0Dh, 0Ah, 50h, 52h, 4Fh, 47h      ; 1000:7114   A..PROG
+        DB  52h, 41h, 4Dh, 20h, 54h, 4Fh, 20h, 41h      ; 1000:711c  RAM TO A
+        DB  43h, 54h, 20h, 41h, 53h, 20h, 41h, 4Eh      ; 1000:7124  CT AS AN
+        DB  20h, 49h, 4Eh, 54h, 45h, 52h, 4Dh, 45h      ; 1000:712c   INTERME
+        DB  44h, 49h, 41h, 54h, 4Fh, 52h, 20h, 46h      ; 1000:7134  DIATOR F
+        DB  4Fh, 52h, 0Dh, 0Ah, 54h, 57h, 4Fh, 20h      ; 1000:713c  OR..TWO 
+        DB  48h, 55h, 4Dh, 41h, 4Eh, 20h, 50h, 4Ch      ; 1000:7144  HUMAN PL
+        DB  41h, 59h, 45h, 52h, 53h, 20h, 55h, 53h      ; 1000:714c  AYERS US
+        DB  49h, 4Eh, 47h, 20h, 54h, 48h, 45h, 20h      ; 1000:7154  ING THE 
+        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:715c  COMPUTER
+        DB  20h, 54h, 4Fh, 0Dh, 0Ah, 52h, 45h, 50h      ; 1000:7164   TO..REP
+        DB  4Ch, 41h, 43h, 45h, 20h, 41h, 20h, 47h      ; 1000:716c  LACE A G
+        DB  41h, 4Dh, 45h, 20h, 42h, 4Fh, 41h, 52h      ; 1000:7174  AME BOAR
+        DB  44h, 2Eh, 20h, 20h, 49h, 20h, 46h, 45h      ; 1000:717c  D.  I FE
+        DB  45h, 4Ch, 20h, 54h, 48h, 41h, 54h, 20h      ; 1000:7184  EL THAT 
+        DB  54h, 48h, 45h, 0Dh, 0Ah, 55h, 4Ch, 54h      ; 1000:718c  THE..ULT
+        DB  49h, 4Dh, 41h, 54h, 45h, 20h, 47h, 41h      ; 1000:7194  IMATE GA
+        DB  4Dh, 45h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:719c  ME WILL 
+        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 4Dh      ; 1000:71a4  NOT BE M
+        DB  41h, 4Eh, 20h, 41h, 47h, 41h, 49h, 4Eh      ; 1000:71ac  AN AGAIN
+        DB  53h, 54h, 0Dh, 0Ah, 4Dh, 41h, 43h, 48h      ; 1000:71b4  ST..MACH
+        DB  49h, 4Eh, 45h, 20h, 42h, 55h, 54h, 20h      ; 1000:71bc  INE BUT 
+        DB  4Dh, 41h, 4Eh, 20h, 41h, 47h, 41h, 49h      ; 1000:71c4  MAN AGAI
+        DB  4Eh, 53h, 54h, 20h, 4Dh, 41h, 4Eh, 20h      ; 1000:71cc  NST MAN 
+        DB  55h, 53h, 49h, 4Eh, 47h, 20h, 41h, 20h      ; 1000:71d4  USING A 
+        DB  43h, 50h, 55h, 0Dh, 0Ah, 41h, 53h, 20h      ; 1000:71dc  CPU..AS 
+        DB  54h, 48h, 45h, 20h, 50h, 4Ch, 41h, 59h      ; 1000:71e4  THE PLAY
+        DB  49h, 4Eh, 47h, 20h, 46h, 49h, 45h, 4Ch      ; 1000:71ec  ING FIEL
+        DB  44h, 2Eh, 20h, 20h, 54h, 48h, 49h, 53h      ; 1000:71f4  D.  THIS
+        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 49h, 53h      ; 1000:71fc   GAME IS
+        DB  20h, 54h, 48h, 45h, 0Dh, 0Ah, 52h, 45h      ; 1000:7204   THE..RE
+        DB  53h, 55h, 4Ch, 54h, 20h, 4Fh, 46h, 20h      ; 1000:720c  SULT OF 
+        DB  48h, 55h, 4Eh, 44h, 52h, 45h, 44h, 53h      ; 1000:7214  HUNDREDS
+        DB  20h, 4Fh, 46h, 20h, 48h, 4Fh, 55h, 52h      ; 1000:721c   OF HOUR
+        DB  53h, 20h, 4Fh, 46h, 20h, 43h, 4Fh, 4Eh      ; 1000:7224  S OF CON
+        DB  53h, 54h, 41h, 4Eh, 54h, 0Dh, 0Ah, 52h      ; 1000:722c  STANT..R
+        DB  45h, 46h, 49h, 4Eh, 45h, 4Dh, 45h, 4Eh      ; 1000:7234  EFINEMEN
+        DB  54h, 20h, 54h, 4Fh, 20h, 4Dh, 41h, 4Bh      ; 1000:723c  T TO MAK
+        DB  45h, 20h, 53h, 4Bh, 49h, 4Ch, 4Ch, 20h      ; 1000:7244  E SKILL 
+        DB  41h, 4Eh, 44h, 20h, 53h, 54h, 52h, 41h      ; 1000:724c  AND STRA
+        DB  54h, 45h, 47h, 59h, 0Dh, 0Ah, 54h, 48h      ; 1000:7254  TEGY..TH
+        DB  45h, 20h, 4Dh, 41h, 49h, 4Eh, 20h, 46h      ; 1000:725c  E MAIN F
+        DB  41h, 43h, 54h, 4Fh, 52h, 53h, 20h, 49h      ; 1000:7264  ACTORS I
+        DB  4Eh, 20h, 44h, 45h, 54h, 45h, 52h, 4Dh      ; 1000:726c  N DETERM
+        DB  49h, 4Eh, 49h, 4Eh, 47h, 20h, 54h, 48h      ; 1000:7274  INING TH
+        DB  45h, 0Dh, 0Ah, 57h, 49h, 4Eh, 4Eh, 45h      ; 1000:727c  E..WINNE
+        DB  52h, 2Eh, 20h, 20h, 54h, 48h, 49h, 53h      ; 1000:7284  R.  THIS
+        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 49h, 53h      ; 1000:728c   GAME IS
+        DB  20h, 4Eh, 4Fh, 54h, 20h, 46h, 49h, 4Eh      ; 1000:7294   NOT FIN
+        DB  49h, 53h, 48h, 45h, 44h, 2Eh, 20h, 20h      ; 1000:729c  ISHED.  
+        DB  41h, 53h, 0Dh, 0Ah, 4Ch, 4Fh, 4Eh, 47h      ; 1000:72a4  AS..LONG
+        DB  20h, 41h, 53h, 20h, 4Fh, 54h, 48h, 45h      ; 1000:72ac   AS OTHE
+        DB  52h, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:72b4  R PLAYER
+        DB  53h, 20h, 4Dh, 41h, 4Bh, 45h, 20h, 53h      ; 1000:72bc  S MAKE S
+        DB  55h, 47h, 47h, 45h, 53h, 54h, 49h, 4Fh      ; 1000:72c4  UGGESTIO
+        DB  4Eh, 53h, 0Dh, 0Ah, 4Fh, 4Eh, 20h, 49h      ; 1000:72cc  NS..ON I
+        DB  4Dh, 50h, 52h, 4Fh, 56h, 45h, 4Dh, 45h      ; 1000:72d4  MPROVEME
+        DB  4Eh, 54h, 53h, 2Ch, 20h, 49h, 20h, 57h      ; 1000:72dc  NTS, I W
+        DB  49h, 4Ch, 4Ch, 20h, 43h, 4Fh, 4Eh, 54h      ; 1000:72e4  ILL CONT
+        DB  49h, 4Eh, 55h, 45h, 20h, 54h, 4Fh, 20h      ; 1000:72ec  INUE TO 
+        DB  54h, 52h, 59h, 0Dh, 0Ah, 54h, 4Fh, 20h      ; 1000:72f4  TRY..TO 
+        DB  49h, 4Dh, 50h, 4Ch, 45h, 4Dh, 45h, 4Eh      ; 1000:72fc  IMPLEMEN
+        DB  54h, 20h, 54h, 48h, 45h, 4Dh, 2Eh, 20h      ; 1000:7304  T THEM. 
+        DB  20h, 49h, 20h, 48h, 4Fh, 50h, 45h, 20h      ; 1000:730c   I HOPE 
+        DB  54h, 48h, 49h, 53h, 20h, 49h, 53h, 20h      ; 1000:7314  THIS IS 
+        DB  4Fh, 4Eh, 4Ch, 59h, 0Dh, 0Ah, 54h, 48h      ; 1000:731c  ONLY..TH
+        DB  45h, 20h, 46h, 49h, 52h, 53h, 54h, 20h      ; 1000:7324  E FIRST 
+        DB  49h, 4Eh, 20h, 41h, 20h, 53h, 45h, 52h      ; 1000:732c  IN A SER
+        DB  49h, 45h, 53h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:7334  IES OF T
+        DB  57h, 4Fh, 2Dh, 50h, 4Ch, 41h, 59h, 45h      ; 1000:733c  WO-PLAYE
+        DB  52h, 0Dh, 0Ah, 4Dh, 4Fh, 44h, 45h, 4Dh      ; 1000:7344  R..MODEM
+        DB  2Dh, 42h, 41h, 53h, 45h, 44h, 20h, 43h      ; 1000:734c  -BASED C
+        DB  4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h, 20h      ; 1000:7354  OMPUTER 
+        DB  47h, 41h, 4Dh, 45h, 53h, 2Eh, 0Dh, 0Ah      ; 1000:735c  GAMES...
+        DB  0Ah, 41h, 43h, 4Bh, 4Eh, 4Fh, 57h, 4Ch      ; 1000:7364  .ACKNOWL
+        DB  45h, 44h, 47h, 45h, 4Dh, 45h, 4Eh, 54h      ; 1000:736c  EDGEMENT
+        DB  53h, 20h, 54h, 4Fh, 20h, 4Bh, 4Ah, 2Ch      ; 1000:7374  S TO KJ,
+        DB  4Ah, 4Dh, 2Ch, 4Dh, 4Dh, 2Ch, 52h, 4Ch      ; 1000:737c  JM,MM,RL
+        DB  2Ch, 53h, 57h, 2Ch, 47h, 50h, 00h           ; 1000:7384  ,SW,GP.
 
 ; 1000:738b
 LAB_1000_738b:
@@ -11116,74 +11115,74 @@ LAB_1000_738d:
         ; inline script -> 1000:75aa  <c2><clear>              GAME UPDATES   <c1>    IF YOU WOULD LIKE
         ; TO RECEIVE THE  LATEST LEVEL OF TREK, PLEASE SEND $10.00  WITH YOUR NAME, ADDRESS, (AND PHONE
 ; 1000:7390
-        DB  19h, 79h, 0ABh, 0B2h, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:7390  .y....|\
-        DB  3Ch, 1Ch, 0FCh, 0DCh, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:7398  <.....|\
-        DB  3Ch, 1Ch, 23h, 0D6h, 0A1h, 4Ch, 0E2h, 0F7h  ; 1000:73a0  <.#..L..
-        DB  9Dh, 41h, 0FAh, 0CCh, 69h, 32h, 99h, 89h    ; 1000:73a8  .A..i2..
-        DB  7Fh, 6Ch, 8Ah, 6Ah, 4Ah, 2Ah, 33h, 0E7h     ; 1000:73b0  .l.jJ*3.
-        DB  7Bh, 94h, 31h, 0E8h, 5Eh, 75h, 16h, 0CDh    ; 1000:73b8  {.1.^u..
-        DB  6Fh, 1Bh, 0B3h, 0BFh, 70h, 29h, 0D8h, 6Eh   ; 1000:73c0  o...p).n
-        DB  82h, 29h, 0ABh, 0BDh, 5Eh, 17h, 0D6h, 95h   ; 1000:73c8  .)..^...
-        DB  59h, 0F2h, 88h, 9Ch, 3Ch, 0F1h, 74h, 64h    ; 1000:73d0  Y...<.td
-        DB  9Ch, 45h, 17h, 0B4h, 7Dh, 2Bh, 0A3h, 0AFh   ; 1000:73d8  .E..}+..
-        DB  5Ch, 28h, 0C1h, 83h, 0Bh, 1Ah, 0C2h, 56h    ; 1000:73e0  \(.....V
-        DB  6Ah, 14h, 0B5h, 76h, 0Ch, 0D4h, 0E4h, 90h   ; 1000:73e8  j..v....
-        DB  3Dh, 0F4h, 0C5h, 64h, 0FAh, 0Dh, 0ACh, 70h  ; 1000:73f0  =..d...p
-        DB  18h, 0B0h, 94h, 7Dh, 4Bh, 19h, 0EDh, 0BDh   ; 1000:73f8  ...}K...
-        DB  6Ah, 5Ah, 9Dh, 38h, 0FAh, 9Ah, 2Ah, 43h     ; 1000:7400  jZ.8..*C
-        DB  0E0h, 97h, 3Fh, 0BBh, 0C9h, 6Eh, 39h, 0E4h  ; 1000:7408  ..?..n9.
-        DB  86h, 4Eh, 4Fh, 11h, 0CDh, 97h, 38h, 01h     ; 1000:7410  .NO...8.
-        DB  0AEh, 34h, 0FCh, 0E4h, 0D5h, 0A1h, 49h, 0E1h; 1000:7418  .4....I.
-        DB  0F1h, 99h, 58h, 08h, 0B1h, 34h, 24h, 5Eh    ; 1000:7420  ..X..4$^
-        DB  17h, 0BAh, 62h, 23h, 0EBh, 67h, 70h, 24h    ; 1000:7428  ..b#.gp$
-        DB  0B8h, 0D1h, 6Eh, 25h, 9Bh, 0B2h, 53h, 0Ah   ; 1000:7430  ..n%..S.
-        DB  0ACh, 58h, 0F0h, 0FCh, 0ADh, 66h, 15h, 0ABh ; 1000:7438  .X...f..
-        DB  0BFh, 66h, 0E8h, 0EAh, 0ABh, 41h, 42h, 04h  ; 1000:7440  .f...AB.
-        DB  0C0h, 7Dh, 37h, 0CFh, 0E3h, 8Ah, 0F9h, 0E9h ; 1000:7448  .}7.....
-        DB  16h, 0B4h, 0C0h, 71h, 32h, 0E0h, 58h, 67h   ; 1000:7450  ...q2.Xg
-        DB  0Fh, 0A3h, 0B3h, 5Fh, 08h, 0DFh, 72h, 3Ah   ; 1000:7458  ..._..r:
-        DB  0E9h, 63h, 6Ch, 28h, 0ACh, 0C5h, 62h, 19h   ; 1000:7460  .cl(..b.
-        DB  0C1h, 3Dh, 3Eh, 0Eh, 0AFh, 66h, 12h, 0DFh   ; 1000:7468  .=>..f..
-        DB  0ADh, 0C1h, 68h, 0EAh, 0FEh, 9Eh, 53h, 0D6h ; 1000:7470  ..h...S.
-        DB  0C6h, 0F8h, 0BBh, 69h, 1Dh, 0D4h, 8Dh, 28h  ; 1000:7478  ...i...(
-        DB  0E4h, 8Fh, 21h, 22h, 0E4h, 0A0h, 6Ah, 0Bh   ; 1000:7480  ..!"..j.
-        DB  0D4h, 81h, 15h, 0AEh, 9Eh, 94h, 8Ah, 79h    ; 1000:7488  .......y
-        DB  93h, 73h, 53h, 33h, 36h, 0F1h, 0C1h, 69h    ; 1000:7490  .sS36..i
-        DB  0F1h, 0FEh, 0C7h, 4Dh, 0F6h, 0CBh, 65h, 24h ; 1000:7498  ...M..e$
-        DB  0D8h, 82h, 0F3h, 0E3h, 0EFh, 0CFh, 0AFh, 8Fh; 1000:74a0  ........
-        DB  86h, 48h, 18h, 0D8h, 0E5h, 0A4h, 3Eh, 0FFh  ; 1000:74a8  .H....>.
-        DB  9Bh, 4Dh, 0D1h, 0D5h, 9Fh, 29h, 0DAh, 0CAh  ; 1000:74b0  .M...)..
-        DB  0D6h, 0B6h, 96h, 76h, 8Dh, 24h, 0E8h, 90h   ; 1000:74b8  ...v.$..
-        DB  4Dh, 0Fh, 0C3h, 4Bh, 59h, 00h, 9Ah, 8Ch     ; 1000:74c0  M..KY...
-        DB  5Fh, 26h, 0F5h, 0B4h, 5Fh, 4Fh, 45h, 3Bh    ; 1000:74c8  _&.._OE;
-        DB  28h, 46h, 26h, 06h, 0E6h, 0FBh, 0A4h, 43h   ; 1000:74d0  (F&....C
-        DB  0Bh, 94h, 8Dh, 3Ch, 0E2h, 92h, 41h, 0F5h    ; 1000:74d8  ...<..A.
-        DB  0A5h, 1Dh, 26h, 0E7h, 61h, 6Fh, 18h, 0D1h   ; 1000:74e0  ..&.ao..
-        DB  90h, 59h, 06h, 0A1h, 71h, 26h, 94h, 0A8h    ; 1000:74e8  .Y..q&..
-        DB  4Fh, 0D1h, 0DAh, 96h, 4Dh, 0FCh, 0A4h, 45h  ; 1000:74f0  O...M..E
-        DB  0C8h, 0B8h, 0F8h, 98h, 4Dh, 0E3h, 0F6h, 0A5h; 1000:74f8  ....M...
-        DB  3Eh, 0FBh, 0BAh, 83h, 30h, 0AAh, 0B9h, 61h  ; 1000:7500  >...0..a
-        DB  0F5h, 0F6h, 0C0h, 74h, 0FCh, 0DEh, 0EDh, 8Fh; 1000:7508  ...t....
-        DB  40h, 10h, 0B1h, 54h, 51h, 0E4h, 0B4h, 55h   ; 1000:7510  @..TQ..U
-        DB  0EDh, 0C9h, 0D9h, 8Bh, 36h, 0DFh, 0A3h, 40h ; 1000:7518  ....6..@
-        DB  0Bh, 0C4h, 4Ch, 0FDh, 0EDh, 22h, 0D6h, 6Ah  ; 1000:7520  ..L..".j
-        DB  83h, 20h, 0D7h, 4Dh, 64h, 05h, 0BCh, 5Eh    ; 1000:7528  . .Md..^
-        DB  0Ah, 0A2h, 0AEh, 5Fh, 18h, 0C7h, 5Dh, 71h   ; 1000:7530  ..._..]q
-        DB  18h, 9Ah, 0ADh, 4Ch, 07h, 9Dh, 0A3h, 6Ch    ; 1000:7538  ...L...l
-        DB  16h, 0C3h, 6Bh, 0Ch, 0A2h, 0B7h, 5Dh, 01h   ; 1000:7540  ..k...].
-        DB  0BAh, 8Ch, 29h, 0F2h, 59h, 49h, 89h, 30h    ; 1000:7548  ..).YI.0
-        DB  0B2h, 0C6h, 70h, 11h, 0D2h, 5Ch, 5Dh, 2Eh   ; 1000:7550  ..p..\].
-        DB  0A8h, 0BFh, 56h, 18h, 0CCh, 54h, 55h, 26h   ; 1000:7558  ..V..TU&
-        DB  0A0h, 0AFh, 65h, 05h, 0BAh, 82h, 0FEh, 11h  ; 1000:7560  ..e.....
-        DB  0B4h, 6Fh, 1Eh, 0D8h, 81h, 51h, 0CDh, 0D4h  ; 1000:7568  .o...Q..
-        DB  87h, 52h, 0FDh, 0C6h, 4Ch, 01h, 0F1h, 2Dh   ; 1000:7570  .R..L..-
-        DB  0D9h, 86h, 3Dh, 0Eh, 0ADh, 43h, 55h, 0F6h   ; 1000:7578  ..=..CU.
-        DB  0B3h, 6Eh, 2Fh, 0DDh, 7Ah, 42h, 0BEh, 0D2h  ; 1000:7580  .n/.zB..
-        DB  79h, 1Fh, 0D8h, 0AFh, 2Bh, 0DCh, 0CCh, 0C2h ; 1000:7588  y...+...
-        DB  0FCh, 0A5h, 73h, 17h, 8Fh, 0A4h, 4Ah, 0EEh  ; 1000:7590  ..s...J.
-        DB  0A7h, 79h, 16h, 0C6h, 72h, 52h, 69h, 04h    ; 1000:7598  .y..rRi.
-        DB  0C0h, 78h, 15h, 0DDh, 59h, 4Ah, 21h, 0E7h   ; 1000:75a0  .x..YJ!.
-        DB  0AEh, 40h                                   ; 1000:75a8  .@
+        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7390  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7398          
+        DB  20h, 20h, 47h, 41h, 4Dh, 45h, 20h, 55h      ; 1000:73a0    GAME U
+        DB  50h, 44h, 41h, 54h, 45h, 53h, 0Dh, 0Ah      ; 1000:73a8  PDATES..
+        DB  0Ah, 01h, 20h, 20h, 20h, 20h, 49h, 46h      ; 1000:73b0  ..    IF
+        DB  20h, 59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h      ; 1000:73b8   YOU WOU
+        DB  4Ch, 44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h      ; 1000:73c0  LD LIKE 
+        DB  54h, 4Fh, 20h, 52h, 45h, 43h, 45h, 49h      ; 1000:73c8  TO RECEI
+        DB  56h, 45h, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:73d0  VE THE..
+        DB  4Ch, 41h, 54h, 45h, 53h, 54h, 20h, 4Ch      ; 1000:73d8  LATEST L
+        DB  45h, 56h, 45h, 4Ch, 20h, 4Fh, 46h, 20h      ; 1000:73e0  EVEL OF 
+        DB  54h, 52h, 45h, 4Bh, 2Ch, 20h, 50h, 4Ch      ; 1000:73e8  TREK, PL
+        DB  45h, 41h, 53h, 45h, 20h, 53h, 45h, 4Eh      ; 1000:73f0  EASE SEN
+        DB  44h, 20h, 24h, 31h, 30h, 2Eh, 30h, 30h      ; 1000:73f8  D $10.00
+        DB  0Dh, 0Ah, 57h, 49h, 54h, 48h, 20h, 59h      ; 1000:7400  ..WITH Y
+        DB  4Fh, 55h, 52h, 20h, 4Eh, 41h, 4Dh, 45h      ; 1000:7408  OUR NAME
+        DB  2Ch, 20h, 41h, 44h, 44h, 52h, 45h, 53h      ; 1000:7410  , ADDRES
+        DB  53h, 2Ch, 20h, 28h, 41h, 4Eh, 44h, 20h      ; 1000:7418  S, (AND 
+        DB  50h, 48h, 4Fh, 4Eh, 45h, 0Dh, 0Ah, 4Eh      ; 1000:7420  PHONE..N
+        DB  55h, 4Dh, 42h, 45h, 52h, 20h, 49h, 46h      ; 1000:7428  UMBER IF
+        DB  20h, 59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h      ; 1000:7430   YOU WOU
+        DB  4Ch, 44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h      ; 1000:7438  LD LIKE 
+        DB  54h, 4Fh, 20h, 42h, 45h, 20h, 41h, 44h      ; 1000:7440  TO BE AD
+        DB  44h, 45h, 44h, 20h, 54h, 4Fh, 0Dh, 0Ah      ; 1000:7448  DED TO..
+        DB  41h, 20h, 4Ch, 49h, 53h, 54h, 20h, 4Fh      ; 1000:7450  A LIST O
+        DB  46h, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:7458  F PLAYER
+        DB  53h, 20h, 49h, 4Eh, 20h, 59h, 4Fh, 55h      ; 1000:7460  S IN YOU
+        DB  52h, 20h, 41h, 52h, 45h, 41h, 2Eh, 29h      ; 1000:7468  R AREA.)
+        DB  20h, 54h, 4Fh, 20h, 54h, 48h, 45h, 0Dh      ; 1000:7470   TO THE.
+        DB  0Ah, 46h, 4Fh, 4Ch, 4Ch, 4Fh, 57h, 49h      ; 1000:7478  .FOLLOWI
+        DB  4Eh, 47h, 20h, 41h, 44h, 44h, 52h, 45h      ; 1000:7480  NG ADDRE
+        DB  53h, 53h, 3Ah, 0Dh, 0Ah, 0Ah, 0Ah, 03h      ; 1000:7488  SS:.....
+        DB  20h, 20h, 20h, 20h, 43h, 41h, 52h, 4Ch      ; 1000:7490      CARL
+        DB  20h, 4Dh, 63h, 4Ch, 41h, 57h, 48h, 4Fh      ; 1000:7498   McLAWHO
+        DB  52h, 4Eh, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:74a0  RN..    
+        DB  37h, 30h, 30h, 20h, 4Dh, 59h, 4Ch, 59h      ; 1000:74a8  700 MYLY
+        DB  4Eh, 4Eh, 20h, 44h, 52h, 2Eh, 0Dh, 0Ah      ; 1000:74b0  NN DR...
+        DB  20h, 20h, 20h, 20h, 57h, 45h, 4Eh, 44h      ; 1000:74b8      WEND
+        DB  45h, 4Ch, 4Ch, 20h, 4Eh, 43h, 20h, 32h      ; 1000:74c0  ELL NC 2
+        DB  37h, 35h, 39h, 31h, 0Dh, 0Ah, 0Ah, 0Ah      ; 1000:74c8  7591....
+        DB  01h, 20h, 20h, 20h, 20h, 55h, 53h, 45h      ; 1000:74d0  .    USE
+        DB  52h, 2Dh, 53h, 55h, 50h, 50h, 4Fh, 52h      ; 1000:74d8  R-SUPPOR
+        DB  54h, 20h, 49h, 53h, 20h, 4Eh, 45h, 43h      ; 1000:74e0  T IS NEC
+        DB  45h, 53h, 53h, 41h, 52h, 59h, 20h, 54h      ; 1000:74e8  ESSARY T
+        DB  4Fh, 20h, 49h, 4Eh, 53h, 55h, 52h, 45h      ; 1000:74f0  O INSURE
+        DB  0Dh, 0Ah, 54h, 48h, 45h, 20h, 53h, 55h      ; 1000:74f8  ..THE SU
+        DB  43h, 43h, 45h, 53h, 53h, 20h, 4Fh, 46h      ; 1000:7500  CCESS OF
+        DB  20h, 41h, 4Ch, 4Ch, 20h, 22h, 53h, 48h      ; 1000:7508   ALL "SH
+        DB  41h, 52h, 45h, 2Dh, 57h, 41h, 52h, 45h      ; 1000:7510  ARE-WARE
+        DB  22h, 20h, 50h, 52h, 4Fh, 47h, 52h, 41h      ; 1000:7518  " PROGRA
+        DB  4Dh, 53h, 2Eh, 0Dh, 0Ah, 49h, 46h, 20h      ; 1000:7520  MS...IF 
+        DB  59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h, 4Ch      ; 1000:7528  YOU WOUL
+        DB  44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h, 54h      ; 1000:7530  D LIKE T
+        DB  4Fh, 20h, 53h, 45h, 45h, 20h, 46h, 55h      ; 1000:7538  O SEE FU
+        DB  54h, 55h, 52h, 45h, 20h, 55h, 50h, 44h      ; 1000:7540  TURE UPD
+        DB  41h, 54h, 45h, 53h, 0Dh, 0Ah, 54h, 4Fh      ; 1000:7548  ATES..TO
+        DB  20h, 54h, 52h, 45h, 4Bh, 20h, 41h, 53h      ; 1000:7550   TREK AS
+        DB  20h, 57h, 45h, 4Ch, 4Ch, 20h, 41h, 53h      ; 1000:7558   WELL AS
+        DB  20h, 4Fh, 54h, 48h, 45h, 52h, 20h, 53h      ; 1000:7560   OTHER S
+        DB  49h, 4Dh, 49h, 4Ch, 41h, 52h, 20h, 47h      ; 1000:7568  IMILAR G
+        DB  41h, 4Dh, 45h, 53h, 2Ch, 0Dh, 0Ah, 50h      ; 1000:7570  AMES,..P
+        DB  4Ch, 45h, 41h, 53h, 45h, 20h, 52h, 45h      ; 1000:7578  LEASE RE
+        DB  47h, 49h, 53h, 54h, 45h, 52h, 20h, 54h      ; 1000:7580  GISTER T
+        DB  4Fh, 44h, 41h, 59h, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:7588  ODAY....
+        DB  4Eh, 45h, 58h, 54h, 20h, 55h, 50h, 44h      ; 1000:7590  NEXT UPD
+        DB  41h, 54h, 45h, 3Ah, 20h, 20h, 57h, 49h      ; 1000:7598  ATE:  WI
+        DB  4Eh, 54h, 45h, 52h, 20h, 31h, 39h, 38h      ; 1000:75a0  NTER 198
+        DB  37h, 00h                                    ; 1000:75a8  7.
 
 ; 1000:75aa
 LAB_1000_75aa:
@@ -11194,57 +11193,57 @@ LAB_1000_75ac:
         ; inline script -> 1000:7741  <c2><clear>         UPDATE HISTORY   <c1>TREK23 - OCT 30,1985
         ; INITIAL PUBLIC RELEASE  TREK24 - NOT RELEASED TO PUBLIC  TREK25 - AUG 10,1986
 ; 1000:75af
-        DB  0FAh, 76h, 0ABh, 0B2h, 0BCh, 9Ch, 7Ch, 5Ch  ; 1000:75af  .v....|\
-        DB  3Ch, 1Ch, 0FCh, 0DCh, 0BCh, 0D1h, 77h, 1Bh  ; 1000:75b7  <.....w.
-        DB  0D4h, 0A6h, 43h, 0D9h, 0E1h, 9Ah, 5Bh, 09h  ; 1000:75bf  ..C...[.
-        DB  0B0h, 64h, 19h, 74h, 64h, 5Ah, 47h, 99h     ; 1000:75c7  .d.tdZG.
-        DB  43h, 0E4h, 0A5h, 41h, 10h, 0CAh, 0B7h, 7Dh  ; 1000:75cf  C..A...}
-        DB  8Ch, 31h, 0FFh, 77h, 6Ah, 34h, 00h, 0D9h    ; 1000:75d7  .1.wj4..
-        DB  0B0h, 76h, 3Bh, 0DEh, 0CEh, 0DAh, 0BAh, 9Ah ; 1000:75df  .v;.....
-        DB  7Ah, 5Ah, 3Ah, 1Ah, 0FAh, 0DAh, 0E3h, 9Fh   ; 1000:75e7  zZ:.....
-        DB  4Ch, 0Eh, 0AFh, 5Eh, 28h, 0B0h, 0C0h, 75h   ; 1000:75ef  L..^(..u
-        DB  0Dh, 0D5h, 86h, 37h, 0D1h, 0E3h, 84h, 46h   ; 1000:75f7  ...7...F
-        DB  0F3h, 0AAh, 7Bh, 1Ah, 9Dh, 8Dh, 0CDh, 77h   ; 1000:75ff  ..{....w
-        DB  18h, 0D9h, 75h, 45h, 0FDh, 0EAh, 0B0h, 0BEh ; 1000:7607  ..uE....
-        DB  71h, 27h, 9Fh, 0B1h, 52h, 14h, 0C1h, 78h    ; 1000:760f  q'..R..x
-        DB  49h, 0E8h, 0A2h, 3Ah, 4Eh, 0F5h, 77h, 87h   ; 1000:7617  I..:N.w.
-        DB  3Ch, 0D4h, 9Ch, 4Dh, 0FEh, 85h, 75h, 0B5h   ; 1000:761f  <..M..u.
-        DB  5Fh, 00h, 0C1h, 5Dh, 2Eh, 0E4h, 0D1h, 97h   ; 1000:7627  _..]....
-        DB  98h, 6Bh, 08h, 9Ah, 8Bh, 59h, 25h, 0FEh     ; 1000:762f  .k...Y%.
-        DB  0D5h, 9Bh, 61h, 02h, 0F2h, 0FEh, 0DEh, 0BEh ; 1000:7637  ..a.....
-        DB  9Eh, 7Eh, 5Eh, 3Eh, 1Eh, 0FEh, 10h, 0B1h    ; 1000:763f  .~^>....
-        DB  73h, 20h, 0D7h, 0A8h, 47h, 01h, 99h, 9Ah    ; 1000:7647  s ..G...
-        DB  6Bh, 0E5h, 0F8h, 9Ah, 4Bh, 1Bh, 0BCh, 89h   ; 1000:764f  k...K...
-        DB  1Ch, 0ECh, 8Dh, 23h, 24h, 0F0h, 98h, 1Dh    ; 1000:7657  ...#$...
-        DB  0Dh, 19h, 0F9h, 0D9h, 0B9h, 99h, 79h, 59h   ; 1000:765f  ......yY
-        DB  39h, 19h, 2Ch, 0CBh, 93h, 38h, 0E7h, 0B1h   ; 1000:7667  9.,..8..
-        DB  62h, 2Ah, 0BBh, 75h, 0Dh, 23h, 0BCh, 84h    ; 1000:766f  b*.u.#..
-        DB  33h, 0D6h, 93h, 43h, 0FAh, 61h, 51h, 91h    ; 1000:7677  3..C.aQ.
-        DB  3Bh, 0DCh, 9Dh, 39h, 0Bh, 0BFh, 0ACh, 72h   ; 1000:767f  ;..9...r
-        DB  76h, 33h, 0ECh, 86h, 77h, 45h, 11h, 0EAh    ; 1000:7687  v3..wE..
-        DB  0C1h, 87h, 4Dh, 0EEh, 0DEh, 0EAh, 0CAh, 0AAh; 1000:768f  ..M.....
-        DB  8Ah, 6Ah, 4Ah, 2Ah, 0Ah, 0EAh, 0F6h, 0A7h   ; 1000:7697  .jJ*....
-        DB  62h, 11h, 0D3h, 70h, 2Ah, 0C2h, 0C6h, 87h   ; 1000:769f  b..p*...
-        DB  48h, 0F6h, 0A0h, 45h, 0F5h, 0C6h, 70h, 11h  ; 1000:76a7  H..E..p.
-        DB  0CEh, 7Eh, 0EFh, 0DFh, 1Fh, 0C9h, 6Ah, 2Bh  ; 1000:76af  .~....j+
-        DB  0C7h, 9Ah, 4Ch, 39h, 0FFh, 09h, 0B6h, 82h   ; 1000:76b7  ..L9....
-        DB  06h, 0F8h, 0C8h, 8Ch, 65h, 3Ch, 02h, 0C9h   ; 1000:76bf  ....e<..
-        DB  68h, 58h, 64h, 44h, 24h, 04h, 0E4h, 0C4h    ; 1000:76c7  hXdD$...
-        DB  0A4h, 84h, 64h, 76h, 17h, 0D9h, 86h, 3Dh    ; 1000:76cf  ..dv...=
-        DB  0Eh, 0ADh, 67h, 0FFh, 00h, 0D1h, 4Bh, 4Eh   ; 1000:76d7  ..g...KN
-        DB  17h, 0C9h, 82h, 0F0h, 00h, 0B2h, 5Dh, 13h   ; 1000:76df  ......].
-        DB  0B0h, 69h, 37h, 0D4h, 8Eh, 13h, 03h, 0Fh    ; 1000:76e7  .i7.....
-        DB  0EFh, 0CFh, 0AFh, 8Fh, 6Fh, 4Fh, 2Fh, 0Fh   ; 1000:76ef  ....oO/.
-        DB  25h, 0BEh, 86h, 35h, 0D8h, 95h, 45h, 0C9h   ; 1000:76f7  %..5..E.
-        DB  0D8h, 88h, 38h, 0F9h, 54h, 44h, 84h, 2Eh    ; 1000:76ff  ..8.TD..
-        DB  0CFh, 90h, 2Ch, 00h, 0B0h, 9Dh, 63h, 6Dh    ; 1000:7707  ..,...cm
-        DB  2Eh, 0D0h, 58h, 4Ah, 1Ch, 0DCh, 0B5h, 8Ch   ; 1000:770f  ..XJ....
-        DB  52h, 19h, 0B8h, 0A8h, 0B4h, 94h, 74h, 54h   ; 1000:7717  R.....tT
-        DB  34h, 14h, 0F4h, 0D4h, 0B4h, 0C6h, 67h, 29h  ; 1000:771f  4.....g)
-        DB  0D6h, 8Dh, 5Eh, 0FDh, 0B7h, 4Fh, 50h, 21h   ; 1000:7727  ..^..OP!
-        DB  9Bh, 0AEh, 50h, 01h, 0D1h, 72h, 3Fh, 0D2h   ; 1000:772f  ..P..r?.
-        DB  0A2h, 43h, 0D9h, 0E8h, 98h, 48h, 09h, 64h   ; 1000:7737  .C...H.d
-        DB  54h, 40h                                    ; 1000:773f  T@
+        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:75af  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 55h, 50h, 44h      ; 1000:75b7       UPD
+        DB  41h, 54h, 45h, 20h, 48h, 49h, 53h, 54h      ; 1000:75bf  ATE HIST
+        DB  4Fh, 52h, 59h, 0Dh, 0Ah, 0Ah, 01h, 54h      ; 1000:75c7  ORY....T
+        DB  52h, 45h, 4Bh, 32h, 33h, 20h, 2Dh, 20h      ; 1000:75cf  REK23 - 
+        DB  4Fh, 43h, 54h, 20h, 33h, 30h, 2Ch, 31h      ; 1000:75d7  OCT 30,1
+        DB  39h, 38h, 35h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:75df  985..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 49h, 4Eh      ; 1000:75e7        IN
+        DB  49h, 54h, 49h, 41h, 4Ch, 20h, 50h, 55h      ; 1000:75ef  ITIAL PU
+        DB  42h, 4Ch, 49h, 43h, 20h, 52h, 45h, 4Ch      ; 1000:75f7  BLIC REL
+        DB  45h, 41h, 53h, 45h, 0Dh, 0Ah, 54h, 52h      ; 1000:75ff  EASE..TR
+        DB  45h, 4Bh, 32h, 34h, 20h, 2Dh, 20h, 4Eh      ; 1000:7607  EK24 - N
+        DB  4Fh, 54h, 20h, 52h, 45h, 4Ch, 45h, 41h      ; 1000:760f  OT RELEA
+        DB  53h, 45h, 44h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:7617  SED TO P
+        DB  55h, 42h, 4Ch, 49h, 43h, 0Dh, 0Ah, 54h      ; 1000:761f  UBLIC..T
+        DB  52h, 45h, 4Bh, 32h, 35h, 20h, 2Dh, 20h      ; 1000:7627  REK25 - 
+        DB  41h, 55h, 47h, 20h, 31h, 30h, 2Ch, 31h      ; 1000:762f  AUG 10,1
+        DB  39h, 38h, 36h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:7637  986..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 52h, 45h      ; 1000:763f        RE
+        DB  4Ch, 45h, 41h, 53h, 45h, 44h, 20h, 41h      ; 1000:7647  LEASED A
+        DB  53h, 20h, 53h, 48h, 41h, 52h, 45h, 57h      ; 1000:764f  S SHAREW
+        DB  41h, 52h, 45h, 20h, 41h, 4Eh, 44h, 0Dh      ; 1000:7657  ARE AND.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:765f  .       
+        DB  20h, 20h, 53h, 45h, 52h, 49h, 41h, 4Ch      ; 1000:7667    SERIAL
+        DB  49h, 5Ah, 45h, 44h, 20h, 56h, 45h, 52h      ; 1000:766f  IZED VER
+        DB  53h, 49h, 4Fh, 4Eh, 53h, 0Dh, 0Ah, 54h      ; 1000:7677  SIONS..T
+        DB  52h, 45h, 4Bh, 32h, 36h, 20h, 2Dh, 20h      ; 1000:767f  REK26 - 
+        DB  44h, 45h, 43h, 20h, 31h, 30h, 2Ch, 31h      ; 1000:7687  DEC 10,1
+        DB  39h, 38h, 36h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:768f  986..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 4Ch, 49h      ; 1000:7697        LI
+        DB  4Dh, 49h, 54h, 45h, 44h, 20h, 44h, 49h      ; 1000:769f  MITED DI
+        DB  53h, 54h, 52h, 49h, 42h, 55h, 54h, 49h      ; 1000:76a7  STRIBUTI
+        DB  4Fh, 4Eh, 0Dh, 0Ah, 54h, 52h, 45h, 4Bh      ; 1000:76af  ON..TREK
+        DB  32h, 37h, 20h, 2Dh, 20h, 4Ah, 41h, 4Eh      ; 1000:76b7  27 - JAN
+        DB  20h, 32h, 34h, 2Ch, 31h, 39h, 38h, 37h      ; 1000:76bf   24,1987
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:76c7  ..      
+        DB  20h, 20h, 20h, 52h, 45h, 4Ch, 45h, 41h      ; 1000:76cf     RELEA
+        DB  53h, 45h, 44h, 20h, 41h, 53h, 20h, 43h      ; 1000:76d7  SED AS C
+        DB  4Fh, 50h, 59h, 20h, 50h, 52h, 4Fh, 54h      ; 1000:76df  OPY PROT
+        DB  45h, 43h, 54h, 45h, 44h, 0Dh, 0Ah, 20h      ; 1000:76e7  ECTED.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:76ef          
+        DB  56h, 45h, 52h, 53h, 49h, 4Fh, 4Eh, 20h      ; 1000:76f7  VERSION 
+        DB  4Fh, 4Eh, 4Ch, 59h, 0Dh, 0Ah, 54h, 52h      ; 1000:76ff  ONLY..TR
+        DB  45h, 4Bh, 32h, 38h, 20h, 2Dh, 20h, 4Ah      ; 1000:7707  EK28 - J
+        DB  55h, 4Ch, 20h, 32h, 36h, 2Ch, 31h, 39h      ; 1000:770f  UL 26,19
+        DB  38h, 37h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7717  87..    
+        DB  20h, 20h, 20h, 20h, 20h, 52h, 45h, 4Ch      ; 1000:771f       REL
+        DB  45h, 41h, 53h, 45h, 44h, 20h, 41h, 53h      ; 1000:7727  EASED AS
+        DB  20h, 53h, 48h, 41h, 52h, 45h, 57h, 41h      ; 1000:772f   SHAREWA
+        DB  52h, 45h, 20h, 4Fh, 4Eh, 4Ch, 59h, 0Dh      ; 1000:7737  RE ONLY.
+        DB  0Ah, 00h                                    ; 1000:773f  ..
 
 ; 1000:7741
 LAB_1000_7741:
@@ -11255,86 +11254,86 @@ LAB_1000_7743:
         ; inline script -> 1000:79c1  <c2><clear>            GAME DESCRIPTION   <c1>  EACH PLAYER STARTS
         ; WITH A STARBASE AND  UP TO TWELVE STARSHIPS, DEPENDING ON THE  HANDICAP LEVEL SELECTED.  EACH
 ; 1000:7746
-        DB  63h, 75h, 0ABh, 0B2h, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:7746  cu....|\
-        DB  3Ch, 1Ch, 0FCh, 0DCh, 0BCh, 9Ch, 7Ch, 5Ch   ; 1000:774e  <.....|\
-        DB  63h, 16h, 0E1h, 8Ch, 22h, 26h, 0E3h, 0ACh   ; 1000:7756  c..."&..
-        DB  49h, 15h, 0BAh, 78h, 2Ch, 0CDh, 8Ah, 3Ah    ; 1000:775e  I..x,..:
-        DB  0ABh, 9Bh, 91h, 7Eh, 9Ch, 7Ch, 81h, 38h     ; 1000:7766  ...~.|.8
-        DB  0F9h, 0BBh, 4Bh, 5Bh, 07h, 0B0h, 87h, 1Ah   ; 1000:776e  ..K[....
-        DB  0E2h, 5Eh, 71h, 1Fh, 0B8h, 88h, 38h, 0E3h   ; 1000:7776  .^q...8.
-        DB  5Dh, 74h, 0Fh, 0D1h, 71h, 01h, 02h, 0A0h    ; 1000:777e  ]t..q...
-        DB  0B3h, 61h, 0FAh, 0CAh, 68h, 25h, 0F6h, 95h  ; 1000:7786  .a..h%..
-        DB  2Bh, 2Ch, 0F8h, 0A0h, 25h, 15h, 56h, 0FCh   ; 1000:778e  +,..%.V.
-        DB  7Ch, 90h, 37h, 0B9h, 0CDh, 7Ch, 13h, 0D5h   ; 1000:7796  |.7..|..
-        DB  93h, 2Ch, 0C2h, 0D5h, 83h, 1Ch, 0ECh, 9Bh   ; 1000:779e  .,......
-        DB  3Dh, 0F6h, 0B4h, 67h, 0EDh, 0B5h, 0B9h, 76h ; 1000:77a6  =..g...v
-        DB  3Ch, 0E1h, 0A5h, 4Dh, 0Eh, 0CAh, 75h, 07h   ; 1000:77ae  <..M..u.
-        DB  16h, 0C6h, 4Ah, 5Eh, 0FEh, 0B3h, 36h, 26h   ; 1000:77b6  ..J^..6&
-        DB  5Ah, 0Bh, 0D7h, 7Fh, 40h, 0F1h, 0ACh, 7Ah   ; 1000:77be  Z...@..z
-        DB  0FAh, 06h, 0B3h, 7Fh, 18h, 0DAh, 62h, 75h   ; 1000:77c6  ......bu
-        DB  14h, 0D6h, 83h, 3Ch, 0Ah, 0A7h, 61h, 07h    ; 1000:77ce  ...<..a.
-        DB  0CBh, 0ABh, 0B0h, 67h, 28h, 0EAh, 7Ah, 8Dh  ; 1000:77d6  ...g(.z.
-        DB  3Bh, 0D4h, 0A4h, 53h, 0F5h, 0AEh, 6Ch, 0D9h ; 1000:77de  ;..S..l.
-        DB  0C9h, 0F8h, 0B3h, 7Fh, 03h, 0Bh, 0CAh, 78h  ; 1000:77e6  .......x
-        DB  24h, 0BCh, 0B1h, 77h, 43h, 1Bh, 0EBh, 0BBh  ; 1000:77ee  $..wC...
-        DB  7Bh, 80h, 44h, 0EDh, 0B5h, 58h, 23h, 91h    ; 1000:77f6  {.D..X#.
-        DB  0A6h, 4Ah, 0F7h, 0B9h, 64h, 0EAh, 0B2h, 0A7h; 1000:77fe  .J..d...
-        DB  5Dh, 6Ah, 19h, 0D5h, 7Eh, 47h, 0CDh, 82h    ; 1000:7806  ]j..~G..
-        DB  72h, 9Fh, 6Bh, 13h, 0ABh, 9Dh, 69h, 29h     ; 1000:780e  r.k...i)
-        DB  3Dh, 0E4h, 98h, 44h, 0E9h, 0A3h, 6Ah, 11h   ; 1000:7816  =..D..j.
-        DB  0DAh, 62h, 26h, 06h, 1Ah, 0BAh, 6Fh, 05h    ; 1000:781e  .b&...o.
-        DB  18h, 0C6h, 5Fh, 2Fh, 0CDh, 8Ah, 5Bh, 0FAh   ; 1000:7826  .._/..[.
-        DB  90h, 93h, 4Eh, 1Ah, 9Eh, 0ADh, 5Dh, 0Dh     ; 1000:782e  ..N...].
-        DB  0CEh, 29h, 19h, 4Bh, 08h, 0C2h, 76h, 0FEh   ; 1000:7836  .).K..v.
-        DB  0FFh, 9Dh, 0B0h, 5Eh, 0F7h, 0C7h, 76h, 18h  ; 1000:783e  ...^..v.
-        DB  0D1h, 8Fh, 0Fh, 24h, 0CAh, 4Ah, 5Eh, 05h    ; 1000:7846  ...$.J^.
-        DB  87h, 78h, 46h, 12h, 0EAh, 0BAh, 8Ah, 4Ah    ; 1000:784e  .xF....J
-        DB  5Fh, 03h, 0B0h, 72h, 1Dh, 97h, 0A6h, 4Eh    ; 1000:7856  _..r...N
-        DB  0CFh, 0BFh, 0F0h, 0B4h, 5Dh, 25h, 0C8h, 93h ; 1000:785e  ....]%..
-        DB  0Fh, 0D3h, 0B3h, 0C7h, 67h, 1Ch, 0B2h, 0C1h ; 1000:7866  ....g...
-        DB  65h, 2Bh, 0DCh, 95h, 63h, 0DBh, 0E4h, 0A5h  ; 1000:786e  e+..c...
-        DB  1Fh, 33h, 0DAh, 5Ch, 69h, 10h, 0DEh, 5Eh    ; 1000:7876  .3.\i..^
-        DB  72h, 12h, 0C7h, 5Dh, 64h, 17h, 0E1h, 8Ah    ; 1000:787e  r..]d...
-        DB  60h, 09h, 64h, 54h, 94h, 3Bh, 0BDh, 0C1h    ; 1000:7886  `.dT.;..
-        DB  82h, 43h, 0E0h, 0A9h, 61h, 0FAh, 0C2h, 3Eh  ; 1000:788e  .C..a..>
-        DB  4Eh, 0FAh, 0A3h, 6Fh, 18h, 0E2h, 8Dh, 07h   ; 1000:7896  N..o....
-        DB  1Bh, 0BBh, 6Ch, 3Eh, 0B6h, 0BEh, 6Fh, 43h   ; 1000:789e  ..l>..oC
-        DB  0DCh, 72h, 77h, 3Bh, 0E4h, 0ACh, 4Fh, 1Ah   ; 1000:78a6  .rw;..O.
-        DB  94h, 49h, 39h, 6Eh, 2Ah, 0E4h, 81h, 42h     ; 1000:78ae  .I9n*..B
-        DB  0EBh, 79h, 41h, 55h, 0FCh, 0B0h, 5Ch, 01h   ; 1000:78b6  .yAU..\.
-        DB  0BBh, 82h, 29h, 0F2h, 78h, 40h, 4Dh, 0FCh   ; 1000:78be  ..).x@M.
-        DB  0B8h, 61h, 0F7h, 0Ah, 0BBh, 52h, 0Dh, 0D3h  ; 1000:78c6  .a...R..
-        DB  78h, 40h, 0EFh, 75h, 3Dh, 3Eh, 0Ah, 0B2h    ; 1000:78ce  x@.u=>..
-        DB  37h, 27h, 62h, 18h, 0B8h, 6Dh, 35h, 0B1h    ; 1000:78d6  7'b..m5.
-        DB  0C6h, 6Fh, 0Eh, 0CAh, 93h, 35h, 0BDh, 0CAh  ; 1000:78de  .o...5..
-        DB  71h, 43h, 0E0h, 0A8h, 4Dh, 0FCh, 0C6h, 4Eh  ; 1000:78e6  qC..M..N
-        DB  65h, 0FFh, 0B8h, 72h, 1Fh, 0B5h, 0B7h, 74h  ; 1000:78ee  e..r...t
-        DB  46h, 0F2h, 96h, 47h, 03h, 0AEh, 2Dh, 1Dh    ; 1000:78f6  F..G..-.
-        DB  4Eh, 12h, 0BBh, 7Eh, 3Dh, 0ABh, 0BEh, 60h   ; 1000:78fe  N..~=..`
-        DB  19h, 0D7h, 8Ah, 04h, 05h, 0D1h, 79h, 11h    ; 1000:7906  ......y.
-        DB  12h, 0E4h, 90h, 29h, 0EAh, 0AFh, 62h, 1Eh   ; 1000:790e  ...)..b.
-        DB  0C9h, 5Bh, 6Fh, 0Fh, 0C4h, 5Ah, 5Fh, 23h    ; 1000:7916  .[o..Z_#
-        DB  0CCh, 8Fh, 4Eh, 0A9h, 99h, 0C7h, 84h, 55h   ; 1000:791e  ..N....U
-        DB  0F4h, 98h, 5Ch, 3Ch, 50h, 0F0h, 0A5h, 3Bh   ; 1000:7926  ..\<P..;
-        DB  41h, 0FEh, 0BEh, 6Dh, 1Bh, 93h, 0A3h, 4Fh   ; 1000:792e  A..m...O
-        DB  0F8h, 0CFh, 62h, 2Ah, 0A6h, 0BAh, 61h, 0E3h ; 1000:7936  ..b*..a.
-        DB  0E7h, 0A4h, 6Dh, 1Bh, 0C5h, 70h, 2Bh, 99h   ; 1000:793e  ..m..p+.
-        DB  9Ah, 64h, 18h, 8Dh, 7Dh, 0AEh, 72h, 1Bh     ; 1000:7946  .d..}.r.
-        DB  0DEh, 9Dh, 0Bh, 1Eh, 0C0h, 79h, 37h, 0EAh   ; 1000:794e  .....y7.
-        DB  64h, 6Dh, 2Eh, 0A8h, 0BCh, 5Ch, 11h, 0A7h   ; 1000:7956  dm...\..
-        DB  0BDh, 5Ah, 0Bh, 0D9h, 80h, 34h, 0BEh, 82h   ; 1000:795e  .Z...4..
-        DB  62h, 71h, 23h, 0D7h, 78h, 35h, 0E5h, 9Ch    ; 1000:7966  bq#.x5..
-        DB  16h, 17h, 0E7h, 88h, 0Bh, 0FBh, 28h, 0FCh   ; 1000:796e  ......(.
-        DB  91h, 58h, 12h, 0BBh, 7Bh, 43h, 0F0h, 86h    ; 1000:7976  .X..{C..
-        DB  9Ah, 41h, 0C3h, 0D3h, 7Fh, 28h, 0FFh, 6Dh   ; 1000:797e  .A...(.m
-        DB  76h, 32h, 0B6h, 0C3h, 7Eh, 20h, 0DCh, 7Dh   ; 1000:7986  v2..~ .}
-        DB  3Bh, 0E7h, 94h, 2Ah, 31h, 0E4h, 0AEh, 57h   ; 1000:798e  ;..*1..W
-        DB  2Dh, 0C6h, 79h, 42h, 0A9h, 99h, 0C6h, 92h   ; 1000:7996  -.yB....
-        DB  3Ah, 0D2h, 0E2h, 8Eh, 37h, 0Eh, 7Ch, 93h    ; 1000:799e  :...7.|.
-        DB  2Eh, 0F0h, 90h, 20h, 21h, 0BFh, 0D3h, 74h   ; 1000:79a6  ... !..t
-        DB  2Fh, 0DAh, 70h, 7Ch, 2Dh, 0E8h, 97h, 59h    ; 1000:79ae  /.p|-..Y
-        DB  0D1h, 0E0h, 90h, 14h, 1Bh, 0CEh, 99h, 44h   ; 1000:79b6  .......D
-        DB  0Dh, 95h, 39h                               ; 1000:79be  ..9
+        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7746  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:774e          
+        DB  47h, 41h, 4Dh, 45h, 20h, 44h, 45h, 53h      ; 1000:7756  GAME DES
+        DB  43h, 52h, 49h, 50h, 54h, 49h, 4Fh, 4Eh      ; 1000:775e  CRIPTION
+        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 45h, 41h      ; 1000:7766  ....  EA
+        DB  43h, 48h, 20h, 50h, 4Ch, 41h, 59h, 45h      ; 1000:776e  CH PLAYE
+        DB  52h, 20h, 53h, 54h, 41h, 52h, 54h, 53h      ; 1000:7776  R STARTS
+        DB  20h, 57h, 49h, 54h, 48h, 20h, 41h, 20h      ; 1000:777e   WITH A 
+        DB  53h, 54h, 41h, 52h, 42h, 41h, 53h, 45h      ; 1000:7786  STARBASE
+        DB  20h, 41h, 4Eh, 44h, 0Dh, 0Ah, 55h, 50h      ; 1000:778e   AND..UP
+        DB  20h, 54h, 4Fh, 20h, 54h, 57h, 45h, 4Ch      ; 1000:7796   TO TWEL
+        DB  56h, 45h, 20h, 53h, 54h, 41h, 52h, 53h      ; 1000:779e  VE STARS
+        DB  48h, 49h, 50h, 53h, 2Ch, 20h, 44h, 45h      ; 1000:77a6  HIPS, DE
+        DB  50h, 45h, 4Eh, 44h, 49h, 4Eh, 47h, 20h      ; 1000:77ae  PENDING 
+        DB  4Fh, 4Eh, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:77b6  ON THE..
+        DB  48h, 41h, 4Eh, 44h, 49h, 43h, 41h, 50h      ; 1000:77be  HANDICAP
+        DB  20h, 4Ch, 45h, 56h, 45h, 4Ch, 20h, 53h      ; 1000:77c6   LEVEL S
+        DB  45h, 4Ch, 45h, 43h, 54h, 45h, 44h, 2Eh      ; 1000:77ce  ELECTED.
+        DB  20h, 20h, 45h, 41h, 43h, 48h, 20h, 53h      ; 1000:77d6    EACH S
+        DB  54h, 41h, 52h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:77de  TARSHIP.
+        DB  0Ah, 43h, 41h, 4Eh, 20h, 48h, 4Fh, 4Ch      ; 1000:77e6  .CAN HOL
+        DB  44h, 20h, 35h, 30h, 2Ch, 30h, 30h, 30h      ; 1000:77ee  D 50,000
+        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 20h      ; 1000:77f6   ENERGY 
+        DB  55h, 4Eh, 49h, 54h, 53h, 2Ch, 20h, 35h      ; 1000:77fe  UNITS, 5
+        DB  20h, 4Dh, 49h, 4Eh, 45h, 53h, 2Ch, 0Dh      ; 1000:7806   MINES,.
+        DB  0Ah, 41h, 4Eh, 44h, 20h, 32h, 30h, 20h      ; 1000:780e  .AND 20 
+        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:7816  TORPEDOE
+        DB  53h, 2Eh, 20h, 20h, 54h, 48h, 45h, 20h      ; 1000:781e  S.  THE 
+        DB  53h, 54h, 41h, 52h, 42h, 41h, 53h, 45h      ; 1000:7826  STARBASE
+        DB  20h, 43h, 41h, 4Eh, 20h, 4Fh, 4Eh, 4Ch      ; 1000:782e   CAN ONL
+        DB  59h, 0Dh, 0Ah, 46h, 49h, 4Ch, 4Ch, 20h      ; 1000:7836  Y..FILL 
+        DB  41h, 20h, 53h, 54h, 41h, 52h, 53h, 48h      ; 1000:783e  A STARSH
+        DB  49h, 50h, 20h, 55h, 50h, 20h, 54h, 4Fh      ; 1000:7846  IP UP TO
+        DB  20h, 31h, 30h, 2Ch, 30h, 30h, 30h, 20h      ; 1000:784e   10,000 
+        DB  55h, 4Eh, 49h, 54h, 53h, 20h, 4Fh, 46h      ; 1000:7856  UNITS OF
+        DB  0Dh, 0Ah, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:785e  ..ENERGY
+        DB  2Eh, 20h, 20h, 54h, 48h, 45h, 20h, 4Fh      ; 1000:7866  .  THE O
+        DB  42h, 4Ah, 45h, 43h, 54h, 20h, 49h, 53h      ; 1000:786e  BJECT IS
+        DB  20h, 54h, 4Fh, 20h, 4Dh, 41h, 50h, 20h      ; 1000:7876   TO MAP 
+        DB  54h, 48h, 45h, 20h, 47h, 41h, 4Ch, 41h      ; 1000:787e  THE GALA
+        DB  58h, 59h, 0Dh, 0Ah, 54h, 4Fh, 20h, 44h      ; 1000:7886  XY..TO D
+        DB  49h, 53h, 43h, 4Fh, 56h, 45h, 52h, 20h      ; 1000:788e  ISCOVER 
+        DB  50h, 4Ch, 41h, 4Eh, 45h, 54h, 53h, 20h      ; 1000:7896  PLANETS 
+        DB  54h, 48h, 41h, 54h, 20h, 48h, 41h, 56h      ; 1000:789e  THAT HAV
+        DB  45h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:78a6  E ENERGY
+        DB  2Ch, 0Dh, 0Ah, 49h, 4Eh, 56h, 49h, 53h      ; 1000:78ae  ,..INVIS
+        DB  4Fh, 2Ch, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:78b6  O, TORPE
+        DB  44h, 4Fh, 45h, 53h, 2Ch, 20h, 4Dh, 49h      ; 1000:78be  DOES, MI
+        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:78c6  NE SWEEP
+        DB  45h, 52h, 53h, 2Ch, 20h, 41h, 4Eh, 44h      ; 1000:78ce  ERS, AND
+        DB  0Dh, 0Ah, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:78d6  ..OTHER 
+        DB  55h, 53h, 45h, 46h, 55h, 4Ch, 20h, 4Dh      ; 1000:78de  USEFUL M
+        DB  41h, 54h, 45h, 52h, 49h, 41h, 4Ch, 20h      ; 1000:78e6  ATERIAL 
+        DB  57h, 48h, 49h, 4Ch, 45h, 20h, 42h, 41h      ; 1000:78ee  WHILE BA
+        DB  54h, 54h, 4Ch, 49h, 4Eh, 47h, 0Dh, 0Ah      ; 1000:78f6  TTLING..
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 53h, 48h      ; 1000:78fe  ENEMY SH
+        DB  49h, 50h, 53h, 20h, 41h, 4Eh, 44h, 20h      ; 1000:7906  IPS AND 
+        DB  41h, 54h, 54h, 41h, 43h, 4Bh, 49h, 4Eh      ; 1000:790e  ATTACKIN
+        DB  47h, 20h, 54h, 48h, 45h, 20h, 45h, 4Eh      ; 1000:7916  G THE EN
+        DB  45h, 4Dh, 59h, 0Dh, 0Ah, 42h, 41h, 53h      ; 1000:791e  EMY..BAS
+        DB  45h, 2Eh, 20h, 20h, 54h, 48h, 45h, 20h      ; 1000:7926  E.  THE 
+        DB  46h, 49h, 52h, 53h, 54h, 20h, 50h, 4Ch      ; 1000:792e  FIRST PL
+        DB  41h, 59h, 45h, 52h, 20h, 54h, 4Fh, 20h      ; 1000:7936  AYER TO 
+        DB  44h, 45h, 53h, 54h, 52h, 4Fh, 59h, 20h      ; 1000:793e  DESTROY 
+        DB  41h, 4Ch, 4Ch, 0Dh, 0Ah, 45h, 4Eh, 45h      ; 1000:7946  ALL..ENE
+        DB  4Dh, 59h, 20h, 53h, 48h, 49h, 50h, 53h      ; 1000:794e  MY SHIPS
+        DB  20h, 49h, 53h, 20h, 54h, 48h, 45h, 20h      ; 1000:7956   IS THE 
+        DB  56h, 49h, 43h, 54h, 4Fh, 52h, 2Eh, 20h      ; 1000:795e  VICTOR. 
+        DB  20h, 4Fh, 50h, 54h, 49h, 4Fh, 4Eh, 53h      ; 1000:7966   OPTIONS
+        DB  20h, 41h, 52h, 45h, 0Dh, 0Ah, 41h, 56h      ; 1000:796e   ARE..AV
+        DB  41h, 49h, 4Ch, 41h, 42h, 4Ch, 45h, 20h      ; 1000:7976  AILABLE 
+        DB  54h, 4Fh, 20h, 50h, 4Ch, 41h, 59h, 20h      ; 1000:797e  TO PLAY 
+        DB  49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h, 49h      ; 1000:7986  IN MULTI
+        DB  50h, 4Ch, 45h, 20h, 47h, 41h, 4Ch, 41h      ; 1000:798e  PLE GALA
+        DB  58h, 49h, 45h, 53h, 0Dh, 0Ah, 41h, 4Eh      ; 1000:7996  XIES..AN
+        DB  44h, 20h, 50h, 4Ch, 41h, 59h, 20h, 57h      ; 1000:799e  D PLAY W
+        DB  49h, 54h, 48h, 20h, 41h, 20h, 54h, 49h      ; 1000:79a6  ITH A TI
+        DB  4Dh, 45h, 20h, 4Ch, 49h, 4Dh, 49h, 54h      ; 1000:79ae  ME LIMIT
+        DB  20h, 4Fh, 4Eh, 20h, 47h, 41h, 4Dh, 45h      ; 1000:79b6   ON GAME
+        DB  53h, 2Eh, 00h                               ; 1000:79be  S..
 
 ; 1000:79c1
 LAB_1000_79c1:
@@ -11345,61 +11344,61 @@ LAB_1000_79c3:
         ; inline script -> 1000:7b7b  <c3><clear>            SHIPS AND BASES      <c1>   YOUR STARSHIPS
         ; <c2>  ENEMY STARSHIPS      <c1>   YOUR STARBASE     <c2>  ENEMY STARBASE  <c3>-------------
 ; 1000:79c6
-        DB  0E3h, 72h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:79c6  .r....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:79ce  ;.....{[
-        DB  6Eh, 10h, 0C9h, 87h, 3Ah, 0B4h, 0B5h, 81h   ; 1000:79d6  n...:...
-        DB  29h, 0C1h, 0C3h, 80h, 51h, 0F0h, 0B9h, 20h  ; 1000:79de  )...Q.. 
-        DB  10h, 09h, 0F9h, 0EFh, 0E5h, 0D2h, 0F0h, 0D0h; 1000:79e6  ........
-        DB  0B0h, 0C9h, 66h, 1Dh, 0C5h, 41h, 54h, 02h   ; 1000:79ee  ..f..AT.
-        DB  9Bh, 6Bh, 1Ah, 0BCh, 75h, 33h, 0E6h, 60h    ; 1000:79f6  .k..u3.`
-        DB  40h, 20h, 00h, 0C2h, 0DEh, 0BEh, 0C3h, 87h  ; 1000:79fe  @ ......
-        DB  30h, 0F3h, 0B2h, 20h, 33h, 0E1h, 7Ah, 4Ah   ; 1000:7a06  0.. 3.zJ
-        DB  0F9h, 9Bh, 54h, 12h, 0C5h, 2Ch, 1Ch, 12h    ; 1000:7a0e  ..T..,..
-        DB  08h, 0FEh, 0F4h, 0E1h, 0FFh, 0DFh, 0BFh, 0D8h; 1000:7a16  ........
-        DB  75h, 2Ch, 0D4h, 50h, 63h, 11h, 0AAh, 7Ah    ; 1000:7a1e  u,.Pc..z
-        DB  18h, 0D5h, 0A6h, 45h, 0DBh, 0BBh, 9Bh, 7Bh  ; 1000:7a26  ...E...{
-        DB  5Bh, 1Dh, 39h, 19h, 1Eh, 0E2h, 8Bh, 4Eh     ; 1000:7a2e  [.9....N
-        DB  0Dh, 7Bh, 8Eh, 3Ch, 0D5h, 0A5h, 43h, 00h    ; 1000:7a36  .{.<..C.
-        DB  0D1h, 70h, 0F3h, 0E3h, 0D2h, 0F9h, 0CCh, 9Fh; 1000:7a3e  .p......
-        DB  72h, 45h, 18h, 0EBh, 0BEh, 91h, 64h, 37h    ; 1000:7a46  rE....d7
-        DB  0Ah, 0DDh, 0B0h, 83h, 56h, 29h, 0FCh, 0CFh  ; 1000:7a4e  ....V)..
-        DB  0A2h, 75h, 48h, 1Bh, 0EEh, 0C1h, 94h, 67h   ; 1000:7a56  .uH....g
-        DB  3Ah, 0Dh, 0E0h, 0B3h, 86h, 59h, 2Ch, 0FFh   ; 1000:7a5e  :....Y,.
-        DB  0D2h, 0A5h, 78h, 4Bh, 1Eh, 0D1h, 0C1h, 0CDh ; 1000:7a66  ..xK....
-        DB  0ADh, 8Dh, 6Dh, 4Dh, 2Dh, 0Dh, 0EDh, 0CDh   ; 1000:7a6e  ..mM-...
-        DB  0ADh, 8Dh, 6Dh, 4Dh, 5Ah, 15h, 0BFh, 6Ch    ; 1000:7a76  ..mMZ..l
-        DB  03h, 0CDh, 55h, 5Ah, 1Eh, 0C7h, 8Ah, 39h    ; 1000:7a7e  ..UZ...9
-        DB  0ECh, 0B5h, 1Ch, 0Ch, 02h, 0F8h, 0E6h, 02h  ; 1000:7a86  ........
-        DB  0E2h, 0C2h, 0A2h, 82h, 94h, 3Fh, 0E8h, 0AFh ; 1000:7a8e  .....?..
-        DB  4Ah, 0E0h, 0F3h, 95h, 4Eh, 0Ch, 8Ch, 6Ch    ; 1000:7a96  J...N..l
-        DB  4Ch, 2Ch, 0Ch, 0ECh, 0CCh, 0ACh, 8Ch, 6Ch   ; 1000:7a9e  L,.....l
-        DB  4Ch, 5Fh, 09h, 0AAh, 6Bh, 2Ah, 0C0h, 0C8h   ; 1000:7aa6  L_..k*..
-        DB  8Dh, 30h, 0A3h, 93h, 82h, 9Ch, 7Ch, 66h     ; 1000:7aae  .0....|f
-        DB  56h, 20h, 0BDh, 84h, 40h, 0F7h, 71h, 76h    ; 1000:7ab6  V ..@.qv
-        DB  3Ah, 0E3h, 0ABh, 4Eh, 19h, 87h, 67h, 47h    ; 1000:7abe  :..N..gG
-        DB  27h, 07h, 0E7h, 0C7h, 0B1h, 0A1h, 5Eh, 15h  ; 1000:7ac6  '.....^.
-        DB  0D6h, 0A4h, 45h, 09h, 9Eh, 70h, 0Dh, 0D6h   ; 1000:7ace  ..E..p..
-        DB  50h, 51h, 1Bh, 0CFh, 44h, 34h, 40h, 20h     ; 1000:7ad6  PQ..D4@ 
-        DB  0Ah, 03h, 0AAh, 81h, 0EFh, 0F1h, 0B2h, 48h  ; 1000:7ade  .......H
-        DB  4Ch, 09h, 0D2h, 80h, 2Ah, 0D5h, 90h, 23h    ; 1000:7ae6  L...*..#
-        DB  0DDh, 75h, 55h, 35h, 15h, 0F5h, 0Ch, 0A3h   ; 1000:7aee  .uU5....
-        DB  5Ah, 28h, 0D7h, 87h, 0Bh, 1Eh, 0D1h, 72h    ; 1000:7af6  Z(.....r
-        DB  20h, 0BDh, 80h, 39h, 0A0h, 90h, 9Ch, 7Ch    ; 1000:7afe   ..9...|
-        DB  5Ch, 73h, 0Eh, 0D0h, 70h, 00h, 10h, 0B8h    ; 1000:7b06  \s..p...
-        DB  69h, 3Ah, 0D9h, 0A1h, 50h, 0CAh, 0AAh, 8Ah  ; 1000:7b0e  i:..P...
-        DB  6Ah, 4Ah, 2Ah, 0Ah, 0EAh, 0D4h, 0CDh, 74h   ; 1000:7b16  jJ*....t
-        DB  4Bh, 0B9h, 0BBh, 7Ch, 12h, 17h, 0E3h, 78h   ; 1000:7b1e  K..|...x
-        DB  3Ah, 0F7h, 0B1h, 36h, 26h, 32h, 12h, 0FCh   ; 1000:7b26  :..6&2..
-        DB  0F5h, 9Ch, 73h, 0E1h, 0E3h, 0A4h, 3Ah, 3Fh  ; 1000:7b2e  ..s...:?
-        DB  0Bh, 0A0h, 62h, 1Fh, 0D9h, 71h, 51h, 31h    ; 1000:7b36  ..b..qQ1
-        DB  11h, 0F1h, 0D1h, 0B1h, 91h, 0A8h, 43h, 05h  ; 1000:7b3e  ......C.
-        DB  0A5h, 35h, 3Eh, 0FAh, 0B4h, 51h, 12h, 0BBh  ; 1000:7b46  .5>..Q..
-        DB  2Ah, 1Ah, 26h, 06h, 0E6h, 0FDh, 98h, 5Ah    ; 1000:7b4e  *.&....Z
-        DB  0FAh, 8Ah, 93h, 4Fh, 09h, 0A6h, 67h, 10h    ; 1000:7b56  ...O..g.
-        DB  76h, 7Bh, 09h, 4Dh, 00h, 12h, 00h, 72h      ; 1000:7b5e  v{.M...r
-        DB  5Bh, 0Bh, 0EDh, 00h, 12h, 00h, 6Eh, 13h     ; 1000:7b66  [.....n.
-        DB  19h, 43h, 00h, 33h, 00h, 6Ah, 8Fh, 1Ah      ; 1000:7b6e  .C.3.j..
-        DB  0E3h, 00h, 33h, 00h, 61h                    ; 1000:7b76  ..3.a
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:79c6  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:79ce          
+        DB  53h, 48h, 49h, 50h, 53h, 20h, 41h, 4Eh      ; 1000:79d6  SHIPS AN
+        DB  44h, 20h, 42h, 41h, 53h, 45h, 53h, 0Dh      ; 1000:79de  D BASES.
+        DB  0Ah, 0Dh, 0Ah, 0Ah, 0Ah, 01h, 20h, 20h      ; 1000:79e6  ......  
+        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 53h, 54h      ; 1000:79ee   YOUR ST
+        DB  41h, 52h, 53h, 48h, 49h, 50h, 53h, 20h      ; 1000:79f6  ARSHIPS 
+        DB  20h, 20h, 20h, 02h, 20h, 20h, 45h, 4Eh      ; 1000:79fe     .  EN
+        DB  45h, 4Dh, 59h, 20h, 53h, 54h, 41h, 52h      ; 1000:7a06  EMY STAR
+        DB  53h, 48h, 49h, 50h, 53h, 0Dh, 0Ah, 0Ah      ; 1000:7a0e  SHIPS...
+        DB  0Ah, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 59h      ; 1000:7a16  ....   Y
+        DB  4Fh, 55h, 52h, 20h, 53h, 54h, 41h, 52h      ; 1000:7a1e  OUR STAR
+        DB  42h, 41h, 53h, 45h, 20h, 20h, 20h, 20h      ; 1000:7a26  BASE    
+        DB  20h, 02h, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:7a2e   .  ENEM
+        DB  59h, 20h, 53h, 54h, 41h, 52h, 42h, 41h      ; 1000:7a36  Y STARBA
+        DB  53h, 45h, 0Dh, 0Ah, 03h, 2Dh, 2Dh, 2Dh      ; 1000:7a3e  SE...---
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a46  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a4e  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a56  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a5e  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 0Dh, 0Ah, 20h      ; 1000:7a66  -----.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7a6e          
+        DB  20h, 20h, 20h, 20h, 4Dh, 55h, 54h, 55h      ; 1000:7a76      MUTU
+        DB  41h, 4Ch, 20h, 45h, 4Eh, 45h, 4Dh, 49h      ; 1000:7a7e  AL ENEMI
+        DB  45h, 53h, 0Dh, 0Ah, 0Ah, 0Ah, 02h, 20h      ; 1000:7a86  ES..... 
+        DB  20h, 20h, 20h, 20h, 52h, 4Fh, 47h, 55h      ; 1000:7a8e      ROGU
+        DB  45h, 20h, 53h, 48h, 49h, 50h, 20h, 20h      ; 1000:7a96  E SHIP  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7a9e          
+        DB  20h, 53h, 50h, 41h, 43h, 45h, 20h, 48h      ; 1000:7aa6   SPACE H
+        DB  55h, 4Dh, 0Dh, 0Ah, 03h, 20h, 20h, 2Ah      ; 1000:7aae  UM...  *
+        DB  44h, 52h, 41h, 49h, 4Eh, 53h, 20h, 45h      ; 1000:7ab6  DRAINS E
+        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 20h, 20h      ; 1000:7abe  NERGY   
+        DB  20h, 20h, 20h, 20h, 2Ah, 44h, 45h, 41h      ; 1000:7ac6      *DEA
+        DB  43h, 54h, 49h, 56h, 41h, 54h, 45h, 53h      ; 1000:7ace  CTIVATES
+        DB  20h, 41h, 4Ch, 4Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:7ad6   ALL..  
+        DB  2Ah, 4Dh, 41h, 59h, 20h, 42h, 45h, 20h      ; 1000:7ade  *MAY BE 
+        DB  44h, 45h, 53h, 54h, 52h, 4Fh, 59h, 45h      ; 1000:7ae6  DESTROYE
+        DB  44h, 20h, 20h, 20h, 20h, 20h, 57h, 45h      ; 1000:7aee  D     WE
+        DB  41h, 50h, 4Fh, 4Eh, 20h, 53h, 59h, 53h      ; 1000:7af6  APON SYS
+        DB  54h, 45h, 4Dh, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:7afe  TEMS..  
+        DB  20h, 57h, 49h, 54h, 48h, 20h, 50h, 48h      ; 1000:7b06   WITH PH
+        DB  41h, 53h, 45h, 52h, 53h, 20h, 20h, 20h      ; 1000:7b0e  ASERS   
+        DB  20h, 20h, 20h, 20h, 20h, 2Ah, 4Dh, 41h      ; 1000:7b16       *MA
+        DB  59h, 20h, 42h, 45h, 20h, 45h, 56h, 41h      ; 1000:7b1e  Y BE EVA
+        DB  44h, 45h, 44h, 0Dh, 0Ah, 20h, 20h, 2Ah      ; 1000:7b26  DED..  *
+        DB  4Dh, 41h, 59h, 20h, 42h, 45h, 20h, 45h      ; 1000:7b2e  MAY BE E
+        DB  56h, 41h, 44h, 45h, 44h, 20h, 20h, 20h      ; 1000:7b36  VADED   
+        DB  20h, 20h, 20h, 20h, 20h, 57h, 49h, 54h      ; 1000:7b3e       WIT
+        DB  48h, 20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh      ; 1000:7b46  H INVISO
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 57h, 49h, 54h      ; 1000:7b4e  ..   WIT
+        DB  48h, 20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh      ; 1000:7b56  H INVISO
+        DB  04h, 7Bh, 09h, 4Dh, 00h, 12h, 00h, 04h      ; 1000:7b5e  .{.M....
+        DB  5Bh, 0Bh, 0EDh, 00h, 12h, 00h, 04h, 13h     ; 1000:7b66  [.......
+        DB  19h, 43h, 00h, 33h, 00h, 04h, 8Fh, 1Ah      ; 1000:7b6e  .C.3....
+        DB  0E3h, 00h, 33h, 00h, 0FFh                   ; 1000:7b76  ..3..
 
 ; 1000:7b7b
 LAB_1000_7b7b:
@@ -11409,9 +11408,9 @@ LAB_1000_7b7b:
         CALL print_inline                               ; 1000:7b82
         ; inline script -> 1000:7b97  <c3><pic><pic>
 ; 1000:7b85
-        DB  24h, 71h, 0ACh, 0AAh, 0C3h, 02h, 4Ch, 00h   ; 1000:7b85  $q....L.
-        DB  6Ch, 00h, 0A6h, 73h, 03h, 0ECh, 00h, 6Ch    ; 1000:7b8d  l..s...l
-        DB  00h, 9Eh                                    ; 1000:7b95  ..
+        DB  03h, 04h, 0C3h, 02h, 4Ch, 00h               ; 1000:7b85  ....L.
+        DB  6Ch, 00h, 04h, 73h, 03h, 0ECh, 00h, 6Ch     ; 1000:7b8d  l..s...l
+        DB  00h, 00h                                    ; 1000:7b95  ..
 
 ; 1000:7b97
 LAB_1000_7b97:
@@ -11424,9 +11423,9 @@ LAB_1000_7b99:
         CALL print_inline                               ; 1000:7b9d
         ; inline script -> 1000:7bb2  <c3><pic><pic>
 ; 1000:7ba0
-        DB  09h, 71h, 0ACh, 0AAh, 0EFh, 02h, 4Ch, 00h   ; 1000:7ba0  .q....L.
-        DB  6Ch, 00h, 0A6h, 9Fh, 03h, 0ECh, 00h, 6Ch    ; 1000:7ba8  l......l
-        DB  00h, 9Eh                                    ; 1000:7bb0  ..
+        DB  03h, 04h, 0EFh, 02h, 4Ch, 00h               ; 1000:7ba0  ....L.
+        DB  6Ch, 00h, 04h, 9Fh, 03h, 0ECh, 00h, 6Ch     ; 1000:7ba8  l......l
+        DB  00h, 00h                                    ; 1000:7bb0  ..
 
 ; 1000:7bb2
 LAB_1000_7bb2:
@@ -11439,9 +11438,9 @@ LAB_1000_7bb4:
         CALL print_inline                               ; 1000:7bb8
         ; inline script -> 1000:7bcd  <c3><pic><pic>
 ; 1000:7bbb
-        DB  0EEh, 70h, 0ACh, 0AAh, 1Bh, 03h, 4Ch, 00h   ; 1000:7bbb  .p....L.
-        DB  6Ch, 00h, 0A6h, 0CBh, 03h, 0ECh, 00h, 6Ch   ; 1000:7bc3  l......l
-        DB  00h, 9Eh                                    ; 1000:7bcb  ..
+        DB  03h, 04h, 1Bh, 03h, 4Ch, 00h                ; 1000:7bbb  ....L.
+        DB  6Ch, 00h, 04h, 0CBh, 03h, 0ECh, 00h, 6Ch    ; 1000:7bc3  l......l
+        DB  00h, 00h                                    ; 1000:7bcb  ..
 
 ; 1000:7bcd
 LAB_1000_7bcd:
@@ -11452,9 +11451,9 @@ LAB_1000_7bcf:
         CALL print_inline                               ; 1000:7bcf
         ; inline script -> 1000:7be4  <c3><pic><pic>
 ; 1000:7bd2
-        DB  0D7h, 70h, 0ACh, 0AAh, 47h, 03h, 4Ch, 00h   ; 1000:7bd2  .p..G.L.
-        DB  6Ch, 00h, 0A6h, 0F7h, 03h, 0ECh, 00h, 6Ch   ; 1000:7bda  l......l
-        DB  00h, 9Eh                                    ; 1000:7be2  ..
+        DB  03h, 04h, 47h, 03h, 4Ch, 00h                ; 1000:7bd2  ..G.L.
+        DB  6Ch, 00h, 04h, 0F7h, 03h, 0ECh, 00h, 6Ch    ; 1000:7bda  l......l
+        DB  00h, 00h                                    ; 1000:7be2  ..
 
 ; 1000:7be4
 LAB_1000_7be4:
@@ -11465,68 +11464,68 @@ LAB_1000_7be6:
         ; inline script -> 1000:7dd9  <c3><clear>                PLANETS   <c1>       ENERGY (UP TO
         ; 15,000 UNITS)          TORPEDO (UP TO 10 TORPEDOES)          DOCK (TRANSPORTS SHIP TO BASE)
 ; 1000:7be9
-        DB  0C0h, 70h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:7be9  .p....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:7bf1  ;.....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0EBh, 97h, 40h, 0Ch   ; 1000:7bf9  ;.....@.
-        DB  0B5h, 7Fh, 2Ah, 91h, 81h, 77h, 64h, 82h     ; 1000:7c01  ..*..wd.
-        DB  62h, 42h, 22h, 02h, 0E2h, 0C2h, 0C7h, 8Bh   ; 1000:7c09  bB".....
-        DB  34h, 0FCh, 9Fh, 6Ah, 0D8h, 0C0h, 0C5h, 6Bh  ; 1000:7c11  4..j...k
-        DB  0EBh, 0FFh, 0A6h, 28h, 19h, 0ECh, 0AEh, 86h ; 1000:7c19  ...(....
-        DB  56h, 26h, 0E6h, 0FBh, 9Fh, 4Ch, 0Eh, 0B9h   ; 1000:7c21  V&...L..
-        DB  3Ch, 0F7h, 0E7h, 0DDh, 0E9h, 0C9h, 0A9h, 89h; 1000:7c29  <.......
-        DB  69h, 49h, 29h, 3Dh, 0E4h, 98h, 44h, 0E9h    ; 1000:7c31  iI)=..D.
-        DB  0A3h, 6Ah, 0ECh, 0D4h, 0D9h, 7Fh, 0FFh, 13h ; 1000:7c39  .j......
-        DB  0BAh, 3Ch, 2Dh, 0FBh, 0BBh, 0CFh, 76h, 2Ah  ; 1000:7c41  .<-...v*
-        DB  0D6h, 7Bh, 35h, 0FCh, 0A3h, 6Ch, 0EFh, 0AAh ; 1000:7c49  .{5..l..
-        DB  9Ah, 90h, 9Ch, 7Ch, 5Ch, 3Ch, 1Ch, 0FCh     ; 1000:7c51  ...|\<..
-        DB  0DCh, 0E0h, 0A7h, 4Ch, 11h, 9Bh, 83h, 87h   ; 1000:7c59  ...L....
-        DB  31h, 0CEh, 9Ah, 51h, 0FBh, 0AAh, 5Eh, 0Eh   ; 1000:7c61  1..Q..^.
-        DB  0B9h, 33h, 46h, 0E8h, 0A1h, 5Fh, 0DFh, 0F3h ; 1000:7c69  .3F.._..
-        DB  9Ah, 1Ch, 1Eh, 0DBh, 0ACh, 4Bh, 0EAh, 0A5h  ; 1000:7c71  .....K..
-        DB  95h, 8Bh, 97h, 77h, 57h, 37h, 17h, 0F7h     ; 1000:7c79  ...wW7..
-        DB  0D7h, 0E4h, 93h, 4Fh, 0F8h, 8Eh, 0A1h, 52h  ; 1000:7c81  ...O...R
-        DB  0E9h, 0A4h, 6Ah, 0EAh, 0D2h, 0C3h, 85h, 41h ; 1000:7c89  ..j....A
-        DB  0Ch, 86h, 93h, 42h, 0FEh, 0A7h, 3Dh, 50h    ; 1000:7c91  ...B..=P
-        DB  01h, 98h, 53h, 19h, 0BEh, 86h, 0Bh, 0C6h    ; 1000:7c99  ..S.....
-        DB  0B6h, 0ACh, 0B8h, 98h, 78h, 58h, 38h, 18h   ; 1000:7ca1  ....xX8.
-        DB  0F8h, 01h, 0BDh, 77h, 14h, 0D5h, 7Eh, 00h   ; 1000:7ca9  ...w..~.
-        DB  0E8h, 0EDh, 93h, 13h, 27h, 0CEh, 50h, 49h   ; 1000:7cb1  ....'.PI
-        DB  10h, 0BEh, 0D3h, 77h, 24h, 0E6h, 91h, 14h   ; 1000:7cb9  ...w$...
-        DB  0CFh, 0BFh, 0B5h, 0C1h, 0A1h, 81h, 61h, 41h ; 1000:7cc1  ......aA
-        DB  21h, 01h, 06h, 0D4h, 74h, 19h, 0E1h, 86h    ; 1000:7cc9  !...t...
-        DB  41h, 0ECh, 0B0h, 68h, 01h, 0CBh, 53h, 3Bh   ; 1000:7cd1  A..h..S;
-        DB  40h, 0E4h, 98h, 4Ah, 0EBh, 0A5h, 66h, 17h   ; 1000:7cd9  @..J..f.
-        DB  0E5h, 7Eh, 3Eh, 06h, 0B3h, 52h, 0Dh, 0FDh   ; 1000:7ce1  .~>..R..
-        DB  0F3h, 0FFh, 0DFh, 0BFh, 9Fh, 7Fh, 5Fh, 3Fh  ; 1000:7ce9  ......_?
-        DB  45h, 0FAh, 0BDh, 85h, 3Ah, 0A8h, 0B9h, 6Ch  ; 1000:7cf1  E...:..l
-        DB  07h, 0C2h, 86h, 0Ah, 0F2h, 0EFh, 96h, 6Dh   ; 1000:7cf9  .......m
-        DB  0DBh, 0EAh, 9Ah, 4Ah, 0Bh, 79h, 8Eh, 37h    ; 1000:7d01  ...J.y.7
-        DB  0D6h, 6Ch, 75h, 29h, 0BDh, 0D0h, 72h, 2Bh   ; 1000:7d09  .lu)..r+
-        DB  0E9h, 56h, 46h, 52h, 32h, 12h, 0F2h, 0D2h   ; 1000:7d11  .VFR2...
-        DB  0B2h, 92h, 72h, 52h, 5Ah, 0Bh, 0DCh, 56h    ; 1000:7d19  ..rRZ..V
-        DB  62h, 0Fh, 0D8h, 85h, 0FFh, 13h, 0B3h, 64h   ; 1000:7d21  b......d
-        DB  30h, 0B4h, 0A6h, 72h, 42h, 12h, 0D2h, 0E7h  ; 1000:7d29  0..rB...
-        DB  8Bh, 38h, 0FAh, 0A5h, 1Fh, 2Eh, 0D6h, 57h   ; 1000:7d31  .8.....W
-        DB  47h, 53h, 33h, 13h, 0F3h, 0D3h, 0B3h, 93h   ; 1000:7d39  GS3.....
-        DB  73h, 53h, 58h, 1Ch, 0C5h, 8Dh, 30h, 0FBh    ; 1000:7d41  sSX...0.
-        DB  77h, 3Bh, 1Bh, 2Eh, 0D0h, 89h, 47h, 0C7h    ; 1000:7d49  w;....G.
-        DB  0D0h, 91h, 0Bh, 14h, 0CFh, 82h, 2Dh, 0E7h   ; 1000:7d51  ......-.
-        DB  0A8h, 57h, 29h, 0C6h, 88h, 49h, 0A4h, 94h   ; 1000:7d59  .W)..I..
-        DB  0A0h, 80h, 60h, 40h, 20h, 00h, 0E0h, 0C0h   ; 1000:7d61  ..`@ ...
-        DB  0A0h, 0B2h, 53h, 1Ch, 0CAh, 71h, 25h, 0C6h  ; 1000:7d69  ..S..q%.
-        DB  80h, 18h, 2Ch, 0D3h, 55h, 5Bh, 24h, 0C6h    ; 1000:7d71  ..,.U[$.
-        DB  7Ah, 02h, 05h, 0C0h, 8Eh, 2Fh, 0F0h, 0B3h   ; 1000:7d79  z..../..
-        DB  75h, 26h, 0A2h, 6Fh, 2Ah, 1Ah, 10h, 4Ah     ; 1000:7d81  u&.o*..J
-        DB  0FDh, 0B3h, 50h, 00h, 0ACh, 0BFh, 68h, 17h  ; 1000:7d89  ..P...h.
-        DB  0C2h, 58h, 68h, 14h, 0BDh, 89h, 32h, 0FCh   ; 1000:7d91  .Xh...2.
-        DB  0A7h, 21h, 30h, 0E4h, 82h, 47h, 09h, 81h    ; 1000:7d99  .!0..G..
-        DB  94h, 42h, 0DBh, 0ABh, 5Ah, 0E2h, 8Ah, 0FDh  ; 1000:7da1  .B..Z...
-        DB  20h, 18h, 00h, 11h, 00h, 86h, 0A5h, 21h     ; 1000:7da9   ......!
-        DB  18h, 00h, 23h, 00h, 82h, 6Dh, 21h, 18h      ; 1000:7db1  ..#..m!.
-        DB  00h, 35h, 00h, 7Eh, 35h, 21h, 18h, 00h      ; 1000:7db9  .5.~5!..
-        DB  47h, 00h, 7Ah, 0C5h, 20h, 18h, 00h, 59h     ; 1000:7dc1  G.z. ..Y
-        DB  00h, 76h, 0DDh, 21h, 18h, 00h, 6Bh, 00h     ; 1000:7dc9  .v.!..k.
-        DB  72h, 15h, 22h, 18h, 00h, 7Dh, 00h, 6Ah      ; 1000:7dd1  r."..}.j
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7be9  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7bf1          
+        DB  20h, 20h, 20h, 20h, 50h, 4Ch, 41h, 4Eh      ; 1000:7bf9      PLAN
+        DB  45h, 54h, 53h, 0Dh, 0Ah, 0Ah, 01h, 20h      ; 1000:7c01  ETS.... 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 45h, 4Eh      ; 1000:7c09        EN
+        DB  45h, 52h, 47h, 59h, 20h, 28h, 55h, 50h      ; 1000:7c11  ERGY (UP
+        DB  20h, 54h, 4Fh, 20h, 31h, 35h, 2Ch, 30h      ; 1000:7c19   TO 15,0
+        DB  30h, 30h, 20h, 55h, 4Eh, 49h, 54h, 53h      ; 1000:7c21  00 UNITS
+        DB  29h, 0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7c29  )...    
+        DB  20h, 20h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:7c31     TORPE
+        DB  44h, 4Fh, 20h, 28h, 55h, 50h, 20h, 54h      ; 1000:7c39  DO (UP T
+        DB  4Fh, 20h, 31h, 30h, 20h, 54h, 4Fh, 52h      ; 1000:7c41  O 10 TOR
+        DB  50h, 45h, 44h, 4Fh, 45h, 53h, 29h, 0Dh      ; 1000:7c49  PEDOES).
+        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7c51  ..      
+        DB  20h, 44h, 4Fh, 43h, 4Bh, 20h, 28h, 54h      ; 1000:7c59   DOCK (T
+        DB  52h, 41h, 4Eh, 53h, 50h, 4Fh, 52h, 54h      ; 1000:7c61  RANSPORT
+        DB  53h, 20h, 53h, 48h, 49h, 50h, 20h, 54h      ; 1000:7c69  S SHIP T
+        DB  4Fh, 20h, 42h, 41h, 53h, 45h, 29h, 0Dh      ; 1000:7c71  O BASE).
+        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7c79  ..      
+        DB  20h, 4Dh, 49h, 4Eh, 45h, 20h, 53h, 57h      ; 1000:7c81   MINE SW
+        DB  45h, 45h, 50h, 20h, 28h, 41h, 44h, 44h      ; 1000:7c89  EEP (ADD
+        DB  53h, 20h, 4Dh, 49h, 4Eh, 45h, 20h, 53h      ; 1000:7c91  S MINE S
+        DB  57h, 45h, 45h, 50h, 45h, 52h, 29h, 0Dh      ; 1000:7c99  WEEPER).
+        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ca1  ..      
+        DB  20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh, 20h      ; 1000:7ca9   INVISO 
+        DB  28h, 55h, 50h, 20h, 54h, 4Fh, 20h, 39h      ; 1000:7cb1  (UP TO 9
+        DB  39h, 20h, 55h, 4Eh, 49h, 54h, 53h, 29h      ; 1000:7cb9  9 UNITS)
+        DB  0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:7cc1  ...     
+        DB  20h, 20h, 45h, 58h, 50h, 45h, 52h, 49h      ; 1000:7cc9    EXPERI
+        DB  4Dh, 45h, 4Eh, 54h, 41h, 4Ch, 20h, 28h      ; 1000:7cd1  MENTAL (
+        DB  55h, 4Eh, 50h, 52h, 45h, 44h, 49h, 43h      ; 1000:7cd9  UNPREDIC
+        DB  54h, 41h, 42h, 4Ch, 45h, 29h, 0Dh, 0Ah      ; 1000:7ce1  TABLE)..
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ce9  .       
+        DB  46h, 41h, 45h, 52h, 59h, 20h, 51h, 55h      ; 1000:7cf1  FAERY QU
+        DB  45h, 45h, 4Eh, 20h, 28h, 4Dh, 41h, 59h      ; 1000:7cf9  EEN (MAY
+        DB  20h, 4Fh, 4Eh, 4Ch, 59h, 20h, 55h, 53h      ; 1000:7d01   ONLY US
+        DB  45h, 20h, 49h, 46h, 20h, 53h, 48h, 49h      ; 1000:7d09  E IF SHI
+        DB  50h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:7d11  P..     
+        DB  20h, 20h, 20h, 20h, 48h, 41h, 53h, 20h      ; 1000:7d19      HAS 
+        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 48h, 41h      ; 1000:7d21  LESS THA
+        DB  4Eh, 20h, 32h, 30h, 30h, 30h, 20h, 55h      ; 1000:7d29  N 2000 U
+        DB  4Eh, 49h, 54h, 53h, 20h, 4Fh, 46h, 0Dh      ; 1000:7d31  NITS OF.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7d39  .       
+        DB  20h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:7d41    ENERGY
+        DB  2Eh, 20h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:7d49  .  SHIP 
+        DB  49h, 53h, 20h, 49h, 4Dh, 4Dh, 45h, 44h      ; 1000:7d51  IS IMMED
+        DB  49h, 41h, 54h, 45h, 4Ch, 59h, 0Dh, 0Ah      ; 1000:7d59  IATELY..
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7d61          
+        DB  20h, 52h, 45h, 53h, 54h, 4Fh, 52h, 45h      ; 1000:7d69   RESTORE
+        DB  44h, 20h, 54h, 4Fh, 20h, 46h, 55h, 4Ch      ; 1000:7d71  D TO FUL
+        DB  4Ch, 20h, 43h, 41h, 50h, 41h, 43h, 49h      ; 1000:7d79  L CAPACI
+        DB  54h, 59h, 2Eh, 29h, 0Dh, 0Ah, 0Ah, 4Eh      ; 1000:7d81  TY.)...N
+        DB  4Fh, 54h, 45h, 3Ah, 20h, 53h, 4Fh, 4Dh      ; 1000:7d89  OTE: SOM
+        DB  45h, 20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h      ; 1000:7d91  E PLANET
+        DB  53h, 20h, 4Fh, 52h, 42h, 49h, 54h, 20h      ; 1000:7d99  S ORBIT 
+        DB  53h, 54h, 41h, 52h, 53h, 2Eh, 04h, 0FDh     ; 1000:7da1  STARS...
+        DB  20h, 18h, 00h, 11h, 00h, 04h, 0A5h, 21h     ; 1000:7da9   ......!
+        DB  18h, 00h, 23h, 00h, 04h, 6Dh, 21h, 18h      ; 1000:7db1  ..#..m!.
+        DB  00h, 35h, 00h, 04h, 35h, 21h, 18h, 00h      ; 1000:7db9  .5..5!..
+        DB  47h, 00h, 04h, 0C5h, 20h, 18h, 00h, 59h     ; 1000:7dc1  G... ..Y
+        DB  00h, 04h, 0DDh, 21h, 18h, 00h, 6Bh, 00h     ; 1000:7dc9  ...!..k.
+        DB  04h, 15h, 22h, 18h, 00h, 7Dh, 00h, 00h      ; 1000:7dd1  .."..}..
 
 ; 1000:7dd9
 LAB_1000_7dd9:
@@ -11537,72 +11536,72 @@ LAB_1000_7ddb:
         ; inline script -> 1000:7feb  <c3><clear>                 FLAGS   <c1>EACH SHIP GETS ONE FLAG TO
         ; MARK ONE  PLANET.  ONCE A PLANET IS FLAGGED, IT  CAN ONLY BE USED BY YOU.  IT IS STILL  VISIB
 ; 1000:7dde
-        DB  0CBh, 6Eh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:7dde  .n....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:7de6  ;.....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 0C1h, 81h, 2Ah  ; 1000:7dee  ;......*
-        DB  0EFh, 0B4h, 1Bh, 0Bh, 01h, 0EEh, 31h, 0E8h  ; 1000:7df6  ......1.
-        DB  0A9h, 6Bh, 0FBh, 0Eh, 0B0h, 69h, 27h, 0A7h  ; 1000:7dfe  .k...i'.
-        DB  0AEh, 65h, 2Fh, 0DAh, 54h, 63h, 13h, 0BCh   ; 1000:7e06  .e/.Tc..
-        DB  52h, 58h, 18h, 0C1h, 86h, 18h, 2Ch, 0D3h    ; 1000:7e0e  RX....,.
-        DB  55h, 62h, 09h, 0D9h, 80h, 0Ah, 19h, 0C9h    ; 1000:7e16  Ub......
-        DB  72h, 0F5h, 0E5h, 21h, 0CDh, 76h, 42h, 0EBh  ; 1000:7e1e  r..!.vB.
-        DB  0B5h, 3Bh, 0FFh, 0DFh, 0EEh, 9Eh, 45h, 04h  ; 1000:7e26  .;....E.
-        DB  9Ah, 9Bh, 39h, 49h, 0F5h, 9Eh, 6Ah, 13h     ; 1000:7e2e  ..9I..j.
-        DB  0DDh, 55h, 5Eh, 1Fh, 99h, 9Fh, 5Fh, 08h     ; 1000:7e36  .U^..._.
-        DB  0CDh, 86h, 3Dh, 0F7h, 9Bh, 63h, 6Ch, 2Eh    ; 1000:7e3e  ..=..cl.
-        DB  93h, 83h, 0B2h, 6Dh, 39h, 0BDh, 0CCh, 7Ch   ; 1000:7e46  ...m9..|
-        DB  2Ch, 0EDh, 5Bh, 5Dh, 1Eh, 0B4h, 0C9h, 72h   ; 1000:7e4e  ,.[]...r
-        DB  11h, 0CBh, 63h, 65h, 3Ah, 0A8h, 0C1h, 5Eh   ; 1000:7e56  ..ce:..^
-        DB  15h, 99h, 5Dh, 3Dh, 46h, 08h, 80h, 89h      ; 1000:7e5e  ..]=F...
-        DB  4Ah, 0C4h, 0D7h, 85h, 26h, 0E0h, 94h, 09h   ; 1000:7e66  J...&...
-        DB  0F9h, 3Bh, 0D8h, 99h, 3Ch, 0ECh, 0B4h, 61h  ; 1000:7e6e  .;..<..a
-        DB  0F7h, 0Bh, 0B2h, 34h, 48h, 0E8h, 9Dh, 33h   ; 1000:7e76  ...4H..3
-        DB  38h, 0FCh, 0A5h, 68h, 27h, 95h, 97h, 68h    ; 1000:7e7e  8..h'..h
-        DB  12h, 8Ah, 92h, 47h, 0DDh, 0E0h, 9Bh, 67h    ; 1000:7e86  ...G...g
-        DB  0EBh, 0F9h, 0ACh, 62h, 0DAh, 0EDh, 8Ch, 47h ; 1000:7e8e  ...b...G
-        DB  08h, 7Fh, 6Fh, 0A4h, 66h, 0DEh, 0EDh, 0A1h  ; 1000:7e96  ..o.f...
-        DB  1Dh, 32h, 0DBh, 7Ah, 10h, 19h, 0DBh, 53h    ; 1000:7e9e  .2.z...S
-        DB  5Ch, 18h, 9Ch, 9Dh, 69h, 26h, 94h, 0ABh     ; 1000:7ea6  \...i&..
-        DB  3Eh, 15h, 91h, 55h, 35h, 49h, 0E9h, 9Eh     ; 1000:7eae  >..U5I..
-        DB  34h, 3Ah, 0CEh, 0D9h, 88h, 57h, 0C5h, 0DCh  ; 1000:7eb6  4:...W..
-        DB  77h, 31h, 0E5h, 5Ah, 4Ah, 77h, 38h, 06h     ; 1000:7ebe  w1.ZJw8.
-        DB  0A7h, 6Bh, 00h, 0D2h, 6Fh, 05h, 06h, 0D2h   ; 1000:7ec6  .k..o...
-        DB  7Ah, 12h, 16h, 0D3h, 8Ah, 4Bh, 19h, 0BAh    ; 1000:7ece  z....K..
-        DB  7Eh, 13h, 0E5h, 82h, 18h, 1Eh, 0DEh, 87h    ; 1000:7ed6  ~.......
-        DB  4Ch, 05h, 0C0h, 7Ch, 27h, 0C7h, 8Bh, 6Bh    ; 1000:7ede  L..|'..k
-        DB  82h, 1Ch, 0D1h, 95h, 06h, 0F6h, 3Bh, 0D8h   ; 1000:7ee6  ......;.
-        DB  8Fh, 05h, 06h, 0D6h, 77h, 0Dh, 16h, 0D2h    ; 1000:7eee  ....w...
-        DB  56h, 68h, 05h, 0D1h, 7Ch, 33h, 0C9h, 0CAh   ; 1000:7ef6  Vh..|3..
-        DB  96h, 3Eh, 0D6h, 0EAh, 8Ah, 3Fh, 0D5h, 0DBh  ; 1000:7efe  .>...?..
-        DB  9Bh, 44h, 09h, 9Bh, 0A4h, 60h, 08h, 0C9h    ; 1000:7f06  .D...`..
-        DB  7Ah, 35h, 07h, 0AEh, 62h, 0CBh, 0BBh, 0F0h  ; 1000:7f0e  z5..b...
-        DB  0B1h, 2Bh, 2Dh, 0F5h, 0A6h, 62h, 11h, 0C4h  ; 1000:7f16  .+-..b..
-        DB  80h, 2Bh, 0C9h, 91h, 92h, 30h, 36h, 0F6h    ; 1000:7f1e  .+...06.
-        DB  9Fh, 64h, 0F6h, 0Dh, 0A8h, 62h, 16h, 9Eh    ; 1000:7f26  .d...b..
-        DB  0A0h, 61h, 0F7h, 07h, 0B3h, 5Ch, 1Dh, 0DCh  ; 1000:7f2e  .a...\..
-        DB  96h, 2Eh, 3Dh, 0EDh, 5Eh, 4Eh, 8Eh, 2Eh     ; 1000:7f36  ..=.^N..
-        DB  0E3h, 79h, 7Ch, 42h, 0F9h, 0AEh, 4Dh, 16h   ; 1000:7f3e  .y|B..M.
-        DB  0C4h, 3Ch, 4Ch, 0F8h, 0A1h, 6Dh, 16h, 0E0h  ; 1000:7f46  .<L..m..
-        DB  66h, 2Ah, 0Ah, 19h, 0C9h, 70h, 2Fh, 0C5h    ; 1000:7f4e  f*...p/.
-        DB  0DEh, 7Bh, 32h, 0A8h, 0B8h, 64h, 0Dh, 0CEh  ; 1000:7f56  .{2..d..
-        DB  8Dh, 23h, 24h, 0AFh, 9Fh, 0D1h, 91h, 3Ah    ; 1000:7f5e  .#$....:
-        DB  0FFh, 9Dh, 65h, 6Eh, 30h, 0A8h, 0ABh, 66h   ; 1000:7f66  ..en0..f
-        DB  32h, 0B6h, 0C4h, 77h, 2Dh, 0A5h, 0A7h, 68h  ; 1000:7f6e  2..w-..h
-        DB  0FEh, 10h, 0B1h, 74h, 29h, 0E1h, 7Ah, 34h   ; 1000:7f76  ...t).z4
-        DB  0DAh, 8Bh, 7Bh, 71h, 67h, 73h, 53h, 33h     ; 1000:7f7e  ..{qgsS3
-        DB  13h, 0F3h, 0D3h, 0B3h, 0B8h, 7Ch, 25h, 0EDh ; 1000:7f86  .....|%.
-        DB  90h, 5Bh, 0C9h, 0D9h, 85h, 2Eh, 0FAh, 0A3h  ; 1000:7f8e  .[......
-        DB  6Dh, 0E5h, 0FCh, 97h, 59h, 0F9h, 89h, 0A2h  ; 1000:7f96  m...Y...
-        DB  3Fh, 0F6h, 9Eh, 1Ah, 20h, 0E0h, 89h, 4Eh    ; 1000:7f9e  ?... ..N
-        DB  0CDh, 0BDh, 0B3h, 0A9h, 0B5h, 95h, 75h, 55h ; 1000:7fa6  ......uU
-        DB  35h, 15h, 0F5h, 02h, 0B1h, 6Dh, 16h, 0ACh   ; 1000:7fae  5....m..
-        DB  0BCh, 68h, 11h, 0DDh, 86h, 50h, 0C8h, 0DFh  ; 1000:7fb6  .h...P..
-        DB  7Ah, 3Ch, 0DCh, 6Ch, 71h, 35h, 0DEh, 0A1h   ; 1000:7fbe  z<.lq5..
-        DB  60h, 0CEh, 0D4h, 94h, 3Dh, 02h, 81h, 71h    ; 1000:7fc6  `...=..q
-        DB  61h, 0FDh, 20h, 18h, 00h, 7Dh, 00h, 5Dh     ; 1000:7fce  a. ..}.]
-        DB  0B7h, 16h, 1Ah, 00h, 77h, 00h, 59h, 35h     ; 1000:7fd6  ....w.Y5
-        DB  21h, 18h, 00h, 98h, 00h, 55h, 0Dh, 17h      ; 1000:7fde  !....U..
-        DB  1Ah, 00h, 92h, 00h, 4Dh                     ; 1000:7fe6  ....M
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7dde  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7de6          
+        DB  20h, 20h, 20h, 20h, 20h, 46h, 4Ch, 41h      ; 1000:7dee       FLA
+        DB  47h, 53h, 0Dh, 0Ah, 0Ah, 01h, 45h, 41h      ; 1000:7df6  GS....EA
+        DB  43h, 48h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:7dfe  CH SHIP 
+        DB  47h, 45h, 54h, 53h, 20h, 4Fh, 4Eh, 45h      ; 1000:7e06  GETS ONE
+        DB  20h, 46h, 4Ch, 41h, 47h, 20h, 54h, 4Fh      ; 1000:7e0e   FLAG TO
+        DB  20h, 4Dh, 41h, 52h, 4Bh, 20h, 4Fh, 4Eh      ; 1000:7e16   MARK ON
+        DB  45h, 0Dh, 0Ah, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7e1e  E..PLANE
+        DB  54h, 2Eh, 20h, 20h, 4Fh, 4Eh, 43h, 45h      ; 1000:7e26  T.  ONCE
+        DB  20h, 41h, 20h, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7e2e   A PLANE
+        DB  54h, 20h, 49h, 53h, 20h, 46h, 4Ch, 41h      ; 1000:7e36  T IS FLA
+        DB  47h, 47h, 45h, 44h, 2Ch, 20h, 49h, 54h      ; 1000:7e3e  GGED, IT
+        DB  0Dh, 0Ah, 43h, 41h, 4Eh, 20h, 4Fh, 4Eh      ; 1000:7e46  ..CAN ON
+        DB  4Ch, 59h, 20h, 42h, 45h, 20h, 55h, 53h      ; 1000:7e4e  LY BE US
+        DB  45h, 44h, 20h, 42h, 59h, 20h, 59h, 4Fh      ; 1000:7e56  ED BY YO
+        DB  55h, 2Eh, 20h, 20h, 49h, 54h, 20h, 49h      ; 1000:7e5e  U.  IT I
+        DB  53h, 20h, 53h, 54h, 49h, 4Ch, 4Ch, 0Dh      ; 1000:7e66  S STILL.
+        DB  0Ah, 56h, 49h, 53h, 49h, 42h, 4Ch, 45h      ; 1000:7e6e  .VISIBLE
+        DB  20h, 54h, 4Fh, 20h, 54h, 48h, 45h, 20h      ; 1000:7e76   TO THE 
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 42h, 55h      ; 1000:7e7e  ENEMY BU
+        DB  54h, 20h, 48h, 45h, 20h, 43h, 41h, 4Eh      ; 1000:7e86  T HE CAN
+        DB  20h, 4Eh, 4Fh, 54h, 20h, 53h, 45h, 45h      ; 1000:7e8e   NOT SEE
+        DB  4Bh, 0Dh, 0Ah, 49h, 54h, 20h, 4Fh, 52h      ; 1000:7e96  K..IT OR
+        DB  20h, 55h, 53h, 45h, 20h, 49h, 54h, 20h      ; 1000:7e9e   USE IT 
+        DB  49h, 4Eh, 20h, 41h, 4Eh, 59h, 20h, 57h      ; 1000:7ea6  IN ANY W
+        DB  41h, 59h, 2Eh, 20h, 20h, 54h, 48h, 45h      ; 1000:7eae  AY.  THE
+        DB  20h, 46h, 20h, 4Bh, 45h, 59h, 20h, 57h      ; 1000:7eb6   F KEY W
+        DB  49h, 4Ch, 4Ch, 0Dh, 0Ah, 41h, 43h, 54h      ; 1000:7ebe  ILL..ACT
+        DB  49h, 56h, 41h, 54h, 45h, 20h, 41h, 4Eh      ; 1000:7ec6  IVATE AN
+        DB  44h, 20h, 44h, 45h, 41h, 43h, 54h, 49h      ; 1000:7ece  D DEACTI
+        DB  56h, 41h, 54h, 45h, 20h, 46h, 4Ch, 41h      ; 1000:7ed6  VATE FLA
+        DB  47h, 47h, 49h, 4Eh, 47h, 2Eh, 20h, 20h      ; 1000:7ede  GGING.  
+        DB  57h, 48h, 45h, 4Eh, 0Dh, 0Ah, 59h, 4Fh      ; 1000:7ee6  WHEN..YO
+        DB  55h, 20h, 41h, 52h, 45h, 20h, 49h, 4Eh      ; 1000:7eee  U ARE IN
+        DB  20h, 52h, 41h, 4Eh, 47h, 45h, 20h, 41h      ; 1000:7ef6   RANGE A
+        DB  4Eh, 44h, 20h, 54h, 48h, 45h, 20h, 46h      ; 1000:7efe  ND THE F
+        DB  4Ch, 41h, 47h, 20h, 49h, 4Eh, 44h, 49h      ; 1000:7f06  LAG INDI
+        DB  43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah, 49h      ; 1000:7f0e  CATOR..I
+        DB  53h, 20h, 42h, 4Ch, 49h, 4Eh, 4Bh, 49h      ; 1000:7f16  S BLINKI
+        DB  4Eh, 47h, 2Ch, 20h, 41h, 20h, 46h, 4Ch      ; 1000:7f1e  NG, A FL
+        DB  41h, 47h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:7f26  AG WILL 
+        DB  42h, 45h, 20h, 50h, 4Ch, 41h, 43h, 45h      ; 1000:7f2e  BE PLACE
+        DB  44h, 20h, 4Fh, 4Eh, 0Dh, 0Ah, 54h, 48h      ; 1000:7f36  D ON..TH
+        DB  45h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 53h      ; 1000:7f3e  E CLOSES
+        DB  54h, 20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h      ; 1000:7f46  T PLANET
+        DB  2Eh, 20h, 20h, 4Fh, 4Eh, 43h, 45h, 20h      ; 1000:7f4e  .  ONCE 
+        DB  59h, 4Fh, 55h, 20h, 50h, 4Ch, 41h, 43h      ; 1000:7f56  YOU PLAC
+        DB  45h, 20h, 41h, 0Dh, 0Ah, 46h, 4Ch, 41h      ; 1000:7f5e  E A..FLA
+        DB  47h, 2Ch, 20h, 49h, 54h, 20h, 43h, 41h      ; 1000:7f66  G, IT CA
+        DB  4Eh, 20h, 4Eh, 4Fh, 54h, 20h, 42h, 45h      ; 1000:7f6e  N NOT BE
+        DB  20h, 52h, 45h, 4Dh, 4Fh, 56h, 45h, 44h      ; 1000:7f76   REMOVED
+        DB  2Eh, 0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h      ; 1000:7f7e  .....   
+        DB  20h, 20h, 20h, 20h, 45h, 4Eh, 45h, 52h      ; 1000:7f86      ENER
+        DB  47h, 59h, 20h, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7f8e  GY PLANE
+        DB  54h, 20h, 57h, 49h, 54h, 48h, 20h, 59h      ; 1000:7f96  T WITH Y
+        DB  4Fh, 55h, 52h, 20h, 46h, 4Ch, 41h, 47h      ; 1000:7f9e  OUR FLAG
+        DB  0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7fa6  ....    
+        DB  20h, 20h, 20h, 4Dh, 49h, 4Eh, 45h, 20h      ; 1000:7fae     MINE 
+        DB  50h, 4Ch, 41h, 4Eh, 45h, 54h, 20h, 57h      ; 1000:7fb6  PLANET W
+        DB  49h, 54h, 48h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:7fbe  ITH ENEM
+        DB  59h, 20h, 46h, 4Ch, 41h, 47h, 0Dh, 0Ah      ; 1000:7fc6  Y FLAG..
+        DB  04h, 0FDh, 20h, 18h, 00h, 7Dh, 00h, 04h     ; 1000:7fce  .. ..}..
+        DB  0B7h, 16h, 1Ah, 00h, 77h, 00h, 04h, 35h     ; 1000:7fd6  ....w..5
+        DB  21h, 18h, 00h, 98h, 00h, 04h, 0Dh, 17h      ; 1000:7fde  !.......
+        DB  1Ah, 00h, 92h, 00h, 00h                     ; 1000:7fe6  .....
 
 ; 1000:7feb
 LAB_1000_7feb:
@@ -11613,91 +11612,91 @@ LAB_1000_7fed:
         ; inline script -> 1000:8294  <c3><clear>                STARS   <c1>       NORMAL STAR (DRAINS
         ; SHIP ENERGY,              BEST TO AVOID IF POSSIBLE)         NOVA STAR (READY TO EXPLODE,
 ; 1000:7ff0
-        DB  0B9h, 6Ch, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:7ff0  .l....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:7ff8  ;.....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0EEh, 9Ch, 35h, 05h   ; 1000:8000  ;.....5.
-        DB  0B4h, 1Bh, 0Bh, 01h, 0EEh, 0Ch, 0ECh, 0CCh  ; 1000:8008  ........
-        DB  0ACh, 8Ch, 6Ch, 4Ch, 5Ah, 0Dh, 0C1h, 6Ah    ; 1000:8010  ..lLZ..j
-        DB  11h, 0DBh, 63h, 76h, 24h, 0BDh, 8Dh, 09h    ; 1000:8018  ..cv$...
-        DB  0F1h, 0E5h, 0AFh, 4Ch, 13h, 0CFh, 86h, 00h  ; 1000:8020  ...L....
-        DB  13h, 0B5h, 6Eh, 2Ch, 0ACh, 0B1h, 75h, 1Eh   ; 1000:8028  ..n,..u.
-        DB  0E6h, 89h, 54h, 0CEh, 83h, 73h, 7Fh, 5Fh    ; 1000:8030  ..T..s._
-        DB  3Fh, 1Fh, 0FFh, 0DFh, 0BFh, 9Fh, 7Fh, 5Fh   ; 1000:8038  ?......_
-        DB  3Fh, 1Fh, 21h, 0E2h, 0ABh, 59h, 0D1h, 0E5h  ; 1000:8040  ?.!..Y..
-        DB  8Ch, 0Eh, 0Fh, 0E3h, 86h, 31h, 0E3h, 7Bh    ; 1000:8048  .....1.{
-        DB  84h, 38h, 0CCh, 0DCh, 8Bh, 40h, 0EDh, 90h   ; 1000:8050  .8...@..
-        DB  40h, 08h, 0B5h, 54h, 0Fh, 0FFh, 0Bh, 0EBh   ; 1000:8058  @..T....
-        DB  0CBh, 0ABh, 8Bh, 6Bh, 4Bh, 59h, 0Ch, 0C4h   ; 1000:8060  ...kKY..
-        DB  59h, 0F7h, 0Ah, 0B8h, 51h, 21h, 9Dh, 85h    ; 1000:8068  Y...Q!..
-        DB  87h, 28h, 0DFh, 0A1h, 72h, 0E0h, 0F4h, 9Bh  ; 1000:8070  .(..r...
-        DB  1Dh, 22h, 0F0h, 90h, 3Ch, 0F3h, 99h, 56h    ; 1000:8078  ."..<..V
-        DB  0F8h, 0ADh, 9Dh, 0A9h, 89h, 69h, 49h, 29h   ; 1000:8080  .....iI)
-        DB  09h, 0E9h, 0C9h, 0A9h, 89h, 69h, 49h, 5Ch   ; 1000:8088  .....iI\
-        DB  0Ah, 0A3h, 7Ah, 0E8h, 0EBh, 0B1h, 5Eh, 15h  ; 1000:8090  ..z...^.
-        DB  0E5h, 62h, 41h, 28h, 0E3h, 0D3h, 0DFh, 0BFh ; 1000:8098  .bA(....
-        DB  9Fh, 7Fh, 5Fh, 3Fh, 1Fh, 21h, 0E9h, 92h     ; 1000:80a0  .._?.!..
-        DB  53h, 18h, 0A2h, 0AAh, 69h, 17h, 0C4h, 5Ah   ; 1000:80a8  S...i..Z
-        DB  42h, 36h, 00h, 9Dh, 64h, 20h, 0D7h, 51h     ; 1000:80b0  B6..d .Q
-        DB  56h, 1Ah, 0C3h, 8Bh, 2Eh, 0F9h, 67h, 6Dh    ; 1000:80b8  V.....gm
-        DB  22h, 0F3h, 0A1h, 3Eh, 06h, 6Fh, 5Fh, 6Bh    ; 1000:80c0  "..>.o_k
-        DB  4Bh, 2Bh, 0Bh, 0EBh, 0CBh, 0ABh, 8Bh, 6Bh   ; 1000:80c8  K+.....k
-        DB  4Bh, 2Bh, 0Bh, 1Fh, 0BFh, 70h, 3Ch, 0C0h    ; 1000:80d0  K+...p<.
-        DB  0CEh, 81h, 35h, 0DEh, 85h, 4Fh, 0D7h, 0EAh  ; 1000:80d8  ..5..O..
-        DB  98h, 31h, 01h, 8Bh, 4Fh, 50h, 1Ah, 0D5h     ; 1000:80e0  .1..OP..
-        DB  7Eh, 00h, 17h, 0B2h, 6Ch, 20h, 95h, 85h     ; 1000:80e8  ~...l ..
-        DB  91h, 71h, 51h, 31h, 11h, 0F1h, 0D1h, 0B1h   ; 1000:80f0  .qQ1....
-        DB  91h, 71h, 51h, 31h, 35h, 0F6h, 0B7h, 52h    ; 1000:80f8  .qQ15..R
-        DB  12h, 0DAh, 87h, 1Dh, 34h, 0CBh, 82h, 50h    ; 1000:8100  ....4..P
-        DB  0FFh, 0AFh, 66h, 0E0h, 0E1h, 0ADh, 55h, 0EDh; 1000:8108  ..f...U.
-        DB  0F1h, 0B2h, 73h, 1Fh, 0D0h, 76h, 2Ah, 8Fh   ; 1000:8110  ..s..v*.
-        DB  7Fh, 8Bh, 6Bh, 4Bh, 2Bh, 0Bh, 0EBh, 0CBh    ; 1000:8118  ..kK+...
-        DB  0ABh, 8Bh, 6Bh, 4Bh, 2Bh, 39h, 0DEh, 0B2h   ; 1000:8120  ..kK+9..
-        DB  4Fh, 04h, 0B7h, 89h, 2Ah, 0E7h, 97h, 29h    ; 1000:8128  O...*..)
-        DB  0EDh, 0CDh, 0CEh, 0A2h, 45h, 0F0h, 0A2h, 3Bh; 1000:8130  ....E..;
-        DB  1Ah, 01h, 0BCh, 0ACh, 9Bh, 0C2h, 95h, 68h   ; 1000:8138  .......h
-        DB  3Bh, 0Eh, 0E1h, 0B4h, 87h, 5Ah, 2Dh, 00h    ; 1000:8140  ;....Z-.
-        DB  0D3h, 0A6h, 79h, 4Ch, 1Fh, 0F2h, 0C5h, 98h  ; 1000:8148  ..yL....
-        DB  6Bh, 3Eh, 11h, 0E4h, 0B7h, 8Ah, 5Dh, 30h    ; 1000:8150  k>....]0
-        DB  03h, 0D6h, 0A9h, 7Ch, 4Fh, 22h, 0F5h, 0C8h  ; 1000:8158  ...|O"..
-        DB  9Bh, 6Eh, 41h, 14h, 0E7h, 9Ah, 8Ah, 80h     ; 1000:8160  .nA.....
-        DB  8Ch, 6Ch, 4Ch, 2Ch, 0Ch, 0ECh, 0CCh, 0ACh   ; 1000:8168  .lL,....
-        DB  8Ch, 6Ch, 7Bh, 31h, 0D1h, 86h, 4Eh, 0CAh    ; 1000:8170  .l{1..N.
-        DB  0DDh, 8Bh, 24h, 0F6h, 97h, 54h, 04h, 0A9h   ; 1000:8178  ..$..T..
-        DB  79h, 2Eh, 9Ch, 0ABh, 4Fh, 15h, 0C6h, 7Fh    ; 1000:8180  y...O...
-        DB  4Dh, 0F8h, 5Fh, 4Fh, 3Ch, 5Ah, 3Ah, 1Ah     ; 1000:8188  M._O<Z:.
-        DB  0FAh, 0DAh, 0BAh, 9Ah, 0A1h, 54h, 26h, 0C3h ; 1000:8190  .....T&.
-        DB  90h, 23h, 0FAh, 68h, 7Ch, 23h, 0A5h, 0A6h   ; 1000:8198  .#.h|#..
-        DB  72h, 25h, 0DBh, 7Bh, 30h, 0F8h, 74h, 7Bh    ; 1000:81a0  r%.{0.t{
-        DB  2Eh, 0F8h, 0A1h, 77h, 20h, 8Eh, 76h, 75h    ; 1000:81a8  ...w .vu
-        DB  25h, 0D5h, 96h, 0F1h, 0E1h, 0EDh, 0CDh, 0ADh; 1000:81b0  %.......
-        DB  8Dh, 6Dh, 4Dh, 2Dh, 0Dh, 0EDh, 0CDh, 0ADh   ; 1000:81b8  .mM-....
-        DB  8Dh, 96h, 52h, 0D6h, 0E3h, 9Eh, 40h, 0FCh   ; 1000:81c0  ..R...@.
-        DB  9Dh, 38h, 25h, 0D8h, 0A2h, 4Bh, 21h, 0CAh   ; 1000:81c8  .8%..K!.
-        DB  38h, 45h, 0FAh, 0A0h, 5Dh, 01h, 0C5h, 0A5h  ; 1000:81d0  8E..]...
-        DB  0BCh, 57h, 11h, 0C5h, 3Ah, 2Ah, 36h, 16h    ; 1000:81d8  .W..:*6.
-        DB  0F6h, 0D6h, 0B6h, 96h, 76h, 56h, 36h, 16h   ; 1000:81e0  ....vV6.
-        DB  0F6h, 0D6h, 0D7h, 0A1h, 55h, 0Ch, 0C5h, 37h ; 1000:81e8  ....U..7
-        DB  50h, 0EDh, 0A4h, 1Ah, 2Eh, 0D5h, 57h, 5Ch   ; 1000:81f0  P.....W\
-        DB  20h, 0D8h, 75h, 3Dh, 0B9h, 0CDh, 6Dh, 22h   ; 1000:81f8   .u=..m"
-        DB  0B8h, 0C4h, 71h, 3Dh, 0D6h, 98h, 0Dh, 0FDh  ; 1000:8200  ..q=....
-        DB  09h, 0E9h, 0C9h, 0A9h, 89h, 69h, 49h, 29h   ; 1000:8208  .....iI)
-        DB  09h, 0E9h, 0C9h, 0A9h, 0BCh, 66h, 0Bh, 0C4h ; 1000:8210  .....f..
-        DB  87h, 3Bh, 0F8h, 0ABh, 65h, 0FDh, 06h, 0C2h  ; 1000:8218  .;..e...
-        DB  46h, 5Ah, 0FAh, 0AFh, 45h, 48h, 07h, 0CBh   ; 1000:8220  FZ..EH..
-        DB  83h, 20h, 0E8h, 6Dh, 28h, 18h, 24h, 04h     ; 1000:8228  . .m(.$.
-        DB  0E4h, 0C4h, 0A4h, 84h, 64h, 71h, 20h, 0DCh  ; 1000:8230  ....dq .
-        DB  89h, 24h, 0Ch, 0C9h, 9Ah, 39h, 0CFh, 0B7h   ; 1000:8238  .$...9..
-        DB  0AAh, 65h, 31h, 0B5h, 0B7h, 78h, 0Eh, 11h   ; 1000:8240  .e1..x..
-        DB  0DAh, 8Ah, 44h, 0DDh, 0A5h, 55h, 0F2h, 0ACh ; 1000:8248  ..D..U..
-        DB  44h, 4Dh, 09h, 0C1h, 68h, 0D7h, 0C7h, 0D3h  ; 1000:8250  DM..h...
-        DB  0B3h, 93h, 73h, 53h, 33h, 13h, 0F3h, 0D3h   ; 1000:8258  ..sS3...
-        DB  0B3h, 93h, 73h, 74h, 12h, 20h, 0C9h, 96h    ; 1000:8260  ..st. ..
-        DB  08h, 0Ah, 0C7h, 98h, 37h, 0D6h, 91h, 81h    ; 1000:8268  ....7...
-        DB  71h, 0FFh, 1Fh, 18h, 00h, 11h, 00h, 6Dh     ; 1000:8270  q......m
-        DB  6Fh, 20h, 18h, 00h, 23h, 00h, 69h, 2Dh      ; 1000:8278  o ..#.i-
-        DB  24h, 18h, 00h, 35h, 00h, 65h, 0EFh, 22h     ; 1000:8280  $..5.e."
-        DB  16h, 00h, 72h, 00h, 61h, 65h, 24h, 1Ah      ; 1000:8288  ..r.ae$.
-        DB  00h, 99h, 00h, 59h                          ; 1000:8290  ...Y
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7ff0  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ff8          
+        DB  20h, 20h, 20h, 20h, 53h, 54h, 41h, 52h      ; 1000:8000      STAR
+        DB  53h, 0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h      ; 1000:8008  S....   
+        DB  20h, 20h, 20h, 20h, 4Eh, 4Fh, 52h, 4Dh      ; 1000:8010      NORM
+        DB  41h, 4Ch, 20h, 53h, 54h, 41h, 52h, 20h      ; 1000:8018  AL STAR 
+        DB  28h, 44h, 52h, 41h, 49h, 4Eh, 53h, 20h      ; 1000:8020  (DRAINS 
+        DB  53h, 48h, 49h, 50h, 20h, 45h, 4Eh, 45h      ; 1000:8028  SHIP ENE
+        DB  52h, 47h, 59h, 2Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:8030  RGY,..  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8038          
+        DB  20h, 20h, 42h, 45h, 53h, 54h, 20h, 54h      ; 1000:8040    BEST T
+        DB  4Fh, 20h, 41h, 56h, 4Fh, 49h, 44h, 20h      ; 1000:8048  O AVOID 
+        DB  49h, 46h, 20h, 50h, 4Fh, 53h, 53h, 49h      ; 1000:8050  IF POSSI
+        DB  42h, 4Ch, 45h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8058  BLE)..  
+        DB  20h, 20h, 20h, 20h, 20h, 4Eh, 4Fh, 56h      ; 1000:8060       NOV
+        DB  41h, 20h, 53h, 54h, 41h, 52h, 20h, 28h      ; 1000:8068  A STAR (
+        DB  52h, 45h, 41h, 44h, 59h, 20h, 54h, 4Fh      ; 1000:8070  READY TO
+        DB  20h, 45h, 58h, 50h, 4Ch, 4Fh, 44h, 45h      ; 1000:8078   EXPLODE
+        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8080  ,..     
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:8088         S
+        DB  54h, 41h, 59h, 20h, 43h, 4Ch, 45h, 41h      ; 1000:8090  TAY CLEA
+        DB  52h, 21h, 21h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8098  R!!)..  
+        DB  20h, 20h, 20h, 20h, 20h, 42h, 4Ch, 41h      ; 1000:80a0       BLA
+        DB  43h, 4Bh, 20h, 48h, 4Fh, 4Ch, 45h, 20h      ; 1000:80a8  CK HOLE 
+        DB  28h, 44h, 52h, 41h, 49h, 4Eh, 53h, 20h      ; 1000:80b0  (DRAINS 
+        DB  45h, 4Eh, 45h, 52h, 47h, 59h, 20h, 46h      ; 1000:80b8  ENERGY F
+        DB  41h, 53h, 54h, 45h, 52h, 0Dh, 0Ah, 20h      ; 1000:80c0  ASTER.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:80c8          
+        DB  20h, 20h, 20h, 54h, 48h, 41h, 4Eh, 20h      ; 1000:80d0     THAN 
+        DB  4Eh, 4Fh, 52h, 4Dh, 41h, 4Ch, 20h, 53h      ; 1000:80d8  NORMAL S
+        DB  54h, 41h, 52h, 2Eh, 20h, 41h, 4Ch, 53h      ; 1000:80e0  TAR. ALS
+        DB  4Fh, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:80e8  O WILL..
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:80f0          
+        DB  20h, 20h, 20h, 20h, 44h, 49h, 53h, 41h      ; 1000:80f8      DISA
+        DB  42h, 4Ch, 45h, 20h, 57h, 45h, 41h, 50h      ; 1000:8100  BLE WEAP
+        DB  4Fh, 4Eh, 53h, 20h, 41h, 4Eh, 44h, 20h      ; 1000:8108  ONS AND 
+        DB  44h, 49h, 53h, 52h, 55h, 50h, 54h, 0Dh      ; 1000:8110  DISRUPT.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8118  .       
+        DB  20h, 20h, 20h, 20h, 20h, 4Eh, 41h, 56h      ; 1000:8120       NAV
+        DB  49h, 47h, 41h, 54h, 49h, 4Fh, 4Eh, 2Eh      ; 1000:8128  IGATION.
+        DB  20h, 20h, 41h, 56h, 4Fh, 49h, 44h, 21h      ; 1000:8130    AVOID!
+        DB  21h, 29h, 0Dh, 0Ah, 03h, 2Dh, 2Dh, 2Dh      ; 1000:8138  !)...---
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8140  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8148  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8150  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8158  --------
+        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 0Dh, 0Ah, 0Ah      ; 1000:8160  -----...
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8168          
+        DB  20h, 20h, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:8170    OTHER 
+        DB  53h, 54h, 41h, 54h, 49h, 4Fh, 4Eh, 41h      ; 1000:8178  STATIONA
+        DB  52h, 59h, 20h, 4Fh, 42h, 4Ah, 45h, 43h      ; 1000:8180  RY OBJEC
+        DB  54h, 53h, 0Dh, 0Ah, 01h, 20h, 20h, 20h      ; 1000:8188  TS...   
+        DB  20h, 20h, 20h, 20h, 47h, 41h, 54h, 45h      ; 1000:8190      GATE
+        DB  57h, 41h, 59h, 20h, 54h, 4Fh, 20h, 41h      ; 1000:8198  WAY TO A
+        DB  4Eh, 4Fh, 54h, 48h, 45h, 52h, 20h, 47h      ; 1000:81a0  NOTHER G
+        DB  41h, 4Ch, 41h, 58h, 59h, 20h, 28h, 4Fh      ; 1000:81a8  ALAXY (O
+        DB  4Eh, 4Ch, 59h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:81b0  NLY..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:81b8          
+        DB  20h, 49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h      ; 1000:81c0   IN MULT
+        DB  49h, 2Dh, 47h, 41h, 4Ch, 41h, 58h, 59h      ; 1000:81c8  I-GALAXY
+        DB  20h, 4Dh, 4Fh, 44h, 45h, 2Eh, 20h, 20h      ; 1000:81d0   MODE.  
+        DB  57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:81d8  WILL..  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:81e0          
+        DB  20h, 20h, 41h, 4Ch, 4Ch, 4Fh, 57h, 20h      ; 1000:81e8    ALLOW 
+        DB  59h, 4Fh, 55h, 20h, 54h, 4Fh, 20h, 45h      ; 1000:81f0  YOU TO E
+        DB  4Eh, 54h, 45h, 52h, 20h, 54h, 48h, 45h      ; 1000:81f8  NTER THE
+        DB  20h, 4Ch, 45h, 56h, 45h, 4Ch, 0Dh, 0Ah      ; 1000:8200   LEVEL..
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8208          
+        DB  20h, 20h, 20h, 20h, 53h, 50h, 45h, 43h      ; 1000:8210      SPEC
+        DB  49h, 46h, 49h, 45h, 44h, 20h, 49h, 4Eh      ; 1000:8218  IFIED IN
+        DB  20h, 54h, 48h, 45h, 20h, 43h, 45h, 4Eh      ; 1000:8220   THE CEN
+        DB  54h, 45h, 52h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8228  TER)..  
+        DB  20h, 20h, 20h, 20h, 20h, 4Dh, 49h, 4Eh      ; 1000:8230       MIN
+        DB  49h, 2Dh, 42h, 41h, 53h, 45h, 20h, 28h      ; 1000:8238  I-BASE (
+        DB  43h, 41h, 4Eh, 20h, 42h, 45h, 20h, 43h      ; 1000:8240  CAN BE C
+        DB  4Fh, 4Eh, 56h, 45h, 52h, 54h, 45h, 44h      ; 1000:8248  ONVERTED
+        DB  20h, 49h, 4Eh, 54h, 4Fh, 0Dh, 0Ah, 20h      ; 1000:8250   INTO.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8258          
+        DB  20h, 20h, 20h, 41h, 20h, 4Eh, 45h, 57h      ; 1000:8260     A NEW
+        DB  20h, 42h, 41h, 53h, 45h, 29h, 0Dh, 0Ah      ; 1000:8268   BASE)..
+        DB  04h, 0FFh, 1Fh, 18h, 00h, 11h, 00h, 04h     ; 1000:8270  ........
+        DB  6Fh, 20h, 18h, 00h, 23h, 00h, 04h, 2Dh      ; 1000:8278  o ..#..-
+        DB  24h, 18h, 00h, 35h, 00h, 04h, 0EFh, 22h     ; 1000:8280  $..5..."
+        DB  16h, 00h, 72h, 00h, 04h, 65h, 24h, 1Ah      ; 1000:8288  ..r..e$.
+        DB  00h, 99h, 00h, 00h                          ; 1000:8290  ....
 
 ; 1000:8294
 LAB_1000_8294:
@@ -11708,102 +11707,102 @@ LAB_1000_8296:
         ; inline script -> 1000:8594  <c3><clear>    OTHER SIGHTS YOU WILL ENCOUNTER   <c1>      DEAD
         ; SHIP (HARMLESS TO            YOUR OTHER SHIPS)        DEAD SHIP (CONTAINING ENEMY MINES
 ; 1000:8299
-        DB  10h, 6Ah, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8299  .j....{[
-        DB  6Ah, 20h, 0C0h, 75h, 3Dh, 0B9h, 0CCh, 6Fh   ; 1000:82a1  j .u=..o
-        DB  24h, 0DEh, 0A2h, 4Dh, 0C7h, 0E0h, 7Dh, 34h  ; 1000:82a9  $..M..}4
-        DB  0AAh, 0C1h, 5Ch, 16h, 0CAh, 52h, 57h, 1Bh   ; 1000:82b1  ..\..RW.
-        DB  0C2h, 8Bh, 42h, 0E6h, 9Eh, 3Bh, 03h, 6Ch    ; 1000:82b9  ..B..;.l
-        DB  5Ch, 52h, 3Fh, 5Dh, 3Dh, 1Dh, 0FDh, 0DDh    ; 1000:82c1  \R?]=...
-        DB  0BDh, 0C1h, 7Eh, 35h, 0F7h, 8Fh, 0A2h, 44h  ; 1000:82c9  ..~5...D
-        DB  0FDh, 0BBh, 3Bh, 23h, 1Bh, 0CCh, 9Ch, 45h   ; 1000:82d1  ..;#...E
-        DB  0F7h, 0A4h, 6Dh, 1Ah, 94h, 0A8h, 4Fh, 0BEh  ; 1000:82d9  ..m...O.
-        DB  0AEh, 0BAh, 9Ah, 7Ah, 5Ah, 3Ah, 1Ah, 0FAh   ; 1000:82e1  ...zZ:..
-        DB  0DAh, 0BAh, 9Ah, 0B3h, 50h, 07h, 0AFh, 2Bh  ; 1000:82e9  ....P..+
-        DB  3Ah, 0F0h, 90h, 45h, 0Dh, 89h, 9Ch, 3Eh     ; 1000:82f1  :..E...>
-        DB  0F7h, 0B5h, 68h, 0EBh, 0A6h, 96h, 0A2h, 82h ; 1000:82f9  ..h.....
-        DB  62h, 42h, 22h, 02h, 06h, 0C3h, 7Ah, 3Ch     ; 1000:8301  bB"...z<
-        DB  0D4h, 0E7h, 89h, 42h, 00h, 80h, 68h, 5Bh    ; 1000:8309  ...B..h[
-        DB  24h, 0D4h, 8Ch, 25h, 0ECh, 0A8h, 55h, 11h   ; 1000:8311  $..%..U.
-        DB  0BCh, 4Eh, 53h, 17h, 0C0h, 83h, 42h, 0B0h   ; 1000:8319  .NS...B.
-        DB  0BDh, 6Ch, 28h, 0D1h, 9Ah, 01h, 0F1h, 0FDh  ; 1000:8321  .l(.....
-        DB  0DDh, 0BDh, 9Dh, 7Dh, 5Dh, 3Dh, 1Dh, 0FDh   ; 1000:8329  ...}]=..
-        DB  0DDh, 0F1h, 91h, 42h, 14h, 8Ch, 8Dh, 5Dh    ; 1000:8331  ...B...]
-        DB  0FEh, 94h, 0A7h, 55h, 0F6h, 0B0h, 64h, 0ECh ; 1000:8339  ...U..d.
-        DB  0EDh, 0AEh, 7Ch, 1Dh, 0E1h, 7Ah, 11h, 0F0h  ; 1000:8341  ..|..z..
-        DB  0D7h, 92h, 82h, 8Eh, 6Eh, 4Eh, 2Eh, 0Eh     ; 1000:8349  ....nN..
-        DB  0EEh, 0FDh, 0ADh, 56h, 0ECh, 0FBh, 0A3h, 37h; 1000:8351  ...V...7
-        DB  50h, 0EDh, 0A4h, 4Ch, 0C8h, 0D5h, 84h, 40h  ; 1000:8359  P..L...@
-        DB  0E9h, 0B2h, 2Ch, 14h, 0Ch, 0BDh, 8Dh, 36h   ; 1000:8361  ..,....6
-        DB  0E8h, 95h, 5Eh, 0Bh, 85h, 99h, 40h, 0AFh    ; 1000:8369  ..^...@.
-        DB  9Fh, 0ABh, 8Bh, 6Bh, 4Bh, 2Bh, 0Bh, 0EBh    ; 1000:8371  ...kK+..
-        DB  0CBh, 0ABh, 8Bh, 0A4h, 41h, 0F8h, 7Ah, 42h  ; 1000:8379  ....A.zB
-        DB  44h, 15h, 0BFh, 37h, 3Bh, 0F8h, 0AFh, 71h   ; 1000:8381  D..7;..q
-        DB  35h, 0F6h, 64h, 78h, 1Fh, 0A1h, 0A6h, 6Ah   ; 1000:8389  5.dx...j
-        DB  13h, 0D6h, 95h, 0Ch, 0C7h, 0B7h, 0C3h, 0A3h ; 1000:8391  ........
-        DB  83h, 63h, 43h, 23h, 28h, 0ECh, 95h, 58h     ; 1000:8399  .cC#(..X
-        DB  17h, 85h, 92h, 41h, 0FDh, 0A6h, 3Ch, 24h    ; 1000:83a1  ...A..<$
-        DB  18h, 0D5h, 8Ch, 4Eh, 12h, 0D3h, 41h, 55h    ; 1000:83a9  ...N..AU
-        DB  0FCh, 7Eh, 97h, 34h, 0EBh, 61h, 6Ah, 1Eh    ; 1000:83b1  .~.4.aj.
-        DB  0B2h, 0CBh, 68h, 1Fh, 82h, 72h, 7Eh, 5Eh    ; 1000:83b9  ..h..r~^
-        DB  3Eh, 1Eh, 0FEh, 0DEh, 0BEh, 9Eh, 7Eh, 5Eh   ; 1000:83c1  >.....~^
-        DB  62h, 29h, 0ABh, 0B9h, 6Ch, 22h, 9Ah, 0A2h   ; 1000:83c9  b)..l"..
-        DB  53h, 27h, 0C0h, 56h, 63h, 12h, 0CEh, 77h    ; 1000:83d1  S'.Vc..w
-        DB  0Dh, 20h, 0D1h, 68h, 23h, 0E9h, 8Eh, 56h    ; 1000:83d9  . .h#..V
-        DB  0DBh, 96h, 86h, 92h, 72h, 52h, 32h, 12h     ; 1000:83e1  ....rR2.
-        DB  0F2h, 06h, 0ADh, 61h, 0Dh, 0B2h, 6Ch, 33h   ; 1000:83e9  ...a..l3
-        DB  0B5h, 9Dh, 0A6h, 43h, 0FAh, 0A2h, 51h, 0D9h ; 1000:83f1  ...C..Q.
-        DB  9Dh, 0B4h, 4Fh, 09h, 0BDh, 45h, 4Ah, 18h    ; 1000:83f9  ..O..EJ.
-        DB  0B8h, 64h, 1Bh, 0C1h, 7Eh, 14h, 23h, 0DBh   ; 1000:8401  .d..~.#.
-        DB  74h, 3Ch, 0A5h, 95h, 0A1h, 81h, 61h, 41h    ; 1000:8409  t<....aA
-        DB  21h, 01h, 0E1h, 0C1h, 0A1h, 81h, 9Ah, 37h   ; 1000:8411  !......7
-        DB  0EEh, 96h, 12h, 25h, 0C7h, 80h, 3Eh, 0BEh   ; 1000:8419  ...%..>.
-        DB  0C7h, 7Bh, 0Fh, 18h, 0D4h, 58h, 5Ch, 1Dh    ; 1000:8421  .{...X\.
-        DB  0DDh, 7Eh, 37h, 05h, 7Dh, 8Dh, 2Eh, 00h     ; 1000:8429  .~7.}...
-        DB  0A0h, 31h, 18h, 0D3h, 0C3h, 0CFh, 0AFh, 8Fh ; 1000:8431  .1......
-        DB  6Fh, 4Fh, 2Fh, 43h, 0EAh, 9Eh, 4Ah, 0EFh    ; 1000:8439  oO/C..J.
-        DB  0A9h, 70h, 0F2h, 0DAh, 0CFh, 93h, 3Ch, 0FFh ; 1000:8441  .p....<.
-        DB  0BEh, 33h, 38h, 0C0h, 84h, 9Bh, 36h, 0F0h   ; 1000:8449  .38...6.
-        DB  0A4h, 2Ch, 3Fh, 0DEh, 99h, 5Ah, 0E4h, 0FDh  ; 1000:8451  .,?..Z..
-        DB  9Ah, 51h, 0F9h, 62h, 52h, 5Eh, 3Eh, 1Eh     ; 1000:8459  .Q.bR^>.
-        DB  0FEh, 0DEh, 0BEh, 9Eh, 7Eh, 5Eh, 3Eh, 51h   ; 1000:8461  ....~^>Q
-        DB  0F3h, 0ACh, 6Ah, 1Dh, 0A5h, 69h, 75h, 1Eh   ; 1000:8469  ..j..iu.
-        DB  0EEh, 91h, 48h, 0DEh, 0E3h, 0A7h, 50h, 18h  ; 1000:8471  ..H...P.
-        DB  0BBh, 86h, 0F4h, 0F8h, 0C2h, 5Fh, 26h, 0E2h ; 1000:8479  ....._&.
-        DB  6Fh, 2Ah, 1Ah, 26h, 06h, 0E6h, 0C6h, 0A6h   ; 1000:8481  o*.&....
-        DB  86h, 96h, 3Eh, 0EFh, 0C0h, 5Fh, 27h, 0A3h   ; 1000:8489  ..>.._'.
-        DB  8Bh, 94h, 31h, 0E8h, 90h, 3Fh, 0B9h, 0C8h   ; 1000:8491  ..1..?..
-        DB  7Ch, 0F8h, 0FDh, 0C1h, 6Ah, 2Dh, 0ECh, 61h  ; 1000:8499  |...j-.a
-        DB  66h, 0EEh, 0B2h, 0B6h, 6Fh, 3Ah, 0E1h, 0A6h ; 1000:84a1  f...o:..
-        DB  61h, 1Dh, 0C8h, 47h, 37h, 43h, 23h, 03h     ; 1000:84a9  a..G7C#.
-        DB  0E3h, 0C3h, 0A3h, 83h, 63h, 43h, 23h, 24h   ; 1000:84b1  ....cC#$
-        DB  0F6h, 6Eh, 71h, 37h, 0EEh, 0A3h, 42h, 0D8h  ; 1000:84b9  .nq7..B.
-        DB  0EAh, 87h, 53h, 0FEh, 0B5h, 4Bh, 5Fh, 06h   ; 1000:84c1  ..S..K_.
-        DB  88h, 89h, 55h, 12h, 80h, 93h, 35h, 0EEh     ; 1000:84c9  ..U...5.
-        DB  0ACh, 2Dh, 14h, 0CFh, 0BFh, 0CBh, 0ABh, 8Bh ; 1000:84d1  .-......
-        DB  6Bh, 4Bh, 2Bh, 30h, 0F7h, 0AAh, 41h, 0Bh    ; 1000:84d9  kK+0..A.
-        DB  0BCh, 84h, 15h, 0DDh, 59h, 41h, 44h, 0E3h   ; 1000:84e1  ....YAD.
-        DB  9Eh, 5Fh, 1Ch, 96h, 99h, 5Fh, 16h, 0CBh     ; 1000:84e9  ._..._..
-        DB  6Ah, 33h, 0E1h, 59h, 6Ch, 0Eh, 0C7h, 85h    ; 1000:84f1  j3.Yl...
-        DB  05h, 1Ch, 0B7h, 79h, 19h, 96h, 86h, 92h     ; 1000:84f9  ...y....
-        DB  72h, 52h, 32h, 12h, 0F2h, 0D2h, 0B2h, 92h   ; 1000:8501  rR2.....
-        DB  72h, 7Eh, 2Bh, 0F4h, 0A1h, 1Bh, 2Fh, 0CFh   ; 1000:8509  r~+.../.
-        DB  80h, 4Ch, 0D0h, 0C3h, 8Dh, 5Dh, 2Dh, 0EDh   ; 1000:8511  .L...]-.
-        DB  0F2h, 0B6h, 5Fh, 27h, 0CAh, 95h, 0Fh, 0D7h  ; 1000:8519  .._'....
-        DB  0EBh, 8Bh, 40h, 04h, 88h, 91h, 53h, 0B8h    ; 1000:8521  ..@...S.
-        DB  0A8h, 0B4h, 94h, 74h, 54h, 34h, 14h, 0F4h   ; 1000:8529  ...tT4..
-        DB  0D4h, 0B4h, 94h, 9Ah, 57h, 11h, 0C5h, 80h   ; 1000:8531  ....W...
-        DB  0FAh, 0Dh, 0AFh, 68h, 26h, 0A6h, 0BDh, 58h  ; 1000:8539  ...h&..X
-        DB  1Ah, 0BAh, 4Ah, 3Dh, 0Ch, 0CEh, 0A6h, 76h   ; 1000:8541  ..J=...v
-        DB  46h, 06h, 0Bh, 0CFh, 78h, 40h, 0E3h, 0AEh   ; 1000:8549  F...x@..
-        DB  28h, 0DDh, 0CDh, 0D9h, 0B9h, 99h, 79h, 59h  ; 1000:8551  (.....yY
-        DB  39h, 19h, 0F9h, 0D9h, 0B9h, 0ABh, 77h, 37h  ; 1000:8559  9.....w7
-        DB  4Bh, 0F2h, 0A6h, 52h, 0F7h, 0B1h, 78h, 1Fh  ; 1000:8561  K..R..x.
-        DB  0E8h, 62h, 63h, 2Fh, 0D7h, 6Fh, 75h, 32h    ; 1000:8569  .bc/.ou2
-        DB  0F8h, 8Dh, 56h, 0D0h, 0D4h, 8Dh, 58h, 0FFh  ; 1000:8571  ..V...X.
-        DB  0C4h, 7Bh, 1Fh, 0D0h, 0C0h, 0B0h, 0A3h, 18h ; 1000:8579  .{......
-        DB  19h, 00h, 36h, 00h, 0ACh, 0C1h, 18h, 1Ah    ; 1000:8581  ..6.....
-        DB  00h, 25h, 00h, 0A8h, 0C1h, 18h, 1Ah, 00h    ; 1000:8589  .%......
-        DB  49h, 00h, 9Fh                               ; 1000:8591  I..
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8299  ..    
+        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 53h, 49h      ; 1000:82a1  OTHER SI
+        DB  47h, 48h, 54h, 53h, 20h, 59h, 4Fh, 55h      ; 1000:82a9  GHTS YOU
+        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 45h, 4Eh      ; 1000:82b1   WILL EN
+        DB  43h, 4Fh, 55h, 4Eh, 54h, 45h, 52h, 0Dh      ; 1000:82b9  COUNTER.
+        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h, 20h      ; 1000:82c1  ...     
+        DB  20h, 44h, 45h, 41h, 44h, 20h, 53h, 48h      ; 1000:82c9   DEAD SH
+        DB  49h, 50h, 20h, 28h, 48h, 41h, 52h, 4Dh      ; 1000:82d1  IP (HARM
+        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 4Fh, 0Dh      ; 1000:82d9  LESS TO.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:82e1  .       
+        DB  20h, 20h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:82e9     YOUR 
+        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 53h, 48h      ; 1000:82f1  OTHER SH
+        DB  49h, 50h, 53h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:82f9  IPS)..  
+        DB  20h, 20h, 20h, 20h, 44h, 45h, 41h, 44h      ; 1000:8301      DEAD
+        DB  20h, 53h, 48h, 49h, 50h, 20h, 28h, 43h      ; 1000:8309   SHIP (C
+        DB  4Fh, 4Eh, 54h, 41h, 49h, 4Eh, 49h, 4Eh      ; 1000:8311  ONTAININ
+        DB  47h, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 20h      ; 1000:8319  G ENEMY 
+        DB  4Dh, 49h, 4Eh, 45h, 53h, 0Dh, 0Ah, 20h      ; 1000:8321  MINES.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8329          
+        DB  20h, 54h, 48h, 41h, 54h, 20h, 41h, 52h      ; 1000:8331   THAT AR
+        DB  45h, 20h, 53h, 54h, 49h, 4Ch, 4Ch, 20h      ; 1000:8339  E STILL 
+        DB  41h, 43h, 54h, 49h, 56h, 45h, 21h, 21h      ; 1000:8341  ACTIVE!!
+        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8349  )..     
+        DB  20h, 4Fh, 4Eh, 45h, 20h, 4Fh, 46h, 20h      ; 1000:8351   ONE OF 
+        DB  59h, 4Fh, 55h, 52h, 20h, 4Dh, 49h, 4Eh      ; 1000:8359  YOUR MIN
+        DB  45h, 53h, 20h, 28h, 48h, 41h, 52h, 4Dh      ; 1000:8361  ES (HARM
+        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 4Fh, 0Dh      ; 1000:8369  LESS TO.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8371  .       
+        DB  20h, 20h, 20h, 59h, 4Fh, 55h, 2Ch, 20h      ; 1000:8379     YOU, 
+        DB  42h, 55h, 54h, 20h, 44h, 45h, 41h, 44h      ; 1000:8381  BUT DEAD
+        DB  4Ch, 59h, 20h, 54h, 4Fh, 20h, 45h, 4Eh      ; 1000:8389  LY TO EN
+        DB  45h, 4Dh, 59h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8391  EMY)..  
+        DB  20h, 20h, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:8399      ENEM
+        DB  59h, 20h, 4Dh, 49h, 4Eh, 45h, 20h, 28h      ; 1000:83a1  Y MINE (
+        DB  44h, 45h, 41h, 44h, 4Ch, 59h, 20h, 54h      ; 1000:83a9  DEADLY T
+        DB  4Fh, 20h, 59h, 4Fh, 55h, 20h, 49h, 46h      ; 1000:83b1  O YOU IF
+        DB  20h, 59h, 4Fh, 55h, 0Dh, 0Ah, 20h, 20h      ; 1000:83b9   YOU..  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:83c1          
+        DB  44h, 4Fh, 20h, 4Eh, 4Fh, 54h, 20h, 48h      ; 1000:83c9  DO NOT H
+        DB  41h, 56h, 45h, 20h, 4Dh, 49h, 4Eh, 45h      ; 1000:83d1  AVE MINE
+        DB  20h, 53h, 57h, 45h, 45h, 50h, 45h, 52h      ; 1000:83d9   SWEEPER
+        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:83e1  )..     
+        DB  20h, 54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh      ; 1000:83e9   TORPEDO
+        DB  20h, 28h, 59h, 4Fh, 55h, 52h, 53h, 2Eh      ; 1000:83f1   (YOURS.
+        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 45h, 58h      ; 1000:83f9   WILL EX
+        DB  50h, 4Ch, 4Fh, 44h, 45h, 20h, 4Fh, 56h      ; 1000:8401  PLODE OV
+        DB  45h, 52h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8409  ER..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 59h, 4Fh      ; 1000:8411        YO
+        DB  55h, 52h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:8419  UR SHIP 
+        DB  49h, 46h, 20h, 49h, 4Eh, 20h, 44h, 49h      ; 1000:8421  IF IN DI
+        DB  52h, 45h, 43h, 54h, 20h, 50h, 41h, 54h      ; 1000:8429  RECT PAT
+        DB  48h, 21h, 29h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8431  H!)..   
+        DB  20h, 20h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:8439     TORPE
+        DB  44h, 4Fh, 20h, 28h, 45h, 4Eh, 45h, 4Dh      ; 1000:8441  DO (ENEM
+        DB  59h, 27h, 53h, 2Eh, 20h, 57h, 49h, 4Ch      ; 1000:8449  Y'S. WIL
+        DB  4Ch, 20h, 53h, 45h, 45h, 4Bh, 20h, 59h      ; 1000:8451  L SEEK Y
+        DB  4Fh, 55h, 52h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8459  OUR..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:8461         S
+        DB  48h, 49h, 50h, 53h, 2Eh, 20h, 4Ch, 41h      ; 1000:8469  HIPS. LA
+        DB  52h, 47h, 45h, 20h, 45h, 4Eh, 45h, 52h      ; 1000:8471  RGE ENER
+        DB  47h, 59h, 20h, 44h, 52h, 41h, 49h, 4Eh      ; 1000:8479  GY DRAIN
+        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8481  )..     
+        DB  20h, 50h, 48h, 41h, 53h, 45h, 52h, 20h      ; 1000:8489   PHASER 
+        DB  28h, 59h, 4Fh, 55h, 52h, 53h, 20h, 4Fh      ; 1000:8491  (YOURS O
+        DB  52h, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 27h      ; 1000:8499  R ENEMY'
+        DB  53h, 2Eh, 20h, 44h, 41h, 4Dh, 41h, 47h      ; 1000:84a1  S. DAMAG
+        DB  49h, 4Eh, 47h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:84a9  ING..   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 41h      ; 1000:84b1         A
+        DB  54h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 20h      ; 1000:84b9  T CLOSE 
+        DB  52h, 41h, 4Eh, 47h, 45h, 20h, 54h, 4Fh      ; 1000:84c1  RANGE TO
+        DB  20h, 41h, 4Eh, 59h, 20h, 53h, 48h, 49h      ; 1000:84c9   ANY SHI
+        DB  50h, 21h, 29h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:84d1  P!)..   
+        DB  20h, 20h, 20h, 45h, 51h, 55h, 41h, 4Ch      ; 1000:84d9     EQUAL
+        DB  49h, 5Ah, 45h, 52h, 20h, 28h, 53h, 45h      ; 1000:84e1  IZER (SE
+        DB  45h, 4Bh, 53h, 20h, 43h, 4Ch, 4Fh, 53h      ; 1000:84e9  EKS CLOS
+        DB  45h, 53h, 54h, 20h, 53h, 48h, 49h, 50h      ; 1000:84f1  EST SHIP
+        DB  20h, 57h, 49h, 54h, 48h, 0Dh, 0Ah, 20h      ; 1000:84f9   WITH.. 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8501          
+        DB  20h, 4Ch, 45h, 53h, 53h, 20h, 54h, 48h      ; 1000:8509   LESS TH
+        DB  41h, 4Eh, 20h, 33h, 30h, 30h, 30h, 20h      ; 1000:8511  AN 3000 
+        DB  45h, 4Eh, 45h, 52h, 47h, 59h, 2Ch, 20h      ; 1000:8519  ENERGY, 
+        DB  54h, 48h, 45h, 4Eh, 20h, 49h, 54h, 0Dh      ; 1000:8521  THEN IT.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8529  .       
+        DB  20h, 20h, 20h, 46h, 49h, 4Ch, 4Ch, 53h      ; 1000:8531     FILLS
+        DB  20h, 53h, 48h, 49h, 50h, 20h, 57h, 49h      ; 1000:8539   SHIP WI
+        DB  54h, 48h, 20h, 33h, 35h, 2Ch, 30h, 30h      ; 1000:8541  TH 35,00
+        DB  30h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:8549  0 ENERGY
+        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8551  ,..     
+        DB  20h, 20h, 20h, 20h, 20h, 32h, 30h, 20h      ; 1000:8559       20 
+        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:8561  TORPEDOE
+        DB  53h, 20h, 41h, 4Eh, 44h, 20h, 46h, 49h      ; 1000:8569  S AND FI
+        DB  58h, 45h, 53h, 20h, 44h, 41h, 4Dh, 41h      ; 1000:8571  XES DAMA
+        DB  47h, 45h, 2Eh, 0Dh, 0Ah, 04h, 0A3h, 18h     ; 1000:8579  GE......
+        DB  19h, 00h, 36h, 00h, 04h, 0C1h, 18h, 1Ah     ; 1000:8581  ..6.....
+        DB  00h, 25h, 00h, 04h, 0C1h, 18h, 1Ah, 00h     ; 1000:8589  .%......
+        DB  49h, 00h, 0FFh                              ; 1000:8591  I..
 
 ; 1000:8594
 LAB_1000_8594:
@@ -11814,12 +11813,12 @@ LAB_1000_8594:
         CALL print_inline                               ; 1000:859d
         ; inline script -> 1000:85ce  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:85a0
-        DB  09h, 67h, 0ACh, 0AAh, 09h, 18h, 1Ah, 00h    ; 1000:85a0  .g......
-        DB  13h, 00h, 0A6h, 0F3h, 17h, 1Ah, 00h, 25h    ; 1000:85a8  .......%
-        DB  00h, 0A2h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:85b0  ......].
-        DB  9Eh, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:85b8  .....o..
-        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 96h, 23h     ; 1000:85c0  .......#
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:85c8  ......
+        DB  03h, 04h, 09h, 18h, 1Ah, 00h                ; 1000:85a0  ......
+        DB  13h, 00h, 04h, 0F3h, 17h, 1Ah, 00h, 25h     ; 1000:85a8  .......%
+        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:85b0  ......].
+        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:85b8  .....o..
+        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 04h, 23h     ; 1000:85c0  .......#
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:85c8  ......
 
 ; 1000:85ce
 LAB_1000_85ce:
@@ -11832,12 +11831,12 @@ LAB_1000_85d0:
         CALL print_inline                               ; 1000:85d4
         ; inline script -> 1000:8605  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:85d7
-        DB  0D2h, 66h, 0ACh, 0AAh, 1Fh, 18h, 1Ah, 00h   ; 1000:85d7  .f......
-        DB  13h, 00h, 0A6h, 09h, 18h, 1Ah, 00h, 25h     ; 1000:85df  .......%
-        DB  00h, 0A2h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:85e7  ......].
-        DB  9Eh, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:85ef  .....o..
-        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 96h, 4Fh     ; 1000:85f7  .......O
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:85ff  ......
+        DB  03h, 04h, 1Fh, 18h, 1Ah, 00h                ; 1000:85d7  ......
+        DB  13h, 00h, 04h, 09h, 18h, 1Ah, 00h, 25h      ; 1000:85df  .......%
+        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:85e7  ......].
+        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:85ef  .....o..
+        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 04h, 4Fh     ; 1000:85f7  .......O
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:85ff  ......
 
 ; 1000:8605
 LAB_1000_8605:
@@ -11850,12 +11849,12 @@ LAB_1000_8607:
         CALL print_inline                               ; 1000:860b
         ; inline script -> 1000:863c  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:860e
-        DB  9Bh, 66h, 0ACh, 0AAh, 35h, 18h, 1Ah, 00h    ; 1000:860e  .f..5...
-        DB  13h, 00h, 0A6h, 1Fh, 18h, 1Ah, 00h, 25h     ; 1000:8616  .......%
-        DB  00h, 0A2h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:861e  ......].
-        DB  9Eh, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:8626  .....o..
-        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 96h, 7Bh     ; 1000:862e  .......{
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:8636  ......
+        DB  03h, 04h, 35h, 18h, 1Ah, 00h                ; 1000:860e  ..5...
+        DB  13h, 00h, 04h, 1Fh, 18h, 1Ah, 00h, 25h      ; 1000:8616  .......%
+        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:861e  ......].
+        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8626  .....o..
+        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 04h, 7Bh     ; 1000:862e  .......{
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8636  ......
 
 ; 1000:863c
 LAB_1000_863c:
@@ -11868,12 +11867,12 @@ LAB_1000_863e:
         CALL print_inline                               ; 1000:8642
         ; inline script -> 1000:8673  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:8645
-        DB  64h, 66h, 0ACh, 0AAh, 4Bh, 18h, 1Ah, 00h    ; 1000:8645  df..K...
-        DB  13h, 00h, 0A6h, 35h, 18h, 1Ah, 00h, 25h     ; 1000:864d  ...5...%
-        DB  00h, 0A2h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:8655  ......].
-        DB  9Eh, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:865d  .....o..
-        DB  23h, 14h, 17h, 00h, 81h, 00h, 96h, 0A7h     ; 1000:8665  #.......
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:866d  ......
+        DB  03h, 04h, 4Bh, 18h, 1Ah, 00h                ; 1000:8645  ..K...
+        DB  13h, 00h, 04h, 35h, 18h, 1Ah, 00h, 25h      ; 1000:864d  ...5...%
+        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:8655  ......].
+        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:865d  .....o..
+        DB  23h, 14h, 17h, 00h, 81h, 00h, 04h, 0A7h     ; 1000:8665  #.......
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:866d  ......
 
 ; 1000:8673
 LAB_1000_8673:
@@ -11886,12 +11885,12 @@ LAB_1000_8675:
         CALL print_inline                               ; 1000:8679
         ; inline script -> 1000:86aa  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:867c
-        DB  2Dh, 66h, 0ACh, 0AAh, 61h, 18h, 1Ah, 00h    ; 1000:867c  -f..a...
-        DB  13h, 00h, 0A6h, 4Bh, 18h, 1Ah, 00h, 25h     ; 1000:8684  ...K...%
-        DB  00h, 0A2h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:868c  ......].
-        DB  9Eh, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:8694  .....o..
-        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 96h, 23h     ; 1000:869c  .......#
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:86a4  ......
+        DB  03h, 04h, 61h, 18h, 1Ah, 00h                ; 1000:867c  ..a...
+        DB  13h, 00h, 04h, 4Bh, 18h, 1Ah, 00h, 25h      ; 1000:8684  ...K...%
+        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:868c  ......].
+        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8694  .....o..
+        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 04h, 23h     ; 1000:869c  .......#
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:86a4  ......
 
 ; 1000:86aa
 LAB_1000_86aa:
@@ -11904,12 +11903,12 @@ LAB_1000_86ac:
         CALL print_inline                               ; 1000:86b0
         ; inline script -> 1000:86e1  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:86b3
-        DB  0F6h, 65h, 0ACh, 0AAh, 77h, 18h, 1Ah, 00h   ; 1000:86b3  .e..w...
-        DB  13h, 00h, 0A6h, 61h, 18h, 1Ah, 00h, 25h     ; 1000:86bb  ...a...%
-        DB  00h, 0A2h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:86c3  ......].
-        DB  9Eh, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:86cb  .....o..
-        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 96h, 4Fh     ; 1000:86d3  .......O
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:86db  ......
+        DB  03h, 04h, 77h, 18h, 1Ah, 00h                ; 1000:86b3  ..w...
+        DB  13h, 00h, 04h, 61h, 18h, 1Ah, 00h, 25h      ; 1000:86bb  ...a...%
+        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:86c3  ......].
+        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:86cb  .....o..
+        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 04h, 4Fh     ; 1000:86d3  .......O
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:86db  ......
 
 ; 1000:86e1
 LAB_1000_86e1:
@@ -11922,12 +11921,12 @@ LAB_1000_86e3:
         CALL print_inline                               ; 1000:86e7
         ; inline script -> 1000:8718  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:86ea
-        DB  0BFh, 65h, 0ACh, 0AAh, 8Dh, 18h, 1Ah, 00h   ; 1000:86ea  .e......
-        DB  13h, 00h, 0A6h, 77h, 18h, 1Ah, 00h, 25h     ; 1000:86f2  ...w...%
-        DB  00h, 0A2h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:86fa  ......].
-        DB  9Eh, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:8702  .....o..
-        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 96h, 7Bh     ; 1000:870a  .......{
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:8712  ......
+        DB  03h, 04h, 8Dh, 18h, 1Ah, 00h                ; 1000:86ea  ......
+        DB  13h, 00h, 04h, 77h, 18h, 1Ah, 00h, 25h      ; 1000:86f2  ...w...%
+        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:86fa  ......].
+        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8702  .....o..
+        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 04h, 7Bh     ; 1000:870a  .......{
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8712  ......
 
 ; 1000:8718
 LAB_1000_8718:
@@ -11938,12 +11937,12 @@ LAB_1000_871a:
         CALL print_inline                               ; 1000:871a
         ; inline script -> 1000:874b  <c3><pic><pic><pic><pic><pic><pic>
 ; 1000:871d
-        DB  8Ch, 65h, 0ACh, 0AAh, 0F3h, 17h, 1Ah, 00h   ; 1000:871d  .e......
-        DB  13h, 00h, 0A6h, 8Dh, 18h, 1Ah, 00h, 25h     ; 1000:8725  .......%
-        DB  00h, 0A2h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h    ; 1000:872d  ......].
-        DB  9Eh, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 9Ah     ; 1000:8735  .....o..
-        DB  23h, 14h, 17h, 00h, 81h, 00h, 96h, 0A7h     ; 1000:873d  #.......
-        DB  04h, 17h, 00h, 91h, 00h, 8Eh                ; 1000:8745  ......
+        DB  03h, 04h, 0F3h, 17h, 1Ah, 00h               ; 1000:871d  ......
+        DB  13h, 00h, 04h, 8Dh, 18h, 1Ah, 00h, 25h      ; 1000:8725  .......%
+        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:872d  ......].
+        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8735  .....o..
+        DB  23h, 14h, 17h, 00h, 81h, 00h, 04h, 0A7h     ; 1000:873d  #.......
+        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8745  ......
 
 ; 1000:874b
 LAB_1000_874b:
@@ -11954,82 +11953,82 @@ LAB_1000_874d:
         ; inline script -> 1000:89aa  <c3><clear>      SHIP AND VIEW SELECTION KEYS      KEY
         ; FUNCTION  <c2>    F1<c1>      SELECT SHIP 1  <c2>    F2<c1>        "     "   2  <c2>    F3<c
 ; 1000:8750
-        DB  59h, 65h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8750  Ye....{[
-        DB  3Bh, 1Bh, 2Eh, 0D0h, 89h, 47h, 0C7h, 0C8h   ; 1000:8758  ;....G..
-        DB  94h, 3Ch, 0D4h, 0EAh, 87h, 3Ah, 07h, 79h    ; 1000:8760  .<...:.y
-        DB  8Ch, 2Bh, 0EDh, 9Ah, 53h, 21h, 0C2h, 7Fh    ; 1000:8768  .+..S!..
-        DB  2Fh, 0B3h, 0BEh, 6Dh, 3Ch, 0DDh, 44h, 34h   ; 1000:8770  /..m<.D4
-        DB  2Ah, 36h, 16h, 0F6h, 01h, 0B0h, 7Fh, 0EDh   ; 1000:8778  *6......
-        DB  0CDh, 0ADh, 8Dh, 6Dh, 4Dh, 2Dh, 0Dh, 0EDh   ; 1000:8780  ...mM-..
-        DB  0CDh, 0ADh, 8Dh, 6Dh, 4Dh, 53h, 1Ch, 0C0h   ; 1000:8788  ...mMS..
-        DB  67h, 35h, 0D6h, 93h, 43h, 0B4h, 0A4h, 92h   ; 1000:8790  g5..C...
-        DB  0AEh, 8Eh, 6Eh, 4Eh, 54h, 0F9h, 98h, 0B6h   ; 1000:8798  ..nNT...
-        DB  96h, 76h, 56h, 36h, 16h, 29h, 0C8h, 8Ah     ; 1000:87a0  .vV6.)..
-        DB  37h, 0F0h, 0BEh, 36h, 49h, 0EBh, 0A4h, 62h  ; 1000:87a8  7..6I..b
-        DB  0E2h, 0D3h, 7Eh, 6Eh, 5Ch, 78h, 58h, 38h    ; 1000:87b0  ..~n\xX8
-        DB  18h, 1Eh, 0C4h, 61h, 7Fh, 5Fh, 3Fh, 1Fh     ; 1000:87b8  ...a._?.
-        DB  0FFh, 0DFh, 0BFh, 9Fh, 81h, 5Dh, 3Dh, 1Dh   ; 1000:87c0  .....]=.
-        DB  0FDh, 0DDh, 0BFh, 9Bh, 7Bh, 5Bh, 4Dh, 0F6h  ; 1000:87c8  ....{[M.
-        DB  0E6h, 0D4h, 0F0h, 0D0h, 0B0h, 90h, 96h, 3Dh ; 1000:87d0  .......=
-        DB  0D8h, 0F6h, 0D6h, 0B6h, 96h, 76h, 56h, 36h  ; 1000:87d8  .....vV6
-        DB  16h, 0F8h, 0D4h, 0B4h, 94h, 74h, 54h, 36h   ; 1000:87e0  .....tT6
-        DB  12h, 0F2h, 0D2h, 0C5h, 6Ch, 5Ch, 4Ah, 66h   ; 1000:87e8  ....l\Jf
-        DB  46h, 26h, 06h, 0Ch, 0B4h, 4Dh, 6Bh, 4Bh     ; 1000:87f0  F&...MkK
-        DB  2Bh, 0Bh, 0EBh, 0CBh, 0ABh, 8Bh, 6Dh, 49h   ; 1000:87f8  +.....mI
-        DB  29h, 09h, 0E9h, 0C9h, 0ABh, 87h, 67h, 47h   ; 1000:8800  ).....gG
-        DB  3Bh, 0E0h, 0D0h, 0BEh, 0DAh, 0BAh, 9Ah, 7Ah ; 1000:8808  ;......z
-        DB  80h, 29h, 0C0h, 0DEh, 0BEh, 9Eh, 7Eh, 5Eh   ; 1000:8810  .)....~^
-        DB  3Eh, 51h, 0F0h, 0B2h, 5Fh, 18h, 0E6h, 5Eh   ; 1000:8818  >Q.._..^
-        DB  63h, 27h, 0D0h, 93h, 52h, 0C0h, 0D4h, 7Bh   ; 1000:8820  c'..R..{
-        DB  0FDh, 10h, 0AFh, 6Ah, 2Bh, 0A2h, 92h, 80h   ; 1000:8828  ...j+...
-        DB  9Ch, 7Ch, 5Ch, 3Ch, 42h, 0EFh, 7Eh, 9Ch     ; 1000:8830  .|\<B.~.
-        DB  7Ch, 5Ch, 3Ch, 1Ch, 0FCh, 0Fh, 0AEh, 70h    ; 1000:8838  |\<....p
-        DB  1Dh, 0D6h, 0A4h, 1Ch, 1Eh, 0DBh, 0ACh, 4Bh  ; 1000:8840  .......K
-        DB  0E1h, 0F7h, 94h, 47h, 14h, 73h, 63h, 51h    ; 1000:8848  ...G.scQ
-        DB  6Dh, 4Dh, 2Dh, 0Dh, 13h, 0B8h, 86h, 27h     ; 1000:8850  mM-....'
-        DB  45h, 25h, 05h, 0E5h, 0C5h, 0C8h, 8Ah, 3Bh   ; 1000:8858  E%.....;
-        DB  07h, 0B2h, 69h, 0FFh, 12h, 0B4h, 6Dh, 2Bh   ; 1000:8860  ..i...m+
-        DB  0ABh, 0B4h, 50h, 38h, 0DEh, 8Fh, 7Fh, 75h   ; 1000:8868  ..P8...u
-        DB  62h, 0B4h, 54h, 09h, 9Fh, 0ABh, 58h, 14h    ; 1000:8870  b.T...X.
-        DB  0DCh, 54h, 67h, 0Ah, 0BCh, 79h, 0Fh, 1Eh    ; 1000:8878  .Tg..y..
-        DB  0C6h, 5Ah, 6Eh, 0Eh, 0C3h, 59h, 6Ch, 09h    ; 1000:8880  .Zn..Yl.
-        DB  0D5h, 76h, 31h, 0F5h, 79h, 82h, 43h, 0BDh   ; 1000:8888  .v1.y.C.
-        DB  0D1h, 71h, 26h, 0BCh, 0D2h, 6Fh, 22h, 0EFh  ; 1000:8890  .q&..o".
-        DB  4Eh, 3Eh, 81h, 1Ch, 0D8h, 80h, 47h, 00h     ; 1000:8898  N>....G.
-        DB  72h, 78h, 3Eh, 0E9h, 98h, 1Eh, 1Fh, 0DFh    ; 1000:88a0  rx>.....
-        DB  0AAh, 62h, 0FBh, 91h, 0A5h, 45h, 0FAh, 90h  ; 1000:88a8  .b...E..
-        DB  0A3h, 45h, 0FEh, 0BCh, 3Ch, 4Bh, 0FFh, 7Bh  ; 1000:88b0  .E..<K.{
-        DB  7Dh, 3Ah, 0Bh, 0AAh, 4Eh, 12h, 0F2h, 0FBh   ; 1000:88b8  }:..N...
-        DB  0BDh, 22h, 12h, 4Bh, 0F2h, 0C4h, 5Fh, 21h   ; 1000:88c0  .".K.._!
-        DB  0D6h, 9Fh, 19h, 2Dh, 0CDh, 82h, 18h, 2Bh    ; 1000:88c8  ...-...+
-        DB  0CDh, 86h, 44h, 0C4h, 0D7h, 76h, 38h, 0E5h  ; 1000:88d0  ..D..v8.
-        DB  9Eh, 6Ch, 09h, 0C3h, 5Bh, 6Ah, 1Eh, 9Ah     ; 1000:88d8  .l..[j..
-        DB  0AEh, 4Eh, 03h, 99h, 9Bh, 58h, 29h, 0C8h    ; 1000:88e0  .N...X).
-        DB  6Ch, 1Dh, 0Dh, 46h, 0FBh, 0B0h, 5Eh, 0D6h   ; 1000:88e8  l..F..^.
-        DB  0D9h, 0A2h, 51h, 04h, 0ABh, 77h, 1Fh, 0EAh  ; 1000:88f0  ..Q..w..
-        DB  64h, 7Bh, 16h, 0D0h, 84h, 0Ch, 1Ah, 0CDh    ; 1000:88f8  d{......
-        DB  83h, 0FBh, 12h, 0B3h, 67h, 0Eh, 98h, 0AFh   ; 1000:8900  ....g...
-        DB  49h, 0FEh, 0C2h, 46h, 48h, 05h, 0D6h, 75h   ; 1000:8908  I..FH..u
-        DB  0Bh, 14h, 0D5h, 3Ch, 2Ch, 6Bh, 0Ah, 0CCh    ; 1000:8910  ...<,k..
-        DB  79h, 32h, 00h, 9Dh, 57h, 0FDh, 0C1h, 0A1h   ; 1000:8918  y2..W...
-        DB  0A3h, 60h, 31h, 0D0h, 66h, 79h, 18h, 0DAh   ; 1000:8920  .`1.fy..
-        DB  87h, 40h, 0Eh, 0AFh, 6Ch, 1Ch, 0A0h, 0B3h   ; 1000:8928  .@..l...
-        DB  55h, 14h, 0CBh, 6Dh, 19h, 0B1h, 0B3h, 74h   ; 1000:8930  U..m...t
-        DB  0Ah, 1Fh, 0C8h, 67h, 21h, 0A6h, 96h, 0D6h   ; 1000:8938  ...g!...
-        DB  7Dh, 0FFh, 15h, 0B2h, 65h, 32h, 0A4h, 0A5h  ; 1000:8940  }...e2..
-        DB  66h, 34h, 0D5h, 99h, 36h, 0F8h, 0A9h, 17h   ; 1000:8948  f4..6...
-        DB  18h, 0E8h, 93h, 4Ah, 0EEh, 96h, 2Eh, 30h    ; 1000:8950  ...J...0
-        DB  0EDh, 0BEh, 5Dh, 0F3h, 02h, 0B2h, 62h, 23h  ; 1000:8958  ..]...b#
-        DB  9Fh, 63h, 43h, 57h, 0F7h, 0ACh, 2Fh, 1Fh    ; 1000:8960  .cCW../.
-        DB  54h, 06h, 9Eh, 0A9h, 58h, 27h, 95h, 9Eh     ; 1000:8968  T...X'..
-        DB  5Fh, 0D9h, 0EEh, 97h, 36h, 0F0h, 88h, 9Ch   ; 1000:8970  _...6...
-        DB  43h, 0C5h, 0D5h, 87h, 32h, 0EAh, 87h, 39h   ; 1000:8978  C...2..9
-        DB  0F6h, 8Ch, 8Dh, 57h, 13h, 0B0h, 78h, 22h    ; 1000:8980  ...W..x"
-        DB  0C7h, 99h, 36h, 0CCh, 0E3h, 76h, 4Dh, 0EEh  ; 1000:8988  ..6..vM.
-        DB  55h, 45h, 85h, 2Ch, 0AEh, 0B7h, 69h, 26h    ; 1000:8990  UE.,..i&
-        DB  0EAh, 0A2h, 43h, 0F7h, 0C4h, 32h, 4Bh, 0E8h ; 1000:8998  ..C..2K.
-        DB  9Fh, 47h, 0C3h, 0D6h, 78h, 31h, 0EFh, 0A2h  ; 1000:89a0  .G..x1..
-        DB  2Ah, 0CEh                                   ; 1000:89a8  *.
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8750  ..    
+        DB  20h, 20h, 53h, 48h, 49h, 50h, 20h, 41h      ; 1000:8758    SHIP A
+        DB  4Eh, 44h, 20h, 56h, 49h, 45h, 57h, 20h      ; 1000:8760  ND VIEW 
+        DB  53h, 45h, 4Ch, 45h, 43h, 54h, 49h, 4Fh      ; 1000:8768  SELECTIO
+        DB  4Eh, 20h, 4Bh, 45h, 59h, 53h, 0Dh, 0Ah      ; 1000:8770  N KEYS..
+        DB  0Ah, 20h, 20h, 20h, 4Bh, 45h, 59h, 20h      ; 1000:8778  .   KEY 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8780          
+        DB  20h, 20h, 20h, 20h, 20h, 46h, 55h, 4Eh      ; 1000:8788       FUN
+        DB  43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h      ; 1000:8790  CTION...
+        DB  20h, 20h, 20h, 20h, 46h, 31h, 01h, 20h      ; 1000:8798      F1. 
+        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 4Ch      ; 1000:87a0       SEL
+        DB  45h, 43h, 54h, 20h, 53h, 48h, 49h, 50h      ; 1000:87a8  ECT SHIP
+        DB  20h, 31h, 0Dh, 0Ah, 02h, 20h, 20h, 20h      ; 1000:87b0   1...   
+        DB  20h, 46h, 32h, 01h, 20h, 20h, 20h, 20h      ; 1000:87b8   F2.    
+        DB  20h, 20h, 20h, 20h, 22h, 20h, 20h, 20h      ; 1000:87c0      "   
+        DB  20h, 20h, 22h, 20h, 20h, 20h, 32h, 0Dh      ; 1000:87c8    "   2.
+        DB  0Ah, 02h, 20h, 20h, 20h, 20h, 46h, 33h      ; 1000:87d0  ..    F3
+        DB  01h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:87d8  .       
+        DB  20h, 22h, 20h, 20h, 20h, 20h, 20h, 22h      ; 1000:87e0   "     "
+        DB  20h, 20h, 20h, 33h, 0Dh, 0Ah, 02h, 20h      ; 1000:87e8     3... 
+        DB  20h, 20h, 20h, 46h, 34h, 01h, 20h, 20h      ; 1000:87f0     F4.  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 22h, 20h      ; 1000:87f8        " 
+        DB  20h, 20h, 20h, 20h, 22h, 20h, 20h, 20h      ; 1000:8800      "   
+        DB  34h, 0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h      ; 1000:8808  4...    
+        DB  46h, 35h, 01h, 20h, 20h, 20h, 20h, 20h      ; 1000:8810  F5.     
+        DB  20h, 53h, 45h, 4Ch, 45h, 43h, 54h, 20h      ; 1000:8818   SELECT 
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 54h, 4Fh      ; 1000:8820  ENEMY TO
+        DB  20h, 53h, 45h, 45h, 4Bh, 0Dh, 0Ah, 02h      ; 1000:8828   SEEK...
+        DB  20h, 20h, 20h, 20h, 46h, 39h, 01h, 20h      ; 1000:8830      F9. 
+        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 4Ch      ; 1000:8838       SEL
+        DB  45h, 43h, 54h, 20h, 42h, 41h, 53h, 45h      ; 1000:8840  ECT BASE
+        DB  20h, 56h, 49h, 45h, 57h, 0Dh, 0Ah, 02h      ; 1000:8848   VIEW...
+        DB  20h, 20h, 20h, 20h, 46h, 31h, 30h, 01h      ; 1000:8850      F10.
+        DB  20h, 20h, 20h, 20h, 20h, 43h, 48h, 41h      ; 1000:8858       CHA
+        DB  4Eh, 47h, 45h, 20h, 53h, 48h, 49h, 50h      ; 1000:8860  NGE SHIP
+        DB  20h, 49h, 2Eh, 44h, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:8868   I.D....
+        DB  01h, 54h, 48h, 45h, 20h, 4Ch, 45h, 46h      ; 1000:8870  .THE LEF
+        DB  54h, 20h, 53h, 49h, 44h, 45h, 20h, 4Fh      ; 1000:8878  T SIDE O
+        DB  46h, 20h, 54h, 48h, 45h, 20h, 53h, 43h      ; 1000:8880  F THE SC
+        DB  52h, 45h, 45h, 4Eh, 20h, 49h, 53h, 20h      ; 1000:8888  REEN IS 
+        DB  54h, 48h, 45h, 20h, 56h, 49h, 45h, 57h      ; 1000:8890  THE VIEW
+        DB  0Dh, 0Ah, 57h, 49h, 4Eh, 44h, 4Fh, 57h      ; 1000:8898  ..WINDOW
+        DB  20h, 46h, 52h, 4Fh, 4Dh, 20h, 41h, 42h      ; 1000:88a0   FROM AB
+        DB  4Fh, 56h, 45h, 20h, 54h, 48h, 45h, 20h      ; 1000:88a8  OVE THE 
+        DB  53h, 48h, 49h, 50h, 20h, 4Fh, 52h, 20h      ; 1000:88b0  SHIP OR 
+        DB  42h, 41h, 53h, 45h, 2Eh, 20h, 20h, 49h      ; 1000:88b8  BASE.  I
+        DB  54h, 0Dh, 0Ah, 4Dh, 41h, 54h, 43h, 48h      ; 1000:88c0  T..MATCH
+        DB  45h, 53h, 20h, 54h, 48h, 45h, 20h, 53h      ; 1000:88c8  ES THE S
+        DB  48h, 49h, 50h, 20h, 53h, 45h, 4Ch, 45h      ; 1000:88d0  HIP SELE
+        DB  43h, 54h, 45h, 44h, 20h, 4Fh, 52h, 20h      ; 1000:88d8  CTED OR 
+        DB  54h, 48h, 45h, 20h, 42h, 41h, 53h, 45h      ; 1000:88e0  THE BASE
+        DB  2Eh, 0Dh, 0Ah, 4Dh, 4Fh, 53h, 54h, 20h      ; 1000:88e8  ...MOST 
+        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 53h      ; 1000:88f0  COMMANDS
+        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 4Eh, 4Fh      ; 1000:88f8   WILL NO
+        DB  54h, 20h, 57h, 4Fh, 52h, 4Bh, 20h, 57h      ; 1000:8900  T WORK W
+        DB  48h, 45h, 4Eh, 20h, 42h, 41h, 53h, 45h      ; 1000:8908  HEN BASE
+        DB  20h, 49h, 53h, 0Dh, 0Ah, 53h, 45h, 4Ch      ; 1000:8910   IS..SEL
+        DB  45h, 43h, 54h, 45h, 44h, 2Eh, 20h, 20h      ; 1000:8918  ECTED.  
+        DB  42h, 41h, 53h, 45h, 20h, 53h, 45h, 4Ch      ; 1000:8920  BASE SEL
+        DB  45h, 43h, 54h, 49h, 4Fh, 4Eh, 20h, 53h      ; 1000:8928  ECTION S
+        DB  48h, 4Fh, 55h, 4Ch, 44h, 20h, 42h, 45h      ; 1000:8930  HOULD BE
+        DB  20h, 55h, 53h, 45h, 44h, 0Dh, 0Ah, 54h      ; 1000:8938   USED..T
+        DB  4Fh, 20h, 56h, 49h, 45h, 57h, 20h, 41h      ; 1000:8940  O VIEW A
+        DB  43h, 54h, 49h, 56h, 49h, 54h, 59h, 20h      ; 1000:8948  CTIVITY 
+        DB  41h, 52h, 4Fh, 55h, 4Eh, 44h, 20h, 42h      ; 1000:8950  AROUND B
+        DB  41h, 53h, 45h, 20h, 4Fh, 4Eh, 4Ch, 59h      ; 1000:8958  ASE ONLY
+        DB  2Eh, 20h, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:8960  .  THE..
+        DB  49h, 44h, 20h, 4Bh, 45h, 59h, 20h, 49h      ; 1000:8968  ID KEY I
+        DB  53h, 20h, 55h, 53h, 45h, 44h, 20h, 54h      ; 1000:8970  S USED T
+        DB  4Fh, 20h, 50h, 52h, 4Fh, 56h, 49h, 44h      ; 1000:8978  O PROVID
+        DB  45h, 20h, 41h, 4Ch, 54h, 45h, 52h, 4Eh      ; 1000:8980  E ALTERN
+        DB  41h, 54h, 45h, 20h, 57h, 41h, 59h, 53h      ; 1000:8988  ATE WAYS
+        DB  0Dh, 0Ah, 54h, 4Fh, 20h, 49h, 44h, 45h      ; 1000:8990  ..TO IDE
+        DB  4Eh, 54h, 49h, 46h, 59h, 20h, 59h, 4Fh      ; 1000:8998  NTIFY YO
+        DB  55h, 52h, 20h, 53h, 48h, 49h, 50h, 53h      ; 1000:89a0  UR SHIPS
+        DB  2Eh, 00h                                    ; 1000:89a8  ..
 
 ; 1000:89aa
 LAB_1000_89aa:
@@ -12041,49 +12040,49 @@ LAB_1000_89ac:
         ; FUNCTION  <c2> +  or <c3><c1>  INCREASE IMPULSE SPEED .1  <c2> -  or <c3><c1>  DECREASE IMPULSE
         ; SPEE
 ; 1000:89af
-        DB  0FAh, 62h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:89af  .b....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 8Eh   ; 1000:89b7  ;.....{.
-        DB  30h, 0E9h, 0A7h, 27h, 34h, 0E9h, 0A1h, 3Ah  ; 1000:89bf  0..'4..:
-        DB  0FDh, 0A8h, 6Ch, 24h, 9Ch, 0A7h, 56h, 25h   ; 1000:89c7  ..l$..V%
-        DB  0C6h, 2Dh, 1Dh, 13h, 09h, 15h, 0F5h, 0D5h   ; 1000:89cf  .-......
-        DB  0E0h, 8Fh, 5Eh, 0CCh, 0ACh, 8Ch, 6Ch, 4Ch   ; 1000:89d7  ..^...lL
-        DB  2Ch, 0Ch, 0ECh, 0CCh, 0ACh, 0B2h, 7Bh, 1Fh  ; 1000:89df  ,.....{.
-        DB  0C6h, 94h, 35h, 0F2h, 0A2h, 13h, 03h, 0F1h  ; 1000:89e7  ..5.....
-        DB  0Dh, 0F8h, 0C2h, 0A2h, 0D1h, 65h, 0A1h, 64h ; 1000:89ef  .....e.d
-        DB  0DFh, 0DEh, 0FCh, 0DCh, 0E5h, 0A1h, 48h, 14h; 1000:89f7  ......H.
-        DB  0B5h, 6Ch, 3Dh, 0DCh, 72h, 7Bh, 36h, 0ECh   ; 1000:89ff  .l=.r{6.
-        DB  0A1h, 43h, 0FEh, 9Dh, 33h, 46h, 0F0h, 95h   ; 1000:8a07  .C..3F..
-        DB  50h, 0Ah, 0A2h, 90h, 65h, 10h, 00h, 0EEh    ; 1000:8a0f  P...e...
-        DB  0Ah, 0F7h, 0BDh, 9Dh, 0CCh, 60h, 9Ch, 5Fh   ; 1000:8a17  .....`._
-        DB  0DBh, 0D8h, 0F6h, 0D6h, 0DAh, 97h, 50h, 1Ch ; 1000:8a1f  ......P.
-        DB  0BDh, 74h, 45h, 0E4h, 7Ah, 83h, 3Eh, 0F4h   ; 1000:8a27  .tE.z.>.
-        DB  0A9h, 4Bh, 06h, 0A5h, 3Bh, 4Eh, 0F8h, 9Dh   ; 1000:8a2f  .K..;N..
-        DB  58h, 12h, 0AAh, 98h, 6Dh, 18h, 08h, 0F6h    ; 1000:8a37  X...m...
-        DB  36h, 13h, 0B5h, 0FDh, 2Ch, 0C0h, 0FCh, 0BFh ; 1000:8a3f  6...,...
-        DB  3Ch, 37h, 55h, 35h, 49h, 0F6h, 9Eh, 48h     ; 1000:8a47  <7U5I..H
-        DB  0CCh, 0CFh, 95h, 4Ch, 0F1h, 0B6h, 77h, 12h  ; 1000:8a4f  ...L..w.
-        DB  0D3h, 72h, 0F5h, 0E5h, 0D3h, 18h, 0F4h, 8Bh ; 1000:8a57  .r......
-        DB  0C5h, 0F4h, 88h, 0C4h, 87h, 05h, 0FEh, 1Ch  ; 1000:8a5f  ........
-        DB  0FCh, 10h, 0BDh, 65h, 0Fh, 93h, 96h, 5Fh    ; 1000:8a67  ...e..._
-        DB  16h, 0BAh, 72h, 0Fh, 0D7h, 76h, 3Ch, 0F3h   ; 1000:8a6f  ..r..v<.
-        DB  98h, 5Dh, 1Eh, 0B9h, 7Ah, 19h, 9Ch, 8Ch     ; 1000:8a77  .]..z...
-        DB  7Ah, 96h, 9Bh, 31h, 0F2h, 10h, 0F0h, 0D0h   ; 1000:8a7f  z..1....
-        DB  0B0h, 90h, 70h, 50h, 55h, 18h, 0C3h, 8Bh    ; 1000:8a87  ..pPU...
-        DB  2Eh, 0E5h, 0A9h, 50h, 23h, 91h, 0A4h, 52h   ; 1000:8a8f  ...P#..R
-        DB  0F9h, 0ABh, 18h, 08h, 14h, 0F4h, 0D4h, 0B4h ; 1000:8a97  ........
-        DB  94h, 74h, 54h, 34h, 14h, 0F4h, 0D4h, 0B4h   ; 1000:8a9f  .tT4....
-        DB  9Ch, 0A1h, 4Ah, 0E9h, 0B2h, 2Ch, 1Ch, 0E9h  ; 1000:8aa7  ..J..,..
-        DB  0C0h, 8Eh, 5Eh, 2Eh, 0EEh, 03h, 0A7h, 54h   ; 1000:8aaf  ..^....T
-        DB  16h, 0C1h, 3Bh, 40h, 04h, 0ADh, 75h, 18h    ; 1000:8ab7  ..;@..u.
-        DB  0E3h, 5Ah, 15h, 05h, 0F3h, 0Fh, 26h, 98h    ; 1000:8abf  .Z....&.
-        DB  59h, 77h, 57h, 37h, 17h, 0F7h, 0D7h, 0B7h   ; 1000:8ac7  YwW7....
-        DB  0CEh, 61h, 31h, 0DDh, 5Dh, 61h, 2Bh, 0D0h   ; 1000:8acf  .a1.]a+.
-        DB  94h, 2Dh, 0B0h, 0A0h, 0ACh, 8Ch, 6Ch, 4Ch   ; 1000:8ad7  .-....lL
-        DB  2Ch, 0Ch, 0ECh, 0CCh, 0ACh, 8Ch, 6Ch, 4Ch   ; 1000:8adf  ,.....lL
-        DB  34h, 39h, 0E2h, 81h, 4Ah, 0C4h, 0B5h, 83h   ; 1000:8ae7  49..J...
-        DB  53h, 23h, 0E3h, 0F8h, 9Ch, 49h, 0Bh, 0B6h   ; 1000:8aef  S#...I..
-        DB  30h, 35h, 0F9h, 0A2h, 6Ah, 0Dh, 0D8h, 4Fh   ; 1000:8af7  05..j..O
-        DB  0FDh                                        ; 1000:8aff  .
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:89af  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:89b7         S
+        DB  48h, 49h, 50h, 20h, 4Dh, 4Fh, 56h, 45h      ; 1000:89bf  HIP MOVE
+        DB  4Dh, 45h, 4Eh, 54h, 20h, 4Bh, 45h, 59h      ; 1000:89c7  MENT KEY
+        DB  53h, 0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h      ; 1000:89cf  S....   
+        DB  4Bh, 45h, 59h, 20h, 20h, 20h, 20h, 20h      ; 1000:89d7  KEY     
+        DB  20h, 20h, 20h, 20h, 20h, 46h, 55h, 4Eh      ; 1000:89df       FUN
+        DB  43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h      ; 1000:89e7  CTION...
+        DB  20h, 2Bh, 20h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:89ef   +  or .
+        DB  81h, 01h, 20h, 20h, 49h, 4Eh, 43h, 52h      ; 1000:89f7  ..  INCR
+        DB  45h, 41h, 53h, 45h, 20h, 49h, 4Dh, 50h      ; 1000:89ff  EASE IMP
+        DB  55h, 4Ch, 53h, 45h, 20h, 53h, 50h, 45h      ; 1000:8a07  ULSE SPE
+        DB  45h, 44h, 20h, 2Eh, 31h, 0Dh, 0Ah, 02h      ; 1000:8a0f  ED .1...
+        DB  20h, 2Dh, 20h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:8a17   -  or .
+        DB  82h, 01h, 20h, 20h, 44h, 45h, 43h, 52h      ; 1000:8a1f  ..  DECR
+        DB  45h, 41h, 53h, 45h, 20h, 49h, 4Dh, 50h      ; 1000:8a27  EASE IMP
+        DB  55h, 4Ch, 53h, 45h, 20h, 53h, 50h, 45h      ; 1000:8a2f  ULSE SPE
+        DB  45h, 44h, 20h, 2Eh, 31h, 0Dh, 0Ah, 02h      ; 1000:8a37  ED .1...
+        DB  44h, 65h, 6Ch, 20h, 6Fh, 72h, 20h, 03h      ; 1000:8a3f  Del or .
+        DB  83h, 01h, 20h, 20h, 54h, 55h, 52h, 4Eh      ; 1000:8a47  ..  TURN
+        DB  20h, 43h, 4Ch, 4Fh, 43h, 4Bh, 57h, 49h      ; 1000:8a4f   CLOCKWI
+        DB  53h, 45h, 0Dh, 0Ah, 02h, 49h, 6Eh, 73h      ; 1000:8a57  SE...Ins
+        DB  20h, 6Fh, 72h, 20h, 03h, 84h, 01h, 20h      ; 1000:8a5f   or ... 
+        DB  20h, 54h, 55h, 52h, 4Eh, 20h, 43h, 4Fh      ; 1000:8a67   TURN CO
+        DB  55h, 4Eh, 54h, 45h, 52h, 43h, 4Ch, 4Fh      ; 1000:8a6f  UNTERCLO
+        DB  43h, 4Bh, 57h, 49h, 53h, 45h, 0Dh, 0Ah      ; 1000:8a77  CKWISE..
+        DB  02h, 20h, 45h, 20h, 01h, 20h, 20h, 20h      ; 1000:8a7f  . E .   
+        DB  20h, 20h, 20h, 20h, 45h, 4Dh, 45h, 52h      ; 1000:8a87      EMER
+        DB  47h, 45h, 4Eh, 43h, 59h, 20h, 53h, 54h      ; 1000:8a8f  GENCY ST
+        DB  4Fh, 50h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8a97  OP..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8a9f          
+        DB  28h, 55h, 53h, 45h, 53h, 20h, 30h, 2Dh      ; 1000:8aa7  (USES 0-
+        DB  31h, 30h, 30h, 30h, 20h, 55h, 4Eh, 49h      ; 1000:8aaf  1000 UNI
+        DB  54h, 53h, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:8ab7  TS ENERG
+        DB  59h, 29h, 0Dh, 0Ah, 02h, 20h, 57h, 20h      ; 1000:8abf  Y)... W 
+        DB  01h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ac7  .       
+        DB  57h, 41h, 52h, 50h, 20h, 44h, 52h, 49h      ; 1000:8acf  WARP DRI
+        DB  56h, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8ad7  VE..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8adf          
+        DB  28h, 55h, 53h, 45h, 53h, 20h, 31h, 30h      ; 1000:8ae7  (USES 10
+        DB  30h, 30h, 20h, 55h, 4Eh, 49h, 54h, 53h      ; 1000:8aef  00 UNITS
+        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 29h      ; 1000:8af7   ENERGY)
+        DB  00h                                         ; 1000:8aff  .
 
 ; 1000:8b00
 LAB_1000_8b00:
@@ -12094,47 +12093,47 @@ LAB_1000_8b02:
         ; inline script -> 1000:8c49  <c3><clear>              WEAPONS KEYS     KEY          FUNCTION
         ; <c2>Space<c1>  FIRE PHOTON TORPEDO  <c2>  C  <c1>  CANCEL PHOTON TORPEDO  <c2>  P  <c1>  FIRE F
 ; 1000:8b05
-        DB  0A4h, 61h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:8b05  .a....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8b0d  ;.....{[
-        DB  3Bh, 1Bh, 32h, 0C9h, 80h, 4Eh, 0FDh, 0ADh   ; 1000:8b15  ;.2..N..
-        DB  64h, 0DEh, 0E9h, 98h, 67h, 08h, 6Fh, 5Fh    ; 1000:8b1d  d...g.o_
-        DB  55h, 4Bh, 57h, 62h, 11h, 0E0h, 4Eh, 2Eh     ; 1000:8b25  UKWb..N.
-        DB  0Eh, 0EEh, 0CEh, 0AEh, 8Eh, 6Eh, 4Eh, 2Eh   ; 1000:8b2d  .....nN.
-        DB  34h, 0FDh, 0A1h, 48h, 16h, 0B7h, 74h, 24h   ; 1000:8b35  4..H..t$
-        DB  95h, 85h, 73h, 0C2h, 8Ch, 0Dh, 0AEh, 4Dh    ; 1000:8b3d  ..s....M
-        DB  84h, 0A2h, 82h, 88h, 45h, 05h, 0A6h, 3Ch    ; 1000:8b45  ....E..<
-        DB  4Ch, 0F4h, 0B3h, 69h, 10h, 0C0h, 44h, 58h   ; 1000:8b4d  L..i..DX
-        DB  0FFh, 0B3h, 5Fh, 04h, 0BEh, 85h, 0F4h, 0E4h ; 1000:8b55  .._.....
-        DB  0D2h, 0EEh, 0CEh, 0D1h, 6Bh, 4Bh, 0Ch, 2Ah  ; 1000:8b5d  ....kK.*
-        DB  0Ah, 0Dh, 0C8h, 94h, 3Bh, 0FAh, 0BCh, 44h   ; 1000:8b65  ....;..D
-        DB  54h, 0FCh, 0BBh, 71h, 18h, 0C8h, 4Ch, 60h   ; 1000:8b6d  T..q..L`
-        DB  07h, 0BBh, 67h, 0Ch, 0C6h, 8Dh, 0FCh, 0ECh  ; 1000:8b75  ..g.....
-        DB  0DAh, 0F6h, 0D6h, 0E6h, 66h, 46h, 07h, 25h  ; 1000:8b7d  ....fF.%
-        DB  05h, 0Bh, 0C8h, 88h, 29h, 0BFh, 0C5h, 88h   ; 1000:8b85  ....)...
-        DB  3Ch, 0EFh, 82h, 52h, 0F2h, 8Ah, 9Ah, 42h    ; 1000:8b8d  <..R...B
-        DB  0F3h, 0C4h, 63h, 2Bh, 0DAh, 41h, 31h, 1Fh   ; 1000:8b95  ..c+.A1.
-        DB  3Bh, 1Bh, 1Ch, 0BAh, 9Ah, 5Bh, 79h, 59h     ; 1000:8b9d  ;....[yY
-        DB  5Fh, 1Ch, 0DCh, 7Dh, 13h, 14h, 0D8h, 0A0h   ; 1000:8ba5  _..}....
-        DB  18h, 28h, 0D0h, 81h, 52h, 0F1h, 0B9h, 68h   ; 1000:8bad  .(..R..h
-        DB  0CFh, 0BFh, 0ADh, 0C9h, 0A9h, 0B6h, 3Ch, 1Ch; 1000:8bb5  ......<.
-        DB  0DDh, 0FBh, 0DBh, 0DFh, 0A9h, 54h, 06h, 86h ; 1000:8bbd  .....T..
-        DB  9Ah, 44h, 0E9h, 0ABh, 52h, 02h, 86h, 93h    ; 1000:8bc5  .D..R...
-        DB  42h, 0FEh, 0A7h, 2Ah, 1Ah, 08h, 24h, 04h    ; 1000:8bcd  B..*..$.
-        DB  1Eh, 8Ah, 6Ah, 2Bh, 49h, 29h, 2Dh, 0EAh     ; 1000:8bd5  ..j+I)-.
-        DB  0B3h, 61h, 0Bh, 0BCh, 55h, 23h, 9Bh, 0AEh   ; 1000:8bdd  .a..U#..
-        DB  50h, 09h, 0C7h, 47h, 2Fh, 2Eh, 0DEh, 8Eh    ; 1000:8be5  P..G/...
-        DB  4Fh, 0BDh, 0D4h, 75h, 29h, 0D0h, 8Dh, 07h   ; 1000:8bed  O..u)...
-        DB  1Eh, 0B8h, 6Dh, 31h, 0A2h, 92h, 9Eh, 7Eh    ; 1000:8bf5  ..m1...~
-        DB  5Eh, 3Eh, 1Eh, 0FEh, 0DEh, 0BEh, 9Eh, 7Eh   ; 1000:8bfd  ^>.....~
-        DB  5Eh, 3Eh, 43h, 07h, 0B0h, 78h, 1Bh, 0E6h    ; 1000:8c05  ^>C..x..
-        DB  54h, 5Dh, 1Eh, 98h, 0A4h, 51h, 1Ah, 0C7h    ; 1000:8c0d  T]...Q..
-        DB  41h, 55h, 0F5h, 0A6h, 72h, 0F6h, 0EBh, 0B1h ; 1000:8c15  AU..r...
-        DB  81h, 51h, 1Fh, 0D0h, 0C0h, 0CCh, 0ACh, 8Ch  ; 1000:8c1d  .Q......
-        DB  6Ch, 4Ch, 2Ch, 0Ch, 0ECh, 0CCh, 0ACh, 8Ch   ; 1000:8c25  lL,.....
-        DB  6Ch, 6Fh, 3Bh, 0DCh, 93h, 65h, 02h, 0CBh    ; 1000:8c2d  lo;..e..
-        DB  45h, 55h, 04h, 0BDh, 54h, 1Ch, 0BEh, 87h    ; 1000:8c35  EU..T...
-        DB  29h, 0B1h, 0B3h, 7Bh, 24h, 0F5h, 0A3h, 1Ch  ; 1000:8c3d  )..{$...
-        DB  03h, 0BEh, 0AEh, 9Ah                        ; 1000:8c45  ....
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8b05  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8b0d          
+        DB  20h, 20h, 57h, 45h, 41h, 50h, 4Fh, 4Eh      ; 1000:8b15    WEAPON
+        DB  53h, 20h, 4Bh, 45h, 59h, 53h, 0Dh, 0Ah      ; 1000:8b1d  S KEYS..
+        DB  0Ah, 0Ah, 20h, 4Bh, 45h, 59h, 20h, 20h      ; 1000:8b25  .. KEY  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8b2d          
+        DB  46h, 55h, 4Eh, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:8b35  FUNCTION
+        DB  0Dh, 0Ah, 02h, 53h, 70h, 61h, 63h, 65h      ; 1000:8b3d  ...Space
+        DB  01h, 20h, 20h, 46h, 49h, 52h, 45h, 20h      ; 1000:8b45  .  FIRE 
+        DB  50h, 48h, 4Fh, 54h, 4Fh, 4Eh, 20h, 54h      ; 1000:8b4d  PHOTON T
+        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 0Dh, 0Ah      ; 1000:8b55  ORPEDO..
+        DB  02h, 20h, 20h, 43h, 20h, 20h, 01h, 20h      ; 1000:8b5d  .  C  . 
+        DB  20h, 43h, 41h, 4Eh, 43h, 45h, 4Ch, 20h      ; 1000:8b65   CANCEL 
+        DB  50h, 48h, 4Fh, 54h, 4Fh, 4Eh, 20h, 54h      ; 1000:8b6d  PHOTON T
+        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 0Dh, 0Ah      ; 1000:8b75  ORPEDO..
+        DB  02h, 20h, 20h, 50h, 20h, 20h, 01h, 20h      ; 1000:8b7d  .  P  . 
+        DB  20h, 46h, 49h, 52h, 45h, 20h, 46h, 4Fh      ; 1000:8b85   FIRE FO
+        DB  52h, 57h, 41h, 52h, 44h, 20h, 50h, 48h      ; 1000:8b8d  RWARD PH
+        DB  41h, 53h, 45h, 52h, 53h, 0Dh, 0Ah, 02h      ; 1000:8b95  ASERS...
+        DB  20h, 20h, 41h, 20h, 20h, 01h, 20h, 20h      ; 1000:8b9d    A  .  
+        DB  46h, 49h, 52h, 45h, 20h, 41h, 46h, 54h      ; 1000:8ba5  FIRE AFT
+        DB  20h, 50h, 48h, 41h, 53h, 45h, 52h, 53h      ; 1000:8bad   PHASERS
+        DB  0Dh, 0Ah, 02h, 20h, 20h, 4Dh, 20h, 20h      ; 1000:8bb5  ...  M  
+        DB  01h, 20h, 20h, 44h, 52h, 4Fh, 50h, 20h      ; 1000:8bbd  .  DROP 
+        DB  54h, 52h, 49h, 54h, 4Fh, 4Eh, 20h, 4Dh      ; 1000:8bc5  TRITON M
+        DB  49h, 4Eh, 45h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8bcd  INE...  
+        DB  5Ah, 20h, 20h, 01h, 20h, 20h, 44h, 45h      ; 1000:8bd5  Z  .  DE
+        DB  53h, 54h, 52h, 55h, 43h, 54h, 20h, 53h      ; 1000:8bdd  STRUCT S
+        DB  48h, 49h, 50h, 20h, 28h, 4Fh, 4Eh, 4Ch      ; 1000:8be5  HIP (ONL
+        DB  59h, 20h, 57h, 4Fh, 52h, 4Bh, 53h, 20h      ; 1000:8bed  Y WORKS 
+        DB  57h, 48h, 45h, 4Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:8bf5  WHEN..  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8bfd          
+        DB  20h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:8c05    ENERGY
+        DB  20h, 49h, 53h, 20h, 4Ch, 45h, 53h, 53h      ; 1000:8c0d   IS LESS
+        DB  20h, 54h, 48h, 41h, 4Eh, 20h, 35h, 30h      ; 1000:8c15   THAN 50
+        DB  30h, 30h, 2Eh, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8c1d  00...   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c25          
+        DB  20h, 43h, 52h, 45h, 41h, 54h, 45h, 53h      ; 1000:8c2d   CREATES
+        DB  20h, 50h, 4Fh, 57h, 45h, 52h, 46h, 55h      ; 1000:8c35   POWERFU
+        DB  4Ch, 20h, 42h, 4Ch, 41h, 53h, 54h, 21h      ; 1000:8c3d  L BLAST!
+        DB  29h, 0Dh, 0Ah, 00h                          ; 1000:8c45  )...
 
 ; 1000:8c49
 LAB_1000_8c49:
@@ -12146,75 +12145,75 @@ LAB_1000_8c4b:
         ; FUNCTION  <c2> 1  <c1>  SCAN 400 BY  400  (SHORT RANGE)  <c2> 2  <c1>   "  1600 BY 1600
         ; (MEDIUM RA
 ; 1000:8c4e
-        DB  5Bh, 60h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8c4e  [`....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8c56  ;.....{[
-        DB  6Eh, 0Bh, 0C6h, 92h, 16h, 28h, 0C5h, 91h    ; 1000:8c5e  n....(..
-        DB  3Ch, 0F3h, 89h, 94h, 43h, 12h, 0B3h, 1Ah    ; 1000:8c66  <...C...
-        DB  0Ah, 00h, 0F6h, 2Dh, 0DCh, 0ABh, 19h, 0F9h  ; 1000:8c6e  ...-....
-        DB  0D9h, 0B9h, 99h, 79h, 59h, 39h, 19h, 0F9h   ; 1000:8c76  ...yY9..
-        DB  0D9h, 0B9h, 99h, 79h, 59h, 39h, 3Fh, 08h    ; 1000:8c7e  ...yY9?.
-        DB  0ACh, 53h, 21h, 0C2h, 7Fh, 2Fh, 0A0h, 90h   ; 1000:8c86  .S!../..
-        DB  7Eh, 9Ah, 8Bh, 49h, 29h, 0EAh, 08h, 0E8h    ; 1000:8c8e  ~..I)...
-        DB  0FBh, 98h, 53h, 1Fh, 0A3h, 97h, 5Fh, 2Fh    ; 1000:8c96  ..S..._/
-        DB  0EFh, 0F1h, 0C6h, 34h, 14h, 08h, 0D0h, 0A0h ; 1000:8c9e  ...4....
-        DB  60h, 40h, 28h, 2Bh, 0CDh, 8Ch, 40h, 0F0h    ; 1000:8ca6  `@(+..@.
-        DB  68h, 7Ah, 17h, 0E3h, 8Eh, 45h, 0E4h, 9Fh    ; 1000:8cae  hz...E..
-        DB  8Fh, 7Dh, 99h, 8Bh, 47h, 27h, 0E8h, 06h     ; 1000:8cb6  .}..G'..
-        DB  0E6h, 0C6h, 0A8h, 84h, 64h, 55h, 29h, 0EDh  ; 1000:8cbe  ....dU).
-        DB  0BDh, 7Dh, 7Fh, 54h, 0C2h, 0B3h, 87h, 4Bh   ; 1000:8cc6  .}.T...K
-        DB  1Bh, 0DBh, 0BBh, 0A3h, 0A0h, 4Bh, 05h, 0C6h ; 1000:8cce  .....K..
-        DB  89h, 2Ch, 0B2h, 0C4h, 61h, 2Dh, 0D8h, 8Fh   ; 1000:8cd6  .,..a-..
-        DB  2Eh, 0E9h, 0D9h, 0C7h, 0E3h, 0D6h, 90h, 70h ; 1000:8cde  .......p
-        DB  31h, 4Fh, 2Fh, 0Fh, 0F1h, 0CDh, 0ADh, 0A3h  ; 1000:8ce6  1O/.....
-        DB  6Bh, 33h, 03h, 0C3h, 0C5h, 9Ah, 08h, 0FEh   ; 1000:8cee  k3......
-        DB  0C6h, 8Eh, 5Eh, 1Eh, 0FEh, 0E6h, 0E2h, 99h  ; 1000:8cf6  ..^.....
-        DB  49h, 0F4h, 86h, 98h, 35h, 01h, 0ACh, 63h    ; 1000:8cfe  I...5..c
-        DB  02h, 0BDh, 0ADh, 9Bh, 0B7h, 0ABh, 63h, 43h  ; 1000:8d06  ......cC
-        DB  04h, 22h, 02h, 17h, 0BBh, 68h, 2Ch, 0C5h    ; 1000:8d0e  ."...h,.
-        DB  8Dh, 3Ch, 0DBh, 71h, 7Eh, 25h, 0F3h, 73h    ; 1000:8d16  .<.q~%.s
-        DB  5Bh, 3Ch, 10h, 0D7h, 0A9h, 6Dh, 25h, 27h    ; 1000:8d1e  [<...m%'
-        DB  0FCh, 6Ah, 5Bh, 2Fh, 0F6h, 0C8h, 8Ch, 4Dh   ; 1000:8d26  .j[/...M
-        DB  08h, 0F8h, 0EEh, 0E4h, 0D1h, 0EFh, 0CFh, 0E3h; 1000:8d2e  ........
-        DB  83h, 38h, 01h, 0A0h, 36h, 41h, 0F0h, 0BFh   ; 1000:8d36  .8..6A..
-        DB  60h, 0DAh, 0EDh, 8Ch, 4Eh, 0FBh, 0B4h, 82h  ; 1000:8d3e  `...N...
-        DB  0FAh, 02h, 0C1h, 7Ah, 0ECh, 0F9h, 0B4h, 4Dh ; 1000:8d46  ...z...M
-        DB  0Fh, 9Fh, 0AEh, 56h, 0EAh, 0FEh, 9Eh, 53h   ; 1000:8d4e  ...V...S
-        DB  0D6h, 0C6h, 07h, 0ABh, 58h, 1Ch, 0B5h, 7Dh  ; 1000:8d56  ....X..}
-        DB  2Ch, 0CBh, 61h, 7Ah, 17h, 0CEh, 44h, 5Ah    ; 1000:8d5e  ,.az..DZ
-        DB  0F7h, 0AAh, 77h, 0F7h, 0BBh, 9Bh, 9Ch, 6Eh  ; 1000:8d66  ..w....n
-        DB  0E6h, 0EEh, 0A7h, 5Ch, 16h, 0CBh, 93h, 0Fh  ; 1000:8d6e  ...\....
-        DB  1Dh, 0D6h, 79h, 21h, 0E2h, 0AAh, 59h, 0C0h  ; 1000:8d76  ..y!..Y.
-        DB  0B0h, 0E9h, 9Eh, 52h, 0F3h, 89h, 98h, 40h   ; 1000:8d7e  ...R...@
-        DB  0D4h, 0E8h, 88h, 3Dh, 0D3h, 0E8h, 8Ch, 39h  ; 1000:8d86  ...=...9
-        DB  0FDh, 96h, 5Eh, 0Dh, 0ACh, 42h, 4Bh, 0Ch    ; 1000:8d8e  ..^..BK.
-        DB  86h, 99h, 38h, 0F3h, 0B7h, 47h, 0Fh, 17h    ; 1000:8d96  ..8..G..
-        DB  0D6h, 8Fh, 26h, 0F2h, 8Bh, 53h, 0DBh, 90h   ; 1000:8d9e  ..&..S..
-        DB  80h, 0B0h, 6Dh, 37h, 0D0h, 97h, 51h, 0D9h   ; 1000:8da6  ..m7..Q.
-        DB  0DDh, 0A7h, 52h, 04h, 0B7h, 31h, 40h, 0F7h  ; 1000:8dae  ..R..1@.
-        DB  0A1h, 27h, 0EBh, 0CBh, 0D1h, 94h, 48h, 0C4h ; 1000:8db6  .'....H.
-        DB  0C9h, 97h, 28h, 0F3h, 0A9h, 55h, 02h, 0A4h  ; 1000:8dbe  ..(..U..
-        DB  6Ch, 71h, 35h, 0DEh, 0A1h, 60h, 0BBh, 0ABh  ; 1000:8dc6  lq5..`..
-        DB  0E4h, 93h, 4Fh, 0F8h, 0C1h, 3Bh, 3Eh, 0F9h  ; 1000:8dce  ..O..;>.
-        DB  0C5h, 49h, 58h, 08h, 0B8h, 79h, 0E7h, 0E9h  ; 1000:8dd6  .IX..y..
-        DB  0AAh, 40h, 53h, 0F2h, 0ADh, 71h, 0F5h, 0F6h ; 1000:8dde  .@S..q..
-        DB  0C8h, 40h, 32h, 0EEh, 0FDh, 0B1h, 2Dh, 1Eh  ; 1000:8de6  .@2...-.
-        DB  0EAh, 9Bh, 8Bh, 0CBh, 6Bh, 20h, 0B6h, 0C4h  ; 1000:8dee  ....k ..
-        DB  77h, 2Bh, 0D4h, 7Bh, 45h, 0CDh, 0E0h, 7Fh   ; 1000:8df6  w+.{E...
-        DB  49h, 0F5h, 96h, 52h, 0FDh, 8Fh, 98h, 59h    ; 1000:8dfe  I..R...Y
-        DB  0D3h, 0C5h, 81h, 90h, 44h, 0C0h, 0B3h, 7Bh  ; 1000:8e06  ....D..{
-        DB  3Fh, 1Fh, 33h, 0D3h, 88h, 0Bh, 0FBh, 3Ch    ; 1000:8e0e  ?.3....<
-        DB  0E0h, 8Dh, 51h, 0EAh, 0B2h, 61h, 00h, 96h   ; 1000:8e16  ..Q..a..
-        DB  0A3h, 4Ah, 18h, 98h, 0A1h, 62h, 0DCh, 0F1h  ; 1000:8e1e  .J...b..
-        DB  9Ah, 39h, 0F5h, 0BEh, 60h, 0E8h, 0EEh, 0B1h ; 1000:8e26  .9..`...
-        DB  65h, 0E1h, 0E7h, 0A4h, 60h, 08h, 0C9h, 85h  ; 1000:8e2e  e...`...
-        DB  30h, 0C2h, 0C3h, 93h, 34h, 0EBh, 0BCh, 23h  ; 1000:8e36  0...4..#
-        DB  13h, 53h, 0F3h, 0A4h, 76h, 0EEh, 0EFh, 0BFh ; 1000:8e3e  .S..v...
-        DB  60h, 0F6h, 01h, 0B9h, 6Ch, 25h, 0C5h, 49h   ; 1000:8e46  `...l%.I
-        DB  4Ah, 16h, 0BEh, 56h, 57h, 27h, 0C8h, 7Fh    ; 1000:8e4e  J..VW'..
-        DB  50h, 0CAh, 0DEh, 7Eh, 2Fh, 01h, 79h, 7Ah    ; 1000:8e56  P..~/.yz
-        DB  4Ah, 0EBh, 81h, 94h, 42h, 0E3h, 9Dh, 51h    ; 1000:8e5e  J...B..Q
-        DB  0C6h, 0B6h, 0F7h, 9Bh, 44h, 12h, 0B2h, 5Eh  ; 1000:8e66  ....D..^
-        DB  15h, 0C9h, 6Ah, 24h, 0CAh, 6Eh              ; 1000:8e6e  ..j$.n
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8c4e  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c56          
+        DB  53h, 43h, 41h, 4Eh, 20h, 52h, 41h, 4Eh      ; 1000:8c5e  SCAN RAN
+        DB  47h, 45h, 20h, 4Bh, 45h, 59h, 53h, 0Dh      ; 1000:8c66  GE KEYS.
+        DB  0Ah, 0Ah, 0Ah, 4Bh, 45h, 59h, 20h, 20h      ; 1000:8c6e  ...KEY  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c76          
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 46h, 55h      ; 1000:8c7e        FU
+        DB  4Eh, 43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah      ; 1000:8c86  NCTION..
+        DB  02h, 20h, 31h, 20h, 20h, 01h, 20h, 20h      ; 1000:8c8e  . 1  .  
+        DB  53h, 43h, 41h, 4Eh, 20h, 34h, 30h, 30h      ; 1000:8c96  SCAN 400
+        DB  20h, 42h, 59h, 20h, 20h, 34h, 30h, 30h      ; 1000:8c9e   BY  400
+        DB  20h, 20h, 28h, 53h, 48h, 4Fh, 52h, 54h      ; 1000:8ca6    (SHORT
+        DB  20h, 52h, 41h, 4Eh, 47h, 45h, 29h, 0Dh      ; 1000:8cae   RANGE).
+        DB  0Ah, 02h, 20h, 32h, 20h, 20h, 01h, 20h      ; 1000:8cb6  .. 2  . 
+        DB  20h, 20h, 22h, 20h, 20h, 31h, 36h, 30h      ; 1000:8cbe    "  160
+        DB  30h, 20h, 42h, 59h, 20h, 31h, 36h, 30h      ; 1000:8cc6  0 BY 160
+        DB  30h, 20h, 20h, 28h, 4Dh, 45h, 44h, 49h      ; 1000:8cce  0  (MEDI
+        DB  55h, 4Dh, 20h, 52h, 41h, 4Eh, 47h, 45h      ; 1000:8cd6  UM RANGE
+        DB  29h, 0Dh, 0Ah, 02h, 20h, 33h, 20h, 20h      ; 1000:8cde  )... 3  
+        DB  01h, 20h, 20h, 20h, 22h, 20h, 20h, 36h      ; 1000:8ce6  .   "  6
+        DB  34h, 30h, 30h, 20h, 42h, 59h, 20h, 36h      ; 1000:8cee  400 BY 6
+        DB  34h, 30h, 30h, 20h, 20h, 28h, 4Ch, 4Fh      ; 1000:8cf6  400  (LO
+        DB  4Eh, 47h, 20h, 52h, 41h, 4Eh, 47h, 45h      ; 1000:8cfe  NG RANGE
+        DB  29h, 0Dh, 0Ah, 02h, 20h, 34h, 20h, 20h      ; 1000:8d06  )... 4  
+        DB  01h, 20h, 20h, 55h, 4Eh, 49h, 56h, 45h      ; 1000:8d0e  .  UNIVE
+        DB  52h, 53h, 45h, 20h, 4Dh, 41h, 50h, 20h      ; 1000:8d16  RSE MAP 
+        DB  28h, 31h, 36h, 33h, 38h, 34h, 20h, 42h      ; 1000:8d1e  (16384 B
+        DB  59h, 20h, 31h, 36h, 33h, 38h, 34h, 29h      ; 1000:8d26  Y 16384)
+        DB  0Dh, 0Ah, 0Ah, 0Ah, 01h, 20h, 20h, 54h      ; 1000:8d2e  .....  T
+        DB  48h, 45h, 53h, 45h, 20h, 4Bh, 45h, 59h      ; 1000:8d36  HESE KEY
+        DB  53h, 20h, 53h, 45h, 4Ch, 45h, 43h, 54h      ; 1000:8d3e  S SELECT
+        DB  20h, 48h, 4Fh, 57h, 20h, 4Dh, 55h, 43h      ; 1000:8d46   HOW MUC
+        DB  48h, 20h, 4Fh, 46h, 20h, 54h, 48h, 45h      ; 1000:8d4e  H OF THE
+        DB  0Dh, 0Ah, 55h, 4Eh, 49h, 56h, 45h, 52h      ; 1000:8d56  ..UNIVER
+        DB  53h, 45h, 20h, 59h, 4Fh, 55h, 20h, 56h      ; 1000:8d5e  SE YOU V
+        DB  49h, 45h, 57h, 2Eh, 20h, 20h, 41h, 54h      ; 1000:8d66  IEW.  AT
+        DB  20h, 48h, 49h, 47h, 48h, 45h, 52h, 20h      ; 1000:8d6e   HIGHER 
+        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 53h, 0Dh      ; 1000:8d76  NUMBERS.
+        DB  0Ah, 4Dh, 4Fh, 52h, 45h, 20h, 4Fh, 46h      ; 1000:8d7e  .MORE OF
+        DB  20h, 54h, 48h, 45h, 20h, 55h, 4Eh, 49h      ; 1000:8d86   THE UNI
+        DB  56h, 45h, 52h, 53h, 45h, 20h, 49h, 53h      ; 1000:8d8e  VERSE IS
+        DB  20h, 53h, 45h, 45h, 4Eh, 2Ch, 20h, 48h      ; 1000:8d96   SEEN, H
+        DB  4Fh, 57h, 45h, 56h, 45h, 52h, 2Ch, 0Dh      ; 1000:8d9e  OWEVER,.
+        DB  0Ah, 44h, 45h, 54h, 41h, 49h, 4Ch, 20h      ; 1000:8da6  .DETAIL 
+        DB  44h, 52h, 4Fh, 50h, 53h, 20h, 4Fh, 55h      ; 1000:8dae  DROPS OU
+        DB  54h, 2Eh, 20h, 20h, 46h, 4Fh, 52h, 20h      ; 1000:8db6  T.  FOR 
+        DB  45h, 58h, 41h, 4Dh, 50h, 4Ch, 45h, 2Ch      ; 1000:8dbe  EXAMPLE,
+        DB  20h, 45h, 4Eh, 45h, 4Dh, 59h, 0Dh, 0Ah      ; 1000:8dc6   ENEMY..
+        DB  4Dh, 49h, 4Eh, 45h, 53h, 20h, 43h, 41h      ; 1000:8dce  MINES CA
+        DB  4Eh, 20h, 4Fh, 4Eh, 4Ch, 59h, 20h, 42h      ; 1000:8dd6  N ONLY B
+        DB  45h, 20h, 53h, 45h, 45h, 4Eh, 20h, 41h      ; 1000:8dde  E SEEN A
+        DB  54h, 20h, 32h, 20h, 4Fh, 52h, 20h, 31h      ; 1000:8de6  T 2 OR 1
+        DB  2Eh, 0Dh, 0Ah, 54h, 48h, 45h, 20h, 4Eh      ; 1000:8dee  ...THE N
+        DB  4Fh, 52h, 4Dh, 41h, 4Ch, 20h, 53h, 45h      ; 1000:8df6  ORMAL SE
+        DB  54h, 54h, 49h, 4Eh, 47h, 20h, 49h, 53h      ; 1000:8dfe  TTING IS
+        DB  20h, 32h, 20h, 4Fh, 52h, 20h, 33h, 2Eh      ; 1000:8e06   2 OR 3.
+        DB  20h, 20h, 54h, 48h, 45h, 0Dh, 0Ah, 55h      ; 1000:8e0e    THE..U
+        DB  4Eh, 49h, 56h, 45h, 52h, 53h, 45h, 20h      ; 1000:8e16  NIVERSE 
+        DB  4Dh, 41h, 50h, 20h, 49h, 53h, 20h, 55h      ; 1000:8e1e  MAP IS U
+        DB  53h, 45h, 46h, 55h, 4Ch, 20h, 46h, 4Fh      ; 1000:8e26  SEFUL FO
+        DB  52h, 20h, 46h, 49h, 4Eh, 44h, 49h, 4Eh      ; 1000:8e2e  R FINDIN
+        DB  47h, 20h, 41h, 52h, 45h, 41h, 53h, 0Dh      ; 1000:8e36  G AREAS.
+        DB  0Ah, 54h, 48h, 41h, 54h, 20h, 41h, 52h      ; 1000:8e3e  .THAT AR
+        DB  45h, 20h, 4Bh, 4Eh, 4Fh, 57h, 4Eh, 20h      ; 1000:8e46  E KNOWN 
+        DB  41h, 4Eh, 44h, 20h, 41h, 52h, 45h, 41h      ; 1000:8e4e  AND AREA
+        DB  53h, 20h, 54h, 48h, 41h, 54h, 20h, 41h      ; 1000:8e56  S THAT A
+        DB  52h, 45h, 20h, 53h, 54h, 49h, 4Ch, 4Ch      ; 1000:8e5e  RE STILL
+        DB  0Dh, 0Ah, 55h, 4Eh, 45h, 58h, 50h, 4Ch      ; 1000:8e66  ..UNEXPL
+        DB  4Fh, 52h, 45h, 44h, 2Eh, 00h                ; 1000:8e6e  ORED..
 
 ; 1000:8e74
 LAB_1000_8e74:
@@ -12225,84 +12224,84 @@ LAB_1000_8e76:
         ; inline script -> 1000:90e8  <c3><clear>             AUXILLARY KEYS       KEY          FUNCTION
         ; <c2>    G <c1>  GET PREVIOUSLY DROPPED MINE  <c3>           (ALLOWS YOU TO PICK UP ONE
 ; 1000:8e79
-        DB  30h, 5Eh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8e79  0^....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:8e81  ;.....{[
-        DB  3Bh, 3Ch, 0Fh, 0BDh, 56h, 10h, 0C4h, 6Dh    ; 1000:8e89  ;<..V..m
-        DB  3Dh, 0F2h, 60h, 6Bh, 1Ah, 0E9h, 8Ah, 0F1h   ; 1000:8e91  =.`k....
-        DB  0E1h, 0D7h, 0CDh, 0D9h, 0B9h, 99h, 0A4h, 53h; 1000:8e99  .......S
-        DB  22h, 90h, 70h, 50h, 30h, 10h, 0F0h, 0D0h    ; 1000:8ea1  ".pP0...
-        DB  0B0h, 90h, 70h, 76h, 3Fh, 0E3h, 8Ah, 58h    ; 1000:8ea9  ..pv?..X
-        DB  0F9h, 0B6h, 66h, 0D7h, 0C7h, 0B5h, 0D1h, 0B1h; 1000:8eb1  ..f.....
-        DB  91h, 71h, 78h, 0Ah, 0CBh, 0E9h, 0C9h, 0D0h  ; 1000:8eb9  .qx.....
-        DB  87h, 51h, 0C9h, 0D9h, 8Bh, 2Ch, 0F8h, 95h   ; 1000:8ec1  .Q...,..
-        DB  52h, 09h, 0B2h, 58h, 19h, 87h, 8Bh, 55h     ; 1000:8ec9  R..X...U
-        DB  00h, 0B2h, 62h, 07h, 0C1h, 59h, 66h, 15h    ; 1000:8ed1  ..b..Yf.
-        DB  0D1h, 7Ah, 0FDh, 0EDh, 0DCh, 0F6h, 0D6h, 0B6h; 1000:8ed9  .z......
-        DB  96h, 76h, 56h, 36h, 16h, 0F6h, 0D6h, 0B6h   ; 1000:8ee1  .vV6....
-        DB  9Eh, 8Fh, 59h, 0Dh, 0C4h, 7Dh, 22h, 9Ch     ; 1000:8ee9  ..Y..}".
-        DB  0B5h, 52h, 09h, 7Fh, 93h, 3Ah, 0BCh, 0CCh   ; 1000:8ef1  .R...:..
-        DB  75h, 26h, 0EBh, 75h, 8Ah, 30h, 0B0h, 0BFh   ; 1000:8ef9  u&.u.0..
-        DB  6Fh, 18h, 9Bh, 8Bh, 97h, 77h, 57h, 37h      ; 1000:8f01  o....wW7
-        DB  17h, 0F7h, 0D7h, 0B7h, 97h, 77h, 57h, 37h   ; 1000:8f09  .....wW7
-        DB  46h, 0EEh, 82h, 9Bh, 38h, 0EFh, 97h, 13h    ; 1000:8f11  F...8...
-        DB  20h, 0CFh, 8Bh, 34h, 0FDh, 80h, 3Bh, 2Bh    ; 1000:8f19   ..4..;+
-        DB  19h, 35h, 15h, 0F5h, 0D5h, 0DBh, 6Fh, 30h   ; 1000:8f21  .5....o0
-        DB  4Eh, 2Eh, 34h, 0F4h, 9Dh, 62h, 0F4h, 0DCh   ; 1000:8f29  N.4..b..
-        DB  0CFh, 95h, 3Eh, 05h, 0C0h, 4Fh, 1Dh, 2Dh    ; 1000:8f31  ..>..O.-
-        DB  0D9h, 82h, 4Eh, 0F7h, 0C1h, 26h, 16h, 05h   ; 1000:8f39  ..N..&..
-        DB  1Fh, 0FFh, 0DFh, 0BFh, 9Fh, 7Fh, 5Fh, 3Fh   ; 1000:8f41  ......_?
-        DB  1Fh, 0FFh, 0DFh, 0C7h, 0B8h, 82h, 36h, 0EDh ; 1000:8f49  ......6.
-        DB  0A6h, 4Bh, 0C5h, 0DEh, 7Bh, 32h, 0A8h, 0BCh ; 1000:8f51  .K..{2..
-        DB  63h, 0E5h, 0E9h, 0AAh, 6Bh, 06h, 0D0h, 84h  ; 1000:8f59  c...k...
-        DB  3Bh, 0F4h, 53h, 43h, 4Fh, 2Fh, 0Fh, 0EFh    ; 1000:8f61  ;.SCO/..
-        DB  0CFh, 0AFh, 8Fh, 6Fh, 4Fh, 2Fh, 0Fh, 0EFh   ; 1000:8f69  ...oO/..
-        DB  0F4h, 0B8h, 61h, 24h, 0E3h, 51h, 57h, 1Dh   ; 1000:8f71  ..a$.QW.
-        DB  0C8h, 77h, 0FDh, 12h, 0BBh, 5Eh, 1Ah, 0C5h  ; 1000:8f79  .w...^..
-        DB  57h, 67h, 13h, 0BCh, 88h, 31h, 0FBh, 7Ch    ; 1000:8f81  Wg...1.|
-        DB  37h, 27h, 15h, 31h, 11h, 0F1h, 0D1h, 0E4h   ; 1000:8f89  7'.1....
-        DB  5Eh, 1Fh, 3Dh, 1Dh, 30h, 0CFh, 99h, 11h     ; 1000:8f91  ^.=.0...
-        DB  24h, 0D3h, 79h, 1Eh, 0E6h, 62h, 75h, 17h    ; 1000:8f99  $.y..bu.
-        DB  0D0h, 83h, 45h, 0F1h, 0BCh, 23h, 13h, 02h   ; 1000:8fa1  ..E..#..
-        DB  1Ch, 0FCh, 0DCh, 0BCh, 9Ch, 7Ch, 5Ch, 3Ch   ; 1000:8fa9  .....|\<
-        DB  1Ch, 0FCh, 0DCh, 0C4h, 0C1h, 76h, 2Ah, 0CBh ; 1000:8fb1  .....v*.
-        DB  61h, 71h, 23h, 0CEh, 84h, 21h, 0DAh, 0A8h   ; 1000:8fb9  aq#..!..
-        DB  49h, 06h, 0B6h, 3Ah, 3Ch, 0Dh, 0B7h, 1Ch    ; 1000:8fc1  I..:<...
-        DB  0Ch, 18h, 0F8h, 0D8h, 0B8h, 98h, 78h, 58h   ; 1000:8fc9  ......xX
-        DB  38h, 18h, 0F8h, 0D8h, 0B8h, 0CAh, 6Bh, 32h  ; 1000:8fd1  8.....k2
-        DB  0E5h, 84h, 44h, 0E5h, 0AEh, 28h, 35h, 0EAh  ; 1000:8fd9  ..D..(5.
-        DB  9Eh, 3Fh, 0D5h, 0DAh, 9Eh, 47h, 0Fh, 0B2h   ; 1000:8fe1  .?...G..
-        DB  7Dh, 0F9h, 0C6h, 81h, 71h, 5Fh, 7Bh, 5Bh    ; 1000:8fe9  }...q_{[
-        DB  3Bh, 1Bh, 1Fh, 0B7h, 78h, 96h, 76h, 7Ah     ; 1000:8ff1  ;...x.vz
-        DB  44h, 0EFh, 0A1h, 21h, 34h, 0E3h, 89h, 2Eh   ; 1000:8ff9  D..!4...
-        DB  0F6h, 72h, 85h, 27h, 0E0h, 93h, 55h, 01h    ; 1000:9001  .r.'..U.
-        DB  0CCh, 33h, 23h, 12h, 2Ch, 0Ch, 0ECh, 0CCh   ; 1000:9009  .3#.,...
-        DB  0ACh, 8Ch, 6Ch, 4Ch, 2Ch, 0Ch, 0ECh, 0D4h   ; 1000:9011  ..lL,...
-        DB  0D0h, 7Dh, 46h, 0F3h, 6Dh, 7Dh, 2Fh, 0DAh   ; 1000:9019  .}F.m}/.
-        DB  90h, 2Dh, 0E6h, 0B4h, 55h, 12h, 0C2h, 4Fh   ; 1000:9021  .-..U..O
-        DB  0Ah, 0FAh, 0E8h, 04h, 0E4h, 0C4h, 0A4h, 0ADh; 1000:9029  ........
-        DB  3Bh, 0FCh, 1Ah, 0FAh, 0Dh, 0ACh, 76h, 0EEh  ; 1000:9031  ;.....v.
-        DB  0F7h, 0B3h, 6Dh, 0Ah, 0CBh, 6Eh, 1Eh, 0E6h  ; 1000:9039  ..m..n..
-        DB  93h, 16h, 06h, 0F5h, 0Fh, 0EFh, 0CFh, 0AFh  ; 1000:9041  ........
-        DB  8Fh, 6Fh, 4Fh, 2Fh, 0Fh, 0EFh, 0CFh, 0B7h   ; 1000:9049  .oO/....
-        DB  0ACh, 70h, 19h, 0DCh, 9Bh, 09h, 0Ch, 0C7h   ; 1000:9051  .p......
-        DB  93h, 45h, 0F8h, 0AEh, 26h, 39h, 0D8h, 93h   ; 1000:9059  .E..&9..
-        DB  29h, 42h, 0DFh, 96h, 1Ah, 0E7h, 0A2h, 92h   ; 1000:9061  )B......
-        DB  80h, 9Ch, 7Ch, 5Ch, 3Ch, 52h, 0C6h, 87h     ; 1000:9069  ..|\<R..
-        DB  0A5h, 85h, 98h, 37h, 01h, 79h, 8Fh, 2Ch     ; 1000:9071  ...7.y.,
-        DB  0EDh, 90h, 40h, 08h, 0B5h, 38h, 28h, 17h    ; 1000:9079  ..@..8(.
-        DB  31h, 11h, 0F1h, 0D1h, 0B1h, 91h, 71h, 51h   ; 1000:9081  1.....qQ
-        DB  31h, 11h, 0F1h, 0D9h, 0CEh, 92h, 3Bh, 0FEh  ; 1000:9089  1.....;.
-        DB  0BDh, 2Bh, 2Eh, 0E9h, 0B5h, 39h, 4Ch, 0EBh  ; 1000:9091  .+...9L.
-        DB  0A6h, 3Ch, 55h, 0F2h, 0A9h, 28h, 0E3h, 0D3h ; 1000:9099  .<U..(..
-        DB  0C1h, 0DDh, 0BDh, 9Dh, 7Dh, 85h, 15h, 0D6h  ; 1000:90a1  ....}...
-        DB  0F4h, 0D4h, 0D8h, 0A2h, 4Dh, 0FFh, 7Fh, 87h ; 1000:90a9  ....M...
-        DB  46h, 0F5h, 0A4h, 60h, 0Bh, 9Dh, 0A1h, 5Eh   ; 1000:90b1  F..`...^
-        DB  2Ah, 0C7h, 78h, 37h, 0BAh, 0AAh, 99h, 0B3h  ; 1000:90b9  *.x7....
-        DB  93h, 73h, 53h, 33h, 13h, 0F3h, 0D3h, 0B3h   ; 1000:90c1  .sS3....
-        DB  93h, 73h, 5Bh, 5Fh, 06h, 88h, 95h, 3Ch      ; 1000:90c9  .s[_...<
-        DB  0Ch, 0B3h, 3Dh, 3Eh, 0Eh, 0AFh, 66h, 04h    ; 1000:90d1  ..=>..f.
-        DB  0Ah, 0CDh, 81h, 0FDh, 11h, 0B1h, 6Ah, 2Bh   ; 1000:90d9  ......j+
-        DB  0A5h, 0B8h, 5Ah, 13h, 0D1h, 5Ah, 08h        ; 1000:90e1  ..Z..Z.
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8e79  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8e81          
+        DB  20h, 41h, 55h, 58h, 49h, 4Ch, 4Ch, 41h      ; 1000:8e89   AUXILLA
+        DB  52h, 59h, 20h, 4Bh, 45h, 59h, 53h, 0Dh      ; 1000:8e91  RY KEYS.
+        DB  0Ah, 0Ah, 0Ah, 20h, 20h, 20h, 4Bh, 45h      ; 1000:8e99  ...   KE
+        DB  59h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ea1  Y       
+        DB  20h, 20h, 20h, 46h, 55h, 4Eh, 43h, 54h      ; 1000:8ea9     FUNCT
+        DB  49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8eb1  ION...  
+        DB  20h, 20h, 47h, 20h, 01h, 20h, 20h, 47h      ; 1000:8eb9    G .  G
+        DB  45h, 54h, 20h, 50h, 52h, 45h, 56h, 49h      ; 1000:8ec1  ET PREVI
+        DB  4Fh, 55h, 53h, 4Ch, 59h, 20h, 44h, 52h      ; 1000:8ec9  OUSLY DR
+        DB  4Fh, 50h, 50h, 45h, 44h, 20h, 4Dh, 49h      ; 1000:8ed1  OPPED MI
+        DB  4Eh, 45h, 0Dh, 0Ah, 03h, 20h, 20h, 20h      ; 1000:8ed9  NE...   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ee1          
+        DB  28h, 41h, 4Ch, 4Ch, 4Fh, 57h, 53h, 20h      ; 1000:8ee9  (ALLOWS 
+        DB  59h, 4Fh, 55h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:8ef1  YOU TO P
+        DB  49h, 43h, 4Bh, 20h, 55h, 50h, 20h, 4Fh      ; 1000:8ef9  ICK UP O
+        DB  4Eh, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8f01  NE..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f09          
+        DB  4Fh, 46h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:8f11  OF YOUR 
+        DB  4Dh, 49h, 4Eh, 45h, 53h, 29h, 0Dh, 0Ah      ; 1000:8f19  MINES)..
+        DB  02h, 20h, 20h, 20h, 20h, 46h, 20h, 01h      ; 1000:8f21  .    F .
+        DB  20h, 20h, 46h, 4Ch, 41h, 47h, 20h, 28h      ; 1000:8f29    FLAG (
+        DB  43h, 4Ch, 41h, 49h, 4Dh, 29h, 20h, 50h      ; 1000:8f31  CLAIM) P
+        DB  4Ch, 41h, 4Eh, 45h, 54h, 0Dh, 0Ah, 03h      ; 1000:8f39  LANET...
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f41          
+        DB  20h, 20h, 20h, 28h, 41h, 4Ch, 4Ch, 4Fh      ; 1000:8f49     (ALLO
+        DB  57h, 53h, 20h, 59h, 4Fh, 55h, 20h, 54h      ; 1000:8f51  WS YOU T
+        DB  4Fh, 20h, 44h, 49h, 53h, 41h, 4Ch, 4Ch      ; 1000:8f59  O DISALL
+        DB  4Fh, 57h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8f61  OW..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f69          
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 46h, 52h      ; 1000:8f71  ENEMY FR
+        DB  4Fh, 4Dh, 20h, 55h, 53h, 49h, 4Eh, 47h      ; 1000:8f79  OM USING
+        DB  20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h, 29h      ; 1000:8f81   PLANET)
+        DB  0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h, 53h      ; 1000:8f89  ...    S
+        DB  20h, 01h, 20h, 20h, 53h, 45h, 54h, 20h      ; 1000:8f91   .  SET 
+        DB  53h, 55h, 50h, 45h, 52h, 20h, 53h, 48h      ; 1000:8f99  SUPER SH
+        DB  49h, 45h, 4Ch, 44h, 53h, 0Dh, 0Ah, 03h      ; 1000:8fa1  IELDS...
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8fa9          
+        DB  20h, 20h, 20h, 28h, 4Dh, 4Fh, 52h, 45h      ; 1000:8fb1     (MORE
+        DB  20h, 50h, 52h, 4Fh, 54h, 45h, 43h, 54h      ; 1000:8fb9   PROTECT
+        DB  49h, 4Fh, 4Eh, 20h, 42h, 55h, 54h, 0Dh      ; 1000:8fc1  ION BUT.
+        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8fc9  .       
+        DB  20h, 20h, 20h, 20h, 20h, 52h, 45h, 51h      ; 1000:8fd1       REQ
+        DB  55h, 49h, 52h, 45h, 53h, 20h, 4Dh, 4Fh      ; 1000:8fd9  UIRES MO
+        DB  52h, 45h, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:8fe1  RE ENERG
+        DB  59h, 2Eh, 29h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8fe9  Y.)...  
+        DB  20h, 20h, 44h, 20h, 01h, 20h, 20h, 44h      ; 1000:8ff1    D .  D
+        DB  52h, 4Fh, 50h, 20h, 53h, 55h, 50h, 45h      ; 1000:8ff9  ROP SUPE
+        DB  52h, 20h, 53h, 48h, 49h, 45h, 4Ch, 44h      ; 1000:9001  R SHIELD
+        DB  53h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:9009  S...    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 28h      ; 1000:9011         (
+        DB  4Ch, 45h, 53h, 53h, 20h, 50h, 52h, 4Fh      ; 1000:9019  LESS PRO
+        DB  54h, 45h, 43h, 54h, 49h, 4Fh, 4Eh, 29h      ; 1000:9021  TECTION)
+        DB  0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h, 49h      ; 1000:9029  ...    I
+        DB  20h, 01h, 20h, 20h, 53h, 45h, 54h, 20h      ; 1000:9031   .  SET 
+        DB  49h, 4Eh, 56h, 49h, 53h, 49h, 42h, 4Ch      ; 1000:9039  INVISIBL
+        DB  45h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:9041  E...    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 28h      ; 1000:9049         (
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 43h, 41h      ; 1000:9051  ENEMY CA
+        DB  4Eh, 4Eh, 4Fh, 54h, 20h, 53h, 45h, 45h      ; 1000:9059  NNOT SEE
+        DB  20h, 59h, 4Fh, 55h, 2Eh, 29h, 0Dh, 0Ah      ; 1000:9061   YOU.)..
+        DB  02h, 20h, 20h, 20h, 20h, 56h, 20h, 01h      ; 1000:9069  .    V .
+        DB  20h, 20h, 53h, 45h, 54h, 20h, 56h, 49h      ; 1000:9071    SET VI
+        DB  53h, 49h, 42h, 4Ch, 45h, 0Dh, 0Ah, 03h      ; 1000:9079  SIBLE...
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:9081          
+        DB  20h, 20h, 20h, 28h, 45h, 4Eh, 45h, 4Dh      ; 1000:9089     (ENEM
+        DB  59h, 20h, 43h, 41h, 4Eh, 20h, 53h, 45h      ; 1000:9091  Y CAN SE
+        DB  45h, 20h, 59h, 4Fh, 55h, 29h, 0Dh, 0Ah      ; 1000:9099  E YOU)..
+        DB  02h, 20h, 20h, 20h, 20h, 48h, 20h, 01h      ; 1000:90a1  .    H .
+        DB  20h, 20h, 44h, 52h, 4Fh, 50h, 20h, 48h      ; 1000:90a9    DROP H
+        DB  4Fh, 4Dh, 49h, 4Eh, 47h, 20h, 44h, 45h      ; 1000:90b1  OMING DE
+        DB  56h, 49h, 43h, 45h, 0Dh, 0Ah, 03h, 20h      ; 1000:90b9  VICE... 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:90c1          
+        DB  20h, 20h, 28h, 54h, 4Fh, 20h, 4Dh, 41h      ; 1000:90c9    (TO MA
+        DB  52h, 4Bh, 20h, 41h, 52h, 45h, 41h, 20h      ; 1000:90d1  RK AREA 
+        DB  46h, 4Fh, 52h, 20h, 54h, 48h, 49h, 53h      ; 1000:90d9  FOR THIS
+        DB  20h, 53h, 48h, 49h, 50h, 29h, 00h           ; 1000:90e1   SHIP).
 
 ; 1000:90e8
 LAB_1000_90e8:
@@ -12313,77 +12312,77 @@ LAB_1000_90ea:
         ; inline script -> 1000:9320  <c3><clear>     COMPUTER MODE KEYS   <c1> KEY            FUNCTION
         ; ALT-A        SEEK ALL  ALT-B        SEEK ENEMY BASE  ALT-C        RESET AUTO SEEK  ALT-D
 ; 1000:90ed
-        DB  0BCh, 5Bh, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:90ed  .[....{[
-        DB  3Bh, 3Eh, 07h, 0B6h, 6Ch, 21h, 0CBh, 68h    ; 1000:90f5  ;>..l!.h
-        DB  30h, 0ACh, 0B9h, 6Eh, 14h, 0D1h, 67h, 72h   ; 1000:90fd  0..n..gr
-        DB  21h, 0F0h, 91h, 0F8h, 0E8h, 0DEh, 0CBh, 0E9h; 1000:9105  !.......
-        DB  0F4h, 0A3h, 72h, 0E0h, 0C0h, 0A0h, 80h, 60h ; 1000:910d  ..r....`
-        DB  40h, 20h, 00h, 0E0h, 0C0h, 0A0h, 80h, 86h   ; 1000:9115  @ ......
-        DB  4Fh, 0F3h, 9Ah, 68h, 09h, 0C6h, 76h, 0E7h   ; 1000:911d  O..h..v.
-        DB  0D7h, 04h, 0CEh, 8Ah, 0Fh, 0F6h, 94h, 74h   ; 1000:9125  .......t
-        DB  54h, 34h, 14h, 0F4h, 0D4h, 0B4h, 0C7h, 66h  ; 1000:912d  T4.....f
-        DB  21h, 0E2h, 6Ch, 6Dh, 37h, 0EBh, 60h, 50h    ; 1000:9135  !.lm7.`P
-        DB  7Dh, 47h, 03h, 88h, 70h, 0Ch, 0ECh, 0CCh    ; 1000:913d  }G..p...
-        DB  0ACh, 8Ch, 6Ch, 4Ch, 2Ch, 3Fh, 0DEh, 99h    ; 1000:9145  ..lL,?..
-        DB  5Ah, 0E4h, 0E9h, 0ADh, 56h, 19h, 0D8h, 46h  ; 1000:914d  Z...V..F
-        DB  48h, 05h, 0D6h, 75h, 0F8h, 0E8h, 15h, 0DFh  ; 1000:9155  H..u....
-        DB  9Bh, 20h, 09h, 0A3h, 83h, 63h, 43h, 23h     ; 1000:915d  . ...cC#
-        DB  03h, 0E3h, 0C3h, 0D5h, 76h, 3Fh, 0DEh, 0A8h ; 1000:9165  ....v?..
-        DB  20h, 21h, 0F4h, 9Eh, 45h, 0C7h, 0DAh, 79h   ; 1000:916d   !..E..y
-        DB  34h, 0F5h, 6Ch, 5Ch, 89h, 53h, 0Fh, 94h     ; 1000:9175  4.l\.S..
-        DB  7Eh, 16h, 0F6h, 0D6h, 0B6h, 96h, 76h, 56h   ; 1000:917d  ~.....vV
-        DB  36h, 49h, 0E8h, 0A3h, 64h, 0EEh, 0F1h, 0B7h ; 1000:9185  6I..d...
-        DB  6Eh, 23h, 0C2h, 8Bh, 39h, 0B1h, 0B5h, 7Ch   ; 1000:918d  n#..9..|
-        DB  21h, 0E6h, 5Dh, 4Dh, 7Ah, 44h, 00h, 85h     ; 1000:9195  !.]MzD..
-        DB  70h, 06h, 0E6h, 0C6h, 0A6h, 86h, 66h, 46h   ; 1000:919d  p.....fF
-        DB  26h, 39h, 0D8h, 93h, 54h, 0DEh, 0E1h, 0A7h  ; 1000:91a5  &9..T...
-        DB  5Eh, 13h, 0B2h, 7Bh, 29h, 0A1h, 0A6h, 6Ah   ; 1000:91ad  ^..{)..j
-        DB  13h, 0DBh, 7Eh, 49h, 0A4h, 94h, 0C1h, 8Bh   ; 1000:91b5  ..~I....
-        DB  47h, 0CCh, 0B9h, 4Bh, 2Bh, 0Bh, 0EBh, 0CBh  ; 1000:91bd  G..K+...
-        DB  0ABh, 8Bh, 6Bh, 7Eh, 1Dh, 0D8h, 99h, 23h    ; 1000:91c5  ..k~...#
-        DB  26h, 0ECh, 0A3h, 58h, 0F7h, 0C0h, 6Eh, 0E6h ; 1000:91cd  &..X..n.
-        DB  0EDh, 0A0h, 72h, 0Fh, 0DCh, 6Fh, 46h, 0A1h  ; 1000:91d5  ..r..oF.
-        DB  91h, 0BEh, 88h, 44h, 0C9h, 0B7h, 47h, 27h   ; 1000:91dd  ...D..G'
-        DB  07h, 0E7h, 0C7h, 0A7h, 87h, 67h, 7Ah, 19h   ; 1000:91e5  .....gz.
-        DB  0D4h, 95h, 1Fh, 27h, 0E6h, 95h, 44h, 00h    ; 1000:91ed  ...'..D.
-        DB  0ABh, 3Dh, 41h, 0FEh, 0CAh, 67h, 18h, 0D7h  ; 1000:91f5  .=A..g..
-        DB  5Ah, 4Ah, 77h, 41h, 0FDh, 82h, 71h, 0FFh    ; 1000:91fd  ZJwA..q.
-        DB  0DFh, 0BFh, 9Fh, 7Fh, 5Fh, 3Fh, 1Fh, 32h    ; 1000:9205  ...._?.2
-        DB  0D1h, 8Ch, 4Dh, 0D7h, 0DAh, 0A0h, 57h, 0Ch  ; 1000:920d  ..M...W.
-        DB  0ABh, 74h, 22h, 9Ah, 0A3h, 5Fh, 19h, 0B6h   ; 1000:9215  .t".._..
-        DB  77h, 20h, 8Fh, 7Fh, 0ACh, 76h, 32h, 0B7h    ; 1000:921d  w ...v2.
-        DB  0AAh, 30h, 10h, 0F0h, 0D0h, 0B0h, 90h, 70h  ; 1000:9225  .0.....p
-        DB  50h, 63h, 02h, 0BDh, 7Eh, 08h, 0Bh, 0D1h    ; 1000:922d  Pc..~...
-        DB  88h, 3Dh, 0DCh, 0A5h, 53h, 0CBh, 0D8h, 87h  ; 1000:9235  .=..S...
-        DB  43h, 0ECh, 82h, 95h, 46h, 0DDh, 98h, 5Eh    ; 1000:923d  C...F..^
-        DB  0CBh, 0BBh, 0E8h, 0B2h, 6Eh, 0F3h, 0EAh, 68h; 1000:9245  ....n..h
-        DB  48h, 28h, 08h, 0E8h, 0C8h, 0A8h, 88h, 9Bh   ; 1000:924d  H(......
-        DB  3Ah, 0F5h, 0B6h, 40h, 46h, 0FBh, 0BEh, 86h  ; 1000:9255  :..@F...
-        DB  3Bh, 0A9h, 0BAh, 6Dh, 08h, 0C3h, 87h, 0F8h  ; 1000:925d  ;..m....
-        DB  0E8h, 15h, 0DFh, 9Bh, 20h, 19h, 93h, 73h    ; 1000:9265  .... ..s
-        DB  53h, 33h, 13h, 0F3h, 0D3h, 0B3h, 0C6h, 65h  ; 1000:926d  S3.....e
-        DB  20h, 0E1h, 6Bh, 70h, 34h, 0DDh, 0A0h, 5Fh   ; 1000:9275   .kp4.._
-        DB  0CDh, 0E0h, 82h, 3Bh, 0F9h, 66h, 56h, 83h   ; 1000:927d  ...;.fV.
-        DB  4Dh, 09h, 8Eh, 88h, 00h, 0E0h, 0C0h, 0A0h   ; 1000:9285  M.......
-        DB  80h, 60h, 40h, 20h, 33h, 0D2h, 8Dh, 4Eh     ; 1000:928d  .`@ 3..N
-        DB  0D8h, 0DBh, 0A1h, 58h, 0Dh, 0ACh, 75h, 23h  ; 1000:9295  ...X..u#
-        DB  9Bh, 0AFh, 56h, 0Ah, 0B6h, 5Bh, 15h, 0DCh   ; 1000:929d  ..V..[..
-        DB  4Bh, 3Bh, 68h, 32h, 0EEh, 73h, 6Fh, 0E3h    ; 1000:92a5  K;h2.so.
-        DB  0C3h, 0A3h, 83h, 63h, 43h, 23h, 03h, 04h    ; 1000:92ad  ...cC#..
-        DB  0D8h, 7Bh, 26h, 0D8h, 70h, 75h, 39h, 0E2h   ; 1000:92b5  .{&.pu9.
-        DB  0A5h, 64h, 0D2h, 0E5h, 87h, 40h, 0FEh, 6Bh  ; 1000:92bd  .d...@.k
-        DB  5Bh, 88h, 52h, 0Eh, 93h, 91h, 01h, 0E1h     ; 1000:92c5  [.R.....
-        DB  0C1h, 0A1h, 81h, 61h, 41h, 21h, 34h, 0D3h   ; 1000:92cd  ...aA!4.
-        DB  8Eh, 4Fh, 0D9h, 0DEh, 0ACh, 4Ch, 0F1h, 0B9h ; 1000:92d5  .O...L..
-        DB  5Eh, 19h, 0C4h, 88h, 40h, 0D9h, 0A3h, 18h   ; 1000:92dd  ^...@...
-        DB  08h, 35h, 0FFh, 0BBh, 40h, 2Ch, 0D1h, 8Fh   ; 1000:92e5  .5..@,..
-        DB  0C3h, 4Ah, 8Ch, 92h, 3Ah, 0F2h, 05h, 0A4h   ; 1000:92ed  .J..:...
-        DB  5Fh, 20h, 0AAh, 0C3h, 60h, 17h, 0BFh, 3Bh   ; 1000:92f5  _ ..`..;
-        DB  4Eh, 0F0h, 0A9h, 67h, 1Ah, 81h, 71h, 9Eh    ; 1000:92fd  N..g..q.
-        DB  68h, 24h, 0A9h, 95h, 42h, 0F0h, 0D0h, 0B0h  ; 1000:9305  h$..B...
-        DB  90h, 70h, 50h, 30h, 43h, 0E2h, 9Dh, 5Eh     ; 1000:930d  .pP0C..^
-        DB  0E8h, 0F5h, 0A4h, 60h, 0Dh, 0A8h, 90h, 4Dh  ; 1000:9315  ...`...M
-        DB  1Eh, 0BDh, 33h                              ; 1000:931d  ..3
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:90ed  ..    
+        DB  20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h      ; 1000:90f5   COMPUTE
+        DB  52h, 20h, 4Dh, 4Fh, 44h, 45h, 20h, 4Bh      ; 1000:90fd  R MODE K
+        DB  45h, 59h, 53h, 0Dh, 0Ah, 0Ah, 01h, 20h      ; 1000:9105  EYS.... 
+        DB  4Bh, 45h, 59h, 20h, 20h, 20h, 20h, 20h      ; 1000:910d  KEY     
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 46h      ; 1000:9115         F
+        DB  55h, 4Eh, 43h, 54h, 49h, 4Fh, 4Eh, 0Dh      ; 1000:911d  UNCTION.
+        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 41h, 20h, 20h      ; 1000:9125  .ALT-A  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:912d        SE
+        DB  45h, 4Bh, 20h, 41h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:9135  EK ALL..
+        DB  41h, 4Ch, 54h, 2Dh, 42h, 20h, 20h, 20h      ; 1000:913d  ALT-B   
+        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 45h      ; 1000:9145       SEE
+        DB  4Bh, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 20h      ; 1000:914d  K ENEMY 
+        DB  42h, 41h, 53h, 45h, 0Dh, 0Ah, 41h, 4Ch      ; 1000:9155  BASE..AL
+        DB  54h, 2Dh, 43h, 20h, 20h, 20h, 20h, 20h      ; 1000:915d  T-C     
+        DB  20h, 20h, 20h, 52h, 45h, 53h, 45h, 54h      ; 1000:9165     RESET
+        DB  20h, 41h, 55h, 54h, 4Fh, 20h, 53h, 45h      ; 1000:916d   AUTO SE
+        DB  45h, 4Bh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:9175  EK..ALT-
+        DB  44h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:917d  D       
+        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:9185   SEEK CL
+        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 44h, 4Fh      ; 1000:918d  OSEST DO
+        DB  43h, 4Bh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:9195  CK..ALT-
+        DB  45h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:919d  E       
+        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:91a5   SEEK CL
+        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 45h, 4Eh      ; 1000:91ad  OSEST EN
+        DB  45h, 52h, 47h, 59h, 0Dh, 0Ah, 41h, 4Ch      ; 1000:91b5  ERGY..AL
+        DB  54h, 2Dh, 47h, 20h, 20h, 20h, 20h, 20h      ; 1000:91bd  T-G     
+        DB  20h, 20h, 20h, 53h, 45h, 45h, 4Bh, 20h      ; 1000:91c5     SEEK 
+        DB  43h, 4Ch, 4Fh, 53h, 45h, 53h, 54h, 20h      ; 1000:91cd  CLOSEST 
+        DB  47h, 41h, 54h, 45h, 57h, 41h, 59h, 0Dh      ; 1000:91d5  GATEWAY.
+        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 48h, 20h, 20h      ; 1000:91dd  .ALT-H  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:91e5        SE
+        DB  45h, 4Bh, 20h, 48h, 4Fh, 4Dh, 49h, 4Eh      ; 1000:91ed  EK HOMIN
+        DB  47h, 20h, 44h, 45h, 56h, 49h, 43h, 45h      ; 1000:91f5  G DEVICE
+        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 49h, 20h      ; 1000:91fd  ..ALT-I 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:9205         S
+        DB  45h, 45h, 4Bh, 20h, 43h, 4Ch, 4Fh, 53h      ; 1000:920d  EEK CLOS
+        DB  45h, 53h, 54h, 20h, 49h, 4Eh, 56h, 49h      ; 1000:9215  EST INVI
+        DB  53h, 4Fh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:921d  SO..ALT-
+        DB  4Dh, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:9225  M       
+        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:922d   SEEK CL
+        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 4Dh, 49h      ; 1000:9235  OSEST MI
+        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:923d  NE SWEEP
+        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 51h, 20h      ; 1000:9245  ..ALT-Q 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:924d         S
+        DB  45h, 45h, 4Bh, 20h, 46h, 41h, 45h, 52h      ; 1000:9255  EEK FAER
+        DB  59h, 20h, 51h, 55h, 45h, 45h, 4Eh, 0Dh      ; 1000:925d  Y QUEEN.
+        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 53h, 20h, 20h      ; 1000:9265  .ALT-S  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:926d        SE
+        DB  45h, 4Bh, 20h, 45h, 4Eh, 45h, 4Dh, 59h      ; 1000:9275  EK ENEMY
+        DB  20h, 53h, 48h, 49h, 50h, 0Dh, 0Ah, 41h      ; 1000:927d   SHIP..A
+        DB  4Ch, 54h, 2Dh, 54h, 20h, 20h, 20h, 20h      ; 1000:9285  LT-T    
+        DB  20h, 20h, 20h, 20h, 53h, 45h, 45h, 4Bh      ; 1000:928d      SEEK
+        DB  20h, 43h, 4Ch, 4Fh, 53h, 45h, 53h, 54h      ; 1000:9295   CLOSEST
+        DB  20h, 54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh      ; 1000:929d   TORPEDO
+        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 56h, 20h      ; 1000:92a5  ..ALT-V 
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 41h      ; 1000:92ad         A
+        DB  56h, 4Fh, 49h, 44h, 20h, 45h, 4Eh, 45h      ; 1000:92b5  VOID ENE
+        DB  4Dh, 59h, 20h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:92bd  MY SHIP.
+        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 58h, 20h, 20h      ; 1000:92c5  .ALT-X  
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:92cd        SE
+        DB  45h, 4Bh, 20h, 45h, 58h, 50h, 45h, 52h      ; 1000:92d5  EK EXPER
+        DB  49h, 4Dh, 45h, 4Eh, 54h, 41h, 4Ch, 0Dh      ; 1000:92dd  IMENTAL.
+        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 46h, 31h, 20h      ; 1000:92e5  .ALT-F1 
+        DB  74h, 6Fh, 20h, 46h, 34h, 20h, 53h, 45h      ; 1000:92ed  to F4 SE
+        DB  45h, 4Bh, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:92f5  EK YOUR 
+        DB  53h, 48h, 49h, 50h, 53h, 0Dh, 0Ah, 41h      ; 1000:92fd  SHIPS..A
+        DB  4Ch, 54h, 2Dh, 46h, 39h, 20h, 20h, 20h      ; 1000:9305  LT-F9   
+        DB  20h, 20h, 20h, 20h, 53h, 45h, 45h, 4Bh      ; 1000:930d      SEEK
+        DB  20h, 4Dh, 49h, 4Eh, 49h, 2Dh, 42h, 41h      ; 1000:9315   MINI-BA
+        DB  53h, 45h, 00h                               ; 1000:931d  SE.
 
 ; 1000:9320
 LAB_1000_9320:
@@ -12394,68 +12393,68 @@ LAB_1000_9322:
         ; inline script -> 1000:9512  <c3><clear>             MESSAGE SYSTEM   <c1>   MESSAGES MAY BE
         ; SENT TO YOUR OPPONENT  WHILE PLAYING THE GAME.  THE TAB KEY  (OVER THE Ctrl KEY) IS USED TO ENTE
 ; 1000:9325
-        DB  84h, 59h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:9325  .Y....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:932d  ;.....{[
-        DB  3Bh, 48h, 0F3h, 0BCh, 69h, 04h, 0C9h, 80h   ; 1000:9335  ;H..i...
-        DB  16h, 29h, 0DCh, 7Dh, 2Bh, 0C8h, 8Bh, 0FEh   ; 1000:933d  .).}+...
-        DB  0EEh, 0E4h, 0D1h, 0EFh, 0CFh, 0AFh, 0BCh, 67h; 1000:9345  .......g
-        DB  30h, 0DDh, 78h, 3Dh, 0F4h, 0BDh, 37h, 44h   ; 1000:934d  0.x=..7D
-        DB  0EBh, 0C2h, 30h, 32h, 0F3h, 89h, 9Ch, 3Bh   ; 1000:9355  ..02...;
-        DB  0FFh, 0B7h, 2Fh, 43h, 0EAh, 6Ch, 85h, 22h   ; 1000:935d  ../C.l."
-        DB  0D9h, 81h, 0FDh, 0Ch, 0BEh, 6Eh, 1Dh, 0CDh  ; 1000:9365  .....n..
-        DB  76h, 3Ah, 0F2h, 57h, 47h, 8Ah, 24h, 0DDh    ; 1000:936d  v:.WG.$.
-        DB  97h, 44h, 0DAh, 0EAh, 96h, 3Fh, 16h, 0ADh   ; 1000:9375  .D...?..
-        DB  69h, 14h, 0A6h, 0BAh, 5Ah, 0Fh, 0A5h, 0ACh  ; 1000:937d  i...Z...
-        DB  5Fh, 2Ah, 0D5h, 79h, 3Dh, 1Dh, 31h, 0D1h    ; 1000:9385  _*.y=.1.
-        DB  86h, 1Ch, 30h, 0C9h, 89h, 25h, 30h, 0DFh    ; 1000:938d  ..0..%0.
-        DB  0AEh, 09h, 0F9h, 0Dh, 0Ch, 0C4h, 5Dh, 25h   ; 1000:9395  ......]%
-        DB  0A1h, 0B5h, 55h, 0Ah, 0A0h, 0A3h, 91h, 1Bh  ; 1000:939d  ..U.....
-        DB  0A3h, 0EBh, 0F6h, 0A5h, 74h, 0EBh, 0B9h, 0C2h; 1000:93a5  ....t...
-        DB  83h, 0FDh, 12h, 0BBh, 5Ah, 14h, 0ACh, 0C0h  ; 1000:93ad  ....Z...
-        DB  67h, 0E9h, 0EEh, 0B2h, 6Ah, 07h, 0CFh, 4Bh  ; 1000:93b5  g...j..K
-        DB  4Ch, 18h, 0C0h, 45h, 35h, 66h, 34h, 0CDh    ; 1000:93bd  L..E5f4.
-        DB  8Fh, 07h, 14h, 0BFh, 88h, 35h, 0D0h, 95h    ; 1000:93c5  .....5..
-        DB  4Ch, 0E2h, 0EFh, 0A4h, 4Ah, 07h, 0ABh, 6Fh  ; 1000:93cd  L...J..o
-        DB  4Fh, 50h, 0EEh, 0F1h, 0C0h, 68h, 17h, 0C0h  ; 1000:93d5  OP...h..
-        DB  74h, 0F0h, 0F1h, 0BFh, 6Fh, 14h, 0CBh, 9Bh  ; 1000:93dd  t...o...
-        DB  4Ah, 0C4h, 0C5h, 97h, 0FCh, 0ECh, 2Ch, 0CCh ; 1000:93e5  J.....,.
-        DB  81h, 17h, 25h, 0CEh, 9Ch, 40h, 0B8h, 0CCh   ; 1000:93ed  ..%..@..
-        DB  73h, 0F5h, 01h, 0AAh, 7Bh, 29h, 0A1h, 0ADh  ; 1000:93f5  s...{)..
-        DB  5Eh, 1Ah, 0C3h, 59h, 68h, 10h, 0A4h, 0B8h   ; 1000:93fd  ^..Yh...
-        DB  58h, 0Dh, 0A3h, 0B6h, 53h, 1Fh, 0C0h, 7Bh   ; 1000:9405  X...S..{
-        DB  3Fh, 0C3h, 0D7h, 7Eh, 0EDh, 0DDh, 12h, 0CEh ; 1000:940d  ?..~....
-        DB  76h, 37h, 0E8h, 0A3h, 75h, 12h, 0A8h, 0B6h  ; 1000:9415  v7..u...
-        DB  5Fh, 2Dh, 0D1h, 49h, 4Ch, 0Eh, 0BFh, 8Fh    ; 1000:941d  _-.IL...
-        DB  2Ch, 0EDh, 0BBh, 58h, 20h, 9Ch, 0ACh, 5Bh   ; 1000:9425  ,..X ..[
-        DB  10h, 0B3h, 75h, 16h, 0D3h, 83h, 15h, 0D9h   ; 1000:942d  ..u.....
-        DB  0B9h, 0C6h, 7Bh, 30h, 0DEh, 43h, 33h, 60h   ; 1000:9435  ..{0.C3`
-        DB  31h, 0CEh, 91h, 48h, 0D6h, 0D9h, 9Bh, 4Ch   ; 1000:943d  1..H...L
-        DB  1Ch, 0B9h, 7Ah, 48h, 0E5h, 0ADh, 5Ch, 0D6h  ; 1000:9445  ..zH..\.
-        DB  0E3h, 8Ah, 61h, 0CFh, 0D1h, 92h, 28h, 3Bh   ; 1000:944d  ..a...(;
-        DB  0DAh, 9Eh, 56h, 0DCh, 0A0h, 80h, 94h, 34h   ; 1000:9455  ..V....4
-        DB  0E9h, 7Fh, 81h, 3Eh, 0FFh, 0C4h, 5Bh, 0Eh   ; 1000:945d  ...>..[.
-        DB  0FEh, 3Dh, 0E7h, 88h, 49h, 08h, 9Eh, 0A9h   ; 1000:9465  .=..I...
-        DB  58h, 27h, 95h, 0ACh, 47h, 01h, 0B5h, 3Dh    ; 1000:946d  X'..G..=
-        DB  3Eh, 08h, 0BCh, 73h, 2Ch, 9Eh, 0A3h, 5Dh    ; 1000:9475  >..s,..]
-        DB  1Eh, 0E0h, 81h, 3Dh, 0E8h, 88h, 4Ch, 60h    ; 1000:947d  ...=..L`
-        DB  00h, 0B5h, 4Bh, 5Dh, 0FEh, 0C8h, 75h, 1Dh   ; 1000:9485  ..K]..u.
-        DB  0C7h, 38h, 28h, 5Fh, 0Eh, 0DDh, 4Bh, 4Eh    ; 1000:948d  .8(_..KN
-        DB  09h, 0DCh, 85h, 24h, 0EDh, 67h, 7Bh, 1Bh    ; 1000:9495  ...$.g{.
-        DB  0D0h, 66h, 73h, 1Eh, 0E7h, 94h, 2Fh, 0F4h   ; 1000:949d  .fs.../.
-        DB  0ABh, 41h, 55h, 0FCh, 7Eh, 80h, 41h, 0D7h   ; 1000:94a5  .AU.~.A.
-        DB  0EAh, 89h, 4Dh, 05h, 8Bh, 4Fh, 2Fh, 30h     ; 1000:94ad  ..M..O/0
-        DB  0FCh, 0B9h, 14h, 04h, 3Dh, 0E8h, 0B1h, 5Eh  ; 1000:94b5  ....=..^
-        DB  0F9h, 0BEh, 75h, 3Eh, 0B8h, 0CCh, 73h, 0F5h ; 1000:94bd  ..u>..s.
-        DB  0Eh, 0ABh, 62h, 0D8h, 0EFh, 8Ah, 44h, 0F8h  ; 1000:94c5  ..b...D.
-        DB  80h, 81h, 4Bh, 0Ah, 9Dh, 74h, 15h, 8Fh      ; 1000:94cd  ..K..t..
-        DB  90h, 5Eh, 0Eh, 0B3h, 6Ah, 3Ah, 0B6h, 0C5h   ; 1000:94d5  .^..j:..
-        DB  75h, 0E6h, 0D6h, 16h, 0B6h, 6Bh, 01h, 0Dh   ; 1000:94dd  u....k..
-        DB  0B6h, 87h, 35h, 0ADh, 0B9h, 6Ah, 26h, 0CFh  ; 1000:94e5  ..5..j&.
-        DB  65h, 74h, 1Ch, 0B0h, 0C4h, 64h, 19h, 0AFh   ; 1000:94ed  et...d..
-        DB  0C2h, 5Fh, 2Bh, 0CCh, 87h, 4Bh, 0CFh, 0D5h  ; 1000:94f5  ._+..K..
-        DB  98h, 4Ch, 0C8h, 0C9h, 89h, 54h, 0Bh, 0B5h   ; 1000:94fd  .L...T..
-        DB  1Ah, 0Ah, 2Dh, 0DFh, 0F2h, 91h, 4Ah, 13h    ; 1000:9505  ..-...J.
-        DB  0C3h, 6Bh, 36h, 0BEh, 62h                   ; 1000:950d  .k6.b
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:9325  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:932d          
+        DB  20h, 4Dh, 45h, 53h, 53h, 41h, 47h, 45h      ; 1000:9335   MESSAGE
+        DB  20h, 53h, 59h, 53h, 54h, 45h, 4Dh, 0Dh      ; 1000:933d   SYSTEM.
+        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 4Dh, 45h      ; 1000:9345  ...   ME
+        DB  53h, 53h, 41h, 47h, 45h, 53h, 20h, 4Dh      ; 1000:934d  SSAGES M
+        DB  41h, 59h, 20h, 42h, 45h, 20h, 53h, 45h      ; 1000:9355  AY BE SE
+        DB  4Eh, 54h, 20h, 54h, 4Fh, 20h, 59h, 4Fh      ; 1000:935d  NT TO YO
+        DB  55h, 52h, 20h, 4Fh, 50h, 50h, 4Fh, 4Eh      ; 1000:9365  UR OPPON
+        DB  45h, 4Eh, 54h, 0Dh, 0Ah, 57h, 48h, 49h      ; 1000:936d  ENT..WHI
+        DB  4Ch, 45h, 20h, 50h, 4Ch, 41h, 59h, 49h      ; 1000:9375  LE PLAYI
+        DB  4Eh, 47h, 20h, 54h, 48h, 45h, 20h, 47h      ; 1000:937d  NG THE G
+        DB  41h, 4Dh, 45h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:9385  AME.  TH
+        DB  45h, 20h, 54h, 41h, 42h, 20h, 4Bh, 45h      ; 1000:938d  E TAB KE
+        DB  59h, 0Dh, 0Ah, 28h, 4Fh, 56h, 45h, 52h      ; 1000:9395  Y..(OVER
+        DB  20h, 54h, 48h, 45h, 20h, 43h, 74h, 72h      ; 1000:939d   THE Ctr
+        DB  6Ch, 20h, 4Bh, 45h, 59h, 29h, 20h, 49h      ; 1000:93a5  l KEY) I
+        DB  53h, 20h, 55h, 53h, 45h, 44h, 20h, 54h      ; 1000:93ad  S USED T
+        DB  4Fh, 20h, 45h, 4Eh, 54h, 45h, 52h, 20h      ; 1000:93b5  O ENTER 
+        DB  41h, 4Eh, 44h, 0Dh, 0Ah, 45h, 58h, 49h      ; 1000:93bd  AND..EXI
+        DB  54h, 20h, 4Dh, 45h, 53h, 53h, 41h, 47h      ; 1000:93c5  T MESSAG
+        DB  45h, 20h, 4Dh, 4Fh, 44h, 45h, 2Eh, 20h      ; 1000:93cd  E MODE. 
+        DB  20h, 41h, 20h, 43h, 55h, 52h, 53h, 4Fh      ; 1000:93d5   A CURSO
+        DB  52h, 20h, 41h, 50h, 50h, 45h, 41h, 52h      ; 1000:93dd  R APPEAR
+        DB  53h, 20h, 41h, 54h, 0Dh, 0Ah, 54h, 48h      ; 1000:93e5  S AT..TH
+        DB  45h, 20h, 4Eh, 45h, 58h, 54h, 20h, 54h      ; 1000:93ed  E NEXT T
+        DB  4Fh, 20h, 4Ch, 41h, 53h, 54h, 20h, 4Ch      ; 1000:93f5  O LAST L
+        DB  49h, 4Eh, 45h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:93fd  INE OF T
+        DB  48h, 45h, 20h, 53h, 43h, 52h, 45h, 45h      ; 1000:9405  HE SCREE
+        DB  4Eh, 20h, 54h, 4Fh, 0Dh, 0Ah, 49h, 4Eh      ; 1000:940d  N TO..IN
+        DB  44h, 49h, 43h, 41h, 54h, 45h, 20h, 4Eh      ; 1000:9415  DICATE N
+        DB  45h, 58h, 54h, 20h, 43h, 48h, 41h, 52h      ; 1000:941d  EXT CHAR
+        DB  41h, 43h, 54h, 45h, 52h, 20h, 50h, 4Fh      ; 1000:9425  ACTER PO
+        DB  53h, 49h, 54h, 49h, 4Fh, 4Eh, 2Eh, 20h      ; 1000:942d  SITION. 
+        DB  20h, 4Dh, 4Fh, 53h, 54h, 0Dh, 0Ah, 41h      ; 1000:9435   MOST..A
+        DB  53h, 43h, 49h, 49h, 20h, 43h, 48h, 41h      ; 1000:943d  SCII CHA
+        DB  52h, 41h, 43h, 54h, 45h, 52h, 53h, 20h      ; 1000:9445  RACTERS 
+        DB  4Dh, 41h, 59h, 20h, 42h, 45h, 20h, 53h      ; 1000:944d  MAY BE S
+        DB  45h, 4Eh, 54h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:9455  ENT.  TH
+        DB  45h, 20h, 42h, 41h, 43h, 4Bh, 2Dh, 0Dh      ; 1000:945d  E BACK-.
+        DB  0Ah, 53h, 50h, 41h, 43h, 45h, 20h, 4Bh      ; 1000:9465  .SPACE K
+        DB  45h, 59h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:946d  EY WILL 
+        DB  41h, 4Ch, 4Ch, 4Fh, 57h, 20h, 45h, 44h      ; 1000:9475  ALLOW ED
+        DB  49h, 54h, 49h, 4Eh, 47h, 2Eh, 20h, 54h      ; 1000:947d  ITING. T
+        DB  48h, 45h, 20h, 52h, 45h, 54h, 55h, 52h      ; 1000:9485  HE RETUR
+        DB  4Eh, 0Dh, 0Ah, 4Bh, 45h, 59h, 20h, 43h      ; 1000:948d  N..KEY C
+        DB  41h, 55h, 53h, 45h, 53h, 20h, 54h, 48h      ; 1000:9495  AUSES TH
+        DB  45h, 20h, 4Dh, 45h, 53h, 53h, 41h, 47h      ; 1000:949d  E MESSAG
+        DB  45h, 20h, 54h, 4Fh, 20h, 42h, 45h, 20h      ; 1000:94a5  E TO BE 
+        DB  53h, 45h, 4Eh, 54h, 2Eh, 20h, 20h, 41h      ; 1000:94ad  SENT.  A
+        DB  4Eh, 59h, 0Dh, 0Ah, 4Dh, 45h, 53h, 53h      ; 1000:94b5  NY..MESS
+        DB  41h, 47h, 45h, 53h, 20h, 54h, 4Fh, 20h      ; 1000:94bd  AGES TO 
+        DB  59h, 4Fh, 55h, 20h, 57h, 49h, 4Ch, 4Ch      ; 1000:94c5  YOU WILL
+        DB  20h, 41h, 4Ch, 57h, 41h, 59h, 53h, 20h      ; 1000:94cd   ALWAYS 
+        DB  41h, 50h, 50h, 45h, 41h, 52h, 20h, 4Fh      ; 1000:94d5  APPEAR O
+        DB  4Eh, 0Dh, 0Ah, 54h, 48h, 45h, 20h, 4Ch      ; 1000:94dd  N..THE L
+        DB  41h, 53h, 54h, 20h, 4Ch, 49h, 4Eh, 45h      ; 1000:94e5  AST LINE
+        DB  20h, 4Fh, 46h, 20h, 54h, 48h, 45h, 20h      ; 1000:94ed   OF THE 
+        DB  53h, 43h, 52h, 45h, 45h, 4Eh, 20h, 46h      ; 1000:94f5  SCREEN F
+        DB  4Fh, 52h, 20h, 41h, 42h, 4Fh, 55h, 54h      ; 1000:94fd  OR ABOUT
+        DB  0Dh, 0Ah, 37h, 20h, 53h, 45h, 43h, 4Fh      ; 1000:9505  ..7 SECO
+        DB  4Eh, 44h, 53h, 2Eh, 00h                     ; 1000:950d  NDS..
 
 ; 1000:9512
 LAB_1000_9512:
@@ -12467,61 +12466,61 @@ LAB_1000_9514:
         ; SCATTERED THROUGHOUT  THE UNIVERSE (IN YOUR PLANE) CAN BE  CONVERTED INTO A NEW BASE.  YOU MUST
         ; FI
 ; 1000:9517
-        DB  92h, 57h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:9517  .W....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 7Dh   ; 1000:951f  ;.....{}
-        DB  4Eh, 0EDh, 0A7h, 53h, 14h, 0D0h, 7Bh, 0Dh   ; 1000:9527  N..S..{.
-        DB  0Eh, 0ACh, 0AEh, 6Bh, 3Ch, 0DBh, 5Eh, 4Eh   ; 1000:952f  ...k<.^N
-        DB  44h, 31h, 4Fh, 2Fh, 0Fh, 23h, 0C3h, 78h     ; 1000:9537  D1O/.#.x
-        DB  0Eh, 1Bh, 0CAh, 86h, 33h, 0CEh, 0B6h, 73h   ; 1000:953f  ....3..s
-        DB  44h, 0E3h, 0ACh, 26h, 39h, 0D6h, 91h, 63h   ; 1000:9547  D..&9..c
-        DB  0Fh, 0ACh, 74h, 15h, 0CFh, 67h, 7Bh, 1Bh    ; 1000:954f  ..t..g{.
-        DB  0DDh, 88h, 3Fh, 0DCh, 96h, 55h, 0Ch, 0B6h   ; 1000:9557  ..?..U..
-        DB  1Bh, 0Bh, 4Bh, 0EBh, 0A0h, 36h, 4Bh, 0EFh   ; 1000:955f  ..K..6K.
-        DB  9Ch, 60h, 0F9h, 0C1h, 70h, 0Fh, 0A5h, 8Dh   ; 1000:9567  .`..p...
-        DB  86h, 42h, 0C6h, 0DFh, 7Ch, 33h, 0DBh, 57h   ; 1000:956f  .B..|3.W
-        DB  67h, 13h, 0BCh, 88h, 31h, 0D0h, 9Eh, 0A1h   ; 1000:9577  g...1...
-        DB  5Ch, 28h, 0ACh, 0AEh, 6Fh, 0F2h, 0E2h, 11h  ; 1000:957f  \(..o...
-        DB  0DAh, 8Ah, 44h, 0DDh, 0A5h, 55h, 0F2h, 0ACh ; 1000:9587  ..D..U..
-        DB  44h, 4Dh, 09h, 0C1h, 68h, 0EAh, 0EBh, 89h   ; 1000:958f  DM..h...
-        DB  97h, 40h, 0Dh, 7Fh, 81h, 3Eh, 0Fh, 0AEh     ; 1000:9597  .@...>..
-        DB  52h, 16h, 0F6h, 0Fh, 0ACh, 63h, 0D9h, 0E6h  ; 1000:959f  R....c..
-        DB  0A1h, 4Ah, 0F8h, 70h, 76h, 33h, 0EDh, 0A1h  ; 1000:95a7  .J.pv3..
-        DB  16h, 06h, 46h, 0E6h, 9Bh, 5Eh, 0E4h, 0FBh   ; 1000:95af  ..F..^..
-        DB  96h, 58h, 0F8h, 88h, 0A1h, 3Eh, 0F5h, 9Dh   ; 1000:95b7  .X...>..
-        DB  19h, 2Ch, 0CEh, 87h, 45h, 0F8h, 72h, 73h    ; 1000:95bf  .,..E.rs
-        DB  37h, 0FFh, 9Ch, 64h, 0E0h, 0F9h, 96h, 4Dh   ; 1000:95c7  7..d...M
-        DB  0C3h, 0C9h, 89h, 32h, 0F7h, 89h, 92h, 54h   ; 1000:95cf  ...2...T
-        DB  0DAh, 8Bh, 7Bh, 0BEh, 58h, 0Dh, 0D1h, 55h   ; 1000:95d7  ..{.X..U
-        DB  5Eh, 20h, 98h, 0A0h, 51h, 22h, 9Ch, 7Eh     ; 1000:95df  ^ ..Q".~
-        DB  81h, 45h, 0F0h, 0A9h, 49h, 0CFh, 0ABh, 0BFh ; 1000:95e7  .E..I...
-        DB  66h, 0E8h, 0EEh, 0B7h, 59h, 0Dh, 95h, 0A8h  ; 1000:95ef  f...Y...
-        DB  4Bh, 13h, 0A4h, 46h, 0Eh, 0Fh, 0DBh, 83h    ; 1000:95f7  K..F....
-        DB  1Bh, 34h, 0D1h, 88h, 30h, 99h, 89h, 0B8h    ; 1000:95ff  .4..0...
-        DB  87h, 2Fh, 0DDh, 7Eh, 42h, 0FAh, 72h, 74h    ; 1000:9607  ./.~B.rt
-        DB  31h, 02h, 0A1h, 37h, 40h, 01h, 7Bh, 7Fh     ; 1000:960f  1..7@.{.
-        DB  3Ch, 05h, 0B3h, 5Dh, 08h, 0C3h, 56h, 10h    ; 1000:9617  <..]..V.
-        DB  0B4h, 7Ch, 7Dh, 49h, 0F1h, 89h, 0A2h, 3Fh   ; 1000:961f  .|}I...?
-        DB  0F6h, 6Ch, 70h, 37h, 0DCh, 0A1h, 18h, 08h   ; 1000:9627  .lp7....
-        DB  35h, 0D3h, 0E6h, 88h, 41h, 0FFh, 7Fh, 80h   ; 1000:962f  5...A...
-        DB  52h, 0CAh, 0D3h, 95h, 19h, 0E1h, 0EAh, 0ACh ; 1000:9637  R.......
-        DB  24h, 3Bh, 0D6h, 90h, 44h, 0CCh, 0CFh, 98h   ; 1000:963f  $;..D...
-        DB  48h, 02h, 9Bh, 63h, 13h, 8Bh, 94h, 50h      ; 1000:9647  H..c...P
-        DB  08h, 0AFh, 31h, 32h, 0D0h, 0DEh, 87h, 54h   ; 1000:964f  ..12...T
-        DB  0B3h, 0A3h, 0D1h, 8Eh, 5Fh, 0FEh, 0A2h, 66h ; 1000:9657  ...._..f
-        DB  46h, 4Fh, 11h, 89h, 8Ch, 47h, 13h, 97h      ; 1000:965f  FO...G..
-        DB  98h, 62h, 1Dh, 0C6h, 48h, 4Ah, 0Bh, 0A1h    ; 1000:9667  .b..HJ..
-        DB  0B6h, 5Fh, 0FEh, 0B8h, 50h, 51h, 22h, 9Ch   ; 1000:966f  ._..PQ".
-        DB  9Dh, 69h, 0EDh, 0F2h, 0B6h, 5Fh, 27h, 0CAh  ; 1000:9677  .i..._'.
-        DB  95h, 0F0h, 0E0h, 1Fh, 0CDh, 74h, 28h, 0C5h  ; 1000:967f  .....t(.
-        DB  8Ah, 41h, 0D7h, 0DBh, 98h, 64h, 01h, 0B2h   ; 1000:9687  .A...d..
-        DB  71h, 15h, 0D9h, 0B9h, 0CEh, 77h, 16h, 0ACh  ; 1000:968f  q....w..
-        DB  0C0h, 60h, 15h, 0ABh, 8Dh, 90h, 24h, 00h    ; 1000:9697  .`....$.
-        DB  0E8h, 0DFh, 96h, 60h, 0D8h, 0E5h, 94h, 50h  ; 1000:969f  ...`...P
-        DB  0F9h, 98h, 53h, 43h, 83h, 2Ah, 0ACh, 0BEh   ; 1000:96a7  ..SC.*..
-        DB  5Fh, 18h, 0E1h, 99h, 32h, 0FAh, 76h, 7Bh    ; 1000:96af  _...2.v{
-        DB  3Fh, 0E8h, 0B0h, 53h, 1Eh, 8Ch, 92h, 58h    ; 1000:96b7  ?..S...X
-        DB  03h, 0B2h, 38h, 41h, 03h, 89h, 3Ah, 2Ah     ; 1000:96bf  ..8A..:*
-        DB  16h                                         ; 1000:96c7  .
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:9517  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 42h      ; 1000:951f         B
+        DB  55h, 49h, 4Ch, 44h, 49h, 4Eh, 47h, 20h      ; 1000:9527  UILDING 
+        DB  41h, 20h, 42h, 41h, 53h, 45h, 0Dh, 0Ah      ; 1000:952f  A BASE..
+        DB  0Ah, 01h, 20h, 20h, 20h, 54h, 48h, 45h      ; 1000:9537  ..   THE
+        DB  20h, 4Dh, 49h, 4Eh, 49h, 2Dh, 42h, 41h      ; 1000:953f   MINI-BA
+        DB  53h, 45h, 53h, 20h, 53h, 43h, 41h, 54h      ; 1000:9547  SES SCAT
+        DB  54h, 45h, 52h, 45h, 44h, 20h, 54h, 48h      ; 1000:954f  TERED TH
+        DB  52h, 4Fh, 55h, 47h, 48h, 4Fh, 55h, 54h      ; 1000:9557  ROUGHOUT
+        DB  0Dh, 0Ah, 54h, 48h, 45h, 20h, 55h, 4Eh      ; 1000:955f  ..THE UN
+        DB  49h, 56h, 45h, 52h, 53h, 45h, 20h, 28h      ; 1000:9567  IVERSE (
+        DB  49h, 4Eh, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:956f  IN YOUR 
+        DB  50h, 4Ch, 41h, 4Eh, 45h, 29h, 20h, 43h      ; 1000:9577  PLANE) C
+        DB  41h, 4Eh, 20h, 42h, 45h, 0Dh, 0Ah, 43h      ; 1000:957f  AN BE..C
+        DB  4Fh, 4Eh, 56h, 45h, 52h, 54h, 45h, 44h      ; 1000:9587  ONVERTED
+        DB  20h, 49h, 4Eh, 54h, 4Fh, 20h, 41h, 20h      ; 1000:958f   INTO A 
+        DB  4Eh, 45h, 57h, 20h, 42h, 41h, 53h, 45h      ; 1000:9597  NEW BASE
+        DB  2Eh, 20h, 20h, 59h, 4Fh, 55h, 20h, 4Dh      ; 1000:959f  .  YOU M
+        DB  55h, 53h, 54h, 20h, 46h, 49h, 4Ch, 4Ch      ; 1000:95a7  UST FILL
+        DB  0Dh, 0Ah, 54h, 48h, 45h, 4Dh, 20h, 57h      ; 1000:95af  ..THEM W
+        DB  49h, 54h, 48h, 20h, 59h, 4Fh, 55h, 52h      ; 1000:95b7  ITH YOUR
+        DB  20h, 53h, 48h, 49h, 50h, 53h, 20h, 41h      ; 1000:95bf   SHIPS A
+        DB  46h, 54h, 45h, 52h, 20h, 59h, 4Fh, 55h      ; 1000:95c7  FTER YOU
+        DB  20h, 46h, 4Ch, 41h, 47h, 20h, 49h, 54h      ; 1000:95cf   FLAG IT
+        DB  2Eh, 0Dh, 0Ah, 57h, 48h, 45h, 4Eh, 20h      ; 1000:95d7  ...WHEN 
+        DB  49h, 54h, 20h, 48h, 41h, 53h, 20h, 22h      ; 1000:95df  IT HAS "
+        DB  47h, 52h, 4Fh, 57h, 4Eh, 22h, 20h, 54h      ; 1000:95e7  GROWN" T
+        DB  4Fh, 20h, 46h, 55h, 4Ch, 4Ch, 20h, 53h      ; 1000:95ef  O FULL S
+        DB  49h, 5Ah, 45h, 2Ch, 20h, 41h, 4Eh, 44h      ; 1000:95f7  IZE, AND
+        DB  20h, 59h, 4Fh, 55h, 52h, 0Dh, 0Ah, 43h      ; 1000:95ff   YOUR..C
+        DB  55h, 52h, 52h, 45h, 4Eh, 54h, 20h, 42h      ; 1000:9607  URRENT B
+        DB  41h, 53h, 45h, 20h, 49h, 53h, 20h, 44h      ; 1000:960f  ASE IS D
+        DB  45h, 53h, 54h, 52h, 4Fh, 59h, 45h, 44h      ; 1000:9617  ESTROYED
+        DB  2Ch, 20h, 41h, 4Eh, 44h, 20h, 59h, 4Fh      ; 1000:961f  , AND YO
+        DB  55h, 20h, 44h, 4Fh, 43h, 4Bh, 0Dh, 0Ah      ; 1000:9627  U DOCK..
+        DB  41h, 20h, 53h, 48h, 49h, 50h, 20h, 41h      ; 1000:962f  A SHIP A
+        DB  54h, 20h, 49h, 54h, 2Ch, 20h, 49h, 54h      ; 1000:9637  T IT, IT
+        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 43h, 4Fh      ; 1000:963f   WILL CO
+        DB  4Eh, 56h, 45h, 52h, 54h, 20h, 49h, 4Eh      ; 1000:9647  NVERT IN
+        DB  54h, 4Fh, 20h, 41h, 20h, 4Eh, 45h, 57h      ; 1000:964f  TO A NEW
+        DB  0Dh, 0Ah, 42h, 41h, 53h, 45h, 2Eh, 20h      ; 1000:9657  ..BASE. 
+        DB  20h, 49h, 54h, 20h, 43h, 41h, 4Eh, 20h      ; 1000:965f   IT CAN 
+        DB  41h, 4Ch, 53h, 4Fh, 20h, 42h, 45h, 20h      ; 1000:9667  ALSO BE 
+        DB  55h, 53h, 45h, 44h, 20h, 41h, 53h, 20h      ; 1000:966f  USED AS 
+        DB  41h, 4Eh, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:9677  AN ENERG
+        DB  59h, 0Dh, 0Ah, 53h, 54h, 4Fh, 52h, 41h      ; 1000:967f  Y..STORA
+        DB  47h, 45h, 20h, 44h, 45h, 56h, 49h, 43h      ; 1000:9687  GE DEVIC
+        DB  45h, 2Eh, 20h, 20h, 55h, 53h, 45h, 20h      ; 1000:968f  E.  USE 
+        DB  54h, 48h, 45h, 20h, 22h, 47h, 22h, 20h      ; 1000:9697  THE "G" 
+        DB  28h, 47h, 45h, 54h, 20h, 4Dh, 49h, 4Eh      ; 1000:969f  (GET MIN
+        DB  45h, 29h, 0Dh, 0Ah, 54h, 4Fh, 20h, 52h      ; 1000:96a7  E)..TO R
+        DB  45h, 43h, 4Fh, 56h, 45h, 52h, 20h, 45h      ; 1000:96af  ECOVER E
+        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 46h, 52h      ; 1000:96b7  NERGY FR
+        DB  4Fh, 4Dh, 20h, 49h, 54h, 2Eh, 0Dh, 0Ah      ; 1000:96bf  OM IT...
+        DB  00h                                         ; 1000:96c7  .
 
 ; 1000:96c8
 LAB_1000_96c8:
@@ -12532,83 +12531,83 @@ LAB_1000_96ca:
         ; inline script -> 1000:9935  <c3><clear>             SCORING SYSTEM   <c1>   SCORES ARE BASED ON
         ; THE AMOUNT OF  DAMAGE YOU INFLICT ON YOUR ENEMIES AND  THE AMOUNT OF ENERGY YOU HAVE LEFT AT
 ; 1000:96cd
-        DB  0DCh, 55h, 0ACh, 0B1h, 0BBh, 9Bh, 7Bh, 5Bh  ; 1000:96cd  .U....{[
-        DB  3Bh, 1Bh, 0FBh, 0DBh, 0BBh, 9Bh, 7Bh, 5Bh   ; 1000:96d5  ;.....{[
-        DB  3Bh, 4Eh, 0EBh, 0B4h, 68h, 0Dh, 0C9h, 74h   ; 1000:96dd  ;N..h..t
-        DB  06h, 19h, 0CCh, 6Dh, 1Bh, 0B8h, 7Bh, 0EEh   ; 1000:96e5  ...m..{.
-        DB  0DEh, 0D4h, 0C1h, 0DFh, 0BFh, 9Fh, 0B2h, 4Fh; 1000:96ed  .......O
-        DB  18h, 0CCh, 6Dh, 36h, 0B0h, 0B1h, 81h, 22h   ; 1000:96f5  ..m6..."
-        DB  0B8h, 0BAh, 77h, 48h, 0E7h, 0A1h, 39h, 48h  ; 1000:96fd  ..wH..9H
-        DB  0F8h, 7Ch, 90h, 30h, 0E5h, 7Bh, 7Ch, 47h    ; 1000:9705  .|.0.{|G
-        DB  0FCh, 0B3h, 57h, 0Fh, 87h, 96h, 3Eh, 0BFh   ; 1000:970d  ..W...>.
-        DB  0AFh, 0DFh, 98h, 63h, 0Ah, 0CFh, 86h, 1Ch   ; 1000:9715  ...c....
-        DB  35h, 0D2h, 89h, 0FFh, 08h, 0C4h, 6Eh, 2Eh   ; 1000:971d  5.....n.
-        DB  0DFh, 90h, 5Eh, 0D6h, 0E5h, 95h, 19h, 32h   ; 1000:9725  ..^....2
-        DB  0CFh, 86h, 2Eh, 0AAh, 0AFh, 73h, 1Ch, 0DFh  ; 1000:972d  .....s..
-        DB  8Eh, 41h, 0Ah, 84h, 85h, 51h, 0F9h, 7Eh     ; 1000:9735  .A...Q.~
-        DB  6Eh, 0AEh, 4Eh, 03h, 99h, 9Ah, 65h, 1Ah     ; 1000:973d  n.N...e.
-        DB  0D1h, 75h, 2Dh, 0A5h, 0B4h, 5Ch, 0F0h, 0F5h ; 1000:9745  .u-..\..
-        DB  0B9h, 62h, 2Ah, 0CDh, 98h, 06h, 1Fh, 0BCh   ; 1000:974d  .b*.....
-        DB  73h, 0E9h, 0F1h, 0A2h, 76h, 0Fh, 0A5h, 0B1h ; 1000:9755  s...v...
-        DB  5Eh, 1Ah, 0E2h, 5Ah, 5Bh, 2Dh, 92h, 82h     ; 1000:975d  ^..Z[-..
-        DB  0B3h, 77h, 1Fh, 0B7h, 0C6h, 6Eh, 02h, 16h   ; 1000:9765  .w...n..
-        DB  0B6h, 6Bh, 01h, 08h, 0BBh, 86h, 31h, 0D5h   ; 1000:976d  .k....1.
-        DB  99h, 79h, 7Ah, 44h, 0F8h, 80h, 84h, 3Dh     ; 1000:9775  .yzD...=
-        DB  08h, 0AFh, 74h, 2Bh, 0C1h, 0C2h, 8Eh, 36h   ; 1000:977d  ..t+...6
-        DB  0CEh, 0D3h, 97h, 40h, 08h, 0ABh, 76h, 0D1h  ; 1000:9785  ...@..v.
-        DB  0C1h, 0F1h, 0BBh, 58h, 1Fh, 0DBh, 5Fh, 63h  ; 1000:978d  ...X.._c
-        DB  30h, 0CBh, 61h, 75h, 1Ch, 9Eh, 0B7h, 54h    ; 1000:9795  0.au...T
-        DB  0Bh, 0B3h, 2Fh, 43h, 0EAh, 9Eh, 4Ah, 0EFh   ; 1000:979d  ../C..J.
-        DB  0A9h, 70h, 17h, 0E0h, 66h, 2Eh, 3Eh, 0E6h   ; 1000:97a5  .p..f.>.
-        DB  97h, 68h, 07h, 0CFh, 7Eh, 04h, 0CCh, 0DBh   ; 1000:97ad  .h..~...
-        DB  8Fh, 0F8h, 0E8h, 21h, 0D0h, 8Ch, 35h, 0FEh  ; 1000:97b5  ...!..5.
-        DB  78h, 8Ch, 33h, 0B5h, 0B6h, 80h, 34h, 0BCh   ; 1000:97bd  x.3...4.
-        DB  0C1h, 85h, 2Eh, 0F1h, 0B0h, 1Eh, 20h, 0DDh  ; 1000:97c5  ...... .
-        DB  0AEh, 4Dh, 16h, 90h, 9Fh, 53h, 0CFh, 0E2h   ; 1000:97cd  .M...S..
-        DB  84h, 3Dh, 0FBh, 0AEh, 28h, 31h, 0F2h, 59h   ; 1000:97d5  .=..(1.Y
-        DB  49h, 79h, 3Ah, 0FEh, 9Bh, 4Dh, 0Ah, 0C4h    ; 1000:97dd  Iy:..M..
-        DB  5Ch, 5Eh, 33h, 0A1h, 92h, 60h, 30h, 0F0h    ; 1000:97e5  \^3..`0.
-        DB  0F1h, 0BDh, 65h, 0FDh, 0FEh, 0C0h, 7Ch, 39h ; 1000:97ed  ..e...|9
-        DB  0F3h, 8Bh, 9Fh, 46h, 0C8h, 0E1h, 7Eh, 35h   ; 1000:97f5  ...F..~5
-        DB  0DDh, 59h, 5Ch, 2Bh, 0D3h, 81h, 22h, 0E6h   ; 1000:97fd  .Y\+..".
-        DB  9Eh, 03h, 0F3h, 32h, 0CFh, 98h, 4Ch, 0EDh   ; 1000:9805  ...2..L.
-        DB  83h, 6Bh, 72h, 0Ch, 0C5h, 76h, 38h, 0C8h    ; 1000:980d  .kr..v8.
-        DB  0D1h, 92h, 0Ch, 10h, 0D1h, 92h, 3Ch, 0E8h   ; 1000:9815  ......<.
-        DB  91h, 68h, 0FBh, 0B5h, 4Dh, 56h, 12h, 96h    ; 1000:981d  .h..MV..
-        DB  98h, 55h, 26h, 0C5h, 5Bh, 71h, 0Eh, 0C1h    ; 1000:9825  .U&.[q..
-        DB  8Eh, 09h, 0E5h, 96h, 86h, 0B3h, 85h, 0FDh   ; 1000:982d  ........
-        DB  11h, 0B1h, 66h, 0FCh, 01h, 0C5h, 6Dh, 05h   ; 1000:9835  ..f...m.
-        DB  14h, 0BCh, 50h, 64h, 04h, 0B9h, 4Fh, 56h    ; 1000:983d  ..Pd..OV
-        DB  09h, 0D4h, 7Fh, 21h, 0E9h, 0FDh, 9Dh, 52h   ; 1000:9845  ...!...R
-        DB  0E8h, 0FCh, 0A3h, 59h, 0F2h, 0BCh, 44h, 49h ; 1000:984d  ...Y..DI
-        DB  0Dh, 0B6h, 7Eh, 21h, 0ECh, 47h, 37h, 6Fh    ; 1000:9855  ..~!.G7o
-        DB  1Ch, 0D8h, 0A0h, 18h, 19h, 0EBh, 63h, 7Ch   ; 1000:985d  ......c|
-        DB  19h, 0D0h, 78h, 0F4h, 0F6h, 0B3h, 84h, 23h  ; 1000:9865  ..x....#
-        DB  0B9h, 0BAh, 86h, 2Eh, 0C6h, 0D5h, 85h, 09h  ; 1000:986d  ........
-        DB  22h, 0BFh, 76h, 1Eh, 9Ah, 0ADh, 4Fh, 08h    ; 1000:9875  ".v...O.
-        DB  0C6h, 79h, 0F3h, 0FCh, 0BDh, 24h, 14h, 41h  ; 1000:987d  .y...$.A
-        DB  0Bh, 0C6h, 6Fh, 0F1h, 0F5h, 0B6h, 7Ah, 17h  ; 1000:9885  ..o...z.
-        DB  0C9h, 86h, 40h, 0D8h, 0DAh, 0AFh, 1Dh, 0Eh  ; 1000:988d  ..@.....
-        DB  0DCh, 0ACh, 6Ch, 6Dh, 39h, 0E1h, 79h, 7Ah   ; 1000:9895  ..lm9.yz
-        DB  3Ch, 0F8h, 0B5h, 6Fh, 07h, 1Bh, 0C2h, 44h   ; 1000:989d  <..o...D
-        DB  47h, 16h, 0BEh, 6Ch, 0Dh, 0D1h, 89h, 0EEh   ; 1000:98a5  G..l....
-        DB  0DEh, 1Dh, 0BAh, 83h, 37h, 0D8h, 6Eh, 82h   ; 1000:98ad  ....7.n.
-        DB  29h, 0ABh, 0B2h, 69h, 33h, 0ABh, 0C4h, 61h  ; 1000:98b5  )..i3..a
-        DB  18h, 0C0h, 3Ch, 3Fh, 08h, 0B7h, 6Dh, 1Ch    ; 1000:98bd  ..<?..m.
-        DB  0D1h, 74h, 36h, 0D3h, 69h, 7Ch, 19h, 0E2h   ; 1000:98c5  .t6.i|..
-        DB  96h, 37h, 0DBh, 8Ch, 7Ch, 72h, 7Eh, 5Eh     ; 1000:98cd  .7..|r~^
-        DB  3Eh, 1Eh, 27h, 0E3h, 67h, 68h, 32h, 0E6h    ; 1000:98d5  >.'.gh2.
-        DB  6Eh, 75h, 28h, 0F3h, 9Eh, 34h, 41h, 0F6h    ; 1000:98dd  nu(..4A.
-        DB  9Ch, 59h, 22h, 0A8h, 70h, 84h, 24h, 0D9h    ; 1000:98e5  .Y".p.$.
-        DB  6Fh, 77h, 30h, 0E5h, 9Fh, 54h, 1Dh, 0CBh    ; 1000:98ed  ow0..T..
-        DB  43h, 56h, 0F3h, 0BCh, 70h, 11h, 94h, 84h    ; 1000:98f5  CV..p...
-        DB  0C7h, 62h, 1Eh, 0D5h, 4Fh, 50h, 1Ch, 0C4h   ; 1000:98fd  .b..OP..
-        DB  5Ch, 65h, 26h, 0A0h, 0B2h, 53h, 0Fh, 0CFh   ; 1000:9905  \e&..S..
-        DB  7Ch, 35h, 03h, 0A0h, 5Ah, 0F2h, 0FBh, 0B7h  ; 1000:990d  |5..Z...
-        DB  3Bh, 4Fh, 0EFh, 0A4h, 3Ah, 4Dh, 0FBh, 94h   ; 1000:9915  ;O..:M..
-        DB  66h, 07h, 0C8h, 76h, 17h, 0C8h, 95h, 0FCh   ; 1000:991d  f..v....
-        DB  0ECh, 2Bh, 0C6h, 9Ah, 33h, 0EDh, 85h, 99h   ; 1000:9925  .+..3...
-        DB  40h, 0C2h, 0C6h, 87h, 48h, 0EDh, 85h, 29h   ; 1000:992d  @...H..)
+        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:96cd  ..    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:96d5          
+        DB  20h, 53h, 43h, 4Fh, 52h, 49h, 4Eh, 47h      ; 1000:96dd   SCORING
+        DB  20h, 53h, 59h, 53h, 54h, 45h, 4Dh, 0Dh      ; 1000:96e5   SYSTEM.
+        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 53h, 43h      ; 1000:96ed  ...   SC
+        DB  4Fh, 52h, 45h, 53h, 20h, 41h, 52h, 45h      ; 1000:96f5  ORES ARE
+        DB  20h, 42h, 41h, 53h, 45h, 44h, 20h, 4Fh      ; 1000:96fd   BASED O
+        DB  4Eh, 20h, 54h, 48h, 45h, 20h, 41h, 4Dh      ; 1000:9705  N THE AM
+        DB  4Fh, 55h, 4Eh, 54h, 20h, 4Fh, 46h, 0Dh      ; 1000:970d  OUNT OF.
+        DB  0Ah, 44h, 41h, 4Dh, 41h, 47h, 45h, 20h      ; 1000:9715  .DAMAGE 
+        DB  59h, 4Fh, 55h, 20h, 49h, 4Eh, 46h, 4Ch      ; 1000:971d  YOU INFL
+        DB  49h, 43h, 54h, 20h, 4Fh, 4Eh, 20h, 59h      ; 1000:9725  ICT ON Y
+        DB  4Fh, 55h, 52h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:972d  OUR ENEM
+        DB  49h, 45h, 53h, 20h, 41h, 4Eh, 44h, 0Dh      ; 1000:9735  IES AND.
+        DB  0Ah, 54h, 48h, 45h, 20h, 41h, 4Dh, 4Fh      ; 1000:973d  .THE AMO
+        DB  55h, 4Eh, 54h, 20h, 4Fh, 46h, 20h, 45h      ; 1000:9745  UNT OF E
+        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 59h, 4Fh      ; 1000:974d  NERGY YO
+        DB  55h, 20h, 48h, 41h, 56h, 45h, 20h, 4Ch      ; 1000:9755  U HAVE L
+        DB  45h, 46h, 54h, 20h, 41h, 54h, 0Dh, 0Ah      ; 1000:975d  EFT AT..
+        DB  45h, 4Eh, 44h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:9765  END OF T
+        DB  48h, 45h, 20h, 47h, 41h, 4Dh, 45h, 2Eh      ; 1000:976d  HE GAME.
+        DB  20h, 20h, 41h, 4Ch, 4Ch, 20h, 44h, 41h      ; 1000:9775    ALL DA
+        DB  4Dh, 41h, 47h, 45h, 20h, 41h, 4Eh, 44h      ; 1000:977d  MAGE AND
+        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 0Dh      ; 1000:9785   ENERGY.
+        DB  0Ah, 44h, 52h, 41h, 49h, 4Eh, 20h, 44h      ; 1000:978d  .DRAIN D
+        DB  55h, 45h, 20h, 54h, 4Fh, 20h, 59h, 4Fh      ; 1000:9795  UE TO YO
+        DB  55h, 52h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:979d  UR TORPE
+        DB  44h, 4Fh, 45h, 53h, 2Ch, 20h, 50h, 48h      ; 1000:97a5  DOES, PH
+        DB  41h, 53h, 45h, 52h, 53h, 2Ch, 20h, 4Fh      ; 1000:97ad  ASERS, O
+        DB  52h, 0Dh, 0Ah, 4Dh, 49h, 4Eh, 45h, 53h      ; 1000:97b5  R..MINES
+        DB  20h, 54h, 4Fh, 20h, 41h, 4Ch, 4Ch, 20h      ; 1000:97bd   TO ALL 
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 42h, 41h      ; 1000:97c5  ENEMY BA
+        DB  53h, 45h, 53h, 20h, 4Fh, 52h, 20h, 53h      ; 1000:97cd  SES OR S
+        DB  48h, 49h, 50h, 53h, 20h, 49h, 53h, 0Dh      ; 1000:97d5  HIPS IS.
+        DB  0Ah, 44h, 49h, 56h, 49h, 44h, 45h, 44h      ; 1000:97dd  .DIVIDED
+        DB  20h, 42h, 59h, 20h, 31h, 30h, 30h, 20h      ; 1000:97e5   BY 100 
+        DB  41h, 4Eh, 44h, 20h, 41h, 44h, 44h, 45h      ; 1000:97ed  AND ADDE
+        DB  44h, 20h, 54h, 4Fh, 20h, 59h, 4Fh, 55h      ; 1000:97f5  D TO YOU
+        DB  52h, 20h, 43h, 55h, 52h, 52h, 45h, 4Eh      ; 1000:97fd  R CURREN
+        DB  54h, 0Dh, 0Ah, 53h, 43h, 4Fh, 52h, 45h      ; 1000:9805  T..SCORE
+        DB  20h, 28h, 57h, 48h, 49h, 43h, 48h, 20h      ; 1000:980d   (WHICH 
+        DB  49h, 53h, 20h, 44h, 49h, 53h, 50h, 4Ch      ; 1000:9815  IS DISPL
+        DB  41h, 59h, 45h, 44h, 20h, 49h, 4Eh, 20h      ; 1000:981d  AYED IN 
+        DB  42h, 41h, 53h, 45h, 20h, 56h, 49h, 45h      ; 1000:9825  BASE VIE
+        DB  57h, 29h, 2Eh, 0Dh, 0Ah, 41h, 54h, 20h      ; 1000:982d  W)...AT 
+        DB  54h, 48h, 45h, 20h, 45h, 4Eh, 44h, 20h      ; 1000:9835  THE END 
+        DB  4Fh, 46h, 20h, 54h, 48h, 45h, 20h, 47h      ; 1000:983d  OF THE G
+        DB  41h, 4Dh, 45h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:9845  AME, THE
+        DB  20h, 54h, 4Fh, 54h, 41h, 4Ch, 20h, 45h      ; 1000:984d   TOTAL E
+        DB  4Eh, 45h, 52h, 47h, 59h, 0Dh, 0Ah, 4Ch      ; 1000:9855  NERGY..L
+        DB  45h, 46h, 54h, 20h, 41h, 54h, 20h, 59h      ; 1000:985d  EFT AT Y
+        DB  4Fh, 55h, 52h, 20h, 42h, 41h, 53h, 45h      ; 1000:9865  OUR BASE
+        DB  20h, 41h, 4Eh, 44h, 20h, 4Fh, 4Eh, 20h      ; 1000:986d   AND ON 
+        DB  59h, 4Fh, 55h, 52h, 20h, 53h, 48h, 49h      ; 1000:9875  YOUR SHI
+        DB  50h, 53h, 20h, 49h, 53h, 0Dh, 0Ah, 41h      ; 1000:987d  PS IS..A
+        DB  4Ch, 53h, 4Fh, 20h, 44h, 49h, 56h, 49h      ; 1000:9885  LSO DIVI
+        DB  44h, 45h, 44h, 20h, 42h, 59h, 20h, 31h      ; 1000:988d  DED BY 1
+        DB  30h, 30h, 20h, 41h, 4Eh, 44h, 20h, 41h      ; 1000:9895  00 AND A
+        DB  44h, 44h, 45h, 44h, 20h, 54h, 4Fh, 20h      ; 1000:989d  DDED TO 
+        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 0Dh      ; 1000:98a5  CURRENT.
+        DB  0Ah, 53h, 43h, 4Fh, 52h, 45h, 20h, 54h      ; 1000:98ad  .SCORE T
+        DB  4Fh, 20h, 47h, 45h, 54h, 20h, 59h, 4Fh      ; 1000:98b5  O GET YO
+        DB  55h, 52h, 20h, 43h, 4Fh, 4Dh, 50h, 4Fh      ; 1000:98bd  UR COMPO
+        DB  53h, 49h, 54h, 45h, 20h, 53h, 43h, 4Fh      ; 1000:98c5  SITE SCO
+        DB  52h, 45h, 2Eh, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:98cd  RE....  
+        DB  20h, 20h, 49h, 4Eh, 20h, 41h, 4Ch, 4Ch      ; 1000:98d5    IN ALL
+        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 4Dh, 4Fh      ; 1000:98dd   GAME MO
+        DB  44h, 45h, 53h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:98e5  DES, THE
+        DB  20h, 48h, 49h, 47h, 48h, 45h, 53h, 54h      ; 1000:98ed   HIGHEST
+        DB  20h, 53h, 43h, 4Fh, 52h, 45h, 0Dh, 0Ah      ; 1000:98f5   SCORE..
+        DB  57h, 49h, 4Eh, 53h, 20h, 41h, 4Eh, 44h      ; 1000:98fd  WINS AND
+        DB  20h, 49h, 53h, 20h, 52h, 45h, 46h, 4Ch      ; 1000:9905   IS REFL
+        DB  45h, 43h, 54h, 45h, 44h, 20h, 49h, 4Eh      ; 1000:990d  ECTED IN
+        DB  20h, 54h, 48h, 45h, 20h, 53h, 54h, 41h      ; 1000:9915   THE STA
+        DB  54h, 49h, 53h, 54h, 49h, 43h, 53h, 0Dh      ; 1000:991d  TISTICS.
+        DB  0Ah, 53h, 41h, 56h, 45h, 44h, 20h, 54h      ; 1000:9925  .SAVED T
+        DB  4Fh, 20h, 44h, 49h, 53h, 4Bh, 2Eh, 00h      ; 1000:992d  O DISK..
 
 ; 1000:9935
 LAB_1000_9935:
@@ -12619,22 +12618,22 @@ LAB_1000_9937:
         ; inline script -> 1000:99b8  <c1><clear>  HIT Esc TO PAUSE GAME.   AFTER 3 SECONDS PAUSE
         ; MESSAGE WILL APPEAR.   BOTH PLAYERS MUST THEN   HIT Esc TO CONTINUE.
 ; 1000:993a
-        DB  6Fh, 53h, 0AAh, 0B3h, 0A7h, 0B3h, 0BBh, 74h ; 1000:993a  oS.....t
-        DB  36h, 0AEh, 0B3h, 9Ch, 19h, 73h, 87h, 2Eh    ; 1000:9942  6....s..
-        DB  0B0h, 0C0h, 61h, 34h, 0DDh, 7Ch, 12h, 19h   ; 1000:994a  ..a4.|..
-        DB  0CCh, 97h, 42h, 0E6h, 97h, 87h, 93h, 94h    ; 1000:9952  ..B.....
-        DB  58h, 20h, 0BDh, 85h, 01h, 0F4h, 0AEh, 0C1h  ; 1000:995a  X ......
-        DB  60h, 19h, 0E2h, 92h, 3Ah, 05h, 7Fh, 8Fh     ; 1000:9962  `...:...
-        DB  30h, 03h, 0ACh, 4Bh, 0CEh, 0BEh, 0CAh, 0D7h ; 1000:996a  0..K....
-        DB  82h, 4Bh, 0F8h, 93h, 58h, 0Fh, 0A5h, 0BCh   ; 1000:9972  .K..X...
-        DB  57h, 11h, 0C5h, 4Dh, 4Eh, 1Ch, 0CCh, 71h    ; 1000:997a  W..MN..q
-        DB  28h, 0F8h, 82h, 33h, 23h, 2Fh, 31h, 0FCh    ; 1000:9982  (..3#/1.
-        DB  0B2h, 52h, 0E2h, 0F2h, 9Eh, 47h, 1Eh, 0B1h  ; 1000:998a  .R...G..
-        DB  79h, 28h, 0A2h, 0AFh, 6Ah, 13h, 0C1h, 39h   ; 1000:9992  y(..j..9
-        DB  4Dh, 0EDh, 0A2h, 66h, 0D7h, 0C7h, 0D3h, 0DBh; 1000:999a  M..f....
-        DB  94h, 56h, 0CEh, 0D3h, 0BCh, 39h, 93h, 0A7h  ; 1000:99a2  .V...9..
-        DB  4Eh, 0D0h, 0D3h, 9Ch, 4Ch, 04h, 0A5h, 61h   ; 1000:99aa  N...L..a
-        DB  1Ah, 0B5h, 59h, 0Ah, 0FAh, 0E5h             ; 1000:99b2  ..Y...
+        DB  01h, 0Bh, 0Ah, 20h, 48h, 49h                ; 1000:993a  ... HI
+        DB  54h, 20h, 45h, 73h, 63h, 20h, 54h, 4Fh      ; 1000:9942  T Esc TO
+        DB  20h, 50h, 41h, 55h, 53h, 45h, 20h, 47h      ; 1000:994a   PAUSE G
+        DB  41h, 4Dh, 45h, 2Eh, 0Dh, 0Ah, 20h, 41h      ; 1000:9952  AME... A
+        DB  46h, 54h, 45h, 52h, 20h, 33h, 20h, 53h      ; 1000:995a  FTER 3 S
+        DB  45h, 43h, 4Fh, 4Eh, 44h, 53h, 20h, 50h      ; 1000:9962  ECONDS P
+        DB  41h, 55h, 53h, 45h, 0Dh, 0Ah, 20h, 4Dh      ; 1000:996a  AUSE.. M
+        DB  45h, 53h, 53h, 41h, 47h, 45h, 20h, 57h      ; 1000:9972  ESSAGE W
+        DB  49h, 4Ch, 4Ch, 20h, 41h, 50h, 50h, 45h      ; 1000:997a  ILL APPE
+        DB  41h, 52h, 2Eh, 0Dh, 0Ah, 20h, 42h, 4Fh      ; 1000:9982  AR... BO
+        DB  54h, 48h, 20h, 50h, 4Ch, 41h, 59h, 45h      ; 1000:998a  TH PLAYE
+        DB  52h, 53h, 20h, 4Dh, 55h, 53h, 54h, 20h      ; 1000:9992  RS MUST 
+        DB  54h, 48h, 45h, 4Eh, 0Dh, 0Ah, 20h, 48h      ; 1000:999a  THEN.. H
+        DB  49h, 54h, 20h, 45h, 73h, 63h, 20h, 54h      ; 1000:99a2  IT Esc T
+        DB  4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h, 4Eh      ; 1000:99aa  O CONTIN
+        DB  55h, 45h, 2Eh, 0Dh, 0Ah, 0FFh               ; 1000:99b2  UE....
 
 ; 1000:99b8
 LAB_1000_99b8:
@@ -12647,16 +12646,16 @@ LAB_1000_99cc:
         ; inline script -> 1000:9a19  <c1><clear>     DIRECTION METER   GREEN HAND -> DESIRED   RED HAND
         ; -> ACTUAL
 ; 1000:99cf
-        DB  0DAh, 52h, 0AAh, 0B3h, 0A7h, 0B3h, 93h, 73h ; 1000:99cf  .R.....s
-        DB  53h, 57h, 18h, 0D8h, 79h, 32h, 00h, 0A1h    ; 1000:99d7  SW..y2..
-        DB  5Eh, 0Eh, 92h, 9Fh, 4Ah, 14h, 0B1h, 79h     ; 1000:99df  ^...J..y
-        DB  0E2h, 0D2h, 0DEh, 0E5h, 0A9h, 4Ah, 05h, 0C9h; 1000:99e7  .....J..
-        DB  4Dh, 55h, 06h, 0D2h, 7Ah, 12h, 0FFh, 0E3h   ; 1000:99ef  MU..z...
-        DB  87h, 8Bh, 48h, 11h, 0B4h, 74h, 15h, 0CFh    ; 1000:99f7  ..H..t..
-        DB  54h, 44h, 50h, 62h, 03h, 0BDh, 55h, 5Dh     ; 1000:99ff  TDPb..U]
-        DB  0Eh, 0DAh, 82h, 1Ah, 0FAh, 0DAh, 0C7h, 0ABh ; 1000:9a07  ........
-        DB  4Fh, 50h, 11h, 0DFh, 8Ch, 23h, 0EDh, 62h    ; 1000:9a0f  OP...#.b
-        DB  52h, 3Dh                                    ; 1000:9a17  R=
+        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:99cf  ...   
+        DB  20h, 44h, 49h, 52h, 45h, 43h, 54h, 49h      ; 1000:99d7   DIRECTI
+        DB  4Fh, 4Eh, 20h, 4Dh, 45h, 54h, 45h, 52h      ; 1000:99df  ON METER
+        DB  0Dh, 0Ah, 20h, 47h, 52h, 45h, 45h, 4Eh      ; 1000:99e7  .. GREEN
+        DB  20h, 48h, 41h, 4Eh, 44h, 20h, 2Dh, 3Eh      ; 1000:99ef   HAND ->
+        DB  20h, 44h, 45h, 53h, 49h, 52h, 45h, 44h      ; 1000:99f7   DESIRED
+        DB  0Dh, 0Ah, 20h, 52h, 45h, 44h, 20h, 48h      ; 1000:99ff  .. RED H
+        DB  41h, 4Eh, 44h, 20h, 20h, 20h, 2Dh, 3Eh      ; 1000:9a07  AND   ->
+        DB  20h, 41h, 43h, 54h, 55h, 41h, 4Ch, 0Dh      ; 1000:9a0f   ACTUAL.
+        DB  0Ah, 0FFh                                   ; 1000:9a17  ..
 
 ; 1000:9a19
 LAB_1000_9a19:
@@ -12668,15 +12667,15 @@ LAB_1000_9a28:
         ; inline script -> 1000:9a73  <c1><clear>     IMPULSE METER   GREEN HAND -> DESIRED   RED HAND
         ; -> ACTUAL
 ; 1000:9a2b
-        DB  7Eh, 52h, 0AAh, 0B3h, 0A7h, 0B3h, 93h, 73h  ; 1000:9a2b  ~R.....s
-        DB  53h, 5Ch, 17h, 0CDh, 82h, 24h, 0DFh, 7Eh    ; 1000:9a33  S\...$.~
-        DB  14h, 21h, 0CCh, 96h, 33h, 0FBh, 64h, 54h    ; 1000:9a3b  .!..3.dT
-        DB  60h, 67h, 2Bh, 0CCh, 87h, 4Bh, 0CFh, 0D7h   ; 1000:9a43  `g+..K..
-        DB  88h, 54h, 0FCh, 94h, 81h, 65h, 09h, 0Dh     ; 1000:9a4b  .T...e..
-        DB  0CAh, 93h, 36h, 0F6h, 97h, 51h, 0D6h, 0C6h  ; 1000:9a53  ..6..Q..
-        DB  0D2h, 0E4h, 85h, 3Fh, 0D7h, 0DFh, 90h, 5Ch  ; 1000:9a5b  ...?...\
-        DB  04h, 9Ch, 7Ch, 5Ch, 49h, 2Dh, 0D1h, 0D2h    ; 1000:9a63  ..|\I-..
-        DB  93h, 61h, 0Eh, 0A5h, 6Fh, 0E4h, 0D4h, 0BFh  ; 1000:9a6b  .a..o...
+        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9a2b  ...   
+        DB  20h, 49h, 4Dh, 50h, 55h, 4Ch, 53h, 45h      ; 1000:9a33   IMPULSE
+        DB  20h, 4Dh, 45h, 54h, 45h, 52h, 0Dh, 0Ah      ; 1000:9a3b   METER..
+        DB  20h, 47h, 52h, 45h, 45h, 4Eh, 20h, 48h      ; 1000:9a43   GREEN H
+        DB  41h, 4Eh, 44h, 20h, 2Dh, 3Eh, 20h, 44h      ; 1000:9a4b  AND -> D
+        DB  45h, 53h, 49h, 52h, 45h, 44h, 0Dh, 0Ah      ; 1000:9a53  ESIRED..
+        DB  20h, 52h, 45h, 44h, 20h, 48h, 41h, 4Eh      ; 1000:9a5b   RED HAN
+        DB  44h, 20h, 20h, 20h, 2Dh, 3Eh, 20h, 41h      ; 1000:9a63  D   -> A
+        DB  43h, 54h, 55h, 41h, 4Ch, 0Dh, 0Ah, 0FFh     ; 1000:9a6b  CTUAL...
 
 ; 1000:9a73
 LAB_1000_9a73:
@@ -12687,10 +12686,10 @@ LAB_1000_9a82:
         CALL print_inline                               ; 1000:9a82
         ; inline script -> 1000:9a9f  <c1><clear>    NUMBER OF MINES
 ; 1000:9a85
-        DB  24h, 52h, 0AAh, 0B3h, 0A7h, 0B3h, 93h, 73h  ; 1000:9a85  $R.....s
-        DB  81h, 3Ah, 0DDh, 85h, 46h, 0Eh, 8Ah, 99h     ; 1000:9a8d  .:..F...
-        DB  41h, 0D5h, 0E2h, 91h, 4Dh, 0F6h, 0BFh, 26h  ; 1000:9a95  A...M..&
-        DB  16h, 01h                                    ; 1000:9a9d  ..
+        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9a85  ...   
+        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:9a8d  NUMBER O
+        DB  46h, 20h, 4Dh, 49h, 4Eh, 45h, 53h, 0Dh      ; 1000:9a95  F MINES.
+        DB  0Ah, 0FFh                                   ; 1000:9a9d  ..
 
 ; 1000:9a9f
 LAB_1000_9a9f:
@@ -12701,10 +12700,10 @@ LAB_1000_9aae:
         CALL print_inline                               ; 1000:9aae
         ; inline script -> 1000:9acd  <c1><clear>  NUMBER OF TORPEDOES
 ; 1000:9ab1
-        DB  0F8h, 51h, 0AAh, 0B3h, 0A7h, 0B3h, 0C1h, 7Ah; 1000:9ab1  .Q.....z
-        DB  1Dh, 0C5h, 86h, 4Eh, 0CAh, 0D9h, 81h, 15h   ; 1000:9ab9  ...N....
-        DB  29h, 0D0h, 84h, 30h, 0D5h, 8Fh, 56h, 0FDh   ; 1000:9ac1  )..0..V.
-        DB  0C6h, 2Dh, 1Dh, 08h                         ; 1000:9ac9  .-..
+        DB  01h, 0Bh, 0Ah, 20h, 4Eh, 55h                ; 1000:9ab1  ... NU
+        DB  4Dh, 42h, 45h, 52h, 20h, 4Fh, 46h, 20h      ; 1000:9ab9  MBER OF 
+        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:9ac1  TORPEDOE
+        DB  53h, 0Dh, 0Ah, 0FFh                         ; 1000:9ac9  S...
 
 ; 1000:9acd
 LAB_1000_9acd:
@@ -12716,23 +12715,23 @@ LAB_1000_9adc:
         ; inline script -> 1000:9b61  <c1><clear>  FLAG STATUS     IF F(LAG) COMMAND     IS ACTIVE, IT
         ; WILL     BLINK INDICATING NEXT     PLANET IN RANGE WILL     BE FLAGGED.
 ; 1000:9adf
-        DB  0CAh, 51h, 0AAh, 0B3h, 0A7h, 0B3h, 0B9h, 79h; 1000:9adf  .Q.....y
-        DB  22h, 0E7h, 79h, 8Ch, 3Ah, 0D3h, 0A5h, 52h   ; 1000:9ae7  ".y.:..R
-        DB  0FBh, 62h, 52h, 5Eh, 3Eh, 1Eh, 27h, 0DBh    ; 1000:9aef  .bR^>.'.
-        DB  6Fh, 75h, 11h, 0Dh, 0B6h, 7Bh, 16h, 0E4h    ; 1000:9af7  ou...{..
-        DB  0E7h, 0B0h, 5Fh, 12h, 0B9h, 85h, 2Dh, 0B2h  ; 1000:9aff  .._...-.
-        DB  0A2h, 0AEh, 8Eh, 6Eh, 77h, 38h, 0B2h, 0B3h  ; 1000:9b07  ...nw8..
-        DB  74h, 42h, 0E3h, 0A7h, 40h, 0E2h, 0AAh, 0B3h ; 1000:9b0f  tB..@...
-        DB  75h, 0EDh, 04h, 9Fh, 59h, 0Dh, 82h, 72h     ; 1000:9b17  u...Y..r
-        DB  7Eh, 5Eh, 3Eh, 40h, 08h, 0B9h, 75h, 24h     ; 1000:9b1f  ~^>@..u$
-        DB  0AEh, 0B7h, 73h, 1Bh, 0DCh, 8Dh, 48h, 1Ah   ; 1000:9b27  ..s...H.
-        DB  0BBh, 77h, 22h, 0B4h, 0C2h, 6Bh, 39h, 0DDh  ; 1000:9b2f  .w"..k9.
-        DB  42h, 32h, 3Eh, 1Eh, 0FEh, 0Eh, 0BAh, 63h    ; 1000:9b37  B2>....c
-        DB  2Fh, 0D8h, 0A2h, 1Ah, 23h, 0DFh, 63h, 75h   ; 1000:9b3f  /...#.cu
-        DB  12h, 0DEh, 89h, 40h, 0D6h, 0EDh, 88h, 42h   ; 1000:9b47  ...@...B
-        DB  0F6h, 6Bh, 5Bh, 67h, 47h, 27h, 29h, 0EAh    ; 1000:9b4f  .k[gG').
-        DB  80h, 86h, 46h, 0EFh, 0B4h, 6Dh, 24h, 0DEh   ; 1000:9b57  ..F..m$.
-        DB  84h, 27h                                    ; 1000:9b5f  .'
+        DB  01h, 0Bh, 0Ah, 20h, 46h, 4Ch                ; 1000:9adf  ... FL
+        DB  41h, 47h, 20h, 53h, 54h, 41h, 54h, 55h      ; 1000:9ae7  AG STATU
+        DB  53h, 0Dh, 0Ah, 20h, 20h, 20h, 49h, 46h      ; 1000:9aef  S..   IF
+        DB  20h, 46h, 28h, 4Ch, 41h, 47h, 29h, 20h      ; 1000:9af7   F(LAG) 
+        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 0Dh      ; 1000:9aff  COMMAND.
+        DB  0Ah, 20h, 20h, 20h, 49h, 53h, 20h, 41h      ; 1000:9b07  .   IS A
+        DB  43h, 54h, 49h, 56h, 45h, 2Ch, 20h, 49h      ; 1000:9b0f  CTIVE, I
+        DB  54h, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:9b17  T WILL..
+        DB  20h, 20h, 20h, 42h, 4Ch, 49h, 4Eh, 4Bh      ; 1000:9b1f     BLINK
+        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:9b27   INDICAT
+        DB  49h, 4Eh, 47h, 20h, 4Eh, 45h, 58h, 54h      ; 1000:9b2f  ING NEXT
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:9b37  ..   PLA
+        DB  4Eh, 45h, 54h, 20h, 49h, 4Eh, 20h, 52h      ; 1000:9b3f  NET IN R
+        DB  41h, 4Eh, 47h, 45h, 20h, 57h, 49h, 4Ch      ; 1000:9b47  ANGE WIL
+        DB  4Ch, 0Dh, 0Ah, 20h, 20h, 20h, 42h, 45h      ; 1000:9b4f  L..   BE
+        DB  20h, 46h, 4Ch, 41h, 47h, 47h, 45h, 44h      ; 1000:9b57   FLAGGED
+        DB  2Eh, 0FFh                                   ; 1000:9b5f  ..
 
 ; 1000:9b61
 LAB_1000_9b61:
@@ -12743,12 +12742,12 @@ LAB_1000_9b70:
         CALL print_inline                               ; 1000:9b70
         ; inline script -> 1000:9ba1  <c1><clear>    WARP METER   GREEN BAR -> TIME LEFT
 ; 1000:9b73
-        DB  36h, 51h, 0AAh, 0B3h, 0A7h, 0B3h, 93h, 73h  ; 1000:9b73  6Q.....s
-        DB  8Ah, 1Dh, 0EDh, 99h, 19h, 26h, 0D1h, 9Bh    ; 1000:9b7b  .....&..
-        DB  38h, 00h, 69h, 59h, 65h, 6Ch, 30h, 0D1h     ; 1000:9b83  8.iYel0.
-        DB  8Ch, 50h, 0D4h, 0D6h, 93h, 63h, 0DFh, 0CCh  ; 1000:9b8b  .P...c..
-        DB  0B0h, 54h, 68h, 09h, 0C4h, 6Fh, 05h, 11h    ; 1000:9b93  .Th..o..
-        DB  0BEh, 7Ah, 42h, 0A7h, 97h, 82h              ; 1000:9b9b  .zB...
+        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9b73  ...   
+        DB  57h, 41h, 52h, 50h, 20h, 4Dh, 45h, 54h      ; 1000:9b7b  WARP MET
+        DB  45h, 52h, 0Dh, 0Ah, 20h, 47h, 52h, 45h      ; 1000:9b83  ER.. GRE
+        DB  45h, 4Eh, 20h, 42h, 41h, 52h, 20h, 2Dh      ; 1000:9b8b  EN BAR -
+        DB  3Eh, 20h, 54h, 49h, 4Dh, 45h, 20h, 4Ch      ; 1000:9b93  > TIME L
+        DB  45h, 46h, 54h, 0Dh, 0Ah, 0FFh               ; 1000:9b9b  EFT...
 
 ; 1000:9ba1
 LAB_1000_9ba1:
@@ -12759,12 +12758,12 @@ LAB_1000_9bb0:
         CALL print_inline                               ; 1000:9bb0
         ; inline script -> 1000:9be1  <c1><clear>  INVISO METER   GREEN BAR -> TIME LEFT
 ; 1000:9bb3
-        DB  0F6h, 50h, 0AAh, 0B3h, 0A7h, 0B3h, 0BCh, 78h; 1000:9bb3  .P.....x
-        DB  32h, 0CFh, 90h, 39h, 0BBh, 0C8h, 73h, 3Dh   ; 1000:9bbb  2..9..s=
-        DB  0DAh, 0A2h, 0Bh, 0FBh, 07h, 0Eh, 0D2h, 73h  ; 1000:9bc3  .......s
-        DB  2Eh, 0F2h, 76h, 78h, 35h, 05h, 81h, 6Eh     ; 1000:9bcb  ..vx5..n
-        DB  52h, 0F6h, 0Ah, 0ABh, 66h, 11h, 0A7h, 0B3h  ; 1000:9bd3  R...f...
-        DB  60h, 1Ch, 0E4h, 49h, 39h, 24h               ; 1000:9bdb  `..I9$
+        DB  01h, 0Bh, 0Ah, 20h, 49h, 4Eh                ; 1000:9bb3  ... IN
+        DB  56h, 49h, 53h, 4Fh, 20h, 4Dh, 45h, 54h      ; 1000:9bbb  VISO MET
+        DB  45h, 52h, 0Dh, 0Ah, 20h, 47h, 52h, 45h      ; 1000:9bc3  ER.. GRE
+        DB  45h, 4Eh, 20h, 42h, 41h, 52h, 20h, 2Dh      ; 1000:9bcb  EN BAR -
+        DB  3Eh, 20h, 54h, 49h, 4Dh, 45h, 20h, 4Ch      ; 1000:9bd3  > TIME L
+        DB  45h, 46h, 54h, 0Dh, 0Ah, 0FFh               ; 1000:9bdb  EFT...
 
 ; 1000:9be1
 LAB_1000_9be1:
@@ -12776,19 +12775,19 @@ LAB_1000_9bf0:
         ; inline script -> 1000:9c56  <c1><clear>  CURRENT SHIP    ALWAYS APPEARS IN    CENTER OF SCREEN.
         ; COMMANDS AFFECT    THIS SHIP ONLY.
 ; 1000:9bf3
-        DB  0B6h, 50h, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 85h; 1000:9bf3  .P......
-        DB  2Dh, 0DBh, 7Ch, 40h, 0F8h, 70h, 83h, 25h    ; 1000:9bfb  -.|@.p.%
-        DB  0DEh, 9Ch, 09h, 0F9h, 05h, 0E5h, 0E6h, 0B0h ; 1000:9c03  ........
-        DB  6Fh, 02h, 0D9h, 7Ah, 0F4h, 0F5h, 0C3h, 73h  ; 1000:9c0b  o..z...s
-        DB  18h, 0CFh, 9Fh, 4Eh, 0C8h, 0D1h, 8Dh, 0FEh  ; 1000:9c13  ...N....
-        DB  0EEh, 0FAh, 0DAh, 0DDh, 9Ch, 60h, 18h, 0B5h ; 1000:9c1b  .....`..
-        DB  7Dh, 0F9h, 08h, 0B0h, 44h, 57h, 0F4h, 0C0h  ; 1000:9c23  }...DW..
-        DB  61h, 1Ch, 0E0h, 72h, 23h, 13h, 1Fh, 0FFh    ; 1000:9c2b  a..r#...
-        DB  02h, 0CBh, 7Ah, 2Dh, 0D4h, 0A0h, 48h, 13h   ; 1000:9c33  ..z-..H.
-        DB  8Dh, 8Eh, 52h, 0Ch, 0C5h, 7Eh, 4Ch, 0B1h    ; 1000:9c3b  ..R..~L.
-        DB  0A1h, 0ADh, 8Dh, 0A1h, 41h, 0FAh, 0BBh, 35h ; 1000:9c43  ....A..5
-        DB  48h, 0EAh, 0A3h, 61h, 0E1h, 0F0h, 0A0h, 50h ; 1000:9c4b  H..a...P
-        DB  11h, 8Dh, 30h                               ; 1000:9c53  ..0
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 55h                ; 1000:9bf3  ... CU
+        DB  52h, 52h, 45h, 4Eh, 54h, 20h, 53h, 48h      ; 1000:9bfb  RRENT SH
+        DB  49h, 50h, 0Dh, 0Ah, 20h, 20h, 41h, 4Ch      ; 1000:9c03  IP..  AL
+        DB  57h, 41h, 59h, 53h, 20h, 41h, 50h, 50h      ; 1000:9c0b  WAYS APP
+        DB  45h, 41h, 52h, 53h, 20h, 49h, 4Eh, 0Dh      ; 1000:9c13  EARS IN.
+        DB  0Ah, 20h, 20h, 43h, 45h, 4Eh, 54h, 45h      ; 1000:9c1b  .  CENTE
+        DB  52h, 20h, 4Fh, 46h, 20h, 53h, 43h, 52h      ; 1000:9c23  R OF SCR
+        DB  45h, 45h, 4Eh, 2Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:9c2b  EEN...  
+        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 53h      ; 1000:9c33  COMMANDS
+        DB  20h, 41h, 46h, 46h, 45h, 43h, 54h, 0Dh      ; 1000:9c3b   AFFECT.
+        DB  0Ah, 20h, 20h, 54h, 48h, 49h, 53h, 20h      ; 1000:9c43  .  THIS 
+        DB  53h, 48h, 49h, 50h, 20h, 4Fh, 4Eh, 4Ch      ; 1000:9c4b  SHIP ONL
+        DB  59h, 2Eh, 0FFh                              ; 1000:9c53  Y..
 
 ; 1000:9c56
 LAB_1000_9c56:
@@ -12799,14 +12798,14 @@ LAB_1000_9c65:
         CALL print_inline                               ; 1000:9c65
         ; inline script -> 1000:9ca6  <c1><clear>  COMPUTER STATUS   CURRENT SEEK OBJECT   AND DISTANCE.
 ; 1000:9c68
-        DB  41h, 50h, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 7Fh ; 1000:9c68  AP......
-        DB  2Eh, 0E4h, 99h, 43h, 0E0h, 0A8h, 24h, 37h   ; 1000:9c70  ...C..$7
-        DB  0E5h, 7Eh, 50h, 0FDh, 0A6h, 0Dh, 0FDh, 09h  ; 1000:9c78  .~P.....
-        DB  0Ch, 0DBh, 83h, 31h, 0D2h, 96h, 4Eh, 0C6h   ; 1000:9c80  ...1..N.
-        DB  0D9h, 78h, 33h, 0F4h, 7Eh, 8Dh, 31h, 0F7h   ; 1000:9c88  .x3.~.1.
-        DB  0A8h, 61h, 2Fh, 94h, 84h, 90h, 91h, 5Dh     ; 1000:9c90  .a/....]
-        DB  05h, 9Dh, 0A1h, 62h, 23h, 0D1h, 6Ah, 36h    ; 1000:9c98  ...b#.j6
-        DB  0DDh, 9Ch, 40h, 0F1h, 0E1h, 0CCh            ; 1000:9ca0  ..@...
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:9c68  ... CO
+        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 53h      ; 1000:9c70  MPUTER S
+        DB  54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h      ; 1000:9c78  TATUS.. 
+        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 20h      ; 1000:9c80  CURRENT 
+        DB  53h, 45h, 45h, 4Bh, 20h, 4Fh, 42h, 4Ah      ; 1000:9c88  SEEK OBJ
+        DB  45h, 43h, 54h, 0Dh, 0Ah, 20h, 41h, 4Eh      ; 1000:9c90  ECT.. AN
+        DB  44h, 20h, 44h, 49h, 53h, 54h, 41h, 4Eh      ; 1000:9c98  D DISTAN
+        DB  43h, 45h, 2Eh, 0Dh, 0Ah, 0FFh               ; 1000:9ca0  CE....
 
 ; 1000:9ca6
 LAB_1000_9ca6:
@@ -12818,20 +12817,20 @@ LAB_1000_9cb5:
         ; inline script -> 1000:9d23  <c1><clear>  GALAXY LEVEL    IF PLAYING IN MULTI-    GALAXIES,
         ; CURRENT    LEVEL OF THIS SHIP    WILL BE INDICATED
 ; 1000:9cb8
-        DB  0F1h, 4Fh, 0AAh, 0B3h, 0A7h, 0B3h, 0BAh, 6Dh; 1000:9cb8  .O.....m
-        DB  37h, 0E0h, 0B6h, 5Fh, 0CDh, 0D9h, 86h, 52h  ; 1000:9cc0  7.._...R
-        DB  0EBh, 0ADh, 22h, 12h, 1Eh, 0FEh, 07h, 0BBh  ; 1000:9cc8  ..".....
-        DB  4Fh, 5Fh, 0Bh, 0B4h, 8Bh, 22h, 0DEh, 89h    ; 1000:9cd0  O_..."..
-        DB  1Bh, 24h, 0E0h, 64h, 71h, 2Ch, 0CEh, 8Ah    ; 1000:9cd8  .$.dq,..
-        DB  2Bh, 0C6h, 79h, 69h, 75h, 55h, 5Ch, 0Fh     ; 1000:9ce0  +.yiuU\.
-        DB  0D9h, 82h, 58h, 0F1h, 0A4h, 6Dh, 0F3h, 0BBh ; 1000:9ce8  ..X..m..
-        DB  0BEh, 8Dh, 35h, 0E3h, 84h, 48h, 00h, 65h    ; 1000:9cf0  ..5..H.e
-        DB  55h, 61h, 41h, 4Dh, 0FAh, 0C6h, 5Fh, 21h    ; 1000:9cf8  UaAM.._!
-        DB  0A9h, 0B8h, 60h, 0F4h, 08h, 0A8h, 61h, 22h  ; 1000:9d00  ..`...a"
-        DB  9Ch, 0AFh, 51h, 0Ah, 0C8h, 35h, 25h, 31h    ; 1000:9d08  ..Q..5%1
-        DB  11h, 28h, 0C3h, 7Dh, 31h, 0B9h, 0BBh, 7Ch   ; 1000:9d10  .(.}1..|
-        DB  12h, 1Bh, 0D7h, 7Fh, 40h, 0F1h, 0ACh, 7Eh   ; 1000:9d18  ....@..~
-        DB  1Bh, 0D5h, 4Ch                              ; 1000:9d20  ..L
+        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:9cb8  ... GA
+        DB  4Ch, 41h, 58h, 59h, 20h, 4Ch, 45h, 56h      ; 1000:9cc0  LAXY LEV
+        DB  45h, 4Ch, 0Dh, 0Ah, 20h, 20h, 49h, 46h      ; 1000:9cc8  EL..  IF
+        DB  20h, 50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h      ; 1000:9cd0   PLAYING
+        DB  20h, 49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h      ; 1000:9cd8   IN MULT
+        DB  49h, 2Dh, 0Dh, 0Ah, 20h, 20h, 47h, 41h      ; 1000:9ce0  I-..  GA
+        DB  4Ch, 41h, 58h, 49h, 45h, 53h, 2Ch, 20h      ; 1000:9ce8  LAXIES, 
+        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 0Dh      ; 1000:9cf0  CURRENT.
+        DB  0Ah, 20h, 20h, 4Ch, 45h, 56h, 45h, 4Ch      ; 1000:9cf8  .  LEVEL
+        DB  20h, 4Fh, 46h, 20h, 54h, 48h, 49h, 53h      ; 1000:9d00   OF THIS
+        DB  20h, 53h, 48h, 49h, 50h, 0Dh, 0Ah, 20h      ; 1000:9d08   SHIP.. 
+        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 42h, 45h      ; 1000:9d10   WILL BE
+        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:9d18   INDICAT
+        DB  45h, 44h, 0FFh                              ; 1000:9d20  ED.
 
 ; 1000:9d23
 LAB_1000_9d23:
@@ -12843,14 +12842,14 @@ LAB_1000_9d32:
         ; inline script -> 1000:9d6e  <c1><clear>  WEAPONS STATUS    READY  <c3>  FIRED    WAIT  <c2>
         ; INOP
 ; 1000:9d35
-        DB  74h, 4Fh, 0AAh, 0B3h, 0A7h, 0B3h, 0CAh, 61h ; 1000:9d35  tO.....a
-        DB  18h, 0E6h, 95h, 45h, 0FCh, 76h, 89h, 37h    ; 1000:9d3d  ...E.v.7
-        DB  0D0h, 0A2h, 4Fh, 0F8h, 5Fh, 4Fh, 5Bh, 3Bh   ; 1000:9d45  ..O._O[;
-        DB  4Dh, 0EEh, 0A5h, 67h, 38h, 93h, 83h, 72h    ; 1000:9d4d  M..g8..r
-        DB  8Ch, 6Ch, 72h, 2Fh, 0EFh, 90h, 4Ah, 0CFh    ; 1000:9d55  .lr/..J.
-        DB  0BFh, 0CBh, 0ABh, 0C2h, 55h, 1Ch, 0DEh, 43h ; 1000:9d5d  ....U..C
-        DB  33h, 21h, 3Dh, 1Dh, 26h, 0E2h, 95h, 47h     ; 1000:9d65  3!=.&..G
-        DB  0A6h                                        ; 1000:9d6d  .
+        DB  01h, 0Bh, 0Ah, 20h, 57h, 45h                ; 1000:9d35  ... WE
+        DB  41h, 50h, 4Fh, 4Eh, 53h, 20h, 53h, 54h      ; 1000:9d3d  APONS ST
+        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9d45  ATUS..  
+        DB  52h, 45h, 41h, 44h, 59h, 0Dh, 0Ah, 03h      ; 1000:9d4d  READY...
+        DB  20h, 20h, 46h, 49h, 52h, 45h, 44h, 0Dh      ; 1000:9d55    FIRED.
+        DB  0Ah, 20h, 20h, 57h, 41h, 49h, 54h, 0Dh      ; 1000:9d5d  .  WAIT.
+        DB  0Ah, 02h, 20h, 20h, 49h, 4Eh, 4Fh, 50h      ; 1000:9d65  ..  INOP
+        DB  0FFh                                        ; 1000:9d6d  .
 
 ; 1000:9d6e
 LAB_1000_9d6e:
@@ -12861,12 +12860,12 @@ LAB_1000_9d7d:
         CALL print_inline                               ; 1000:9d7d
         ; inline script -> 1000:9dad  <c1><clear>  SHIELDS STATUS    DOWN  <c3>  UP  <c2>  INOP
 ; 1000:9d80
-        DB  29h, 4Fh, 0AAh, 0B3h, 0A7h, 0B3h, 0C6h, 68h ; 1000:9d80  )O.....h
-        DB  21h, 0D4h, 96h, 42h, 0Dh, 87h, 9Ah, 48h     ; 1000:9d88  !..B...H
-        DB  0E1h, 0B3h, 60h, 09h, 70h, 60h, 6Ch, 4Ch    ; 1000:9d90  ..`.p`lL
-        DB  50h, 17h, 0D0h, 70h, 0E1h, 0D1h, 0C0h, 0DAh ; 1000:9d98  P..p....
-        DB  0BAh, 0CFh, 75h, 0E2h, 0D2h, 0C0h, 0DCh, 0BCh; 1000:9da0  ..u.....
-        DB  0C5h, 81h, 34h, 0E6h, 45h                   ; 1000:9da8  ..4.E
+        DB  01h, 0Bh, 0Ah, 20h, 53h, 48h                ; 1000:9d80  ... SH
+        DB  49h, 45h, 4Ch, 44h, 53h, 20h, 53h, 54h      ; 1000:9d88  IELDS ST
+        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9d90  ATUS..  
+        DB  44h, 4Fh, 57h, 4Eh, 0Dh, 0Ah, 03h, 20h      ; 1000:9d98  DOWN... 
+        DB  20h, 55h, 50h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:9da0   UP...  
+        DB  49h, 4Eh, 4Fh, 50h, 0FFh                    ; 1000:9da8  INOP.
 
 ; 1000:9dad
 LAB_1000_9dad:
@@ -12877,13 +12876,13 @@ LAB_1000_9dbc:
         CALL print_inline                               ; 1000:9dbc
         ; inline script -> 1000:9df3  <c1><clear>  SCANNER STATUS    SHORT, MED, LONG,    OR MAP
 ; 1000:9dbf
-        DB  0EAh, 4Eh, 0AAh, 0B3h, 0A7h, 0B3h, 0C6h, 63h; 1000:9dbf  .N.....c
-        DB  1Eh, 0EAh, 9Ch, 45h, 0Dh, 89h, 9Ch, 4Ah     ; 1000:9dc7  ...E...J
-        DB  0E3h, 0B5h, 62h, 0Bh, 72h, 62h, 6Eh, 4Eh    ; 1000:9dcf  ..b.rbnN
-        DB  61h, 03h, 0C2h, 76h, 26h, 0AAh, 72h, 7Fh    ; 1000:9dd7  a..v&.r.
-        DB  2Ah, 0E4h, 88h, 50h, 5Ch, 13h, 0C3h, 6Eh    ; 1000:9ddf  *..P\..n
-        DB  0Ch, 0C1h, 0B1h, 0BDh, 9Dh, 0ACh, 60h, 0DCh ; 1000:9de7  ......`.
-        DB  0E9h, 90h, 5Eh, 0BDh                        ; 1000:9def  ..^.
+        DB  01h, 0Bh, 0Ah, 20h, 53h, 43h                ; 1000:9dbf  ... SC
+        DB  41h, 4Eh, 4Eh, 45h, 52h, 20h, 53h, 54h      ; 1000:9dc7  ANNER ST
+        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9dcf  ATUS..  
+        DB  53h, 48h, 4Fh, 52h, 54h, 2Ch, 20h, 4Dh      ; 1000:9dd7  SHORT, M
+        DB  45h, 44h, 2Ch, 20h, 4Ch, 4Fh, 4Eh, 47h      ; 1000:9ddf  ED, LONG
+        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 4Fh, 52h, 20h      ; 1000:9de7  ,..  OR 
+        DB  4Dh, 41h, 50h, 0FFh                         ; 1000:9def  MAP.
 
 ; 1000:9df3
 LAB_1000_9df3:
@@ -12894,11 +12893,11 @@ LAB_1000_9e02:
         CALL print_inline                               ; 1000:9e02
         ; inline script -> 1000:9e2d  <c1><clear>  COMPUTER STATUS    READY OR <c2>INOP
 ; 1000:9e05
-        DB  0A4h, 4Eh, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 7Fh; 1000:9e05  .N......
-        DB  2Eh, 0E4h, 99h, 43h, 0E0h, 0A8h, 24h, 37h   ; 1000:9e0d  ...C..$7
-        DB  0E5h, 7Eh, 50h, 0FDh, 0A6h, 0Dh, 0FDh, 09h  ; 1000:9e15  .~P.....
-        DB  0E9h, 0FBh, 9Ch, 53h, 15h, 0E6h, 54h, 63h   ; 1000:9e1d  ...S..Tc
-        DB  17h, 93h, 55h, 9Ah, 56h, 09h, 0BBh, 1Ah     ; 1000:9e25  ..U.V...
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:9e05  ... CO
+        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 53h      ; 1000:9e0d  MPUTER S
+        DB  54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h      ; 1000:9e15  TATUS.. 
+        DB  20h, 52h, 45h, 41h, 44h, 59h, 20h, 4Fh      ; 1000:9e1d   READY O
+        DB  52h, 20h, 02h, 49h, 4Eh, 4Fh, 50h, 0FFh     ; 1000:9e25  R .INOP.
 
 ; 1000:9e2d
 LAB_1000_9e2d:
@@ -12910,19 +12909,19 @@ LAB_1000_9e3c:
         ; inline script -> 1000:9ea7  <c1><clear>  FIRE CONTROL    INDICATES ENEMY    SELECTED BY F5 KEY.
         ; * DESIGNATES ANY    ENEMY SHIP OR BASE.
 ; 1000:9e3f
-        DB  6Ah, 4Eh, 0AAh, 0B3h, 0A7h, 0B3h, 0B9h, 76h ; 1000:9e3f  jN.....v
-        DB  36h, 0D7h, 6Dh, 70h, 39h, 0E9h, 0A1h, 4Bh   ; 1000:9e47  6.mp9..K
-        DB  0F6h, 0A4h, 19h, 09h, 15h, 0F5h, 0FEh, 0BAh ; 1000:9e4f  ........
-        DB  62h, 23h, 0D4h, 8Fh, 61h, 0FEh, 0C7h, 41h   ; 1000:9e57  b#..a..A
-        DB  46h, 0Ah, 0B3h, 76h, 35h, 90h, 80h, 8Ch     ; 1000:9e5f  F..v5...
-        DB  6Ch, 7Fh, 1Eh, 0E0h, 8Dh, 46h, 14h, 0B1h    ; 1000:9e67  l....F..
-        DB  6Bh, 03h, 05h, 0DAh, 48h, 4Eh, 0F7h, 0ADh   ; 1000:9e6f  k...HN..
-        DB  0B8h, 67h, 36h, 0B2h, 63h, 53h, 5Fh, 3Fh    ; 1000:9e77  .g6.cS_?
-        DB  29h, 0F5h, 0F9h, 0B6h, 7Fh, 22h, 0D7h, 97h  ; 1000:9e7f  )...."..
-        DB  3Ch, 0Eh, 0ABh, 74h, 0EEh, 0EFh, 0BBh, 78h  ; 1000:9e87  <..t...x
-        DB  0D3h, 0C3h, 0CFh, 0AFh, 0B4h, 78h, 21h, 0E4h; 1000:9e8f  .....x!.
-        DB  0A3h, 11h, 24h, 0C6h, 7Fh, 3Dh, 0BDh, 0CCh  ; 1000:9e97  ..$..=..
-        DB  80h, 0FCh, 0FEh, 0BBh, 8Ch, 2Bh, 0CFh, 72h  ; 1000:9e9f  .....+.r
+        DB  01h, 0Bh, 0Ah, 20h, 46h, 49h                ; 1000:9e3f  ... FI
+        DB  52h, 45h, 20h, 43h, 4Fh, 4Eh, 54h, 52h      ; 1000:9e47  RE CONTR
+        DB  4Fh, 4Ch, 0Dh, 0Ah, 20h, 20h, 49h, 4Eh      ; 1000:9e4f  OL..  IN
+        DB  44h, 49h, 43h, 41h, 54h, 45h, 53h, 20h      ; 1000:9e57  DICATES 
+        DB  45h, 4Eh, 45h, 4Dh, 59h, 0Dh, 0Ah, 20h      ; 1000:9e5f  ENEMY.. 
+        DB  20h, 53h, 45h, 4Ch, 45h, 43h, 54h, 45h      ; 1000:9e67   SELECTE
+        DB  44h, 20h, 42h, 59h, 20h, 46h, 35h, 20h      ; 1000:9e6f  D BY F5 
+        DB  4Bh, 45h, 59h, 2Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:9e77  KEY...  
+        DB  2Ah, 20h, 44h, 45h, 53h, 49h, 47h, 4Eh      ; 1000:9e7f  * DESIGN
+        DB  41h, 54h, 45h, 53h, 20h, 41h, 4Eh, 59h      ; 1000:9e87  ATES ANY
+        DB  0Dh, 0Ah, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:9e8f  ..  ENEM
+        DB  59h, 20h, 53h, 48h, 49h, 50h, 20h, 4Fh      ; 1000:9e97  Y SHIP O
+        DB  52h, 20h, 42h, 41h, 53h, 45h, 2Eh, 0FFh     ; 1000:9e9f  R BASE..
 
 ; 1000:9ea7
 LAB_1000_9ea7:
@@ -12934,15 +12933,15 @@ LAB_1000_9eb6:
         ; inline script -> 1000:9efd  <c1><clear>  YOUR BASE STATUS    CONDITION, ENERGY,    MINES AND
         ; TORPEDOES
 ; 1000:9eb9
-        DB  0F0h, 4Dh, 0AAh, 0B3h, 0A7h, 0B3h, 0CCh, 69h; 1000:9eb9  .M.....i
-        DB  20h, 0C8h, 44h, 46h, 03h, 0D4h, 73h, 09h    ; 1000:9ec1   .DF..s.
-        DB  1Ch, 0CAh, 63h, 35h, 0E2h, 8Bh, 0F2h, 0E2h  ; 1000:9ec9  ..c5....
-        DB  0EEh, 0CEh, 0D1h, 9Ah, 4Ah, 0F2h, 0B3h, 75h ; 1000:9ed1  ....J..u
-        DB  16h, 0D3h, 83h, 13h, 0DBh, 0E0h, 0A4h, 4Dh  ; 1000:9ed9  .......M
-        DB  15h, 0B8h, 83h, 0FDh, 0B2h, 0A2h, 0AEh, 8Eh ; 1000:9ee1  ........
-        DB  9Bh, 4Ah, 06h, 0AFh, 78h, 0F2h, 0F3h, 0BFh  ; 1000:9ee9  .J..x...
-        DB  67h, 0FFh, 13h, 0BAh, 6Eh, 1Ah, 0BFh, 79h   ; 1000:9ef1  g...n..y
-        DB  40h, 0E7h, 0B0h, 09h                        ; 1000:9ef9  @...
+        DB  01h, 0Bh, 0Ah, 20h, 59h, 4Fh                ; 1000:9eb9  ... YO
+        DB  55h, 52h, 20h, 42h, 41h, 53h, 45h, 20h      ; 1000:9ec1  UR BASE 
+        DB  53h, 54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah      ; 1000:9ec9  STATUS..
+        DB  20h, 20h, 43h, 4Fh, 4Eh, 44h, 49h, 54h      ; 1000:9ed1    CONDIT
+        DB  49h, 4Fh, 4Eh, 2Ch, 20h, 45h, 4Eh, 45h      ; 1000:9ed9  ION, ENE
+        DB  52h, 47h, 59h, 2Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:9ee1  RGY,..  
+        DB  4Dh, 49h, 4Eh, 45h, 53h, 20h, 41h, 4Eh      ; 1000:9ee9  MINES AN
+        DB  44h, 20h, 54h, 4Fh, 52h, 50h, 45h, 44h      ; 1000:9ef1  D TORPED
+        DB  4Fh, 45h, 53h, 0FFh                         ; 1000:9ef9  OES.
 
 ; 1000:9efd
 LAB_1000_9efd:
@@ -12953,10 +12952,10 @@ LAB_1000_9f0c:
         CALL print_inline                               ; 1000:9f0c
         ; inline script -> 1000:9f2b  <c1><clear>  SUMMARY OF YOUR SHIPS
 ; 1000:9f0f
-        DB  9Ah, 4Dh, 0AAh, 0B3h, 0A7h, 0B3h, 0C6h, 75h ; 1000:9f0f  .M.....u
-        DB  18h, 0CBh, 72h, 42h, 0F7h, 65h, 74h, 1Ch    ; 1000:9f17  ..rB.et.
-        DB  0B0h, 0C9h, 66h, 1Dh, 0C5h, 41h, 54h, 0F6h  ; 1000:9f1f  ..f..AT.
-        DB  0AFh, 6Dh, 20h, 79h                         ; 1000:9f27  .m y
+        DB  01h, 0Bh, 0Ah, 20h, 53h, 55h                ; 1000:9f0f  ... SU
+        DB  4Dh, 4Dh, 41h, 52h, 59h, 20h, 4Fh, 46h      ; 1000:9f17  MMARY OF
+        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 53h, 48h      ; 1000:9f1f   YOUR SH
+        DB  49h, 50h, 53h, 0FFh                         ; 1000:9f27  IPS.
 
 ; 1000:9f2b
 LAB_1000_9f2b:
@@ -12968,22 +12967,22 @@ LAB_1000_9f3a:
         ; inline script -> 1000:9fbd  <c1><clear>  INVISO INDICATOR    IF ON, INVISIBLE.    IF OFF,
         ; VISIBLE.    IF BLINKING, SHIP     IS VISIBLE WHILE     WEAPON IS ACTIVE.
 ; 1000:9f3d
-        DB  6Ch, 4Dh, 0AAh, 0B3h, 0A7h, 0B3h, 0BCh, 78h ; 1000:9f3d  lM.....x
-        DB  32h, 0CFh, 90h, 39h, 0BBh, 0C4h, 80h, 28h   ; 1000:9f45  2..9...(
-        DB  0E9h, 9Ah, 55h, 27h, 0CEh, 82h, 0EBh, 0DBh  ; 1000:9f4d  ..U'....
-        DB  0E7h, 0C7h, 0D0h, 84h, 18h, 27h, 0D7h, 67h  ; 1000:9f55  .....'.g
-        DB  2Fh, 38h, 0F4h, 0AEh, 4Bh, 0Ch, 0AFh, 5Fh   ; 1000:9f5d  /8..K.._
-        DB  27h, 0D4h, 78h, 29h, 19h, 25h, 05h, 0Eh     ; 1000:9f65  '.x).%..
-        DB  0C2h, 56h, 65h, 0Dh, 0C7h, 67h, 2Fh, 45h    ; 1000:9f6d  .Ve..g/E
-        DB  0E2h, 0A3h, 46h, 0F6h, 0BEh, 6Bh, 0Fh, 0C0h ; 1000:9f75  ..F..k..
-        DB  0B0h, 0BCh, 9Ch, 0A5h, 59h, 0EDh, 0EFh, 0B7h; 1000:9f7d  ....Y...
-        DB  68h, 24h, 0D3h, 86h, 42h, 0EDh, 8Bh, 53h    ; 1000:9f85  h$..B..S
-        DB  66h, 08h, 0C1h, 7Fh, 0ECh, 0DCh, 0E8h, 0C8h ; 1000:9f8d  f.......
-        DB  0A8h, 0B1h, 72h, 0ECh, 02h, 9Fh, 60h, 03h   ; 1000:9f95  ..r...`.
-        DB  0B3h, 7Bh, 28h, 0BEh, 0D5h, 6Fh, 28h, 0E2h  ; 1000:9f9d  .{(..o(.
-        DB  8Fh, 12h, 02h, 0Eh, 0EEh, 0CEh, 0E5h, 7Ch   ; 1000:9fa5  .......|
-        DB  33h, 01h, 0B0h, 60h, 0E4h, 0EDh, 0AEh, 28h  ; 1000:9fad  3..`...(
-        DB  29h, 0EAh, 0B8h, 59h, 1Dh, 0B6h, 5Ah, 0FDh  ; 1000:9fb5  )..Y..Z.
+        DB  01h, 0Bh, 0Ah, 20h, 49h, 4Eh                ; 1000:9f3d  ... IN
+        DB  56h, 49h, 53h, 4Fh, 20h, 49h, 4Eh, 44h      ; 1000:9f45  VISO IND
+        DB  49h, 43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah      ; 1000:9f4d  ICATOR..
+        DB  20h, 20h, 49h, 46h, 20h, 4Fh, 4Eh, 2Ch      ; 1000:9f55    IF ON,
+        DB  20h, 49h, 4Eh, 56h, 49h, 53h, 49h, 42h      ; 1000:9f5d   INVISIB
+        DB  4Ch, 45h, 2Eh, 0Dh, 0Ah, 20h, 20h, 49h      ; 1000:9f65  LE...  I
+        DB  46h, 20h, 4Fh, 46h, 46h, 2Ch, 20h, 56h      ; 1000:9f6d  F OFF, V
+        DB  49h, 53h, 49h, 42h, 4Ch, 45h, 2Eh, 0Dh      ; 1000:9f75  ISIBLE..
+        DB  0Ah, 20h, 20h, 49h, 46h, 20h, 42h, 4Ch      ; 1000:9f7d  .  IF BL
+        DB  49h, 4Eh, 4Bh, 49h, 4Eh, 47h, 2Ch, 20h      ; 1000:9f85  INKING, 
+        DB  53h, 48h, 49h, 50h, 0Dh, 0Ah, 20h, 20h      ; 1000:9f8d  SHIP..  
+        DB  20h, 49h, 53h, 20h, 56h, 49h, 53h, 49h      ; 1000:9f95   IS VISI
+        DB  42h, 4Ch, 45h, 20h, 57h, 48h, 49h, 4Ch      ; 1000:9f9d  BLE WHIL
+        DB  45h, 0Dh, 0Ah, 20h, 20h, 20h, 57h, 45h      ; 1000:9fa5  E..   WE
+        DB  41h, 50h, 4Fh, 4Eh, 20h, 49h, 53h, 20h      ; 1000:9fad  APON IS 
+        DB  41h, 43h, 54h, 49h, 56h, 45h, 2Eh, 0FFh     ; 1000:9fb5  ACTIVE..
 
 ; 1000:9fbd
 LAB_1000_9fbd:
@@ -12994,9 +12993,9 @@ LAB_1000_9fcc:
         CALL print_inline                               ; 1000:9fcc
         ; inline script -> 1000:9fe3  <c1><clear>  ENERGY STATUS
 ; 1000:9fcf
-        DB  0DAh, 4Ch, 0AAh, 0B3h, 0A7h, 0B3h, 0B8h, 7Ch; 1000:9fcf  .L.....|
-        DB  25h, 0EDh, 90h, 5Bh, 0C9h, 0DCh, 8Ah, 23h   ; 1000:9fd7  %..[...#
-        DB  0F5h, 0A2h, 4Bh, 0A4h                       ; 1000:9fdf  ..K.
+        DB  01h, 0Bh, 0Ah, 20h, 45h, 4Eh                ; 1000:9fcf  ... EN
+        DB  45h, 52h, 47h, 59h, 20h, 53h, 54h, 41h      ; 1000:9fd7  ERGY STA
+        DB  54h, 55h, 53h, 0FFh                         ; 1000:9fdf  TUS.
 
 ; 1000:9fe3
 LAB_1000_9fe3:
@@ -13007,13 +13006,13 @@ LAB_1000_9ff2:
         CALL print_inline                               ; 1000:9ff2
         ; inline script -> 1000:a028  <c1><clear>  RED CHECK INDICATES   PREVIOUS SEEK COMPLETE
 ; 1000:9ff5
-        DB  0B4h, 4Ch, 0AAh, 0B3h, 0A7h, 0B3h, 0C5h, 66h; 1000:9ff5  .L.....f
-        DB  20h, 0B8h, 0BBh, 7Dh, 32h, 0EBh, 0B0h, 3Ah  ; 1000:9ffd   ..}2..:
-        DB  43h, 0FFh, 0A7h, 68h, 19h, 0D4h, 0A6h, 43h  ; 1000:a005  C..h...C
-        DB  0Ch, 73h, 63h, 6Fh, 7Fh, 31h, 0D2h, 9Eh     ; 1000:a00d  .sco.1..
-        DB  3Bh, 0F8h, 0AFh, 58h, 0D2h, 0E5h, 84h, 3Fh  ; 1000:a015  ;..X...?
-        DB  00h, 8Ah, 8Dh, 56h, 05h, 0BBh, 67h, 14h     ; 1000:a01d  ...V..g.
-        DB  0DEh, 7Bh, 0F0h                             ; 1000:a025  .{.
+        DB  01h, 0Bh, 0Ah, 20h, 52h, 45h                ; 1000:9ff5  ... RE
+        DB  44h, 20h, 43h, 48h, 45h, 43h, 4Bh, 20h      ; 1000:9ffd  D CHECK 
+        DB  49h, 4Eh, 44h, 49h, 43h, 41h, 54h, 45h      ; 1000:a005  INDICATE
+        DB  53h, 0Dh, 0Ah, 20h, 50h, 52h, 45h, 56h      ; 1000:a00d  S.. PREV
+        DB  49h, 4Fh, 55h, 53h, 20h, 53h, 45h, 45h      ; 1000:a015  IOUS SEE
+        DB  4Bh, 20h, 43h, 4Fh, 4Dh, 50h, 4Ch, 45h      ; 1000:a01d  K COMPLE
+        DB  54h, 45h, 0FFh                              ; 1000:a025  TE.
 
 ; 1000:a028
 LAB_1000_a028:
@@ -13025,15 +13024,15 @@ LAB_1000_a037:
         ; inline script -> 1000:a07e  <c1><clear>  COMPUTER INDICATOR   SHOWS OBJECT THAT   COMPUTER IS
         ; SEEKING.
 ; 1000:a03a
-        DB  6Fh, 4Ch, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 7Fh ; 1000:a03a  oL......
-        DB  2Eh, 0E4h, 99h, 43h, 0E0h, 0A8h, 24h, 2Dh   ; 1000:a042  ...C..$-
-        DB  0E9h, 91h, 52h, 03h, 0BEh, 90h, 37h, 0EBh   ; 1000:a04a  ..R...7.
-        DB  54h, 44h, 50h, 63h, 05h, 0C4h, 7Dh, 22h     ; 1000:a052  TDPc..}"
-        DB  9Ch, 0ABh, 4Fh, 15h, 0C6h, 7Fh, 4Dh, 0C5h   ; 1000:a05a  ..O...M.
-        DB  0D9h, 79h, 2Ah, 0FCh, 61h, 51h, 5Dh, 60h    ; 1000:a062  .y*.aQ]`
-        DB  29h, 0D8h, 8Eh, 43h, 0EDh, 8Ah, 52h, 0CEh   ; 1000:a06a  )..C..R.
-        DB  0D7h, 98h, 12h, 25h, 0C4h, 7Fh, 40h, 0F3h   ; 1000:a072  ...%..@.
-        DB  0AFh, 5Ah, 0FAh, 9Dh                        ; 1000:a07a  .Z..
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:a03a  ... CO
+        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 49h      ; 1000:a042  MPUTER I
+        DB  4Eh, 44h, 49h, 43h, 41h, 54h, 4Fh, 52h      ; 1000:a04a  NDICATOR
+        DB  0Dh, 0Ah, 20h, 53h, 48h, 4Fh, 57h, 53h      ; 1000:a052  .. SHOWS
+        DB  20h, 4Fh, 42h, 4Ah, 45h, 43h, 54h, 20h      ; 1000:a05a   OBJECT 
+        DB  54h, 48h, 41h, 54h, 0Dh, 0Ah, 20h, 43h      ; 1000:a062  THAT.. C
+        DB  4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h, 20h      ; 1000:a06a  OMPUTER 
+        DB  49h, 53h, 20h, 53h, 45h, 45h, 4Bh, 49h      ; 1000:a072  IS SEEKI
+        DB  4Eh, 47h, 2Eh, 0FFh                         ; 1000:a07a  NG..
 
 ; 1000:a07e
 LAB_1000_a07e:
@@ -13045,23 +13044,23 @@ LAB_1000_a08d:
         ; inline script -> 1000:a118  <c1><clear>  CONDITION OF SHIP   GREEN-NO SHIP IN AREA
         ; YELLOW-SHIP SPOTTED   ORANGE-SHIP IN RANGE   RED-SHIP VERY CLOSE       OR MUCH DAMAGE
 ; 1000:a090
-        DB  19h, 4Ch, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 7Fh ; 1000:a090  .L......
-        DB  2Fh, 0D7h, 98h, 5Ah, 0FBh, 0B8h, 68h, 0ECh  ; 1000:a098  /..Z..h.
-        DB  0FBh, 0A3h, 37h, 4Ah, 0ECh, 0A5h, 63h, 0D0h ; 1000:a0a0  ..7J..c.
-        DB  0C0h, 0CCh, 0D3h, 97h, 38h, 0F3h, 0B7h, 48h ; 1000:a0a8  ....8..H
-        DB  3Ch, 0EFh, 71h, 84h, 26h, 0DFh, 9Dh, 1Dh    ; 1000:a0b0  <.q.&...
-        DB  26h, 0E2h, 66h, 67h, 37h, 0D8h, 8Fh, 1Ah    ; 1000:a0b8  &.fg7...
-        DB  0Ah, 16h, 2Fh, 0C2h, 84h, 38h, 0EFh, 0A8h   ; 1000:a0c0  ../..8..
-        DB  27h, 20h, 0C2h, 7Bh, 39h, 0B9h, 0CCh, 76h   ; 1000:a0c8  ' .{9..v
-        DB  25h, 0DBh, 87h, 24h, 0DEh, 63h, 53h, 5Fh    ; 1000:a0d0  %..$.cS_
-        DB  6Eh, 22h, 0BFh, 8Bh, 36h, 0EDh, 90h, 89h    ; 1000:a0d8  n"..6...
-        DB  2Bh, 0E4h, 0A2h, 22h, 2Bh, 0E7h, 6Bh, 7Dh   ; 1000:a0e0  +.."+.k}
-        DB  1Ah, 0E6h, 91h, 48h, 0CBh, 0BBh, 0C7h, 0D9h ; 1000:a0e8  ...H....
-        DB  7Ah, 34h, 0D9h, 0D2h, 74h, 2Dh, 0EBh, 6Bh   ; 1000:a0f0  z4..t-.k
-        DB  81h, 1Ah, 0E2h, 97h, 05h, 08h, 0CEh, 85h    ; 1000:a0f8  ........
-        DB  3Ah, 0D9h, 5Ch, 4Ch, 58h, 38h, 18h, 0F8h    ; 1000:a100  :.\LX8..
-        DB  0D8h, 0E7h, 9Bh, 17h, 24h, 0DFh, 78h, 3Ah   ; 1000:a108  ....$.x:
-        DB  0CAh, 0CEh, 87h, 52h, 0F9h, 0BEh, 75h, 0EAh ; 1000:a110  ...R..u.
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:a090  ... CO
+        DB  4Eh, 44h, 49h, 54h, 49h, 4Fh, 4Eh, 20h      ; 1000:a098  NDITION 
+        DB  4Fh, 46h, 20h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:a0a0  OF SHIP.
+        DB  0Ah, 20h, 47h, 52h, 45h, 45h, 4Eh, 2Dh      ; 1000:a0a8  . GREEN-
+        DB  4Eh, 4Fh, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:a0b0  NO SHIP 
+        DB  49h, 4Eh, 20h, 41h, 52h, 45h, 41h, 0Dh      ; 1000:a0b8  IN AREA.
+        DB  0Ah, 20h, 59h, 45h, 4Ch, 4Ch, 4Fh, 57h      ; 1000:a0c0  . YELLOW
+        DB  2Dh, 53h, 48h, 49h, 50h, 20h, 53h, 50h      ; 1000:a0c8  -SHIP SP
+        DB  4Fh, 54h, 54h, 45h, 44h, 0Dh, 0Ah, 20h      ; 1000:a0d0  OTTED.. 
+        DB  4Fh, 52h, 41h, 4Eh, 47h, 45h, 2Dh, 53h      ; 1000:a0d8  ORANGE-S
+        DB  48h, 49h, 50h, 20h, 49h, 4Eh, 20h, 52h      ; 1000:a0e0  HIP IN R
+        DB  41h, 4Eh, 47h, 45h, 0Dh, 0Ah, 20h, 52h      ; 1000:a0e8  ANGE.. R
+        DB  45h, 44h, 2Dh, 53h, 48h, 49h, 50h, 20h      ; 1000:a0f0  ED-SHIP 
+        DB  56h, 45h, 52h, 59h, 20h, 43h, 4Ch, 4Fh      ; 1000:a0f8  VERY CLO
+        DB  53h, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:a100  SE..    
+        DB  20h, 4Fh, 52h, 20h, 4Dh, 55h, 43h, 48h      ; 1000:a108   OR MUCH
+        DB  20h, 44h, 41h, 4Dh, 41h, 47h, 45h, 0FFh     ; 1000:a110   DAMAGE.
 
 ; 1000:a118
 LAB_1000_a118:
@@ -13072,9 +13071,9 @@ LAB_1000_a127:
         CALL print_inline                               ; 1000:a127
         ; inline script -> 1000:a141  <c1><clear>  DOCKED INDICATOR
 ; 1000:a12a
-        DB  7Fh, 4Bh, 0AAh, 0B3h, 0A7h, 0B3h, 0B7h, 7Eh ; 1000:a12a  .K.....~
-        DB  23h, 0E8h, 97h, 51h, 0E9h, 0F2h, 0AEh, 56h  ; 1000:a132  #..Q...V
-        DB  17h, 0C8h, 83h, 55h, 0FCh, 0B0h, 0Bh        ; 1000:a13a  ...U...
+        DB  01h, 0Bh, 0Ah, 20h, 44h, 4Fh                ; 1000:a12a  ... DO
+        DB  43h, 4Bh, 45h, 44h, 20h, 49h, 4Eh, 44h      ; 1000:a132  CKED IND
+        DB  49h, 43h, 41h, 54h, 4Fh, 52h, 0FFh          ; 1000:a13a  ICATOR.
 
 ; 1000:a141
 LAB_1000_a141:
@@ -13086,26 +13085,26 @@ LAB_1000_a150:
         ; inline script -> 1000:a1ef  <c1><clear>  WARNING INDICATOR    <c2>T<c1>=TORPEDO CLOSE
         ; <c2>M<c1>=MINE CLOSE    <c2>R<c1>=ROGUE SHIP    <c2>H<c1>=HUM IN AREA    <c2>P<c1>=PHASER CLOSE
 ; 1000:a153
-        DB  56h, 4Bh, 0AAh, 0B3h, 0A7h, 0B3h, 0CAh, 5Dh ; 1000:a153  VK.....]
-        DB  2Dh, 0D7h, 84h, 40h, 0EBh, 7Dh, 86h, 42h    ; 1000:a15b  -..@.}.B
-        DB  0EAh, 0ABh, 5Ch, 17h, 0E9h, 90h, 44h, 0ADh  ; 1000:a163  ..\...D.
-        DB  9Dh, 0A9h, 89h, 4Bh, 9Bh, 0F4h, 2Fh, 09h    ; 1000:a16b  ...K../.
-        DB  0B0h, 64h, 10h, 0B5h, 6Fh, 36h, 0B8h, 0BBh  ; 1000:a173  .d..o6..
-        DB  81h, 38h, 0EDh, 8Ch, 0Fh, 0FFh, 0Bh, 0EBh   ; 1000:a17b  .8......
-        DB  0ADh, 0F6h, 5Dh, 98h, 6Bh, 1Ah, 0D6h, 7Fh   ; 1000:a183  ..].k...
-        DB  15h, 18h, 0DEh, 95h, 4Ah, 0E9h, 6Ch, 5Ch    ; 1000:a18b  ....J.l\
-        DB  68h, 48h, 0Ah, 58h, 0B5h, 0F0h, 0C8h, 73h   ; 1000:a193  hH.X...s
-        DB  1Ch, 0E3h, 7Eh, 14h, 27h, 0C9h, 82h, 40h    ; 1000:a19b  ..~.'..@
-        DB  0ADh, 9Dh, 0A9h, 89h, 4Bh, 8Fh, 00h, 3Bh    ; 1000:a1a3  ....K..;
-        DB  09h, 0CEh, 71h, 0F7h, 00h, 0BCh, 40h, 41h   ; 1000:a1ab  ..q...@A
-        DB  11h, 0B2h, 69h, 0F4h, 0E4h, 0F0h, 0D0h, 92h ; 1000:a1b3  ..i.....
-        DB  0DEh, 3Fh, 7Ah, 50h, 0F8h, 0A9h, 7Ah, 19h   ; 1000:a1bb  .?zP..z.
-        DB  0E1h, 5Dh, 60h, 26h, 0DDh, 92h, 31h, 0B4h   ; 1000:a1c3  .]`&..1.
-        DB  0A4h, 0B0h, 90h, 52h, 90h, 0Dh, 48h, 13h    ; 1000:a1cb  ...R..H.
-        DB  0D7h, 80h, 43h, 02h, 70h, 72h, 2Fh, 00h     ; 1000:a1d3  ..C.pr/.
-        DB  9Fh, 22h, 12h, 1Eh, 0FEh, 0C0h, 0Fh, 6Ah    ; 1000:a1db  .".....j
-        DB  0A5h, 7Eh, 20h, 0D9h, 97h, 17h, 1Ah, 0E0h   ; 1000:a1e3  .~ .....
-        DB  97h, 4Ch, 0EBh, 60h                         ; 1000:a1eb  .L.`
+        DB  01h, 0Bh, 0Ah, 20h, 57h, 41h                ; 1000:a153  ... WA
+        DB  52h, 4Eh, 49h, 4Eh, 47h, 20h, 49h, 4Eh      ; 1000:a15b  RNING IN
+        DB  44h, 49h, 43h, 41h, 54h, 4Fh, 52h, 0Dh      ; 1000:a163  DICATOR.
+        DB  0Ah, 20h, 20h, 02h, 54h, 01h, 3Dh, 54h      ; 1000:a16b  .  .T.=T
+        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 20h, 43h      ; 1000:a173  ORPEDO C
+        DB  4Ch, 4Fh, 53h, 45h, 0Dh, 0Ah, 20h, 20h      ; 1000:a17b  LOSE..  
+        DB  02h, 4Dh, 01h, 3Dh, 4Dh, 49h, 4Eh, 45h      ; 1000:a183  .M.=MINE
+        DB  20h, 43h, 4Ch, 4Fh, 53h, 45h, 0Dh, 0Ah      ; 1000:a18b   CLOSE..
+        DB  20h, 20h, 02h, 52h, 01h, 3Dh, 52h, 4Fh      ; 1000:a193    .R.=RO
+        DB  47h, 55h, 45h, 20h, 53h, 48h, 49h, 50h      ; 1000:a19b  GUE SHIP
+        DB  0Dh, 0Ah, 20h, 20h, 02h, 48h, 01h, 3Dh      ; 1000:a1a3  ..  .H.=
+        DB  48h, 55h, 4Dh, 20h, 49h, 4Eh, 20h, 41h      ; 1000:a1ab  HUM IN A
+        DB  52h, 45h, 41h, 0Dh, 0Ah, 20h, 20h, 02h      ; 1000:a1b3  REA..  .
+        DB  50h, 01h, 3Dh, 50h, 48h, 41h, 53h, 45h      ; 1000:a1bb  P.=PHASE
+        DB  52h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 0Dh      ; 1000:a1c3  R CLOSE.
+        DB  0Ah, 20h, 20h, 02h, 42h, 01h, 3Dh, 45h      ; 1000:a1cb  .  .B.=E
+        DB  4Eh, 45h, 4Dh, 59h, 20h, 42h, 41h, 53h      ; 1000:a1d3  NEMY BAS
+        DB  45h, 0Dh, 0Ah, 20h, 20h, 02h, 53h, 01h      ; 1000:a1db  E..  .S.
+        DB  3Dh, 53h, 48h, 49h, 50h, 20h, 43h, 4Ch      ; 1000:a1e3  =SHIP CL
+        DB  4Fh, 53h, 45h, 0FFh                         ; 1000:a1eb  OSE.
 
 ; 1000:a1ef
 LAB_1000_a1ef:
@@ -13117,16 +13116,16 @@ LAB_1000_a1fe:
         ; inline script -> 1000:a251  <c1><clear>  MINE SWEEP INDICATOR    (WHEN BLINKING,    GET MINE
         ; COMMAND IS    ACTIVE)
 ; 1000:a201
-        DB  0A8h, 4Ah, 0AAh, 0B3h, 0A7h, 0B3h, 0C0h, 6Fh; 1000:a201  .J.....o
-        DB  2Bh, 0D4h, 6Ah, 7Dh, 2Eh, 0C5h, 80h, 46h    ; 1000:a209  +.j}...F
-        DB  0C6h, 0CFh, 8Bh, 33h, 0F4h, 0A5h, 60h, 32h  ; 1000:a211  ...3..`2
-        DB  0D9h, 8Dh, 0F6h, 0E6h, 0F2h, 0D2h, 0BAh, 0C1h; 1000:a219  ........
-        DB  5Bh, 10h, 0D4h, 58h, 5Ah, 22h, 0D3h, 8Fh    ; 1000:a221  [..XZ"..
-        DB  3Eh, 0F1h, 0ADh, 58h, 0F6h, 0ABh, 9Bh, 0A7h ; 1000:a229  >..X....
-        DB  87h, 8Eh, 45h, 0Fh, 87h, 94h, 43h, 0FFh     ; 1000:a231  ..E...C.
-        DB  0A8h, 3Eh, 41h, 0Ah, 0B9h, 6Ch, 13h, 0DFh   ; 1000:a239  .>A..l..
-        DB  87h, 1Fh, 28h, 0E9h, 50h, 40h, 4Ch, 2Ch     ; 1000:a241  ..(.P@L,
-        DB  2Dh, 0EEh, 0BCh, 5Dh, 21h, 0BAh, 59h, 06h   ; 1000:a249  -..]!.Y.
+        DB  01h, 0Bh, 0Ah, 20h, 4Dh, 49h                ; 1000:a201  ... MI
+        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:a209  NE SWEEP
+        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:a211   INDICAT
+        DB  4Fh, 52h, 0Dh, 0Ah, 20h, 20h, 28h, 57h      ; 1000:a219  OR..  (W
+        DB  48h, 45h, 4Eh, 20h, 42h, 4Ch, 49h, 4Eh      ; 1000:a221  HEN BLIN
+        DB  4Bh, 49h, 4Eh, 47h, 2Ch, 0Dh, 0Ah, 20h      ; 1000:a229  KING,.. 
+        DB  20h, 47h, 45h, 54h, 20h, 4Dh, 49h, 4Eh      ; 1000:a231   GET MIN
+        DB  45h, 20h, 43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh      ; 1000:a239  E COMMAN
+        DB  44h, 20h, 49h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:a241  D IS..  
+        DB  41h, 43h, 54h, 49h, 56h, 45h, 29h, 0FFh     ; 1000:a249  ACTIVE).
 
 ; 1000:a251
 LAB_1000_a251:
@@ -13138,23 +13137,23 @@ LAB_1000_a260:
         ; inline script -> 1000:a2e4  <c1><clear>  MINE SWEEP INDICATOR   COLOR INDICATES NUMBER   OF
         ; MINES THAT SWEEP WILL   DESTROY.  <c2>   M = 1-3  <c3>   M = 4-6  <c1>   M = > 6
 ; 1000:a263
-        DB  46h, 4Ah, 0AAh, 0B3h, 0A7h, 0B3h, 0C0h, 6Fh ; 1000:a263  FJ.....o
-        DB  2Bh, 0D4h, 6Ah, 7Dh, 2Eh, 0C5h, 80h, 46h    ; 1000:a26b  +.j}...F
-        DB  0C6h, 0CFh, 8Bh, 33h, 0F4h, 0A5h, 60h, 32h  ; 1000:a273  ...3..`2
-        DB  0D9h, 8Dh, 0F6h, 0E6h, 0F2h, 0F5h, 0BEh, 6Ch; 1000:a27b  .......l
-        DB  23h, 0D7h, 53h, 5Ch, 18h, 0C0h, 81h, 32h    ; 1000:a283  #.S\...2
-        DB  0EDh, 0BFh, 5Ch, 25h, 9Fh, 0ADh, 66h, 09h   ; 1000:a28b  ..\%..f.
-        DB  0B1h, 72h, 3Ah, 0A3h, 93h, 9Fh, 0AEh, 56h   ; 1000:a293  .r:....V
-        DB  0EAh, 0F7h, 0A6h, 62h, 0Bh, 0D4h, 4Eh, 62h  ; 1000:a29b  ...b..Nb
-        DB  02h, 0B3h, 85h, 0FDh, 10h, 0C1h, 58h, 13h   ; 1000:a2a3  ......X.
-        DB  0D9h, 59h, 70h, 0Bh, 0C5h, 79h, 0EEh, 0DEh  ; 1000:a2ab  .Yp..y..
-        DB  0EAh, 0EEh, 0ABh, 74h, 22h, 0CCh, 77h, 32h  ; 1000:a2b3  ...t".w2
-        DB  0AEh, 5Fh, 4Fh, 3Dh, 59h, 39h, 19h, 26h     ; 1000:a2bb  ._O=Y9.&
-        DB  0ACh, 0A9h, 4Fh, 40h, 0Bh, 0E4h, 8Bh, 7Bh   ; 1000:a2c3  ..O@...{
-        DB  6Ah, 84h, 64h, 44h, 51h, 0D7h, 0D4h, 7Ah    ; 1000:a2cb  j.dDQ..z
-        DB  6Eh, 33h, 0Fh, 0B0h, 0A0h, 8Dh, 0ABh, 8Bh   ; 1000:a2d3  n3......
-        DB  6Bh, 78h, 0FEh, 0FBh, 0A1h, 9Fh, 43h, 39h   ; 1000:a2db  kx....C9
-        DB  0CCh                                        ; 1000:a2e3  .
+        DB  01h, 0Bh, 0Ah, 20h, 4Dh, 49h                ; 1000:a263  ... MI
+        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:a26b  NE SWEEP
+        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:a273   INDICAT
+        DB  4Fh, 52h, 0Dh, 0Ah, 20h, 43h, 4Fh, 4Ch      ; 1000:a27b  OR.. COL
+        DB  4Fh, 52h, 20h, 49h, 4Eh, 44h, 49h, 43h      ; 1000:a283  OR INDIC
+        DB  41h, 54h, 45h, 53h, 20h, 4Eh, 55h, 4Dh      ; 1000:a28b  ATES NUM
+        DB  42h, 45h, 52h, 0Dh, 0Ah, 20h, 4Fh, 46h      ; 1000:a293  BER.. OF
+        DB  20h, 4Dh, 49h, 4Eh, 45h, 53h, 20h, 54h      ; 1000:a29b   MINES T
+        DB  48h, 41h, 54h, 20h, 53h, 57h, 45h, 45h      ; 1000:a2a3  HAT SWEE
+        DB  50h, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:a2ab  P WILL..
+        DB  20h, 44h, 45h, 53h, 54h, 52h, 4Fh, 59h      ; 1000:a2b3   DESTROY
+        DB  2Eh, 0Dh, 0Ah, 02h, 20h, 20h, 20h, 4Dh      ; 1000:a2bb  ....   M
+        DB  20h, 3Dh, 20h, 31h, 2Dh, 33h, 0Dh, 0Ah      ; 1000:a2c3   = 1-3..
+        DB  03h, 20h, 20h, 20h, 4Dh, 20h, 3Dh, 20h      ; 1000:a2cb  .   M = 
+        DB  34h, 2Dh, 36h, 0Dh, 0Ah, 01h, 20h, 20h      ; 1000:a2d3  4-6...  
+        DB  20h, 4Dh, 20h, 3Dh, 20h, 3Eh, 20h, 36h      ; 1000:a2db   M = > 6
+        DB  0FFh                                        ; 1000:a2e3  .
 
 ; 1000:a2e4
 LAB_1000_a2e4:
@@ -13165,10 +13164,10 @@ LAB_1000_a2f3:
         CALL print_inline                               ; 1000:a2f3
         ; inline script -> 1000:a313  <c1><clear>  SUPER SHIELD INDICATOR
 ; 1000:a2f6
-        DB  0B3h, 49h, 0AAh, 0B3h, 0A7h, 0B3h, 0C6h, 75h; 1000:a2f6  .I.....u
-        DB  1Bh, 0C0h, 88h, 04h, 17h, 0B9h, 72h, 25h    ; 1000:a2fe  ......r%
-        DB  0E7h, 93h, 2Bh, 34h, 0F0h, 98h, 59h, 0Ah    ; 1000:a306  ..+4..Y.
-        DB  0C5h, 97h, 3Eh, 0F2h, 4Dh                   ; 1000:a30e  ..>.M
+        DB  01h, 0Bh, 0Ah, 20h, 53h, 55h                ; 1000:a2f6  ... SU
+        DB  50h, 45h, 52h, 20h, 53h, 48h, 49h, 45h      ; 1000:a2fe  PER SHIE
+        DB  4Ch, 44h, 20h, 49h, 4Eh, 44h, 49h, 43h      ; 1000:a306  LD INDIC
+        DB  41h, 54h, 4Fh, 52h, 0FFh                    ; 1000:a30e  ATOR.
 
 ; 1000:a313
 LAB_1000_a313:
@@ -13179,13 +13178,13 @@ LAB_1000_a322:
         CALL print_inline                               ; 1000:a322
         ; inline script -> 1000:a35c  <c1><clear>  SOUND ENABLED INDICATOR    Ctrl-S TOGGLES ON/OFF
 ; 1000:a325
-        DB  84h, 49h, 0AAh, 0B3h, 0A7h, 0B3h, 0C6h, 6Fh ; 1000:a325  .I.....o
-        DB  26h, 0CAh, 72h, 0Ah, 0Fh, 0D3h, 78h, 38h    ; 1000:a32d  &.r...x8
-        DB  00h, 0ADh, 67h, 0FFh, 08h, 0C4h, 6Ch, 2Dh   ; 1000:a335  ..g...l-
-        DB  0DEh, 99h, 6Bh, 12h, 0C6h, 2Fh, 1Fh, 2Bh    ; 1000:a33d  ..k../.+
-        DB  0Bh, 0Eh, 0FCh, 86h, 0Eh, 63h, 5Ch, 0D6h    ; 1000:a345  .....c\.
-        DB  0EAh, 91h, 3Ah, 0F3h, 0B1h, 5Eh, 27h, 0A1h  ; 1000:a34d  ..:..^'.
-        DB  0B0h, 60h, 0F3h, 0E4h, 8Ch, 46h, 0B9h       ; 1000:a355  .`...F.
+        DB  01h, 0Bh, 0Ah, 20h, 53h, 4Fh                ; 1000:a325  ... SO
+        DB  55h, 4Eh, 44h, 20h, 45h, 4Eh, 41h, 42h      ; 1000:a32d  UND ENAB
+        DB  4Ch, 45h, 44h, 20h, 49h, 4Eh, 44h, 49h      ; 1000:a335  LED INDI
+        DB  43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah, 20h      ; 1000:a33d  CATOR.. 
+        DB  20h, 43h, 74h, 72h, 6Ch, 2Dh, 53h, 20h      ; 1000:a345   Ctrl-S 
+        DB  54h, 4Fh, 47h, 47h, 4Ch, 45h, 53h, 20h      ; 1000:a34d  TOGGLES 
+        DB  4Fh, 4Eh, 2Fh, 4Fh, 46h, 46h, 0FFh          ; 1000:a355  ON/OFF.
 
 ; 1000:a35c
 LAB_1000_a35c:
@@ -13198,24 +13197,24 @@ LAB_1000_a370:
         ; inline script -> 1000:a3fe  <c1><clear>  Ctrl-F  TOGGLES BETWEEN    TREK AND IBM CHARACTER
         ; FONTS.   Ctrl-P  SELECTS COLORS    RED-GREEN-YELLOW or    MAGENTA-CYAN-WHITE.
 ; 1000:a373
-        DB  36h, 49h, 0AAh, 0B3h, 0A7h, 0B3h, 0B6h, 0A4h; 1000:a373  6I......
-        DB  2Eh, 0B6h, 0Bh, 0F7h, 8Bh, 6Bh, 7Fh, 26h    ; 1000:a37b  .....k.&
-        DB  0CFh, 88h, 46h, 0F3h, 0BCh, 36h, 38h, 0F9h  ; 1000:a383  ..F..68.
-        DB  0C3h, 72h, 09h, 0C4h, 88h, 0F9h, 0E9h, 0F5h ; 1000:a38b  .r......
-        DB  0D5h, 0E9h, 93h, 34h, 0F5h, 7Fh, 80h, 4Ch   ; 1000:a393  ...4...L
-        DB  0F4h, 8Ch, 95h, 45h, 0Eh, 94h, 97h, 59h     ; 1000:a39b  ...E...Y
-        DB  0Ah, 0DAh, 77h, 38h, 06h, 0A3h, 6Bh, 0D4h   ; 1000:a3a3  ..w8..k.
-        DB  0C4h, 0D0h, 0B0h, 0B6h, 79h, 29h, 0E1h, 8Ch ; 1000:a3ab  ....y)..
-        DB  14h, 0C5h, 0B5h, 0C1h, 0C4h, 0B2h, 3Ch, 0C4h; 1000:a3b3  ......<.
-        DB  19h, 0Fh, 8Fh, 6Fh, 82h, 21h, 0E3h, 90h     ; 1000:a3bb  ...o.!..
-        DB  49h, 17h, 0C2h, 3Ch, 3Fh, 08h, 0B6h, 6Dh    ; 1000:a3c3  I..<?..m
-        DB  21h, 0D0h, 37h, 27h, 33h, 13h, 25h, 0C6h    ; 1000:a3cb  !.7'3.%.
-        DB  80h, 25h, 12h, 0D6h, 77h, 32h, 0F6h, 87h    ; 1000:a3d3  .%..w2..
-        DB  86h, 19h, 0DBh, 8Fh, 46h, 0FFh, 71h, 0A0h   ; 1000:a3db  ....F.q.
-        DB  34h, 5Dh, 4Dh, 59h, 39h, 46h, 0EDh, 0B2h    ; 1000:a3e3  4]MY9F..
-        DB  69h, 2Dh, 0E5h, 7Eh, 29h, 12h, 0E5h, 74h    ; 1000:a3eb  i-.~)..t
-        DB  40h, 0D1h, 0CEh, 68h, 21h, 0E3h, 80h, 24h   ; 1000:a3f3  @..h!..$
-        DB  0D5h, 0C5h, 0B0h                            ; 1000:a3fb  ...
+        DB  01h, 0Bh, 0Ah, 20h, 43h, 74h                ; 1000:a373  ... Ct
+        DB  72h, 6Ch, 2Dh, 46h, 20h, 20h, 54h, 4Fh      ; 1000:a37b  rl-F  TO
+        DB  47h, 47h, 4Ch, 45h, 53h, 20h, 42h, 45h      ; 1000:a383  GGLES BE
+        DB  54h, 57h, 45h, 45h, 4Eh, 0Dh, 0Ah, 20h      ; 1000:a38b  TWEEN.. 
+        DB  20h, 54h, 52h, 45h, 4Bh, 20h, 41h, 4Eh      ; 1000:a393   TREK AN
+        DB  44h, 20h, 49h, 42h, 4Dh, 20h, 43h, 48h      ; 1000:a39b  D IBM CH
+        DB  41h, 52h, 41h, 43h, 54h, 45h, 52h, 0Dh      ; 1000:a3a3  ARACTER.
+        DB  0Ah, 20h, 20h, 46h, 4Fh, 4Eh, 54h, 53h      ; 1000:a3ab  .  FONTS
+        DB  2Eh, 0Dh, 0Ah, 20h, 43h, 74h, 72h, 6Ch      ; 1000:a3b3  ... Ctrl
+        DB  2Dh, 50h, 20h, 20h, 53h, 45h, 4Ch, 45h      ; 1000:a3bb  -P  SELE
+        DB  43h, 54h, 53h, 20h, 43h, 4Fh, 4Ch, 4Fh      ; 1000:a3c3  CTS COLO
+        DB  52h, 53h, 0Dh, 0Ah, 20h, 20h, 52h, 45h      ; 1000:a3cb  RS..  RE
+        DB  44h, 2Dh, 47h, 52h, 45h, 45h, 4Eh, 2Dh      ; 1000:a3d3  D-GREEN-
+        DB  59h, 45h, 4Ch, 4Ch, 4Fh, 57h, 20h, 6Fh      ; 1000:a3db  YELLOW o
+        DB  72h, 0Dh, 0Ah, 20h, 20h, 4Dh, 41h, 47h      ; 1000:a3e3  r..  MAG
+        DB  45h, 4Eh, 54h, 41h, 2Dh, 43h, 59h, 41h      ; 1000:a3eb  ENTA-CYA
+        DB  4Eh, 2Dh, 57h, 48h, 49h, 54h, 45h, 2Eh      ; 1000:a3f3  N-WHITE.
+        DB  0Dh, 0Ah, 0FFh                              ; 1000:a3fb  ...
 
 ; 1000:a3fe
 LAB_1000_a3fe:
@@ -13223,7 +13222,7 @@ LAB_1000_a3fe:
         CALL print_inline                               ; 1000:a401
         ; inline script -> 1000:a408  <c3>
 ; 1000:a404
-        DB  0A5h, 48h, 0ACh, 0A6h                       ; 1000:a404  .H..
+        DB  03h, 00h                                    ; 1000:a404  ..
 
 ; 1000:a408
 LAB_1000_a408:
@@ -13234,16 +13233,16 @@ LAB_1000_a40a:
         ; inline script -> 1000:a458  <c1><clear>  BASE VIEW   PLAYER'S ID, SCORE,   TOTAL ENERGY AND
         ; NUMBER OF SHIPS
 ; 1000:a40d
-        DB  9Ch, 48h, 0AAh, 0B3h, 0A7h, 0B3h, 0B5h, 72h ; 1000:a40d  .H.....r
-        DB  43h, 0E2h, 78h, 8Eh, 2Bh, 0DEh, 0ABh, 0Ah   ; 1000:a415  C.x.+...
-        DB  0FAh, 06h, 16h, 0C2h, 6Bh, 42h, 0D5h, 9Dh   ; 1000:a41d  ....kB..
-        DB  20h, 25h, 9Fh, 0A8h, 5Ah, 0FEh, 0C6h, 0D9h  ; 1000:a425   %..Z...
-        DB  76h, 3Fh, 0F3h, 94h, 36h, 0EBh, 0DBh, 0E7h  ; 1000:a42d  v?..6...
-        DB  0FBh, 0A2h, 58h, 0F1h, 0BBh, 43h, 48h, 0Ch  ; 1000:a435  ..X..CH.
-        DB  0B5h, 7Dh, 20h, 0EBh, 59h, 5Ah, 26h, 0CEh   ; 1000:a43d  .} .YZ&.
-        DB  53h, 43h, 4Fh, 5Dh, 16h, 0B9h, 61h, 22h     ; 1000:a445  SCO]..a"
-        DB  0EAh, 66h, 75h, 1Dh, 0B1h, 0C4h, 66h, 1Fh   ; 1000:a44d  .fu...f.
-        DB  0DDh, 90h, 0E9h                             ; 1000:a455  ...
+        DB  01h, 0Bh, 0Ah, 20h, 42h, 41h                ; 1000:a40d  ... BA
+        DB  53h, 45h, 20h, 56h, 49h, 45h, 57h, 0Dh      ; 1000:a415  SE VIEW.
+        DB  0Ah, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:a41d  . PLAYER
+        DB  27h, 53h, 20h, 49h, 44h, 2Ch, 20h, 53h      ; 1000:a425  'S ID, S
+        DB  43h, 4Fh, 52h, 45h, 2Ch, 0Dh, 0Ah, 20h      ; 1000:a42d  CORE,.. 
+        DB  54h, 4Fh, 54h, 41h, 4Ch, 20h, 45h, 4Eh      ; 1000:a435  TOTAL EN
+        DB  45h, 52h, 47h, 59h, 20h, 41h, 4Eh, 44h      ; 1000:a43d  ERGY AND
+        DB  0Dh, 0Ah, 20h, 4Eh, 55h, 4Dh, 42h, 45h      ; 1000:a445  .. NUMBE
+        DB  52h, 20h, 4Fh, 46h, 20h, 53h, 48h, 49h      ; 1000:a44d  R OF SHI
+        DB  50h, 53h, 0FFh                              ; 1000:a455  PS.
 
 ; 1000:a458
 LAB_1000_a458:
@@ -13256,15 +13255,15 @@ LAB_1000_a46c:
         ; inline script -> 1000:a4b6  <c1><clear>  GAME TIMER-LONG GAME   HOURS:MINS:SECS   SINCE
         ; BEGINNING OF GAME
 ; 1000:a46f
-        DB  3Ah, 48h, 0AAh, 0B3h, 0A7h, 0B3h, 0BAh, 6Dh ; 1000:a46f  :H.....m
-        DB  38h, 0E3h, 79h, 8Dh, 2Eh, 0E9h, 94h, 5Ch    ; 1000:a477  8.y....\
-        DB  0E5h, 0D7h, 8Eh, 3Eh, 0E9h, 7Bh, 82h, 35h   ; 1000:a47f  ...>.{.5
-        DB  00h, 0ABh, 2Eh, 1Eh, 2Ah, 32h, 0F1h, 0A8h   ; 1000:a487  ....*2..
-        DB  50h, 0FFh, 93h, 6Ch, 1Bh, 0D7h, 8Eh, 22h    ; 1000:a48f  P..l..."
-        DB  01h, 0A0h, 59h, 26h, 8Dh, 7Dh, 89h, 9Ch     ; 1000:a497  ..Y&.}..
-        DB  3Fh, 0FBh, 0A2h, 61h, 0F7h, 0F9h, 0BAh, 77h ; 1000:a49f  ?..a...w
-        DB  32h, 0EEh, 0A0h, 4Dh, 09h, 0B4h, 46h, 55h   ; 1000:a4a7  2..M..FU
-        DB  0FDh, 91h, 98h, 4Bh, 16h, 0C1h, 36h         ; 1000:a4af  ...K..6
+        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:a46f  ... GA
+        DB  4Dh, 45h, 20h, 54h, 49h, 4Dh, 45h, 52h      ; 1000:a477  ME TIMER
+        DB  2Dh, 4Ch, 4Fh, 4Eh, 47h, 20h, 47h, 41h      ; 1000:a47f  -LONG GA
+        DB  4Dh, 45h, 0Dh, 0Ah, 20h, 48h, 4Fh, 55h      ; 1000:a487  ME.. HOU
+        DB  52h, 53h, 3Ah, 4Dh, 49h, 4Eh, 53h, 3Ah      ; 1000:a48f  RS:MINS:
+        DB  53h, 45h, 43h, 53h, 0Dh, 0Ah, 20h, 53h      ; 1000:a497  SECS.. S
+        DB  49h, 4Eh, 43h, 45h, 20h, 42h, 45h, 47h      ; 1000:a49f  INCE BEG
+        DB  49h, 4Eh, 4Eh, 49h, 4Eh, 47h, 20h, 4Fh      ; 1000:a4a7  INNING O
+        DB  46h, 20h, 47h, 41h, 4Dh, 45h, 0FFh          ; 1000:a4af  F GAME.
 
 ; 1000:a4b6
 LAB_1000_a4b6:
@@ -13280,15 +13279,15 @@ LAB_1000_a4ca:
         ; inline script -> 1000:a50e  <c1><clear>  GAME TIMER-TIMED GAME   MINS:SECS   LEFT UNTIL END OF
         ; GAME
 ; 1000:a4cd
-        DB  0DCh, 47h, 0AAh, 0B3h, 0A7h, 0B3h, 0BAh, 6Dh; 1000:a4cd  .G.....m
-        DB  38h, 0E3h, 79h, 8Dh, 2Eh, 0E9h, 94h, 5Ch    ; 1000:a4d5  8.y....\
-        DB  0E5h, 0DFh, 80h, 3Bh, 0E6h, 0A0h, 38h, 3Fh  ; 1000:a4dd  ...;..8?
-        DB  0F2h, 0BDh, 68h, 0EBh, 0DBh, 0E7h, 0F4h, 0A3h; 1000:a4e5  ..h.....
-        DB  5Fh, 16h, 0AAh, 89h, 28h, 0E1h, 0AEh, 15h   ; 1000:a4ed  _...(...
-        DB  05h, 11h, 1Dh, 0CAh, 86h, 4Eh, 0C6h, 0DBh   ; 1000:a4f5  .....N..
-        DB  7Fh, 37h, 0D8h, 92h, 1Ah, 1Fh, 0E3h, 8Bh    ; 1000:a4fd  .7......
-        DB  23h, 32h, 0DAh, 6Eh, 75h, 28h, 0F3h, 9Eh    ; 1000:a505  #2.nu(..
-        DB  13h                                         ; 1000:a50d  .
+        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:a4cd  ... GA
+        DB  4Dh, 45h, 20h, 54h, 49h, 4Dh, 45h, 52h      ; 1000:a4d5  ME TIMER
+        DB  2Dh, 54h, 49h, 4Dh, 45h, 44h, 20h, 47h      ; 1000:a4dd  -TIMED G
+        DB  41h, 4Dh, 45h, 0Dh, 0Ah, 20h, 4Dh, 49h      ; 1000:a4e5  AME.. MI
+        DB  4Eh, 53h, 3Ah, 53h, 45h, 43h, 53h, 0Dh      ; 1000:a4ed  NS:SECS.
+        DB  0Ah, 20h, 4Ch, 45h, 46h, 54h, 20h, 55h      ; 1000:a4f5  . LEFT U
+        DB  4Eh, 54h, 49h, 4Ch, 20h, 45h, 4Eh, 44h      ; 1000:a4fd  NTIL END
+        DB  20h, 4Fh, 46h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:a505   OF GAME
+        DB  0FFh                                        ; 1000:a50d  .
 
 ; 1000:a50e
 LAB_1000_a50e:
@@ -13316,7 +13315,7 @@ LAB_1000_a53e:
         CALL print_inline                               ; 1000:a53e
         ; inline script -> 1000:a545  <c3>
 ; 1000:a541
-        DB  68h, 47h, 0ACh, 0A6h                        ; 1000:a541  hG..
+        DB  03h, 00h                                    ; 1000:a541  ..
 
 ; 1000:a545
 LAB_1000_a545:
@@ -13328,65 +13327,65 @@ LAB_1000_a547:
         ; inline script -> 1000:a727  <c1><clear>      THAT CONCLUDES THE INSTRUCTIONS.    NEXT TIME THE
         ; GAME STARTS, HIT Esc KEY  TO RETURN TO THE PRIMARY MENU FROM ANY  POINT IN THE INSTRUCTIONS.
 ; 1000:a54f
-        DB  5Ah, 47h, 0AAh, 0B3h, 0A7h, 9Dh, 0A9h, 89h  ; 1000:a54f  ZG......
-        DB  69h, 49h, 5Dh, 0FDh, 0AEh, 80h, 0F8h, 0FBh  ; 1000:a557  iI].....
-        DB  0C4h, 74h, 1Bh, 0E1h, 9Eh, 38h, 0F5h, 0BEh  ; 1000:a55f  .t...8..
-        DB  38h, 4Ch, 0ECh, 0A1h, 37h, 40h, 0FCh, 0B3h  ; 1000:a567  8L..7@..
-        DB  61h, 0Bh, 0BCh, 55h, 23h, 0C4h, 81h, 31h    ; 1000:a56f  a..U#..1
-        DB  0E8h, 70h, 21h, 11h, 07h, 13h, 21h, 0CAh    ; 1000:a577  .p!...!.
-        DB  98h, 3Ch, 0B4h, 0C8h, 69h, 24h, 0CFh, 65h   ; 1000:a57f  .<..i$.e
-        DB  79h, 19h, 0CEh, 64h, 6Bh, 1Eh, 0E9h, 94h    ; 1000:a587  y..dk...
-        DB  2Ah, 3Dh, 0EBh, 84h, 54h, 04h, 0AFh, 35h    ; 1000:a58f  *=..T..5
-        DB  0FDh, 05h, 0BEh, 80h, 0F8h, 0FDh, 0E6h, 63h ; 1000:a597  .......c
-        DB  0BDh, 0C8h, 77h, 46h, 0A1h, 91h, 0D1h, 78h  ; 1000:a59f  ..wF...x
-        DB  0FAh, 0Ch, 0ADh, 77h, 24h, 0CCh, 76h, 0FAh  ; 1000:a5a7  ...w$.v.
-        DB  0Eh, 0B5h, 37h, 4Bh, 0EBh, 0A0h, 36h, 46h   ; 1000:a5af  ..7K..6F
-        DB  0F8h, 9Dh, 58h, 0FFh, 0CFh, 84h, 0F2h, 0FFh ; 1000:a5b7  ..X.....
-        DB  0AAh, 6Eh, 27h, 9Dh, 0A3h, 69h, 14h, 0C3h   ; 1000:a5bf  .n'..i..
-        DB  49h, 4Ah, 16h, 0D3h, 2Eh, 1Eh, 5Ah, 09h     ; 1000:a5c7  IJ....Z.
-        DB  0B4h, 70h, 28h, 0A0h, 0A9h, 65h, 0E9h, 0FDh ; 1000:a5cf  .p(..e..
-        DB  9Dh, 52h, 0E8h, 0F1h, 0ADh, 64h, 12h, 0BCh  ; 1000:a5d7  .R...d..
-        DB  6Dh, 06h, 0D4h, 75h, 32h, 0E2h, 99h, 21h    ; 1000:a5df  m..u2..!
-        DB  0E5h, 0C5h, 0D9h, 79h, 2Eh, 0C4h, 0C9h, 0B2h; 1000:a5e7  ...y....
-        DB  2Fh, 89h, 94h, 43h, 12h, 6Dh, 5Dh, 0A0h     ; 1000:a5ef  /..C.m].
-        DB  3Bh, 0F5h, 0A9h, 31h, 32h, 0FCh, 0B7h, 60h  ; 1000:a5f7  ;..12..`
-        DB  0E2h, 0F6h, 8Fh, 58h, 07h, 9Dh, 0B6h, 53h   ; 1000:a5ff  ...X...S
-        DB  0Ah, 80h, 94h, 3Bh, 0BDh, 0D1h, 71h, 26h    ; 1000:a607  ...;..q&
-        DB  0BCh, 0CCh, 7Eh, 23h, 0DEh, 85h, 55h, 0Ah   ; 1000:a60f  ..~#..U.
-        DB  78h, 85h, 30h, 0F4h, 0ADh, 10h, 00h, 32h    ; 1000:a617  x.0....2
-        DB  0F8h, 0A3h, 52h, 0D8h, 0D9h, 0A3h, 57h, 0DFh; 1000:a61f  ..R...W.
-        DB  0F3h, 93h, 48h, 0DEh, 0EDh, 0A3h, 43h, 0F8h ; 1000:a627  ..H...C.
-        DB  0C0h, 3Ch, 4Fh, 0FEh, 96h, 3Fh, 32h, 0DDh   ; 1000:a62f  .<O..?2.
-        DB  0A1h, 5Ah, 03h, 6Ah, 5Ah, 50h, 8Bh, 3Bh     ; 1000:a637  .Z.jZP.;
-        DB  0E4h, 7Ah, 80h, 3Dh, 0F9h, 9Eh, 68h, 0F0h   ; 1000:a63f  .z.=..h.
-        DB  0FEh, 0B1h, 67h, 04h, 0B4h, 60h, 69h, 25h   ; 1000:a647  ..g..`i%
-        DB  0A9h, 0ACh, 67h, 38h, 0D7h, 6Dh, 86h, 23h   ; 1000:a64f  ..g8.m.#
-        DB  0DAh, 82h, 0FEh, 0Dh, 0BFh, 6Fh, 1Eh, 0CEh  ; 1000:a657  .....o..
-        DB  77h, 3Bh, 0F3h, 6Bh, 74h, 35h, 9Ch, 8Ch     ; 1000:a65f  w;.kt5..
-        DB  0BDh, 80h, 28h, 0E5h, 0B5h, 63h, 00h, 0D1h  ; 1000:a667  ..(..c..
-        DB  7Eh, 21h, 0DDh, 88h, 1Ah, 33h, 0D0h, 87h    ; 1000:a66f  ~!...3..
-        DB  09h, 0D1h, 0E5h, 85h, 3Ah, 0D0h, 0D7h, 9Bh  ; 1000:a677  ....:...
-        DB  38h, 0F9h, 0B8h, 74h, 3Dh, 0DFh, 67h, 7Bh   ; 1000:a67f  8..t=.g{
-        DB  1Bh, 0D4h, 90h, 3Bh, 0CDh, 0E1h, 88h, 0F7h  ; 1000:a687  ...;....
-        DB  0E7h, 17h, 0DEh, 60h, 69h, 2Ah, 0A4h, 0ACh  ; 1000:a68f  ...`i*..
-        DB  65h, 27h, 9Fh, 0A2h, 90h, 1Ah, 0A2h, 0F7h   ; 1000:a697  e'......
-        DB  0E0h, 7Ah, 8Eh, 3Dh, 0DEh, 60h, 74h, 15h    ; 1000:a69f  .z.=.`t.
-        DB  0D0h, 7Bh, 44h, 0BEh, 0D2h, 79h, 0FBh, 0Eh  ; 1000:a6a7  .{D..y..
-        DB  0BDh, 65h, 13h, 0B4h, 78h, 20h, 0DDh, 0A5h  ; 1000:a6af  .e..x ..
-        DB  22h, 0EDh, 0DDh, 0D3h, 0C1h, 0DDh, 0BDh, 9Dh; 1000:a6b7  ".......
-        DB  7Dh, 5Dh, 3Dh, 1Dh, 0FDh, 0DDh, 0BDh, 9Dh   ; 1000:a6bf  }]=.....
-        DB  7Dh, 5Dh, 3Dh, 44h, 05h, 0B6h, 5Ch, 0F4h    ; 1000:a6c7  }]=D..\.
-        DB  00h, 0BDh, 56h, 1Bh, 0A6h, 85h, 50h, 40h    ; 1000:a6cf  ..V...P@
-        DB  36h, 25h, 3Fh, 1Fh, 0FFh, 08h, 96h, 0A2h    ; 1000:a6d7  6%?.....
-        DB  59h, 0Ah, 0B7h, 41h, 47h, 0Ah, 0BEh, 71h    ; 1000:a6df  Y..AG..q
-        DB  04h, 0D4h, 74h, 0Ch, 20h, 0C7h, 49h, 51h    ; 1000:a6e7  ..t. .IQ
-        DB  06h, 0BDh, 8Dh, 32h, 0EEh, 99h, 2Bh, 31h    ; 1000:a6ef  ...2..+1
-        DB  0F7h, 0A2h, 51h, 0D7h, 0F0h, 8Dh, 44h, 0C8h ; 1000:a6f7  ..Q...D.
-        DB  79h, 69h, 5Fh, 4Ch, 6Ah, 4Ah, 2Ah, 0Ah      ; 1000:a6ff  yi_LjJ*.
-        DB  0EAh, 0F2h, 0ABh, 6Dh, 0E5h, 0EAh, 0D3h, 50h; 1000:a707  ...m...P
-        DB  0AAh, 0B5h, 64h, 33h, 0A1h, 0AFh, 62h, 1Bh  ; 1000:a70f  ..d3..b.
-        DB  8Dh, 0A1h, 48h, 0CAh, 0DDh, 8Bh, 24h, 0F4h  ; 1000:a717  ..H...$.
-        DB  0A4h, 1Ch, 23h, 0D6h, 0A1h, 4Ch, 0F0h, 94h  ; 1000:a71f  ..#..L..
+        DB  01h, 0Bh, 0Ah, 0Ah, 20h, 20h                ; 1000:a54f  ....  
+        DB  20h, 20h, 54h, 48h, 41h, 54h, 20h, 43h      ; 1000:a557    THAT C
+        DB  4Fh, 4Eh, 43h, 4Ch, 55h, 44h, 45h, 53h      ; 1000:a55f  ONCLUDES
+        DB  20h, 54h, 48h, 45h, 20h, 49h, 4Eh, 53h      ; 1000:a567   THE INS
+        DB  54h, 52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:a56f  TRUCTION
+        DB  53h, 2Eh, 0Dh, 0Ah, 0Ah, 20h, 4Eh, 45h      ; 1000:a577  S.... NE
+        DB  58h, 54h, 20h, 54h, 49h, 4Dh, 45h, 20h      ; 1000:a57f  XT TIME 
+        DB  54h, 48h, 45h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:a587  THE GAME
+        DB  20h, 53h, 54h, 41h, 52h, 54h, 53h, 2Ch      ; 1000:a58f   STARTS,
+        DB  20h, 48h, 49h, 54h, 20h, 45h, 73h, 63h      ; 1000:a597   HIT Esc
+        DB  20h, 4Bh, 45h, 59h, 0Dh, 0Ah, 54h, 4Fh      ; 1000:a59f   KEY..TO
+        DB  20h, 52h, 45h, 54h, 55h, 52h, 4Eh, 20h      ; 1000:a5a7   RETURN 
+        DB  54h, 4Fh, 20h, 54h, 48h, 45h, 20h, 50h      ; 1000:a5af  TO THE P
+        DB  52h, 49h, 4Dh, 41h, 52h, 59h, 20h, 4Dh      ; 1000:a5b7  RIMARY M
+        DB  45h, 4Eh, 55h, 20h, 46h, 52h, 4Fh, 4Dh      ; 1000:a5bf  ENU FROM
+        DB  20h, 41h, 4Eh, 59h, 0Dh, 0Ah, 50h, 4Fh      ; 1000:a5c7   ANY..PO
+        DB  49h, 4Eh, 54h, 20h, 49h, 4Eh, 20h, 54h      ; 1000:a5cf  INT IN T
+        DB  48h, 45h, 20h, 49h, 4Eh, 53h, 54h, 52h      ; 1000:a5d7  HE INSTR
+        DB  55h, 43h, 54h, 49h, 4Fh, 4Eh, 53h, 2Eh      ; 1000:a5df  UCTIONS.
+        DB  20h, 20h, 54h, 48h, 45h, 20h, 45h, 73h      ; 1000:a5e7    THE Es
+        DB  63h, 20h, 4Bh, 45h, 59h, 0Dh, 0Ah, 57h      ; 1000:a5ef  c KEY..W
+        DB  49h, 4Ch, 4Ch, 20h, 41h, 4Ch, 53h, 4Fh      ; 1000:a5f7  ILL ALSO
+        DB  20h, 54h, 41h, 4Bh, 45h, 20h, 59h, 4Fh      ; 1000:a5ff   TAKE YO
+        DB  55h, 20h, 54h, 4Fh, 20h, 54h, 48h, 45h      ; 1000:a607  U TO THE
+        DB  20h, 50h, 52h, 49h, 4Dh, 41h, 52h, 59h      ; 1000:a60f   PRIMARY
+        DB  20h, 4Dh, 45h, 4Eh, 55h, 0Dh, 0Ah, 46h      ; 1000:a617   MENU..F
+        DB  52h, 4Fh, 4Dh, 20h, 41h, 4Ch, 4Ch, 20h      ; 1000:a61f  ROM ALL 
+        DB  54h, 48h, 45h, 20h, 4Fh, 54h, 48h, 45h      ; 1000:a627  THE OTHE
+        DB  52h, 20h, 53h, 55h, 42h, 2Dh, 4Dh, 45h      ; 1000:a62f  R SUB-ME
+        DB  4Eh, 55h, 53h, 0Dh, 0Ah, 0Ah, 4Fh, 4Eh      ; 1000:a637  NUS...ON
+        DB  45h, 20h, 46h, 49h, 4Eh, 41h, 4Ch, 20h      ; 1000:a63f  E FINAL 
+        DB  4Eh, 4Fh, 54h, 45h, 3Ah, 20h, 49h, 4Eh      ; 1000:a647  NOTE: IN
+        DB  20h, 43h, 41h, 53h, 45h, 20h, 59h, 4Fh      ; 1000:a64f   CASE YO
+        DB  55h, 52h, 20h, 4Fh, 50h, 50h, 4Fh, 4Eh      ; 1000:a657  UR OPPON
+        DB  45h, 4Eh, 54h, 20h, 49h, 53h, 0Dh, 0Ah      ; 1000:a65f  ENT IS..
+        DB  45h, 4Dh, 42h, 41h, 52h, 52h, 41h, 53h      ; 1000:a667  EMBARRAS
+        DB  53h, 49h, 4Eh, 47h, 20h, 59h, 4Fh, 55h      ; 1000:a66f  SING YOU
+        DB  2Ch, 20h, 54h, 48h, 45h, 20h, 47h, 52h      ; 1000:a677  , THE GR
+        DB  41h, 43h, 45h, 46h, 55h, 4Ch, 20h, 54h      ; 1000:a67f  ACEFUL T
+        DB  48h, 49h, 4Eh, 47h, 20h, 54h, 4Fh, 0Dh      ; 1000:a687  HING TO.
+        DB  0Ah, 44h, 4Fh, 20h, 49h, 53h, 20h, 48h      ; 1000:a68f  .DO IS H
+        DB  49h, 54h, 20h, 43h, 74h, 72h, 6Ch, 2Dh      ; 1000:a697  IT Ctrl-
+        DB  43h, 20h, 54h, 57h, 4Fh, 20h, 54h, 49h      ; 1000:a69f  C TWO TI
+        DB  4Dh, 45h, 53h, 20h, 54h, 4Fh, 20h, 53h      ; 1000:a6a7  MES TO S
+        DB  55h, 52h, 52h, 45h, 4Eh, 44h, 45h, 52h      ; 1000:a6af  URRENDER
+        DB  21h, 0Dh, 0Ah, 0Ah, 02h, 20h, 20h, 20h      ; 1000:a6b7  !....   
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:a6bf          
+        DB  20h, 20h, 20h, 47h, 4Fh, 4Fh, 44h, 20h      ; 1000:a6c7     GOOD 
+        DB  4Ch, 55h, 43h, 4Bh, 21h, 21h, 0Dh, 0Ah      ; 1000:a6cf  LUCK!!..
+        DB  0Ah, 03h, 20h, 20h, 20h, 49h, 20h, 4Ch      ; 1000:a6d7  ..   I L
+        DB  4Fh, 4Fh, 4Bh, 20h, 46h, 4Fh, 52h, 57h      ; 1000:a6df  OOK FORW
+        DB  41h, 52h, 44h, 20h, 54h, 4Fh, 20h, 48h      ; 1000:a6e7  ARD TO H
+        DB  45h, 41h, 52h, 49h, 4Eh, 47h, 20h, 46h      ; 1000:a6ef  EARING F
+        DB  52h, 4Fh, 4Dh, 20h, 59h, 4Fh, 55h, 2Eh      ; 1000:a6f7  ROM YOU.
+        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h      ; 1000:a6ff  ....    
+        DB  20h, 48h, 49h, 54h, 20h, 45h, 73h, 63h      ; 1000:a707   HIT Esc
+        DB  20h, 4Bh, 45h, 59h, 20h, 4Eh, 4Fh, 57h      ; 1000:a70f   KEY NOW
+        DB  20h, 54h, 4Fh, 20h, 53h, 54h, 41h, 52h      ; 1000:a717   TO STAR
+        DB  54h, 20h, 47h, 41h, 4Dh, 45h, 2Eh, 00h      ; 1000:a71f  T GAME..
 
 ; 1000:a727
 LAB_1000_a727:
@@ -13563,99 +13562,99 @@ FUN_1000_a93e:
         ; inline script -> 1000:ac29  <c3><clear>           TREK 2.8   AUGUST 1,1987<c1>       A LIMITED
         ; LICENSE IS GRANTED TO ALL  USERS OF THIS PROGRAM TO MAKE COPIES OR  DISTRIBUTE ELECTRONICALLY
 ; 1000:a941
-        DB  68h, 43h, 0ACh, 0B1h, 0A8h, 98h, 8Eh, 84h   ; 1000:a941  hC......
-        DB  90h, 70h, 50h, 30h, 10h, 0F0h, 0D0h, 0E4h   ; 1000:a949  .pP0....
-        DB  8Eh, 2Fh, 0F0h, 7Ah, 6Ch, 36h, 12h, 0C2h    ; 1000:a951  ./.zl6..
-        DB  0A2h, 82h, 83h, 56h, 0F3h, 0BAh, 63h, 11h   ; 1000:a959  ...V..c.
-        DB  89h, 7Ah, 44h, 1Dh, 0F4h, 0BAh, 81h, 14h    ; 1000:a961  .zD.....
-        DB  1Fh, 0Fh, 05h, 11h, 0F1h, 0D1h, 0B1h, 0B2h  ; 1000:a969  ........
-        DB  50h, 5Ch, 0Dh, 0C8h, 77h, 39h, 0D6h, 90h    ; 1000:a971  P\..w9..
-        DB  28h, 34h, 0E5h, 96h, 55h, 19h, 0D0h, 6Fh    ; 1000:a979  (4..U..o
-        DB  05h, 0Eh, 0CFh, 49h, 50h, 14h, 0B1h, 7Dh    ; 1000:a981  ...IP..}
-        DB  35h, 0D2h, 8Ch, 24h, 38h, 0DFh, 61h, 62h    ; 1000:a989  5..$8.ab
-        DB  2Ch, 0E0h, 55h, 45h, 86h, 2Fh, 0CEh, 96h    ; 1000:a991  ,.UE./..
-        DB  45h, 0BFh, 0CEh, 76h, 0Ah, 1Eh, 0BEh, 77h   ; 1000:a999  E..v...w
-        DB  38h, 0B2h, 0C2h, 74h, 1Fh, 0C8h, 8Ch, 29h   ; 1000:a9a1  8..t...)
-        DB  0F4h, 7Ah, 8Eh, 35h, 0B7h, 0C4h, 6Bh, 34h   ; 1000:a9a9  .z.5..k4
-        DB  0E3h, 79h, 7Ch, 45h, 0F7h, 0A0h, 53h, 1Ch   ; 1000:a9b1  .y|E..S.
-        DB  96h, 0A5h, 59h, 0C2h, 0B2h, 0E2h, 0A3h, 64h ; 1000:a9b9  ..Y....d
-        DB  12h, 0BCh, 61h, 11h, 0E2h, 8Ch, 29h, 0BFh   ; 1000:a9c1  ..a...).
-        DB  0C4h, 86h, 33h, 0ECh, 0BAh, 64h, 0Fh, 0BFh  ; 1000:a9c9  ..3..d..
-        DB  6Ch, 1Dh, 0D8h, 0A2h, 56h, 17h, 85h, 99h    ; 1000:a9d1  l...V...
-        DB  40h, 0C2h, 0D1h, 87h, 27h, 0DCh, 0A4h, 20h  ; 1000:a9d9  @...'.. 
-        DB  35h, 0DEh, 7Dh, 45h, 0F4h, 5Bh, 4Bh, 86h    ; 1000:a9e1  5.}E.[K.
-        DB  36h, 0E6h, 0A7h, 15h, 24h, 0D4h, 58h, 6Ch   ; 1000:a9e9  6...$.Xl
-        DB  0Ch, 0C1h, 57h, 5Dh, 20h, 0CEh, 82h, 39h    ; 1000:a9f1  ..W] ..9
-        DB  0F2h, 8Dh, 49h, 0F4h, 86h, 89h, 52h, 02h    ; 1000:a9f9  ..I...R.
-        DB  0AAh, 6Bh, 2Dh, 0CEh, 8Bh, 3Bh, 0F2h, 86h   ; 1000:aa01  .k-..;..
-        DB  1Fh, 0Fh, 2Ch, 0F8h, 0BCh, 9Ch, 0B0h, 50h   ; 1000:aa09  ..,....P
-        DB  09h, 0CAh, 44h, 57h, 00h, 0A8h, 70h, 1Fh    ; 1000:aa11  ..DW..p.
-        DB  0B2h, 82h, 23h, 0B9h, 0C6h, 6Dh, 44h, 0B2h  ; 1000:aa19  ..#..mD.
-        DB  0C0h, 73h, 29h, 0A1h, 0A3h, 64h, 0FAh, 0FEh ; 1000:aa21  .s)..d..
-        DB  0BFh, 80h, 2Eh, 0D8h, 7Dh, 2Dh, 0FEh, 0A8h  ; 1000:aa29  ....}-..
-        DB  45h, 0FFh, 84h, 74h, 80h, 60h, 40h, 20h     ; 1000:aa31  E..t.`@ 
-        DB  29h, 0E5h, 69h, 6Ah, 08h, 15h, 0CAh, 70h    ; 1000:aa39  ).ij...p
-        DB  31h, 0E5h, 0A2h, 55h, 0Fh, 0A7h, 0ADh, 70h  ; 1000:aa41  1..U...p
-        DB  24h, 0CDh, 61h, 12h, 02h, 20h, 0EAh, 0AEh   ; 1000:aa49  $.a.. ..
-        DB  8Eh, 9Ch, 4Fh, 0D1h, 0D7h, 90h, 4Bh, 14h    ; 1000:aa51  ..O...K.
-        DB  8Eh, 9Dh, 51h, 0CDh, 0CEh, 9Ah, 57h, 0C5h   ; 1000:aa59  ..Q...W.
-        DB  0D4h, 8Ah, 2Ah, 0DFh, 0A7h, 23h, 26h, 0EFh  ; 1000:aa61  ..*..#&.
-        DB  9Fh, 56h, 0F9h, 0ABh, 68h, 30h, 0CDh, 9Fh   ; 1000:aa69  .V..h0..
-        DB  40h, 0FDh, 0ADh, 64h, 0CBh, 0BBh, 0C7h, 0A7h; 1000:aa71  @..d....
-        DB  87h, 67h, 68h, 38h, 0D9h, 6Fh, 83h, 2Ah     ; 1000:aa79  .gh8.o.*
-        DB  0ACh, 0AFh, 71h, 22h, 0F2h, 95h, 4Ch, 06h   ; 1000:aa81  ..q"..L.
-        DB  9Eh, 0A4h, 67h, 1Bh, 97h, 9Ah, 63h, 15h     ; 1000:aa89  ..g...c.
-        DB  0CEh, 65h, 21h, 0CCh, 5Eh, 6Dh, 21h, 9Dh    ; 1000:aa91  .e!.^m!.
-        DB  6Ah, 5Ah, 66h, 46h, 26h, 06h, 0Ah, 0CBh     ; 1000:aa99  jZfF&...
-        DB  8Ch, 3Ah, 0E4h, 89h, 39h, 0Ah, 0B4h, 55h    ; 1000:aaa1  .:..9..U
-        DB  11h, 0BCh, 4Eh, 62h, 02h, 0B7h, 4Dh, 60h    ; 1000:aaa9  ..Nb..M`
-        DB  09h, 0B1h, 79h, 28h, 0BBh, 8Bh, 2Ch, 0D0h   ; 1000:aab1  ..y(..,.
-        DB  81h, 71h, 90h, 58h, 1Ch, 0FCh, 10h, 0B0h    ; 1000:aab9  .q.X....
-        DB  69h, 2Ah, 0A4h, 0B7h, 60h, 08h, 0D0h, 7Fh   ; 1000:aac1  i*..`...
-        DB  12h, 0E2h, 83h, 19h, 26h, 0CDh, 0A4h, 12h   ; 1000:aac9  ....&...
-        DB  20h, 0D3h, 89h, 01h, 03h, 0C4h, 5Ah, 3Ch    ; 1000:aad1   .....Z<
-        DB  3Ah, 0Bh, 0AFh, 57h, 1Bh, 0C8h, 82h, 1Ch    ; 1000:aad9  :..W....
-        DB  0E5h, 0D5h, 0E1h, 0C1h, 0A1h, 81h, 98h, 33h ; 1000:aae1  .......3
-        DB  0F5h, 95h, 25h, 26h, 0F2h, 0AFh, 1Dh, 2Ch   ; 1000:aae9  ..%&...,
-        DB  0E2h, 82h, 37h, 0FFh, 7Bh, 8Bh, 3Dh, 0E8h   ; 1000:aaf1  ..7.{.=.
-        DB  8Eh, 5Bh, 0F4h, 0C2h, 3Ah, 51h, 0EBh, 0A0h  ; 1000:aaf9  .[..:Q..
-        DB  64h, 0E8h, 0FCh, 9Ch, 51h, 19h, 0BAh, 50h   ; 1000:ab01  d...Q..P
-        DB  59h, 1Ah, 81h, 71h, 7Dh, 5Dh, 3Dh, 1Dh      ; 1000:ab09  Y..q}]=.
-        DB  1Eh, 0BCh, 0C2h, 7Bh, 36h, 0CCh, 0D2h, 95h  ; 1000:ab11  ...{6...
-        DB  49h, 0C5h, 0D9h, 79h, 2Ah, 0FCh, 74h, 84h   ; 1000:ab19  I..y*.t.
-        DB  36h, 0E1h, 87h, 54h, 0EDh, 0BBh, 41h, 0F2h  ; 1000:ab21  6..T..A.
-        DB  0E2h, 02h, 0C8h, 8Ch, 6Ch, 80h, 20h, 0D9h   ; 1000:ab29  ....l. .
-        DB  9Ah, 14h, 27h, 0D0h, 78h, 40h, 0EFh, 82h    ; 1000:ab31  ..'.x@..
-        DB  52h, 0F3h, 89h, 96h, 3Dh, 14h, 82h, 90h     ; 1000:ab39  R...=...
-        DB  43h, 0F9h, 71h, 73h, 34h, 0CAh, 0DFh, 88h   ; 1000:ab41  C.qs4...
-        DB  27h, 0E1h, 79h, 82h, 3Eh, 0C2h, 0C3h, 8Fh   ; 1000:ab49  '.y.>...
-        DB  4Ch, 0A7h, 97h, 0A3h, 83h, 63h, 43h, 53h    ; 1000:ab51  L....cCS
-        DB  05h, 0B0h, 5Fh, 14h, 0CAh, 6Bh, 28h, 0D8h   ; 1000:ab59  .._..k(.
-        DB  7Dh, 47h, 0CFh, 0DCh, 83h, 4Fh, 01h, 0AAh   ; 1000:ab61  }G...O..
-        DB  72h, 0EEh, 02h, 0A9h, 2Bh, 3Eh, 0DDh, 9Fh   ; 1000:ab69  r...+>..
-        DB  53h, 0DBh, 0DCh, 0A8h, 65h, 0D3h, 0E2h, 98h ; 1000:ab71  S...e...
-        DB  38h, 0EDh, 0B5h, 1Eh, 0Eh, 1Ah, 0FAh, 0DAh  ; 1000:ab79  8.......
-        DB  0BAh, 0CAh, 7Ch, 27h, 0CDh, 9Ah, 33h, 01h   ; 1000:ab81  ..|'..3.
-        DB  0ACh, 34h, 0E5h, 0D5h, 0C3h, 08h, 0BCh, 50h ; 1000:ab89  .4.....P
-        DB  69h, 06h, 0BDh, 33h, 43h, 0E4h, 0ABh, 5Dh   ; 1000:ab91  i..3C..]
-        DB  0F5h, 0F6h, 0C2h, 7Fh, 0EDh, 0FAh, 0AFh, 5Fh; 1000:ab99  ......._
-        DB  08h, 0D7h, 45h, 4Bh, 0Eh, 0C2h, 3Eh, 52h    ; 1000:aba1  ..EK..>R
-        DB  0F2h, 0ABh, 6Ch, 0E6h, 0F9h, 0A2h, 4Ah, 12h ; 1000:aba9  ..l...J.
-        DB  0C1h, 54h, 24h, 0C5h, 67h, 1Ch, 0Ch, 48h    ; 1000:abb1  .T$.g..H
-        DB  0F4h, 0A1h, 58h, 29h, 0C8h, 5Eh, 61h, 2Ah   ; 1000:abb9  ..X).^a*
-        DB  0DAh, 92h, 2Bh, 0ECh, 0BAh, 32h, 3Fh, 0EAh  ; 1000:abc1  ..+..2?.
-        DB  81h, 4Ch, 3Ch, 2Bh, 45h, 25h, 05h, 0E5h     ; 1000:abc9  .L<+E%..
-        DB  0C5h, 0A5h, 85h, 65h, 45h, 25h, 05h, 0E5h   ; 1000:abd1  ...eE%..
-        DB  0C5h, 0A5h, 0A8h, 63h, 33h, 0DBh, 63h, 70h  ; 1000:abd9  ...c3.cp
-        DB  39h, 0BFh, 68h, 3Dh, 0D7h, 96h, 4Ah, 0F4h   ; 1000:abe1  9.h=..J.
-        DB  65h, 55h, 61h, 41h, 21h, 01h, 0E1h, 0C1h    ; 1000:abe9  eUaA!...
-        DB  0A1h, 81h, 61h, 41h, 21h, 01h, 0E1h, 0C1h   ; 1000:abf1  ..aA!...
-        DB  0B8h, 7Ah, 4Ah, 0Ah, 17h, 0D6h, 70h, 31h    ; 1000:abf9  .zJ...p1
-        DB  0CDh, 7Fh, 03h, 07h, 0D1h, 5Bh, 0Ch, 0FCh   ; 1000:ac01  .....[..
-        DB  08h, 0E8h, 0C8h, 0A8h, 88h, 68h, 48h, 28h   ; 1000:ac09  .....hH(
-        DB  08h, 0E8h, 0C8h, 0A8h, 88h, 68h, 7Fh, 16h   ; 1000:ac11  .....h..
-        DB  0DAh, 82h, 3Fh, 01h, 0B5h, 3Dh, 4Bh, 0F2h   ; 1000:ac19  ..?..=K.
-        DB  8Ch, 6Ch, 5Eh, 31h, 0F8h, 0C7h, 86h, 24h    ; 1000:ac21  .l^1...$
+        DB  03h, 0Bh, 0Dh, 0Ah, 0Ah, 0Ah                ; 1000:a941  ......
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 54h      ; 1000:a949         T
+        DB  52h, 45h, 4Bh, 20h, 32h, 2Eh, 38h, 20h      ; 1000:a951  REK 2.8 
+        DB  20h, 20h, 41h, 55h, 47h, 55h, 53h, 54h      ; 1000:a959    AUGUST
+        DB  20h, 31h, 2Ch, 31h, 39h, 38h, 37h, 01h      ; 1000:a961   1,1987.
+        DB  0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h, 41h      ; 1000:a969  ...    A
+        DB  20h, 4Ch, 49h, 4Dh, 49h, 54h, 45h, 44h      ; 1000:a971   LIMITED
+        DB  20h, 4Ch, 49h, 43h, 45h, 4Eh, 53h, 45h      ; 1000:a979   LICENSE
+        DB  20h, 49h, 53h, 20h, 47h, 52h, 41h, 4Eh      ; 1000:a981   IS GRAN
+        DB  54h, 45h, 44h, 20h, 54h, 4Fh, 20h, 41h      ; 1000:a989  TED TO A
+        DB  4Ch, 4Ch, 0Dh, 0Ah, 55h, 53h, 45h, 52h      ; 1000:a991  LL..USER
+        DB  53h, 20h, 4Fh, 46h, 20h, 54h, 48h, 49h      ; 1000:a999  S OF THI
+        DB  53h, 20h, 50h, 52h, 4Fh, 47h, 52h, 41h      ; 1000:a9a1  S PROGRA
+        DB  4Dh, 20h, 54h, 4Fh, 20h, 4Dh, 41h, 4Bh      ; 1000:a9a9  M TO MAK
+        DB  45h, 20h, 43h, 4Fh, 50h, 49h, 45h, 53h      ; 1000:a9b1  E COPIES
+        DB  20h, 4Fh, 52h, 0Dh, 0Ah, 44h, 49h, 53h      ; 1000:a9b9   OR..DIS
+        DB  54h, 52h, 49h, 42h, 55h, 54h, 45h, 20h      ; 1000:a9c1  TRIBUTE 
+        DB  45h, 4Ch, 45h, 43h, 54h, 52h, 4Fh, 4Eh      ; 1000:a9c9  ELECTRON
+        DB  49h, 43h, 41h, 4Ch, 4Ch, 59h, 20h, 54h      ; 1000:a9d1  ICALLY T
+        DB  4Fh, 20h, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:a9d9  O OTHER 
+        DB  55h, 53h, 45h, 52h, 53h, 0Dh, 0Ah, 4Fh      ; 1000:a9e1  USERS..O
+        DB  4Eh, 4Ch, 59h, 20h, 4Fh, 4Eh, 20h, 54h      ; 1000:a9e9  NLY ON T
+        DB  48h, 45h, 20h, 46h, 4Fh, 4Ch, 4Ch, 4Fh      ; 1000:a9f1  HE FOLLO
+        DB  57h, 49h, 4Eh, 47h, 20h, 43h, 4Fh, 4Eh      ; 1000:a9f9  WING CON
+        DB  44h, 49h, 54h, 49h, 4Fh, 4Eh, 53h, 3Ah      ; 1000:aa01  DITIONS:
+        DB  0Dh, 0Ah, 31h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:aa09  ..1.  TH
+        DB  49h, 53h, 20h, 53h, 4Fh, 46h, 54h, 57h      ; 1000:aa11  IS SOFTW
+        DB  41h, 52h, 45h, 20h, 4Dh, 41h, 59h, 20h      ; 1000:aa19  ARE MAY 
+        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 44h      ; 1000:aa21  NOT BE D
+        DB  49h, 53h, 54h, 52h, 49h, 42h, 55h, 54h      ; 1000:aa29  ISTRIBUT
+        DB  45h, 44h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:aa31  ED..    
+        DB  49h, 4Eh, 20h, 41h, 20h, 4Dh, 4Fh, 44h      ; 1000:aa39  IN A MOD
+        DB  49h, 46h, 49h, 45h, 44h, 20h, 46h, 4Fh      ; 1000:aa41  IFIED FO
+        DB  52h, 4Dh, 2Eh, 0Dh, 0Ah, 32h, 2Eh, 20h      ; 1000:aa49  RM...2. 
+        DB  20h, 4Eh, 4Fh, 20h, 46h, 45h, 45h, 53h      ; 1000:aa51   NO FEES
+        DB  20h, 4Fh, 52h, 20h, 41h, 4Eh, 59h, 20h      ; 1000:aa59   OR ANY 
+        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 43h, 4Fh      ; 1000:aa61  OTHER CO
+        DB  4Eh, 53h, 49h, 44h, 45h, 52h, 41h, 54h      ; 1000:aa69  NSIDERAT
+        DB  49h, 4Fh, 4Eh, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:aa71  IONS..  
+        DB  20h, 20h, 41h, 52h, 45h, 20h, 54h, 4Fh      ; 1000:aa79    ARE TO
+        DB  20h, 43h, 48h, 41h, 52h, 47h, 45h, 44h      ; 1000:aa81   CHARGED
+        DB  20h, 46h, 4Fh, 52h, 20h, 43h, 4Fh, 50h      ; 1000:aa89   FOR COP
+        DB  59h, 49h, 4Eh, 47h, 20h, 4Fh, 52h, 20h      ; 1000:aa91  YING OR 
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 44h, 49h      ; 1000:aa99  ..    DI
+        DB  53h, 54h, 52h, 49h, 42h, 55h, 54h, 49h      ; 1000:aaa1  STRIBUTI
+        DB  4Eh, 47h, 20h, 54h, 48h, 45h, 20h, 53h      ; 1000:aaa9  NG THE S
+        DB  4Fh, 46h, 54h, 57h, 41h, 52h, 45h, 2Eh      ; 1000:aab1  OFTWARE.
+        DB  0Dh, 0Ah, 33h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:aab9  ..3.  TH
+        DB  49h, 53h, 20h, 53h, 4Fh, 46h, 54h, 57h      ; 1000:aac1  IS SOFTW
+        DB  41h, 52h, 45h, 20h, 4Dh, 41h, 59h, 20h      ; 1000:aac9  ARE MAY 
+        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 22h      ; 1000:aad1  NOT BE "
+        DB  42h, 55h, 4Eh, 44h, 4Ch, 45h, 44h, 22h      ; 1000:aad9  BUNDLED"
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 57h, 49h      ; 1000:aae1  ..    WI
+        DB  54h, 48h, 20h, 41h, 4Eh, 59h, 20h, 4Fh      ; 1000:aae9  TH ANY O
+        DB  54h, 48h, 45h, 52h, 20h, 50h, 52h, 4Fh      ; 1000:aaf1  THER PRO
+        DB  44h, 55h, 43h, 54h, 20h, 57h, 48h, 45h      ; 1000:aaf9  DUCT WHE
+        DB  4Eh, 20h, 54h, 48h, 45h, 52h, 45h, 20h      ; 1000:ab01  N THERE 
+        DB  49h, 53h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:ab09  IS..    
+        DB  41h, 20h, 46h, 45h, 45h, 20h, 46h, 4Fh      ; 1000:ab11  A FEE FO
+        DB  52h, 20h, 54h, 48h, 41h, 54h, 20h, 50h      ; 1000:ab19  R THAT P
+        DB  52h, 4Fh, 44h, 55h, 43h, 54h, 2Eh, 0Dh      ; 1000:ab21  RODUCT..
+        DB  0Ah, 34h, 2Eh, 20h, 20h, 54h, 48h, 49h      ; 1000:ab29  .4.  THI
+        DB  53h, 20h, 53h, 4Fh, 46h, 54h, 57h, 41h      ; 1000:ab31  S SOFTWA
+        DB  52h, 45h, 20h, 4Dh, 41h, 59h, 20h, 4Eh      ; 1000:ab39  RE MAY N
+        DB  4Fh, 54h, 20h, 42h, 45h, 20h, 55h, 53h      ; 1000:ab41  OT BE US
+        DB  45h, 44h, 20h, 49h, 4Eh, 20h, 41h, 4Eh      ; 1000:ab49  ED IN AN
+        DB  59h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 50h      ; 1000:ab51  Y..    P
+        DB  52h, 4Fh, 4Dh, 4Fh, 54h, 49h, 4Fh, 4Eh      ; 1000:ab59  ROMOTION
+        DB  41h, 4Ch, 20h, 4Dh, 41h, 4Eh, 4Eh, 45h      ; 1000:ab61  AL MANNE
+        DB  52h, 20h, 54h, 4Fh, 20h, 53h, 45h, 4Ch      ; 1000:ab69  R TO SEL
+        DB  4Ch, 20h, 41h, 4Eh, 59h, 20h, 4Fh, 54h      ; 1000:ab71  L ANY OT
+        DB  48h, 45h, 52h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:ab79  HER..   
+        DB  20h, 50h, 52h, 4Fh, 44h, 55h, 43h, 54h      ; 1000:ab81   PRODUCT
+        DB  53h, 2Eh, 0Dh, 0Ah, 02h, 49h, 46h, 20h      ; 1000:ab89  S....IF 
+        DB  59h, 4Fh, 55h, 20h, 50h, 41h, 49h, 44h      ; 1000:ab91  YOU PAID
+        DB  20h, 41h, 4Eh, 59h, 20h, 4Dh, 4Fh, 4Eh      ; 1000:ab99   ANY MON
+        DB  45h, 59h, 20h, 46h, 4Fh, 52h, 20h, 54h      ; 1000:aba1  EY FOR T
+        DB  48h, 49h, 53h, 20h, 53h, 4Fh, 46h, 54h      ; 1000:aba9  HIS SOFT
+        DB  57h, 41h, 52h, 45h, 2Ch, 0Dh, 0Ah, 50h      ; 1000:abb1  WARE,..P
+        DB  4Ch, 45h, 41h, 53h, 45h, 20h, 43h, 4Fh      ; 1000:abb9  LEASE CO
+        DB  4Eh, 54h, 41h, 43h, 54h, 20h, 4Dh, 45h      ; 1000:abc1  NTACT ME
+        DB  21h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:abc9  !...    
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abd1          
+        DB  20h, 20h, 43h, 41h, 52h, 4Ch, 20h, 4Dh      ; 1000:abd9    CARL M
+        DB  63h, 4Ch, 41h, 57h, 48h, 4Fh, 52h, 4Eh      ; 1000:abe1  cLAWHORN
+        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abe9  ..      
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abf1          
+        DB  37h, 30h, 30h, 20h, 4Dh, 59h, 4Ch, 59h      ; 1000:abf9  700 MYLY
+        DB  4Eh, 4Eh, 20h, 44h, 52h, 2Eh, 0Dh, 0Ah      ; 1000:ac01  NN DR...
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:ac09          
+        DB  20h, 20h, 20h, 20h, 20h, 20h, 57h, 45h      ; 1000:ac11        WE
+        DB  4Eh, 44h, 45h, 4Ch, 4Ch, 20h, 4Eh, 43h      ; 1000:ac19  NDELL NC
+        DB  20h, 20h, 32h, 37h, 35h, 39h, 31h, 00h      ; 1000:ac21    27591.
 
 ; 1000:ac29
 LAB_1000_ac29:
