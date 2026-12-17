@@ -247,6 +247,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl paint_bitmap(unsigned char *sprite, unsigned short bx, unsigned short cx, unsigned short dx)`
 - `BX` is the origin, `CX` is the pixel X, and the low byte of `DX` is the scanline. The bitmap's first word is the width and the height. Each later pair is a mask byte and a pixel byte. The byte column is `CX >> 2` and the in-byte shift is `(CX & 3) << 1`. The clip word is the second and third bytes of `pad_0004`. The gate saves `CX`, `DX`, and `ES`.
 
+`_move_cursor` in `platform.c`, called from `FUN_1000_5669`.
+
+- `void cdecl move_cursor(unsigned short cx, unsigned short dx)`
+- `CX` is the byte column and the low byte of `DX` is the scanline. `text_cursor` at DS:A293 becomes `0x3F01 + CX + DL * 0x54`. The gate saves `BX` and `ES`. `exec_script` command `05` adds 4 to the column before the call.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -2047,8 +2052,10 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 
 ### `1000:5669` `FUN_1000_5669` — move_cursor
 
-- args: CX; AH; DL
-- called from 6 places
+- args: CX; DL
+- calls: `_move_cursor`
+- called from `FUN_1000_466f`, `FUN_1000_491f`, `FUN_1000_496e`, `FUN_1000_4a3f`, `FUN_1000_50a9`, `exec_script`
+- The body is `_move_cursor` in `platform.c`. `CX` is the byte column and the low byte of `DX` is the scanline. `text_cursor` at DS:A293 becomes `0x3F01 + CX + DL * 0x54`. The gate saves `BX` and `ES`. `exec_script` command `05` still holds the script pointer.
 
 ### `1000:5678` `FUN_1000_5678`
 

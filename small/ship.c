@@ -2252,12 +2252,6 @@ unsigned short cdecl abs_word(unsigned short bx)
     return (unsigned short)(-bx);
 }
 
-static void store_scratch(unsigned char *cell, unsigned short value)
-{
-    cell[0] = (unsigned char)value;
-    cell[1] = (unsigned char)(value >> 8);
-}
-
 static void mul10(unsigned short value, unsigned short *hi, unsigned short *lo)
 {
     unsigned short lo1;
@@ -2354,12 +2348,12 @@ unsigned short cdecl range_heading(POS *self, POS *other,
 
     delta_x = short_delta((unsigned short)(self->pos_x - other->pos_x));
     delta_y = short_delta((unsigned short)(self->pos_y - other->pos_y));
-    store_scratch(game.pad_a283, delta_x);
-    store_scratch(game.pad_a283 + 2, delta_y);
+    game.delta_x = delta_x;
+    game.delta_y = delta_y;
     abs_y = abs_word(delta_y);
-    store_scratch(game.pad_a283 + 6, abs_y);
+    game.abs_delta_y = abs_y;
     abs_x = abs_word(delta_x);
-    store_scratch(game.pad_a283 + 4, abs_x);
+    game.abs_delta_x = abs_x;
 
     heading = heading_nibble(delta_x, delta_y, abs_x, abs_y);
     span = abs_x;
@@ -2656,8 +2650,7 @@ static unsigned short ship_offset(SHIP *ship)
 
 static unsigned short scratch_abs_x(void)
 {
-    return (unsigned short)(game.pad_a283[4]
-        | ((unsigned short)game.pad_a283[5] << 8));
+    return game.abs_delta_x;
 }
 
 static unsigned short pace_matching_planets(SHIP *ship,

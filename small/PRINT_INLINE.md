@@ -130,7 +130,7 @@ The picture is built in DS and copied to CGA memory by `blit_screen` (`1000:54b0
 
 `blit_screen` reads 200 scanlines starting at `DS:3F05` and writes them to `B800:0000`. Even scanlines go to offset `0`. Odd scanlines go to offset `2000`. Each source scanline is `54` bytes: 80 bytes are copied, and the next 4 bytes are skipped. Eighty bytes is the full 320-pixel CGA line, four pixels per byte, two bits per pixel.
 
-The text cursor is the word at `DS:A293` (the last two bytes of `pad_a283`). `print_inline` does not reset it. Command `0B`, command `0C`, and command `05` write it. A glyph draws at that address and then adds `2` to it.
+The text cursor is the word at `DS:A293` (`text_cursor` in `game.h`). `print_inline` does not reset it. Command `0B`, command `0C`, and command `05` write it. A glyph draws at that address and then adds `2` to it.
 
 The visible origin is `DS:3F05`. A glyph is 8 scanlines tall. A text row is `2F4` bytes, which is 9 scanlines of `54` bytes each, so one blank scanline sits under each row of text. Forty glyphs of 2 bytes fill the 80-byte visible scanline. The scripts write carriage return and line feed themselves. Nothing in `exec_script` wraps at column 40.
 

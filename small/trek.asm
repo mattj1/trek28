@@ -47,7 +47,8 @@
 ; and FUN_1000_5450, _clear_offscreen. FUN_1000_5464 is
 ; _paint_frame in platform.c. blit_screen is
 ; _blit_screen in that file. FUN_1000_54ed is
-; _paint_bitmap in that file.
+; _paint_bitmap in that file. FUN_1000_5669 is
+; _move_cursor in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -131,6 +132,7 @@ EXTRN _clear_offscreen:NEAR
 EXTRN _paint_frame:NEAR
 EXTRN _blit_screen:NEAR
 EXTRN _paint_bitmap:NEAR
+EXTRN _move_cursor:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7723,15 +7725,19 @@ LAB_1000_560c:
 
 ; ------------------------------------------------------------
 ; 1000:5669
+; CX is the byte column. DL is the scanline.
+; text_cursor becomes 3F01h + CX + DL*54h.
+; exec_script command 05 still holds BX and ES.
 FUN_1000_5669:
-        PUSH AX                                         ; 1000:5669
-        MOV AL, 54h                                     ; 1000:566a
-        MUL DL                                          ; 1000:566c
-        ADD AX, CX                                      ; 1000:566e
-        ADD AX, WORD PTR 3F01h                          ; 1000:5670
-        MOV DS:[0A293h], AX                             ; 1000:5673
-        POP AX                                          ; 1000:5676
-        RET                                             ; 1000:5677
+        PUSH ES
+        PUSH BX
+        PUSH DX
+        PUSH CX
+        CALL _move_cursor
+        ADD SP, 4
+        POP BX
+        POP ES
+        RET
 
 ; ------------------------------------------------------------
 ; 1000:5678

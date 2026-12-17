@@ -18,6 +18,10 @@
  * CX is the pixel X, and the low byte of DX is the
  * scanline. The bitmap's first word is width and
  * height. Each later pair is a mask and a pixel byte.
+ * move_cursor is FUN_1000_5669. CX is the byte column
+ * and the low byte of DX is the scanline. The word
+ * text_cursor becomes 3F01h plus that column and
+ * scanline.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -201,4 +205,18 @@ void cdecl paint_bitmap(unsigned char *sprite, unsigned short bx,
         origin += 0x54;
         height--;
     } while (height != 0);
+}
+
+void cdecl move_cursor(unsigned short cx, unsigned short dx)
+{
+    unsigned short cursor;
+    unsigned char rows;
+
+    cursor = (unsigned short)(0x3F01 + cx);
+    rows = (unsigned char)dx;
+    while (rows != 0) {
+        cursor = (unsigned short)(cursor + 0x54);
+        rows--;
+    }
+    game.text_cursor = cursor;
 }

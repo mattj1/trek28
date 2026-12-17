@@ -263,7 +263,15 @@ typedef struct GAME {
     unsigned char  byte_a280;           /* 0xA280 Set when a planet lifetime hits 0. */
     unsigned char  pad_a281[1];         /* 0xA281 */
     unsigned char  team_tag;            /* 0xA282 Copied into bases and ships. */
-    unsigned char  pad_a283[0x12];      /* 0xA283 through 0xA294. */
+    unsigned short delta_x;            /* 0xA283 Short X from range_heading. */
+    unsigned short delta_y;            /* 0xA285 Short Y from range_heading. */
+    unsigned short abs_delta_x;        /* 0xA287 Absolute short X. */
+    unsigned short abs_delta_y;        /* 0xA289 Absolute short Y. */
+    unsigned short view_min_x;         /* 0xA28B Scanner window. Map stores 0. */
+    unsigned short view_max_x;         /* 0xA28D Map stores 0x3FFF. */
+    unsigned short view_min_y;         /* 0xA28F Scanner window. Map stores 0. */
+    unsigned short view_max_y;         /* 0xA291 Map stores 0x3FFF. */
+    unsigned short text_cursor;        /* 0xA293 Offscreen offset of the next glyph. */
     unsigned char  byte_a295;           /* 0xA295 Ships still alive in the side walk. */
     unsigned char  pad_a296[6];         /* 0xA296 through 0xA29B. */
     unsigned char  byte_a29c;           /* 0xA29C Stock-transfer flags. */
@@ -478,7 +486,15 @@ CHECK_AT(GAME, pad_a27e, 0xA27E);
 CHECK_AT(GAME, byte_a280, 0xA280);
 CHECK_AT(GAME, pad_a281, 0xA281);
 CHECK_AT(GAME, team_tag, 0xA282);
-CHECK_AT(GAME, pad_a283, 0xA283);
+CHECK_AT(GAME, delta_x, 0xA283);
+CHECK_AT(GAME, delta_y, 0xA285);
+CHECK_AT(GAME, abs_delta_x, 0xA287);
+CHECK_AT(GAME, abs_delta_y, 0xA289);
+CHECK_AT(GAME, view_min_x, 0xA28B);
+CHECK_AT(GAME, view_max_x, 0xA28D);
+CHECK_AT(GAME, view_min_y, 0xA28F);
+CHECK_AT(GAME, view_max_y, 0xA291);
+CHECK_AT(GAME, text_cursor, 0xA293);
 CHECK_AT(GAME, byte_a295, 0xA295);
 CHECK_AT(GAME, pad_a296, 0xA296);
 CHECK_AT(GAME, byte_a29c, 0xA29C);
