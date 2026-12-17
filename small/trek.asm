@@ -66,7 +66,7 @@
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
 ; The C files add no initialized near bytes. script.c holds
-; intro_script, a far array, outside DGROUP.
+; the print_inline scripts as far arrays, outside DGROUP.
 ;
 ; DOS enters at start with DS and ES equal to the PSP. start saves
 ; that segment in psp_seg and stores 0 in exit_vector. Those two
@@ -83,7 +83,7 @@
 ; SS:SP before the first call. Both checksums are gone.
 ; FUN_1000_0c7c still reloads port 21h from DS:[pic_mask], and
 ; FUN_1000_ac37 returns. print_inline scripts are plaintext.
-; The intro banner is intro_script in script.c.
+; print_inline scripts are far arrays in script.c.
 ; print_encoded and the title strings still use decode_script_byte.
 
 .MODEL SMALL
@@ -151,6 +151,174 @@ EXTRN _update_pause:NEAR
 EXTRN _set_base_view:NEAR
 EXTRN _show_intro:NEAR
 
+; script.c entries for the other print_inline scripts.
+EXTRN _script_0185:NEAR
+EXTRN _script_01b9:NEAR
+EXTRN _script_01d2:NEAR
+EXTRN _script_01fa:NEAR
+EXTRN _script_021a:NEAR
+EXTRN _script_023c:NEAR
+EXTRN _script_0244:NEAR
+EXTRN _script_0263:NEAR
+EXTRN _script_0283:NEAR
+EXTRN _script_029a:NEAR
+EXTRN _script_02ad:NEAR
+EXTRN _script_02be:NEAR
+EXTRN _script_02dd:NEAR
+EXTRN _script_02eb:NEAR
+EXTRN _script_02f6:NEAR
+EXTRN _script_03fd:NEAR
+EXTRN _script_042b:NEAR
+EXTRN _script_04d4:NEAR
+EXTRN _script_04f5:NEAR
+EXTRN _script_05e4:NEAR
+EXTRN _script_060f:NEAR
+EXTRN _script_0647:NEAR
+EXTRN _script_066c:NEAR
+EXTRN _script_0693:NEAR
+EXTRN _script_06b7:NEAR
+EXTRN _script_06e7:NEAR
+EXTRN _script_07f6:NEAR
+EXTRN _script_0806:NEAR
+EXTRN _script_0818:NEAR
+EXTRN _script_0824:NEAR
+EXTRN _script_083a:NEAR
+EXTRN _script_0849:NEAR
+EXTRN _script_085e:NEAR
+EXTRN _script_0872:NEAR
+EXTRN _script_0889:NEAR
+EXTRN _script_089b:NEAR
+EXTRN _script_08ad:NEAR
+EXTRN _script_08bb:NEAR
+EXTRN _script_08cb:NEAR
+EXTRN _script_0900:NEAR
+EXTRN _script_090a:NEAR
+EXTRN _script_092c:NEAR
+EXTRN _script_0948:NEAR
+EXTRN _script_096c:NEAR
+EXTRN _script_0982:NEAR
+EXTRN _script_09a5:NEAR
+EXTRN _script_09bf:NEAR
+EXTRN _script_09d1:NEAR
+EXTRN _script_0a0b:NEAR
+EXTRN _script_0bc1:NEAR
+EXTRN _script_0bf2:NEAR
+EXTRN _script_0c1f:NEAR
+EXTRN _script_0c31:NEAR
+EXTRN _script_0c40:NEAR
+EXTRN _script_0d73:NEAR
+EXTRN _script_1269:NEAR
+EXTRN _script_1291:NEAR
+EXTRN _script_12be:NEAR
+EXTRN _script_12e5:NEAR
+EXTRN _script_1311:NEAR
+EXTRN _script_1320:NEAR
+EXTRN _script_133a:NEAR
+EXTRN _script_134d:NEAR
+EXTRN _script_135b:NEAR
+EXTRN _script_136a:NEAR
+EXTRN _script_1388:NEAR
+EXTRN _script_139f:NEAR
+EXTRN _script_1415:NEAR
+EXTRN _script_1424:NEAR
+EXTRN _script_1433:NEAR
+EXTRN _script_1440:NEAR
+EXTRN _script_1489:NEAR
+EXTRN _script_14ca:NEAR
+EXTRN _script_1659:NEAR
+EXTRN _script_5108:NEAR
+EXTRN _script_5130:NEAR
+EXTRN _script_514b:NEAR
+EXTRN _script_5175:NEAR
+EXTRN _script_518b:NEAR
+EXTRN _script_59a3:NEAR
+EXTRN _script_5a09:NEAR
+EXTRN _script_5bbb:NEAR
+EXTRN _script_5c47:NEAR
+EXTRN _script_5c77:NEAR
+EXTRN _script_5ca0:NEAR
+EXTRN _script_5d3f:NEAR
+EXTRN _script_6a1e:NEAR
+EXTRN _script_6a2f:NEAR
+EXTRN _script_6a4d:NEAR
+EXTRN _script_6a62:NEAR
+EXTRN _script_6bc8:NEAR
+EXTRN _script_6bf3:NEAR
+EXTRN _script_6c08:NEAR
+EXTRN _script_6c15:NEAR
+EXTRN _script_6c21:NEAR
+EXTRN _script_6ccd:NEAR
+EXTRN _script_6cf8:NEAR
+EXTRN _script_6f26:NEAR
+EXTRN _script_6fc1:NEAR
+EXTRN _script_6fca:NEAR
+EXTRN _script_707c:NEAR
+EXTRN _script_7390:NEAR
+EXTRN _script_75af:NEAR
+EXTRN _script_7746:NEAR
+EXTRN _script_79c6:NEAR
+EXTRN _script_7b85:NEAR
+EXTRN _script_7ba0:NEAR
+EXTRN _script_7bbb:NEAR
+EXTRN _script_7bd2:NEAR
+EXTRN _script_7be9:NEAR
+EXTRN _script_7dde:NEAR
+EXTRN _script_7ff0:NEAR
+EXTRN _script_8299:NEAR
+EXTRN _script_85a0:NEAR
+EXTRN _script_85d7:NEAR
+EXTRN _script_860e:NEAR
+EXTRN _script_8645:NEAR
+EXTRN _script_867c:NEAR
+EXTRN _script_86b3:NEAR
+EXTRN _script_86ea:NEAR
+EXTRN _script_871d:NEAR
+EXTRN _script_8750:NEAR
+EXTRN _script_89af:NEAR
+EXTRN _script_8b05:NEAR
+EXTRN _script_8c4e:NEAR
+EXTRN _script_8e79:NEAR
+EXTRN _script_90ed:NEAR
+EXTRN _script_9325:NEAR
+EXTRN _script_9517:NEAR
+EXTRN _script_96cd:NEAR
+EXTRN _script_993a:NEAR
+EXTRN _script_99cf:NEAR
+EXTRN _script_9a2b:NEAR
+EXTRN _script_9a85:NEAR
+EXTRN _script_9ab1:NEAR
+EXTRN _script_9adf:NEAR
+EXTRN _script_9b73:NEAR
+EXTRN _script_9bb3:NEAR
+EXTRN _script_9bf3:NEAR
+EXTRN _script_9c68:NEAR
+EXTRN _script_9cb8:NEAR
+EXTRN _script_9d35:NEAR
+EXTRN _script_9d80:NEAR
+EXTRN _script_9dbf:NEAR
+EXTRN _script_9e05:NEAR
+EXTRN _script_9e3f:NEAR
+EXTRN _script_9eb9:NEAR
+EXTRN _script_9f0f:NEAR
+EXTRN _script_9f3d:NEAR
+EXTRN _script_9fcf:NEAR
+EXTRN _script_9ff5:NEAR
+EXTRN _script_a03a:NEAR
+EXTRN _script_a090:NEAR
+EXTRN _script_a12a:NEAR
+EXTRN _script_a153:NEAR
+EXTRN _script_a201:NEAR
+EXTRN _script_a263:NEAR
+EXTRN _script_a2f6:NEAR
+EXTRN _script_a325:NEAR
+EXTRN _script_a373:NEAR
+EXTRN _script_a404:NEAR
+EXTRN _script_a40d:NEAR
+EXTRN _script_a46f:NEAR
+EXTRN _script_a4cd:NEAR
+EXTRN _script_a541:NEAR
+EXTRN _script_a54f:NEAR
+
 ; cdecl near call. arg is the first C parameter and is pushed last.
 ; arg2 is the second C parameter and is pushed first. Leave either
 ; blank. retreg receives AX; leave it blank when the function is
@@ -174,6 +342,13 @@ cdecl_gate MACRO fn, arg, retreg, arg2
             MOV retreg, AX
         ENDIF
         RET
+ENDM
+
+; A far script in script.c. ES comes back, as it did from print_inline.
+call_script MACRO fn
+        PUSH ES
+        CALL fn
+        POP ES
 ENDM
 
 ; ------------------------------------------------------------
@@ -587,48 +762,23 @@ FUN_1000_0166:
         CALL FUN_1000_6980                              ; 1000:0177
         MOV BYTE PTR DS:[demo_flag], 0                  ; 1000:017a
         CALL FUN_1000_0393                              ; 1000:017f
-        CALL print_inline                               ; 1000:0182
-        ; inline script -> 1000:01af  <c3><clear>      PRIMARY MENU    <c1>  INSTRUCTIONS
-; 1000:0185
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:0185  ..    
-        DB  20h, 20h, 50h, 52h, 49h, 4Dh, 41h, 52h      ; 1000:018d    PRIMAR
-        DB  59h, 20h, 4Dh, 45h, 4Eh, 55h, 0Dh, 0Ah      ; 1000:0195  Y MENU..
-        DB  0Ah, 0Ah, 01h, 20h, 20h, 49h, 4Eh, 53h      ; 1000:019d  ...  INS
-        DB  54h, 52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:01a5  TRUCTION
-        DB  53h, 0FFh                                   ; 1000:01ad  S.
+        call_script _script_0185                        ; 1000:0182
 
 ; 1000:01af
 LAB_1000_01af:
         CMP BYTE PTR DS:[instructions_seen], 1h         ; 1000:01af
         JZ SHORT LAB_1000_01cf                          ; 1000:01b4
-        CALL print_inline                               ; 1000:01b6
-        ; inline script -> 1000:01cf  <c2>(REQUIRED READING)
-; 1000:01b9
-        DB  02h, 28h, 52h, 45h, 51h, 55h                ; 1000:01b9  .(REQU
-        DB  49h, 52h, 45h, 44h, 20h, 52h, 45h, 41h      ; 1000:01c1  IRED REA
-        DB  44h, 49h, 4Eh, 47h, 29h, 0FFh               ; 1000:01c9  DING).
+        call_script _script_01b9                        ; 1000:01b6
 
 ; 1000:01cf
 LAB_1000_01cf:
-        CALL print_inline                               ; 1000:01cf
-        ; inline script -> 1000:01f0  <c1>     DISPLAY STATISTICS
-; 1000:01d2
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:01d2  ....  
-        DB  44h, 49h, 53h, 50h, 4Ch, 41h, 59h, 20h      ; 1000:01da  DISPLAY 
-        DB  53h, 54h, 41h, 54h, 49h, 53h, 54h, 49h      ; 1000:01e2  STATISTI
-        DB  43h, 53h, 0Dh, 0Ah, 0Ah, 0FFh               ; 1000:01ea  CS....
+        call_script _script_01d2                        ; 1000:01cf
 
 ; 1000:01f0
 LAB_1000_01f0:
         CMP BYTE PTR DS:[initials], 20h                 ; 1000:01f0
         JNZ SHORT LAB_1000_0217                         ; 1000:01f5
-        CALL print_inline                               ; 1000:01f7
-        ; inline script -> 1000:0214  <c1>  ENTER YOUR INITIALS
-; 1000:01fa
-        DB  01h, 20h, 20h, 45h, 4Eh, 54h                ; 1000:01fa  .  ENT
-        DB  45h, 52h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:0202  ER YOUR 
-        DB  49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch, 53h      ; 1000:020a  INITIALS
-        DB  20h, 0FFh                                   ; 1000:0212   .
+        call_script _script_01fa                        ; 1000:01f7
 
 ; 1000:0214
 LAB_1000_0214:
@@ -638,40 +788,22 @@ LAB_1000_0214:
 
 ; 1000:0217
 LAB_1000_0217:
-        CALL print_inline                               ; 1000:0217
-        ; inline script -> 1000:0236  <c1>  CHANGE YOUR INITIALS (
-; 1000:021a
-        DB  01h, 20h, 20h, 43h, 48h, 41h                ; 1000:021a  .  CHA
-        DB  4Eh, 47h, 45h, 20h, 59h, 4Fh, 55h, 52h      ; 1000:0222  NGE YOUR
-        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:022a   INITIAL
-        DB  53h, 20h, 28h, 0FFh                         ; 1000:0232  S (.
+        call_script _script_021a                        ; 1000:0217
 
 ; 1000:0236
 LAB_1000_0236:
         CALL FUN_1000_0562                              ; 1000:0236
-        CALL print_inline                               ; 1000:0239
-        ; inline script -> 1000:0241  <c1>)
-; 1000:023c
-        DB  01h, 29h, 0FFh                              ; 1000:023c  .).
+        call_script _script_023c                        ; 1000:0239
 
 ; 1000:0241
 LAB_1000_0241:
-        CALL print_inline                               ; 1000:0241
-        ; inline script -> 1000:0259  <c1>     SETUP GAME (
-; 1000:0244
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0244  ....  
-        DB  53h, 45h, 54h, 55h, 50h, 20h, 47h, 41h      ; 1000:024c  SETUP GA
-        DB  4Dh, 45h, 20h, 28h, 0FFh                    ; 1000:0254  ME (.
+        call_script _script_0244                        ; 1000:0241
 
 ; 1000:0259
 LAB_1000_0259:
         CMP BYTE PTR DS:[player_count], 1h              ; 1000:0259
         JNZ SHORT LAB_1000_02aa                         ; 1000:025e
-        CALL print_inline                               ; 1000:0260
-        ; inline script -> 1000:026e  <c1>1 Plyr,
-; 1000:0263
-        DB  01h, 31h, 20h, 50h, 6Ch, 79h                ; 1000:0263  .1 Ply
-        DB  72h, 2Ch, 0FFh                              ; 1000:026b  r,.
+        call_script _script_0263                        ; 1000:0260
 
 ; 1000:026e
 LAB_1000_026e:
@@ -682,11 +814,7 @@ LAB_1000_026e:
         MOV AL, DS:[computer_bases]                     ; 1000:0279
         AND AL, AL                                      ; 1000:027c
         JNZ SHORT LAB_1000_0292                         ; 1000:027e
-        CALL print_inline                               ; 1000:0280
-        ; inline script -> 1000:028f  <c1>1 Enemy)
-; 1000:0283
-        DB  01h, 31h, 20h, 45h, 6Eh, 65h                ; 1000:0283  .1 Ene
-        DB  6Dh, 79h, 29h, 0FFh                         ; 1000:028b  my).
+        call_script _script_0283                        ; 1000:0280
 
 ; 1000:028f
 LAB_1000_028f:
@@ -698,11 +826,7 @@ LAB_1000_028f:
 LAB_1000_0292:
         ADD AL, 31h                                     ; 1000:0292
         CALL FUN_1000_5577                              ; 1000:0294
-        CALL print_inline                               ; 1000:0297
-        ; inline script -> 1000:02a7  <c1> Enemies)
-; 1000:029a
-        DB  01h, 20h, 45h, 6Eh, 65h, 6Dh                ; 1000:029a  . Enem
-        DB  69h, 65h, 73h, 29h, 0FFh                    ; 1000:02a2  ies).
+        call_script _script_029a                        ; 1000:0297
 
 ; 1000:02a7
 LAB_1000_02a7:
@@ -712,20 +836,12 @@ LAB_1000_02a7:
 
 ; 1000:02aa
 LAB_1000_02aa:
-        CALL print_inline                               ; 1000:02aa
-        ; inline script -> 1000:02b8  <c1>2 Plyr,
-; 1000:02ad
-        DB  01h, 32h, 20h, 50h, 6Ch, 79h                ; 1000:02ad  .2 Ply
-        DB  72h, 2Ch, 0FFh                              ; 1000:02b5  r,.
+        call_script _script_02ad                        ; 1000:02aa
 
 ; 1000:02b8
 LAB_1000_02b8:
         CALL FUN_1000_0c6a                              ; 1000:02b8
-        CALL print_inline                               ; 1000:02bb
-        ; inline script -> 1000:02cb  <c1> BAUD,COM
-; 1000:02be
-        DB  01h, 20h, 42h, 41h, 55h, 44h                ; 1000:02be  . BAUD
-        DB  2Ch, 43h, 4Fh, 4Dh, 0FFh                    ; 1000:02c6  ,COM.
+        call_script _script_02be                        ; 1000:02bb
 
 ; 1000:02cb
 LAB_1000_02cb:
@@ -735,10 +851,7 @@ LAB_1000_02cb:
         MOV AL, DS:[link_type]                          ; 1000:02d3
         AND AL, AL                                      ; 1000:02d6
         JNZ SHORT LAB_1000_02e8                         ; 1000:02d8
-        CALL print_inline                               ; 1000:02da
-        ; inline script -> 1000:02e5  <c1>,AC)
-; 1000:02dd
-        DB  01h, 2Ch, 41h, 43h, 29h, 0FFh               ; 1000:02dd  .,AC).
+        call_script _script_02dd                        ; 1000:02da
 
 ; 1000:02e5
 LAB_1000_02e5:
@@ -748,27 +861,11 @@ LAB_1000_02e5:
 
 ; 1000:02e8
 LAB_1000_02e8:
-        CALL print_inline                               ; 1000:02e8
-        ; inline script -> 1000:02f3  <c1>,SM)
-; 1000:02eb
-        DB  01h, 2Ch, 53h, 4Dh, 29h, 0FFh               ; 1000:02eb  .,SM).
+        call_script _script_02eb                        ; 1000:02e8
 
 ; 1000:02f3
 LAB_1000_02f3:
-        CALL print_inline                               ; 1000:02f3
-        ; inline script -> 1000:0346  <c1>     ENTER TERMINAL MODE     PLAY GAME     SAVE DEFAULTS TO
-        ; DISK     QUIT
-; 1000:02f6
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:02f6  ....  
-        DB  45h, 4Eh, 54h, 45h, 52h, 20h, 54h, 45h      ; 1000:02fe  ENTER TE
-        DB  52h, 4Dh, 49h, 4Eh, 41h, 4Ch, 20h, 4Dh      ; 1000:0306  RMINAL M
-        DB  4Fh, 44h, 45h, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:030e  ODE...  
-        DB  50h, 4Ch, 41h, 59h, 20h, 47h, 41h, 4Dh      ; 1000:0316  PLAY GAM
-        DB  45h, 0Dh, 0Ah, 0Ah, 20h, 20h, 53h, 41h      ; 1000:031e  E...  SA
-        DB  56h, 45h, 20h, 44h, 45h, 46h, 41h, 55h      ; 1000:0326  VE DEFAU
-        DB  4Ch, 54h, 53h, 20h, 54h, 4Fh, 20h, 44h      ; 1000:032e  LTS TO D
-        DB  49h, 53h, 4Bh, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:0336  ISK...  
-        DB  51h, 55h, 49h, 54h, 0Dh, 0Ah, 0Ah, 0FFh     ; 1000:033e  QUIT....
+        call_script _script_02f6                        ; 1000:02f3
 
 ; 1000:0346
 LAB_1000_0346:
@@ -856,35 +953,13 @@ menu_records:
         DW  OFFSET LAB_1000_0428
 
 LAB_1000_03fa:
-        CALL print_inline                               ; 1000:03fa
-        ; inline script -> 1000:0425  <c3><box> ** SAVING DEFAULTS TO DISK **
-; 1000:03fd
-        DB  03h, 05h, 00h, 00h, 0B4h, 00h               ; 1000:03fd  ......
-        DB  20h, 2Ah, 2Ah, 20h, 53h, 41h, 56h, 49h      ; 1000:0405   ** SAVI
-        DB  4Eh, 47h, 20h, 44h, 45h, 46h, 41h, 55h      ; 1000:040d  NG DEFAU
-        DB  4Ch, 54h, 53h, 20h, 54h, 4Fh, 20h, 44h      ; 1000:0415  LTS TO D
-        DB  49h, 53h, 4Bh, 20h, 2Ah, 2Ah, 20h, 00h      ; 1000:041d  ISK ** .
+        call_script _script_03fd                        ; 1000:03fa
 
 ; 1000:0425
 LAB_1000_0425:
         JMP NEAR PTR FUN_1000_6c8c                      ; 1000:0425
 LAB_1000_0428:
-        CALL print_inline                               ; 1000:0428
-        ; inline script -> 1000:0489  <c3><clear>     READY TO ABORT TREK.   HIT Esc TO CONTINUE PLAYING
-        ; or  HIT ANY OTHER KEY TO REBOOT
-; 1000:042b
-        DB  03h, 0Bh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:042b  ......
-        DB  0Ah, 52h, 45h, 41h, 44h, 59h, 20h, 54h      ; 1000:0433  .READY T
-        DB  4Fh, 20h, 41h, 42h, 4Fh, 52h, 54h, 20h      ; 1000:043b  O ABORT 
-        DB  54h, 52h, 45h, 4Bh, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:0443  TREK....
-        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:044b  HIT Esc 
-        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:0453  TO CONTI
-        DB  4Eh, 55h, 45h, 20h, 50h, 4Ch, 41h, 59h      ; 1000:045b  NUE PLAY
-        DB  49h, 4Eh, 47h, 20h, 6Fh, 72h, 0Dh, 0Ah      ; 1000:0463  ING or..
-        DB  48h, 49h, 54h, 20h, 41h, 4Eh, 59h, 20h      ; 1000:046b  HIT ANY 
-        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 4Bh, 45h      ; 1000:0473  OTHER KE
-        DB  59h, 20h, 54h, 4Fh, 20h, 52h, 45h, 42h      ; 1000:047b  Y TO REB
-        DB  4Fh, 4Fh, 54h, 0Dh, 0Ah, 00h                ; 1000:0483  OOT...
+        call_script _script_042b                        ; 1000:0428
 
 ; 1000:0489
 LAB_1000_0489:
@@ -925,25 +1000,12 @@ FUN_1000_04cd:
 ; 1000:04d0
 LAB_1000_04d0:
         PUSH SI                                         ; 1000:04d0
-        CALL print_inline                               ; 1000:04d1
-        ; inline script -> 1000:04ef  <c3><clear>CURRENT INITIALS ARE:
-; 1000:04d4
-        DB  03h, 0Bh, 43h, 55h, 52h, 52h                ; 1000:04d4  ..CURR
-        DB  45h, 4Eh, 54h, 20h, 49h, 4Eh, 49h, 54h      ; 1000:04dc  ENT INIT
-        DB  49h, 41h, 4Ch, 53h, 20h, 41h, 52h, 45h      ; 1000:04e4  IALS ARE
-        DB  3Ah, 20h, 0FFh                              ; 1000:04ec  : .
+        call_script _script_04d4                        ; 1000:04d1
 
 ; 1000:04ef
 LAB_1000_04ef:
         CALL FUN_1000_0562                              ; 1000:04ef
-        CALL print_inline                               ; 1000:04f2
-        ; inline script -> 1000:051d  <c3>   Hit Esc to return to primary menu
-; 1000:04f5
-        DB  03h, 0Dh, 0Ah, 0Ah, 48h, 69h                ; 1000:04f5  ....Hi
-        DB  74h, 20h, 45h, 73h, 63h, 20h, 74h, 6Fh      ; 1000:04fd  t Esc to
-        DB  20h, 72h, 65h, 74h, 75h, 72h, 6Eh, 20h      ; 1000:0505   return 
-        DB  74h, 6Fh, 20h, 70h, 72h, 69h, 6Dh, 61h      ; 1000:050d  to prima
-        DB  72h, 79h, 20h, 6Dh, 65h, 6Eh, 75h, 00h      ; 1000:0515  ry menu.
+        call_script _script_04f5                        ; 1000:04f2
 
 ; 1000:051d
 LAB_1000_051d:
@@ -1055,13 +1117,7 @@ LAB_1000_05c5:
         MOV DS:[91h], AX                                ; 1000:05d7
         MOV AX, WORD PTR CS:[SI + 2h]                   ; 1000:05da
         MOV DS:[93h], AX                                ; 1000:05de
-        CALL print_inline                               ; 1000:05e1
-        ; inline script -> 1000:0602  <c3><clear>          SETUP MENU    <c1>
-; 1000:05e4
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:05e4  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:05ec        SE
-        DB  54h, 55h, 50h, 20h, 4Dh, 45h, 4Eh, 55h      ; 1000:05f4  TUP MENU
-        DB  0Dh, 0Ah, 0Ah, 0Ah, 01h, 0FFh               ; 1000:05fc  ......
+        call_script _script_05e4                        ; 1000:05e1
 
 ; 1000:0602
 LAB_1000_0602:
@@ -1070,77 +1126,37 @@ LAB_1000_0602:
         JMP NEAR PTR FUN_1000_08c8                      ; 1000:0609
 ; 1000:060c
 LAB_1000_060c:
-        CALL print_inline                               ; 1000:060c
-        ; inline script -> 1000:0641  <c1>  ONE PLAYER (PRACTICE MODE)     GAME MODE IS
-; 1000:060f
-        DB  01h, 20h, 20h, 4Fh, 4Eh, 45h                ; 1000:060f  .  ONE
-        DB  20h, 50h, 4Ch, 41h, 59h, 45h, 52h, 20h      ; 1000:0617   PLAYER 
-        DB  28h, 50h, 52h, 41h, 43h, 54h, 49h, 43h      ; 1000:061f  (PRACTIC
-        DB  45h, 20h, 4Dh, 4Fh, 44h, 45h, 29h, 0Dh      ; 1000:0627  E MODE).
-        DB  0Ah, 0Ah, 20h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:062f  ..  GAME
-        DB  20h, 4Dh, 4Fh, 44h, 45h, 20h, 49h, 53h      ; 1000:0637   MODE IS
-        DB  20h, 0FFh                                   ; 1000:063f   .
+        call_script _script_060f                        ; 1000:060c
 
 ; 1000:0641
 LAB_1000_0641:
         CALL FUN_1000_0830                              ; 1000:0641
-        CALL print_inline                               ; 1000:0644
-        ; inline script -> 1000:0663  <c1>     PLAYER HANDICAP IS
-; 1000:0647
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0647  ....  
-        DB  50h, 4Ch, 41h, 59h, 45h, 52h, 20h, 48h      ; 1000:064f  PLAYER H
-        DB  41h, 4Eh, 44h, 49h, 43h, 41h, 50h, 20h      ; 1000:0657  ANDICAP 
-        DB  49h, 53h, 20h, 0FFh                         ; 1000:065f  IS .
+        call_script _script_0647                        ; 1000:0644
 
 ; 1000:0663
 LAB_1000_0663:
         MOV AL, DS:[player_handicap]                    ; 1000:0663
         CALL FUN_1000_0882                              ; 1000:0666
-        CALL print_inline                               ; 1000:0669
-        ; inline script -> 1000:068a  <c1>     COMPUTER HANDICAP IS
-; 1000:066c
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:066c  ....  
-        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:0674  COMPUTER
-        DB  20h, 48h, 41h, 4Eh, 44h, 49h, 43h, 41h      ; 1000:067c   HANDICA
-        DB  50h, 20h, 49h, 53h, 20h, 0FFh               ; 1000:0684  P IS .
+        call_script _script_066c                        ; 1000:0669
 
 ; 1000:068a
 LAB_1000_068a:
         MOV AL, DS:[computer_handicap]                  ; 1000:068a
         CALL FUN_1000_0882                              ; 1000:068d
-        CALL print_inline                               ; 1000:0690
-        ; inline script -> 1000:06ae  <c1>     COMPUTER SPEED IS
-; 1000:0693
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0693  ....  
-        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:069b  COMPUTER
-        DB  20h, 53h, 50h, 45h, 45h, 44h, 20h, 49h      ; 1000:06a3   SPEED I
-        DB  53h, 20h, 0FFh                              ; 1000:06ab  S .
+        call_script _script_0693                        ; 1000:0690
 
 ; 1000:06ae
 LAB_1000_06ae:
         MOV AL, DS:[computer_speed]                     ; 1000:06ae
         CALL FUN_1000_07ef                              ; 1000:06b1
-        CALL print_inline                               ; 1000:06b4
-        ; inline script -> 1000:06dc  <c1>     NUMBER OF COMPUTER BASES IS
-; 1000:06b7
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:06b7  ....  
-        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:06bf  NUMBER O
-        DB  46h, 20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h      ; 1000:06c7  F COMPUT
-        DB  45h, 52h, 20h, 42h, 41h, 53h, 45h, 53h      ; 1000:06cf  ER BASES
-        DB  20h, 49h, 53h, 20h, 0FFh                    ; 1000:06d7   IS .
+        call_script _script_06b7                        ; 1000:06b4
 
 ; 1000:06dc
 LAB_1000_06dc:
         MOV AL, DS:[computer_bases]                     ; 1000:06dc
         ADD AL, 31h                                     ; 1000:06df
         CALL FUN_1000_5577                              ; 1000:06e1
-        CALL print_inline                               ; 1000:06e4
-        ; inline script -> 1000:0701  <c1>     PLAYING SPEED IS
-; 1000:06e7
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:06e7  ....  
-        DB  50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h, 20h      ; 1000:06ef  PLAYING 
-        DB  53h, 50h, 45h, 45h, 44h, 20h, 49h, 53h      ; 1000:06f7  SPEED IS
-        DB  20h, 0FFh                                   ; 1000:06ff   .
+        call_script _script_06e7                        ; 1000:06e4
 
 ; 1000:0701
 LAB_1000_0701:
@@ -1255,10 +1271,7 @@ LAB_1000_07dd:
 FUN_1000_07ef:
         AND AL, AL                                      ; 1000:07ef
         JNZ SHORT LAB_1000_07ff                         ; 1000:07f1
-        CALL print_inline                               ; 1000:07f3
-        ; inline script -> 1000:07fe  <c1>SLOW
-; 1000:07f6
-        DB  01h, 53h, 4Ch, 4Fh, 57h, 0FFh               ; 1000:07f6  .SLOW.
+        call_script _script_07f6                        ; 1000:07f3
 
 ; 1000:07fe
 LAB_1000_07fe:
@@ -1267,11 +1280,7 @@ LAB_1000_07fe:
 LAB_1000_07ff:
         DEC AL                                          ; 1000:07ff
         JNZ SHORT LAB_1000_0811                         ; 1000:0801
-        CALL print_inline                               ; 1000:0803
-        ; inline script -> 1000:0810  <c1>MEDIUM
-; 1000:0806
-        DB  01h, 4Dh, 45h, 44h, 49h, 55h                ; 1000:0806  .MEDIU
-        DB  4Dh, 0FFh                                   ; 1000:080e  M.
+        call_script _script_0806                        ; 1000:0803
 
 ; 1000:0810
 LAB_1000_0810:
@@ -1280,21 +1289,14 @@ LAB_1000_0810:
 LAB_1000_0811:
         DEC AL                                          ; 1000:0811
         JNZ SHORT LAB_1000_0821                         ; 1000:0813
-        CALL print_inline                               ; 1000:0815
-        ; inline script -> 1000:0820  <c1>FAST
-; 1000:0818
-        DB  01h, 46h, 41h, 53h, 54h, 0FFh               ; 1000:0818  .FAST.
+        call_script _script_0818                        ; 1000:0815
 
 ; 1000:0820
 LAB_1000_0820:
         RET                                             ; 1000:0820
 ; 1000:0821
 LAB_1000_0821:
-        CALL print_inline                               ; 1000:0821
-        ; inline script -> 1000:082f  <c1>MAXIMUM
-; 1000:0824
-        DB  01h, 4Dh, 41h, 58h, 49h, 4Dh                ; 1000:0824  .MAXIM
-        DB  55h, 4Dh, 0FFh                              ; 1000:082c  UM.
+        call_script _script_0824                        ; 1000:0821
 
 ; 1000:082f
 LAB_1000_082f:
@@ -1306,44 +1308,28 @@ FUN_1000_0830:
         MOV AL, DS:[mode_bits]                          ; 1000:0830
         AND AL, 1h                                      ; 1000:0833
         JNZ SHORT LAB_1000_0846                         ; 1000:0835
-        CALL print_inline                               ; 1000:0837
-        ; inline script -> 1000:0844  <c1>LONG,
-; 1000:083a
-        DB  01h, 4Ch, 4Fh, 4Eh, 47h, 2Ch                ; 1000:083a  .LONG,
-        DB  20h, 0FFh                                   ; 1000:0842   .
+        call_script _script_083a                        ; 1000:0837
 
 ; 1000:0844
 LAB_1000_0844:
         JMP SHORT LAB_1000_0854                         ; 1000:0844
 ; 1000:0846
 LAB_1000_0846:
-        CALL print_inline                               ; 1000:0846
-        ; inline script -> 1000:0854  <c1>TIMED,
-; 1000:0849
-        DB  01h, 54h, 49h, 4Dh, 45h, 44h                ; 1000:0849  .TIMED
-        DB  2Ch, 20h, 0FFh                              ; 1000:0851  , .
+        call_script _script_0849                        ; 1000:0846
 
 ; 1000:0854
 LAB_1000_0854:
         MOV AL, DS:[mode_bits]                          ; 1000:0854
         AND AL, 2h                                      ; 1000:0857
         JNZ SHORT LAB_1000_086f                         ; 1000:0859
-        CALL print_inline                               ; 1000:085b
-        ; inline script -> 1000:086e  <c1>SINGLE-PLANE
-; 1000:085e
-        DB  01h, 53h, 49h, 4Eh, 47h, 4Ch                ; 1000:085e  .SINGL
-        DB  45h, 2Dh, 50h, 4Ch, 41h, 4Eh, 45h, 0FFh     ; 1000:0866  E-PLANE.
+        call_script _script_085e                        ; 1000:085b
 
 ; 1000:086e
 LAB_1000_086e:
         RET                                             ; 1000:086e
 ; 1000:086f
 LAB_1000_086f:
-        CALL print_inline                               ; 1000:086f
-        ; inline script -> 1000:0881  <c1>MULTI-PLANE
-; 1000:0872
-        DB  01h, 4Dh, 55h, 4Ch, 54h, 49h                ; 1000:0872  .MULTI
-        DB  2Dh, 50h, 4Ch, 41h, 4Eh, 45h, 0FFh          ; 1000:087a  -PLANE.
+        call_script _script_0872                        ; 1000:086f
 
 ; 1000:0881
 LAB_1000_0881:
@@ -1354,11 +1340,7 @@ LAB_1000_0881:
 FUN_1000_0882:
         DEC AL                                          ; 1000:0882
         JNZ SHORT LAB_1000_0894                         ; 1000:0884
-        CALL print_inline                               ; 1000:0886
-        ; inline script -> 1000:0893  <c1>EXPERT
-; 1000:0889
-        DB  01h, 45h, 58h, 50h, 45h, 52h                ; 1000:0889  .EXPER
-        DB  54h, 0FFh                                   ; 1000:0891  T.
+        call_script _script_0889                        ; 1000:0886
 
 ; 1000:0893
 LAB_1000_0893:
@@ -1367,11 +1349,7 @@ LAB_1000_0893:
 LAB_1000_0894:
         DEC AL                                          ; 1000:0894
         JNZ SHORT LAB_1000_08a6                         ; 1000:0896
-        CALL print_inline                               ; 1000:0898
-        ; inline script -> 1000:08a5  <c1>NORMAL
-; 1000:089b
-        DB  01h, 4Eh, 4Fh, 52h, 4Dh, 41h                ; 1000:089b  .NORMA
-        DB  4Ch, 0FFh                                   ; 1000:08a3  L.
+        call_script _script_089b                        ; 1000:0898
 
 ; 1000:08a5
 LAB_1000_08a5:
@@ -1380,22 +1358,14 @@ LAB_1000_08a5:
 LAB_1000_08a6:
         DEC AL                                          ; 1000:08a6
         JNZ SHORT LAB_1000_08b8                         ; 1000:08a8
-        CALL print_inline                               ; 1000:08aa
-        ; inline script -> 1000:08b7  <c1>NOVICE
-; 1000:08ad
-        DB  01h, 4Eh, 4Fh, 56h, 49h, 43h                ; 1000:08ad  .NOVIC
-        DB  45h, 0FFh                                   ; 1000:08b5  E.
+        call_script _script_08ad                        ; 1000:08aa
 
 ; 1000:08b7
 LAB_1000_08b7:
         RET                                             ; 1000:08b7
 ; 1000:08b8
 LAB_1000_08b8:
-        CALL print_inline                               ; 1000:08b8
-        ; inline script -> 1000:08c7  <c1>BEGINNER
-; 1000:08bb
-        DB  01h, 42h, 45h, 47h, 49h, 4Eh                ; 1000:08bb  .BEGIN
-        DB  4Eh, 45h, 52h, 0FFh                         ; 1000:08c3  NER.
+        call_script _script_08bb                        ; 1000:08b8
 
 ; 1000:08c7
 LAB_1000_08c7:
@@ -1404,65 +1374,34 @@ LAB_1000_08c7:
 ; ------------------------------------------------------------
 ; 1000:08c8
 FUN_1000_08c8:
-        CALL print_inline                               ; 1000:08c8
-        ; inline script -> 1000:08fa  <c1>  TWO PLAYER (MODEM MODE)     GAME MODE IS
-; 1000:08cb
-        DB  01h, 20h, 20h, 54h, 57h, 4Fh                ; 1000:08cb  .  TWO
-        DB  20h, 50h, 4Ch, 41h, 59h, 45h, 52h, 20h      ; 1000:08d3   PLAYER 
-        DB  28h, 4Dh, 4Fh, 44h, 45h, 4Dh, 20h, 4Dh      ; 1000:08db  (MODEM M
-        DB  4Fh, 44h, 45h, 29h, 0Dh, 0Ah, 0Ah, 20h      ; 1000:08e3  ODE)... 
-        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 4Dh, 4Fh      ; 1000:08eb   GAME MO
-        DB  44h, 45h, 20h, 49h, 53h, 20h, 0FFh          ; 1000:08f3  DE IS .
+        call_script _script_08cb                        ; 1000:08c8
 
 ; 1000:08fa
 LAB_1000_08fa:
         CALL FUN_1000_0830                              ; 1000:08fa
-        CALL print_inline                               ; 1000:08fd
-        ; inline script -> 1000:0907  <c1>
-; 1000:0900
-        DB  01h, 0Dh, 0Ah, 0Ah, 0FFh                    ; 1000:0900  .....
+        call_script _script_0900                        ; 1000:08fd
 
 ; 1000:0907
 LAB_1000_0907:
-        CALL print_inline                               ; 1000:0907
-        ; inline script -> 1000:0923  <c1>  PLAYER HANDICAP IS
-; 1000:090a
-        DB  01h, 20h, 20h, 50h, 4Ch, 41h                ; 1000:090a  .  PLA
-        DB  59h, 45h, 52h, 20h, 48h, 41h, 4Eh, 44h      ; 1000:0912  YER HAND
-        DB  49h, 43h, 41h, 50h, 20h, 49h, 53h, 20h      ; 1000:091a  ICAP IS 
-        DB  0FFh                                        ; 1000:0922  .
+        call_script _script_090a                        ; 1000:0907
 
 ; 1000:0923
 LAB_1000_0923:
         MOV AL, DS:[player_handicap]                    ; 1000:0923
         CALL FUN_1000_0882                              ; 1000:0926
-        CALL print_inline                               ; 1000:0929
-        ; inline script -> 1000:0942  <c1>     BAUD RATE IS
-; 1000:092c
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:092c  ....  
-        DB  42h, 41h, 55h, 44h, 20h, 52h, 41h, 54h      ; 1000:0934  BAUD RAT
-        DB  45h, 20h, 49h, 53h, 20h, 0FFh               ; 1000:093c  E IS .
+        call_script _script_092c                        ; 1000:0929
 
 ; 1000:0942
 LAB_1000_0942:
         CALL FUN_1000_0c6a                              ; 1000:0942
-        CALL print_inline                               ; 1000:0945
-        ; inline script -> 1000:0961  <c1>     COMM PORT IS COM
-; 1000:0948
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0948  ....  
-        DB  43h, 4Fh, 4Dh, 4Dh, 20h, 50h, 4Fh, 52h      ; 1000:0950  COMM POR
-        DB  54h, 20h, 49h, 53h, 20h, 43h, 4Fh, 4Dh      ; 1000:0958  T IS COM
-        DB  0FFh                                        ; 1000:0960  .
+        call_script _script_0948                        ; 1000:0945
 
 ; 1000:0961
 LAB_1000_0961:
         MOV AL, DS:[com_index]                          ; 1000:0961
         ADD AL, 31h                                     ; 1000:0964
         CALL FUN_1000_5577                              ; 1000:0966
-        CALL print_inline                               ; 1000:0969
-        ; inline script -> 1000:0973  <c1>: (
-; 1000:096c
-        DB  01h, 3Ah, 20h, 28h, 0FFh                    ; 1000:096c  .: (.
+        call_script _script_096c                        ; 1000:0969
 
 ; 1000:0973
 LAB_1000_0973:
@@ -1470,25 +1409,14 @@ LAB_1000_0973:
         CALL FUN_1000_0c52                              ; 1000:0976
         MOV AL, DS:[uart_base]                          ; 1000:0979
         CALL FUN_1000_0c52                              ; 1000:097c
-        CALL print_inline                               ; 1000:097f
-        ; inline script -> 1000:099b  <c1>H)     CONNECTION IS
-; 1000:0982
-        DB  01h, 48h, 29h, 0Dh, 0Ah, 0Ah                ; 1000:0982  .H)...
-        DB  20h, 20h, 43h, 4Fh, 4Eh, 4Eh, 45h, 43h      ; 1000:098a    CONNEC
-        DB  54h, 49h, 4Fh, 4Eh, 20h, 49h, 53h, 20h      ; 1000:0992  TION IS 
-        DB  0FFh                                        ; 1000:099a  .
+        call_script _script_0982                        ; 1000:097f
 
 ; 1000:099b
 LAB_1000_099b:
         MOV AL, DS:[link_type]                          ; 1000:099b
         AND AL, AL                                      ; 1000:099e
         JNZ SHORT LAB_1000_09bc                         ; 1000:09a0
-        CALL print_inline                               ; 1000:09a2
-        ; inline script -> 1000:09b9  <c1>ACOUSTIC COUPLER
-; 1000:09a5
-        DB  01h, 41h, 43h, 4Fh, 55h, 53h                ; 1000:09a5  .ACOUS
-        DB  54h, 49h, 43h, 20h, 43h, 4Fh, 55h, 50h      ; 1000:09ad  TIC COUP
-        DB  4Ch, 45h, 52h, 0FFh                         ; 1000:09b5  LER.
+        call_script _script_09a5                        ; 1000:09a2
 
 ; 1000:09b9
 LAB_1000_09b9:
@@ -1498,21 +1426,11 @@ LAB_1000_09b9:
 
 ; 1000:09bc
 LAB_1000_09bc:
-        CALL print_inline                               ; 1000:09bc
-        ; inline script -> 1000:09ce  <c1>SMART MODEM
-; 1000:09bf
-        DB  01h, 53h, 4Dh, 41h, 52h, 54h                ; 1000:09bf  .SMART
-        DB  20h, 4Dh, 4Fh, 44h, 45h, 4Dh, 0FFh          ; 1000:09c7   MODEM.
+        call_script _script_09bf                        ; 1000:09bc
 
 ; 1000:09ce
 LAB_1000_09ce:
-        CALL print_inline                               ; 1000:09ce
-        ; inline script -> 1000:09f1  <c1>     NUMBER OF COMPUTERS IS
-; 1000:09d1
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:09d1  ....  
-        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:09d9  NUMBER O
-        DB  46h, 20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h      ; 1000:09e1  F COMPUT
-        DB  45h, 52h, 53h, 20h, 49h, 53h, 20h, 0FFh     ; 1000:09e9  ERS IS .
+        call_script _script_09d1                        ; 1000:09ce
 
 ; 1000:09f1
 LAB_1000_09f1:
@@ -1526,13 +1444,7 @@ LAB_1000_09f1:
 ; 1000:0a05
 LAB_1000_0a05:
         CALL FUN_1000_5577                              ; 1000:0a05
-        CALL print_inline                               ; 1000:0a08
-        ; inline script -> 1000:0a25  <c1>     PLAYING SPEED IS
-; 1000:0a0b
-        DB  01h, 0Dh, 0Ah, 0Ah, 20h, 20h                ; 1000:0a0b  ....  
-        DB  50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h, 20h      ; 1000:0a13  PLAYING 
-        DB  53h, 50h, 45h, 45h, 44h, 20h, 49h, 53h      ; 1000:0a1b  SPEED IS
-        DB  20h, 0FFh                                   ; 1000:0a23   .
+        call_script _script_0a0b                        ; 1000:0a08
 
 ; 1000:0a25
 LAB_1000_0a25:
@@ -1772,15 +1684,7 @@ FUN_1000_0baf:
 ; ------------------------------------------------------------
 ; 1000:0bbe
 FUN_1000_0bbe:
-        CALL print_inline                               ; 1000:0bbe
-        ; inline script -> 1000:0bec  <c1><box>Hit Esc to return to primary menu.
-; 1000:0bc1
-        DB  01h, 05h, 00h, 00h, 0ABh, 00h               ; 1000:0bc1  ......
-        DB  48h, 69h, 74h, 20h, 45h, 73h, 63h, 20h      ; 1000:0bc9  Hit Esc 
-        DB  74h, 6Fh, 20h, 72h, 65h, 74h, 75h, 72h      ; 1000:0bd1  to retur
-        DB  6Eh, 20h, 74h, 6Fh, 20h, 70h, 72h, 69h      ; 1000:0bd9  n to pri
-        DB  6Dh, 61h, 72h, 79h, 20h, 6Dh, 65h, 6Eh      ; 1000:0be1  mary men
-        DB  75h, 2Eh, 0FFh                              ; 1000:0be9  u..
+        call_script _script_0bc1                        ; 1000:0bbe
 
 ; 1000:0bec
 LAB_1000_0bec:
@@ -1790,25 +1694,14 @@ LAB_1000_0bec:
 ; 1000:0bee
 FUN_1000_0bee:
         PUSH AX                                         ; 1000:0bee
-        CALL print_inline                               ; 1000:0bef
-        ; inline script -> 1000:0c17  <c1><box><c3><c1> or <c3><c1> to select,    to
-; 1000:0bf2
-        DB  01h, 05h, 00h, 00h, 0B4h, 00h               ; 1000:0bf2  ......
-        DB  03h, 81h, 01h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:0bfa  ... or .
-        DB  82h, 01h, 20h, 74h, 6Fh, 20h, 73h, 65h      ; 1000:0c02  .. to se
-        DB  6Ch, 65h, 63h, 74h, 2Ch, 20h, 20h, 20h      ; 1000:0c0a  lect,   
-        DB  20h, 74h, 6Fh, 20h, 0FFh                    ; 1000:0c12   to .
+        call_script _script_0bf2                        ; 1000:0bef
 
 ; 1000:0c17
 LAB_1000_0c17:
         POP AX                                          ; 1000:0c17
         AND AL, AL                                      ; 1000:0c18
         JNZ SHORT LAB_1000_0c2e                         ; 1000:0c1a
-        CALL print_inline                               ; 1000:0c1c
-        ; inline script -> 1000:0c2b  <c1>execute.
-; 1000:0c1f
-        DB  01h, 65h, 78h, 65h, 63h, 75h                ; 1000:0c1f  .execu
-        DB  74h, 65h, 2Eh, 0FFh                         ; 1000:0c27  te..
+        call_script _script_0c1f                        ; 1000:0c1c
 
 ; 1000:0c2b
 LAB_1000_0c2b:
@@ -1818,19 +1711,11 @@ LAB_1000_0c2b:
 
 ; 1000:0c2e
 LAB_1000_0c2e:
-        CALL print_inline                               ; 1000:0c2e
-        ; inline script -> 1000:0c3d  <c1>change.
-; 1000:0c31
-        DB  01h, 63h, 68h, 61h, 6Eh, 67h                ; 1000:0c31  .chang
-        DB  65h, 2Eh, 20h, 0FFh                         ; 1000:0c39  e. .
+        call_script _script_0c31                        ; 1000:0c2e
 
 ; 1000:0c3d
 LAB_1000_0c3d:
-        CALL print_inline                               ; 1000:0c3d
-        ; inline script -> 1000:0c4b  <c1><pic>
-; 1000:0c40
-        DB  01h, 04h, 54h, 00h, 93h, 00h                ; 1000:0c40  ..T...
-        DB  0B4h, 00h, 00h                              ; 1000:0c48  ...
+        call_script _script_0c40                        ; 1000:0c3d
 
 ; 1000:0c4b
 LAB_1000_0c4b:
@@ -1891,10 +1776,7 @@ LAB_1000_0d6a:
         MOV BYTE PTR DS:[serial_dirty], 0               ; 1000:0d6a
         RET                                             ; 1000:0d6f
 LAB_1000_0d70:
-        CALL print_inline                               ; 1000:0d70
-        ; inline script -> 1000:0d7b  <c3><clear>
-; 1000:0d73
-        DB  03h, 0Bh, 0Ah, 0Ah, 0Ah, 00h                ; 1000:0d73  ......
+        call_script _script_0d73                        ; 1000:0d70
 
 ; 1000:0d7b
 LAB_1000_0d7b:
@@ -2385,14 +2267,7 @@ LAB_1000_125e:
         PUSH AX                                         ; 1000:125e
         TEST BYTE PTR DS:[mode_bits], 1h                ; 1000:125f
         JNZ SHORT LAB_1000_128e                         ; 1000:1264
-        CALL print_inline                               ; 1000:1266
-        ; inline script -> 1000:128b  <c3><clear>         PLAYING LONG GAME
-; 1000:1269
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:1269  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:1271       PLA
-        DB  59h, 49h, 4Eh, 47h, 20h, 4Ch, 4Fh, 4Eh      ; 1000:1279  YING LON
-        DB  47h, 20h, 47h, 41h, 4Dh, 45h, 0Dh, 0Ah      ; 1000:1281  G GAME..
-        DB  0Ah, 0FFh                                   ; 1000:1289  ..
+        call_script _script_1269                        ; 1000:1266
 
 ; 1000:128b
 LAB_1000_128b:
@@ -2402,27 +2277,13 @@ LAB_1000_128b:
 
 ; 1000:128e
 LAB_1000_128e:
-        CALL print_inline                               ; 1000:128e
-        ; inline script -> 1000:12b4  <c3><clear>         PLAYING TIMED GAME
-; 1000:1291
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:1291  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:1299       PLA
-        DB  59h, 49h, 4Eh, 47h, 20h, 54h, 49h, 4Dh      ; 1000:12a1  YING TIM
-        DB  45h, 44h, 20h, 47h, 41h, 4Dh, 45h, 0Dh      ; 1000:12a9  ED GAME.
-        DB  0Ah, 0Ah, 0FFh                              ; 1000:12b1  ...
+        call_script _script_1291                        ; 1000:128e
 
 ; 1000:12b4
 LAB_1000_12b4:
         TEST BYTE PTR DS:[mode_bits], 2h                ; 1000:12b4
         JZ SHORT LAB_1000_12e2                          ; 1000:12b9
-        CALL print_inline                               ; 1000:12bb
-        ; inline script -> 1000:12df  <c3>         IN MULTI-GALAXIES
-; 1000:12be
-        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:12be  .     
-        DB  20h, 20h, 20h, 20h, 49h, 4Eh, 20h, 4Dh      ; 1000:12c6      IN M
-        DB  55h, 4Ch, 54h, 49h, 2Dh, 47h, 41h, 4Ch      ; 1000:12ce  ULTI-GAL
-        DB  41h, 58h, 49h, 45h, 53h, 0Dh, 0Ah, 0Ah      ; 1000:12d6  AXIES...
-        DB  0FFh                                        ; 1000:12de  .
+        call_script _script_12be                        ; 1000:12bb
 
 ; 1000:12df
 LAB_1000_12df:
@@ -2432,13 +2293,7 @@ LAB_1000_12df:
 
 ; 1000:12e2
 LAB_1000_12e2:
-        CALL print_inline                               ; 1000:12e2
-        ; inline script -> 1000:1304  <c3>           IN ONE GALAXY
-; 1000:12e5
-        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:12e5  .     
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 49h, 4Eh      ; 1000:12ed        IN
-        DB  20h, 4Fh, 4Eh, 45h, 20h, 47h, 41h, 4Ch      ; 1000:12f5   ONE GAL
-        DB  41h, 58h, 59h, 0Dh, 0Ah, 0Ah, 0FFh          ; 1000:12fd  AXY....
+        call_script _script_12e5                        ; 1000:12e2
 
 ; 1000:1304
 LAB_1000_1304:
@@ -2448,19 +2303,11 @@ LAB_1000_1304:
         JC SHORT LAB_1000_1367                          ; 1000:1308
         AND AH, AH                                      ; 1000:130a
         JNZ SHORT LAB_1000_131d                         ; 1000:130c
-        CALL print_inline                               ; 1000:130e
-        ; inline script -> 1000:131d  <c3>
-; 1000:1311
-        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:1311  .     
-        DB  20h, 20h, 20h, 0FFh                         ; 1000:1319     .
+        call_script _script_1311                        ; 1000:130e
 
 ; 1000:131d
 LAB_1000_131d:
-        CALL print_inline                               ; 1000:131d
-        ; inline script -> 1000:1330  <c3>    AGAINST
-; 1000:1320
-        DB  03h, 0Ah, 20h, 20h, 20h, 41h                ; 1000:1320  ..   A
-        DB  47h, 41h, 49h, 4Eh, 53h, 54h, 20h, 0FFh     ; 1000:1328  GAINST .
+        call_script _script_1320                        ; 1000:131d
 
 ; 1000:1330
 LAB_1000_1330:
@@ -2468,11 +2315,7 @@ LAB_1000_1330:
         PUSH AX                                         ; 1000:1331
         DEC AL                                          ; 1000:1332
         CALL FUN_1000_140e                              ; 1000:1334
-        CALL print_inline                               ; 1000:1337
-        ; inline script -> 1000:1344  <c3> HUMAN
-; 1000:133a
-        DB  03h, 20h, 48h, 55h, 4Dh, 41h                ; 1000:133a  . HUMA
-        DB  4Eh, 0FFh                                   ; 1000:1342  N.
+        call_script _script_133a                        ; 1000:1337
 
 ; 1000:1344
 LAB_1000_1344:
@@ -2480,10 +2323,7 @@ LAB_1000_1344:
         PUSH AX                                         ; 1000:1345
         CMP AL, 2h                                      ; 1000:1346
         JBE SHORT LAB_1000_1352                         ; 1000:1348
-        CALL print_inline                               ; 1000:134a
-        ; inline script -> 1000:1352  <c3>S
-; 1000:134d
-        DB  03h, 53h, 0FFh                              ; 1000:134d  .S.
+        call_script _script_134d                        ; 1000:134a
 
 ; 1000:1352
 LAB_1000_1352:
@@ -2491,11 +2331,7 @@ LAB_1000_1352:
         PUSH AX                                         ; 1000:1353
         AND AH, AH                                      ; 1000:1354
         JZ SHORT LAB_1000_13a4                          ; 1000:1356
-        CALL print_inline                               ; 1000:1358
-        ; inline script -> 1000:1364  <c3> AND
-; 1000:135b
-        DB  03h, 20h, 41h, 4Eh, 44h, 20h                ; 1000:135b  . AND 
-        DB  0FFh                                        ; 1000:1363  .
+        call_script _script_135b                        ; 1000:1358
 
 ; 1000:1364
 LAB_1000_1364:
@@ -2505,12 +2341,7 @@ LAB_1000_1364:
 
 ; 1000:1367
 LAB_1000_1367:
-        CALL print_inline                               ; 1000:1367
-        ; inline script -> 1000:137e  <c3>        AGAINST
-; 1000:136a
-        DB  03h, 20h, 20h, 20h, 20h, 20h                ; 1000:136a  .     
-        DB  20h, 20h, 20h, 41h, 47h, 41h, 49h, 4Eh      ; 1000:1372     AGAIN
-        DB  53h, 54h, 20h, 0FFh                         ; 1000:137a  ST .
+        call_script _script_136a                        ; 1000:1367
 
 ; 1000:137e
 LAB_1000_137e:
@@ -2518,11 +2349,7 @@ LAB_1000_137e:
         PUSH AX                                         ; 1000:137f
         MOV AL, AH                                      ; 1000:1380
         CALL FUN_1000_140e                              ; 1000:1382
-        CALL print_inline                               ; 1000:1385
-        ; inline script -> 1000:1395  <c3> COMPUTER
-; 1000:1388
-        DB  03h, 20h, 43h, 4Fh, 4Dh, 50h                ; 1000:1388  . COMP
-        DB  55h, 54h, 45h, 52h, 0FFh                    ; 1000:1390  UTER.
+        call_script _script_1388                        ; 1000:1385
 
 ; 1000:1395
 LAB_1000_1395:
@@ -2530,10 +2357,7 @@ LAB_1000_1395:
         PUSH AX                                         ; 1000:1396
         CMP AH, 1h                                      ; 1000:1397
         JZ SHORT LAB_1000_13a4                          ; 1000:139a
-        CALL print_inline                               ; 1000:139c
-        ; inline script -> 1000:13a4  <c3>S
-; 1000:139f
-        DB  03h, 53h, 0FFh                              ; 1000:139f  .S.
+        call_script _script_139f                        ; 1000:139c
 
 ; 1000:13a4
 LAB_1000_13a4:
@@ -2602,10 +2426,7 @@ LAB_1000_140d:
 FUN_1000_140e:
         CMP AL, 1h                                      ; 1000:140e
         JNZ SHORT LAB_1000_141d                         ; 1000:1410
-        CALL print_inline                               ; 1000:1412
-        ; inline script -> 1000:141c  <c3>ONE
-; 1000:1415
-        DB  03h, 4Fh, 4Eh, 45h, 0FFh                    ; 1000:1415  .ONE.
+        call_script _script_1415                        ; 1000:1412
 
 ; 1000:141c
 LAB_1000_141c:
@@ -2614,10 +2435,7 @@ LAB_1000_141c:
 LAB_1000_141d:
         CMP AL, 2h                                      ; 1000:141d
         JNZ SHORT LAB_1000_142c                         ; 1000:141f
-        CALL print_inline                               ; 1000:1421
-        ; inline script -> 1000:142b  <c3>TWO
-; 1000:1424
-        DB  03h, 54h, 57h, 4Fh, 0FFh                    ; 1000:1424  .TWO.
+        call_script _script_1424                        ; 1000:1421
 
 ; 1000:142b
 LAB_1000_142b:
@@ -2626,21 +2444,14 @@ LAB_1000_142b:
 LAB_1000_142c:
         CMP AL, 3h                                      ; 1000:142c
         JNZ SHORT LAB_1000_143d                         ; 1000:142e
-        CALL print_inline                               ; 1000:1430
-        ; inline script -> 1000:143c  <c3>THREE
-; 1000:1433
-        DB  03h, 54h, 48h, 52h, 45h, 45h                ; 1000:1433  .THREE
-        DB  0FFh                                        ; 1000:143b  .
+        call_script _script_1433                        ; 1000:1430
 
 ; 1000:143c
 LAB_1000_143c:
         RET                                             ; 1000:143c
 ; 1000:143d
 LAB_1000_143d:
-        CALL print_inline                               ; 1000:143d
-        ; inline script -> 1000:1448  <c3>FOUR
-; 1000:1440
-        DB  03h, 46h, 4Fh, 55h, 52h, 0FFh               ; 1000:1440  .FOUR.
+        call_script _script_1440                        ; 1000:143d
 
 ; 1000:1448
 LAB_1000_1448:
@@ -2686,14 +2497,7 @@ FUN_1000_1473:
         MOV BYTE PTR DS:[local_side], 0                 ; 1000:1478
         CALL FUN_1000_1220                              ; 1000:147d
         MOV WORD PTR DS:[wait_word], 0A2h               ; 1000:1480
-        CALL print_inline                               ; 1000:1486
-        ; inline script -> 1000:14ac  <c3>          SETTING UP UNIVERSE #
-; 1000:1489
-        DB  03h, 0Dh, 0Ah, 0Ah, 0Ah, 20h                ; 1000:1489  ..... 
-        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 54h      ; 1000:1491       SET
-        DB  54h, 49h, 4Eh, 47h, 20h, 55h, 50h, 20h      ; 1000:1499  TING UP 
-        DB  55h, 4Eh, 49h, 56h, 45h, 52h, 53h, 45h      ; 1000:14a1  UNIVERSE
-        DB  20h, 23h, 0FFh                              ; 1000:14a9   #.
+        call_script _script_1489                        ; 1000:1486
 
 ; 1000:14ac
 LAB_1000_14ac:
@@ -2709,14 +2513,7 @@ LAB_1000_14ac:
         CALL FUN_1000_5577                              ; 1000:14c0
         POP AX                                          ; 1000:14c3
         CALL FUN_1000_1449                              ; 1000:14c4
-        CALL print_inline                               ; 1000:14c7
-        ; inline script -> 1000:14ef  <c3>             ** PLEASE STANDBY **
-; 1000:14ca
-        DB  03h, 0Dh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:14ca  ......
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:14d2          
-        DB  2Ah, 2Ah, 20h, 50h, 4Ch, 45h, 41h, 53h      ; 1000:14da  ** PLEAS
-        DB  45h, 20h, 53h, 54h, 41h, 4Eh, 44h, 42h      ; 1000:14e2  E STANDB
-        DB  59h, 20h, 2Ah, 2Ah, 00h                     ; 1000:14ea  Y **.
+        call_script _script_14ca                        ; 1000:14c7
 
 ; 1000:14ef
 LAB_1000_14ef:
@@ -2882,13 +2679,7 @@ LAB_1000_1627:
 LAB_1000_164f:
         CMP WORD PTR DS:[wait_word], 0                  ; 1000:164f
         JNZ SHORT LAB_1000_164f                         ; 1000:1654
-        CALL print_inline                               ; 1000:1656
-        ; inline script -> 1000:1675  <c3><box>HIT Esc TO CONTINUE
-; 1000:1659
-        DB  03h, 05h, 06h, 00h, 98h, 00h                ; 1000:1659  ......
-        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:1661  HIT Esc 
-        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:1669  TO CONTI
-        DB  4Eh, 55h, 45h, 00h                          ; 1000:1671  NUE.
+        call_script _script_1659                        ; 1000:1656
 
 ; 1000:1675
 LAB_1000_1675:
@@ -7025,12 +6816,7 @@ LAB_1000_5101:
 ; 1000:5102
 FUN_1000_5102:
         CALL FUN_1000_5188                              ; 1000:5102
-        CALL print_inline                               ; 1000:5105
-        ; inline script -> 1000:511a  <c1><box>GAME OVER
-; 1000:5108
-        DB  01h, 05h, 10h, 00h, 7Ch, 00h                ; 1000:5108  ....|.
-        DB  47h, 41h, 4Dh, 45h, 20h, 4Fh, 56h, 45h      ; 1000:5110  GAME OVE
-        DB  52h, 00h                                    ; 1000:5118  R.
+        call_script _script_5108                        ; 1000:5105
 
 ; 1000:511a
 LAB_1000_511a:
@@ -7047,24 +6833,13 @@ LAB_1000_5123:
         TEST BYTE PTR DS:[pause_mask], 80h              ; 1000:5123
         JZ SHORT LAB_1000_5168                          ; 1000:5128
         CALL FUN_1000_5188                              ; 1000:512a
-        CALL print_inline                               ; 1000:512d
-        ; inline script -> 1000:5141  <c1><box> PAUSED
-; 1000:5130
-        DB  01h, 05h, 11h, 00h, 7Ch, 00h                ; 1000:5130  ....|.
-        DB  20h, 50h, 41h, 55h, 53h, 45h, 44h, 20h      ; 1000:5138   PAUSED 
-        DB  0FFh                                        ; 1000:5140  .
+        call_script _script_5130                        ; 1000:512d
 
 ; 1000:5141
 LAB_1000_5141:
         CMP BYTE PTR DS:[demo_flag], 1h                 ; 1000:5141
         JZ SHORT LAB_1000_5167                          ; 1000:5146
-        CALL print_inline                               ; 1000:5148
-        ; inline script -> 1000:5167  <c3><box>HIT Esc TO CONTINUE
-; 1000:514b
-        DB  03h, 05h, 06h, 00h, 98h, 00h                ; 1000:514b  ......
-        DB  48h, 49h, 54h, 20h, 45h, 73h, 63h, 20h      ; 1000:5153  HIT Esc 
-        DB  54h, 4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h      ; 1000:515b  TO CONTI
-        DB  4Eh, 55h, 45h, 0FFh                         ; 1000:5163  NUE.
+        call_script _script_514b                        ; 1000:5148
 
 ; 1000:5167
 LAB_1000_5167:
@@ -7074,12 +6849,7 @@ LAB_1000_5168:
         TEST BYTE PTR DS:[frame_count], 1h              ; 1000:5168
         JZ SHORT LAB_1000_5187                          ; 1000:516d
         CALL FUN_1000_5188                              ; 1000:516f
-        CALL print_inline                               ; 1000:5172
-        ; inline script -> 1000:5187  <c1><box> PAUSING
-; 1000:5175
-        DB  01h, 05h, 10h, 00h, 7Ch, 00h                ; 1000:5175  ....|.
-        DB  20h, 50h, 41h, 55h, 53h, 49h, 4Eh, 47h      ; 1000:517d   PAUSING
-        DB  20h, 0FFh                                   ; 1000:5185   .
+        call_script _script_5175                        ; 1000:5172
 
 ; 1000:5187
 LAB_1000_5187:
@@ -7088,20 +6858,7 @@ LAB_1000_5187:
 ; ------------------------------------------------------------
 ; 1000:5188
 FUN_1000_5188:
-        CALL print_inline                               ; 1000:5188
-        ; inline script -> 1000:51dc  <c1><pic><pic><pic><pic><pic><pic><pic><pic><pic><pic><pic>
-; 1000:518b
-        DB  01h, 04h, 4Fh, 28h, 3Ch, 00h                ; 1000:518b  ..O(<.
-        DB  78h, 00h, 04h, 6Fh, 28h, 40h, 00h, 78h      ; 1000:5193  x..o(@.x
-        DB  00h, 04h, 6Fh, 28h, 48h, 00h, 78h, 00h      ; 1000:519b  ..o(H.x.
-        DB  04h, 6Fh, 28h, 50h, 00h, 78h, 00h, 04h      ; 1000:51a3  .o(P.x..
-        DB  6Fh, 28h, 58h, 00h, 78h, 00h, 04h, 6Fh      ; 1000:51ab  o(X.x..o
-        DB  28h, 60h, 00h, 78h, 00h, 04h, 6Fh, 28h      ; 1000:51b3  (`.x..o(
-        DB  68h, 00h, 78h, 00h, 04h, 6Fh, 28h, 70h      ; 1000:51bb  h.x..o(p
-        DB  00h, 78h, 00h, 04h, 6Fh, 28h, 78h, 00h      ; 1000:51c3  .x..o(x.
-        DB  78h, 00h, 04h, 6Fh, 28h, 80h, 00h, 78h      ; 1000:51cb  x..o(..x
-        DB  00h, 04h, 0ADh, 28h, 88h, 00h, 78h, 00h     ; 1000:51d3  ...(..x.
-        DB  0FFh                                        ; 1000:51db  .
+        call_script _script_518b                        ; 1000:5188
 
 ; 1000:51dc
 LAB_1000_51dc:
@@ -8166,14 +7923,7 @@ LAB_1000_599e:
 ; ------------------------------------------------------------
 ; 1000:59a0
 FUN_1000_59a0:
-        CALL print_inline                               ; 1000:59a0
-        ; inline script -> 1000:59c7  <c1><clear>  WAITING FOR FIRST RESPONSE.
-; 1000:59a3
-        DB  01h, 0Bh, 0Dh, 0Ah, 57h, 41h                ; 1000:59a3  ....WA
-        DB  49h, 54h, 49h, 4Eh, 47h, 20h, 46h, 4Fh      ; 1000:59ab  ITING FO
-        DB  52h, 20h, 46h, 49h, 52h, 53h, 54h, 20h      ; 1000:59b3  R FIRST 
-        DB  52h, 45h, 53h, 50h, 4Fh, 4Eh, 53h, 45h      ; 1000:59bb  RESPONSE
-        DB  2Eh, 0Dh, 0Ah, 00h                          ; 1000:59c3  ....
+        call_script _script_59a3                        ; 1000:59a0
 
 ; 1000:59c7
 LAB_1000_59c7:
@@ -8210,12 +7960,7 @@ LAB_1000_59e3:
         JMP SHORT LAB_1000_59e3                         ; 1000:5a04
 ; 1000:5a06
 LAB_1000_5a06:
-        CALL print_inline                               ; 1000:5a06
-        ; inline script -> 1000:5a1f  <c1>STILL TRYING....
-; 1000:5a09
-        DB  01h, 53h, 54h, 49h, 4Ch, 4Ch                ; 1000:5a09  .STILL
-        DB  20h, 54h, 52h, 59h, 49h, 4Eh, 47h, 2Eh      ; 1000:5a11   TRYING.
-        DB  2Eh, 2Eh, 2Eh, 0Dh, 0Ah, 00h                ; 1000:5a19  ......
+        call_script _script_5a09                        ; 1000:5a06
 
 ; 1000:5a1f
 LAB_1000_5a1f:
@@ -8415,27 +8160,7 @@ LAB_1000_5bb7:
         RET                                             ; 1000:5bb7
 ; 1000:5bb8
 LAB_1000_5bb8:
-        CALL print_inline                               ; 1000:5bb8
-        ; inline script -> 1000:5c3f  <c2>  BOTH ENDS HAVE SAME INITIALS.  CAN NOT ESTABLISH LINK UNTIL
-        ; ONE  PLAYER CHANGES HIS INITIALS.   <c3>HIT Esc KEY TO RETURN TO MENU
-; 1000:5bbb
-        DB  02h, 0Dh, 0Ah, 42h, 4Fh, 54h                ; 1000:5bbb  ...BOT
-        DB  48h, 20h, 45h, 4Eh, 44h, 53h, 20h, 48h      ; 1000:5bc3  H ENDS H
-        DB  41h, 56h, 45h, 20h, 53h, 41h, 4Dh, 45h      ; 1000:5bcb  AVE SAME
-        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:5bd3   INITIAL
-        DB  53h, 2Eh, 0Dh, 0Ah, 43h, 41h, 4Eh, 20h      ; 1000:5bdb  S...CAN 
-        DB  4Eh, 4Fh, 54h, 20h, 45h, 53h, 54h, 41h      ; 1000:5be3  NOT ESTA
-        DB  42h, 4Ch, 49h, 53h, 48h, 20h, 4Ch, 49h      ; 1000:5beb  BLISH LI
-        DB  4Eh, 4Bh, 20h, 55h, 4Eh, 54h, 49h, 4Ch      ; 1000:5bf3  NK UNTIL
-        DB  20h, 4Fh, 4Eh, 45h, 0Dh, 0Ah, 50h, 4Ch      ; 1000:5bfb   ONE..PL
-        DB  41h, 59h, 45h, 52h, 20h, 43h, 48h, 41h      ; 1000:5c03  AYER CHA
-        DB  4Eh, 47h, 45h, 53h, 20h, 48h, 49h, 53h      ; 1000:5c0b  NGES HIS
-        DB  20h, 49h, 4Eh, 49h, 54h, 49h, 41h, 4Ch      ; 1000:5c13   INITIAL
-        DB  53h, 2Eh, 0Dh, 0Ah, 0Ah, 03h, 48h, 49h      ; 1000:5c1b  S.....HI
-        DB  54h, 20h, 45h, 73h, 63h, 20h, 4Bh, 45h      ; 1000:5c23  T Esc KE
-        DB  59h, 20h, 54h, 4Fh, 20h, 52h, 45h, 54h      ; 1000:5c2b  Y TO RET
-        DB  55h, 52h, 4Eh, 20h, 54h, 4Fh, 20h, 4Dh      ; 1000:5c33  URN TO M
-        DB  45h, 4Eh, 55h, 00h                          ; 1000:5c3b  ENU.
+        call_script _script_5bbb                        ; 1000:5bb8
 
 ; 1000:5c3f
 LAB_1000_5c3f:
@@ -8443,15 +8168,7 @@ LAB_1000_5c3f:
 ; 1000:5c42
 LAB_1000_5c42:
         JA SHORT LAB_1000_5c74                          ; 1000:5c42
-        CALL print_inline                               ; 1000:5c44
-        ; inline script -> 1000:5c71  <c2>  OPPONENT HAS A DOWN-LEVEL PROGRAM!
-; 1000:5c47
-        DB  02h, 0Dh, 0Ah, 4Fh, 50h, 50h                ; 1000:5c47  ...OPP
-        DB  4Fh, 4Eh, 45h, 4Eh, 54h, 20h, 48h, 41h      ; 1000:5c4f  ONENT HA
-        DB  53h, 20h, 41h, 20h, 44h, 4Fh, 57h, 4Eh      ; 1000:5c57  S A DOWN
-        DB  2Dh, 4Ch, 45h, 56h, 45h, 4Ch, 20h, 50h      ; 1000:5c5f  -LEVEL P
-        DB  52h, 4Fh, 47h, 52h, 41h, 4Dh, 21h, 0Dh      ; 1000:5c67  ROGRAM!.
-        DB  0Ah, 00h                                    ; 1000:5c6f  ..
+        call_script _script_5c47                        ; 1000:5c44
 
 ; 1000:5c71
 LAB_1000_5c71:
@@ -8461,32 +8178,11 @@ LAB_1000_5c71:
 
 ; 1000:5c74
 LAB_1000_5c74:
-        CALL print_inline                               ; 1000:5c74
-        ; inline script -> 1000:5c9d  <c2>  YOU HAVE A DOWN-LEVEL PROGRAM!
-; 1000:5c77
-        DB  02h, 0Dh, 0Ah, 59h, 4Fh, 55h                ; 1000:5c77  ...YOU
-        DB  20h, 48h, 41h, 56h, 45h, 20h, 41h, 20h      ; 1000:5c7f   HAVE A 
-        DB  44h, 4Fh, 57h, 4Eh, 2Dh, 4Ch, 45h, 56h      ; 1000:5c87  DOWN-LEV
-        DB  45h, 4Ch, 20h, 50h, 52h, 4Fh, 47h, 52h      ; 1000:5c8f  EL PROGR
-        DB  41h, 4Dh, 21h, 0Dh, 0Ah, 00h                ; 1000:5c97  AM!...
+        call_script _script_5c77                        ; 1000:5c74
 
 ; 1000:5c9d
 LAB_1000_5c9d:
-        CALL print_inline                               ; 1000:5c9d
-        ; inline script -> 1000:5cf6  <c2>CAN NOT PROCEED UNTIL BOTH ENDS  HAVE SAME LEVEL PROGRAM.  HIT
-        ; Esc TO EXIT TO MENU
-; 1000:5ca0
-        DB  02h, 43h, 41h, 4Eh, 20h, 4Eh                ; 1000:5ca0  .CAN N
-        DB  4Fh, 54h, 20h, 50h, 52h, 4Fh, 43h, 45h      ; 1000:5ca8  OT PROCE
-        DB  45h, 44h, 20h, 55h, 4Eh, 54h, 49h, 4Ch      ; 1000:5cb0  ED UNTIL
-        DB  20h, 42h, 4Fh, 54h, 48h, 20h, 45h, 4Eh      ; 1000:5cb8   BOTH EN
-        DB  44h, 53h, 0Dh, 0Ah, 48h, 41h, 56h, 45h      ; 1000:5cc0  DS..HAVE
-        DB  20h, 53h, 41h, 4Dh, 45h, 20h, 4Ch, 45h      ; 1000:5cc8   SAME LE
-        DB  56h, 45h, 4Ch, 20h, 50h, 52h, 4Fh, 47h      ; 1000:5cd0  VEL PROG
-        DB  52h, 41h, 4Dh, 2Eh, 0Dh, 0Ah, 48h, 49h      ; 1000:5cd8  RAM...HI
-        DB  54h, 20h, 45h, 73h, 63h, 20h, 54h, 4Fh      ; 1000:5ce0  T Esc TO
-        DB  20h, 45h, 58h, 49h, 54h, 20h, 54h, 4Fh      ; 1000:5ce8   EXIT TO
-        DB  20h, 4Dh, 45h, 4Eh, 55h, 00h                ; 1000:5cf0   MENU.
+        call_script _script_5ca0                        ; 1000:5c9d
 
 ; 1000:5cf6
 LAB_1000_5cf6:
@@ -8540,24 +8236,7 @@ LAB_1000_5d28:
 LAB_1000_5d35:
         CMP WORD PTR DS:[wait_word], 0                  ; 1000:5d35
         JNZ SHORT LAB_1000_5d28                         ; 1000:5d3a
-        CALL print_inline                               ; 1000:5d3c
-        ; inline script -> 1000:5dac  <c2><clear>  LOSS OF CARRIER,  OR SOMEBODY PULLED THE PLUG!
-        ; SORRY. CAN NOT CONTINUE   <c3>HIT Esc TO START NEW GAME.
-; 1000:5d3f
-        DB  02h, 0Bh, 0Ah, 0Ah, 4Ch, 4Fh                ; 1000:5d3f  ....LO
-        DB  53h, 53h, 20h, 4Fh, 46h, 20h, 43h, 41h      ; 1000:5d47  SS OF CA
-        DB  52h, 52h, 49h, 45h, 52h, 2Ch, 0Dh, 0Ah      ; 1000:5d4f  RRIER,..
-        DB  4Fh, 52h, 20h, 53h, 4Fh, 4Dh, 45h, 42h      ; 1000:5d57  OR SOMEB
-        DB  4Fh, 44h, 59h, 20h, 50h, 55h, 4Ch, 4Ch      ; 1000:5d5f  ODY PULL
-        DB  45h, 44h, 20h, 54h, 48h, 45h, 20h, 50h      ; 1000:5d67  ED THE P
-        DB  4Ch, 55h, 47h, 21h, 0Dh, 0Ah, 0Ah, 53h      ; 1000:5d6f  LUG!...S
-        DB  4Fh, 52h, 52h, 59h, 2Eh, 20h, 43h, 41h      ; 1000:5d77  ORRY. CA
-        DB  4Eh, 20h, 4Eh, 4Fh, 54h, 20h, 43h, 4Fh      ; 1000:5d7f  N NOT CO
-        DB  4Eh, 54h, 49h, 4Eh, 55h, 45h, 0Dh, 0Ah      ; 1000:5d87  NTINUE..
-        DB  0Ah, 03h, 48h, 49h, 54h, 20h, 45h, 73h      ; 1000:5d8f  ..HIT Es
-        DB  63h, 20h, 54h, 4Fh, 20h, 53h, 54h, 41h      ; 1000:5d97  c TO STA
-        DB  52h, 54h, 20h, 4Eh, 45h, 57h, 20h, 47h      ; 1000:5d9f  RT NEW G
-        DB  41h, 4Dh, 45h, 2Eh, 00h                     ; 1000:5da7  AME..
+        call_script _script_5d3f                        ; 1000:5d3c
 
 ; 1000:5dac
 LAB_1000_5dac:
@@ -10303,23 +9982,14 @@ int24_criterr:
         MOV DS, AX                                      ; 1000:6a16
         MOV ES, AX                                      ; 1000:6a18
         PUSH DI                                         ; 1000:6a1a
-        CALL print_inline                               ; 1000:6a1b
-        ; inline script -> 1000:6a27  <c2><clear>
-; 1000:6a1e
-        DB  02h, 0Bh, 0Ah, 0Ah, 0Ah, 0Ah                ; 1000:6a1e  ......
-        DB  0FFh                                        ; 1000:6a26  .
+        call_script _script_6a1e                        ; 1000:6a1b
 
 ; 1000:6a27
 LAB_1000_6a27:
         POP AX                                          ; 1000:6a27
         CMP AL, 0                                       ; 1000:6a28
         JNZ SHORT LAB_1000_6a4a                         ; 1000:6a2a
-        CALL print_inline                               ; 1000:6a2c
-        ; inline script -> 1000:6a47  <c2>WRITE PROTECTED DISK
-; 1000:6a2f
-        DB  02h, 57h, 52h, 49h, 54h, 45h                ; 1000:6a2f  .WRITE
-        DB  20h, 50h, 52h, 4Fh, 54h, 45h, 43h, 54h      ; 1000:6a37   PROTECT
-        DB  45h, 44h, 20h, 44h, 49h, 53h, 4Bh, 0FFh     ; 1000:6a3f  ED DISK.
+        call_script _script_6a2f                        ; 1000:6a2c
 
 ; 1000:6a47
 LAB_1000_6a47:
@@ -10329,25 +9999,11 @@ LAB_1000_6a47:
 
 ; 1000:6a4a
 LAB_1000_6a4a:
-        CALL print_inline                               ; 1000:6a4a
-        ; inline script -> 1000:6a5f  <c2>DISK NOT READY
-; 1000:6a4d
-        DB  02h, 44h, 49h, 53h, 4Bh, 20h                ; 1000:6a4d  .DISK 
-        DB  4Eh, 4Fh, 54h, 20h, 52h, 45h, 41h, 44h      ; 1000:6a55  NOT READ
-        DB  59h, 0FFh                                   ; 1000:6a5d  Y.
+        call_script _script_6a4d                        ; 1000:6a4a
 
 ; 1000:6a5f
 LAB_1000_6a5f:
-        CALL print_inline                               ; 1000:6a5f
-        ; inline script -> 1000:6a99  <c2>  PLEASE CORRECT, THEN  HIT R TO RETRY OR Q TO QUIT
-; 1000:6a62
-        DB  02h, 0Dh, 0Ah, 50h, 4Ch, 45h                ; 1000:6a62  ...PLE
-        DB  41h, 53h, 45h, 20h, 43h, 4Fh, 52h, 52h      ; 1000:6a6a  ASE CORR
-        DB  45h, 43h, 54h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:6a72  ECT, THE
-        DB  4Eh, 0Dh, 0Ah, 48h, 49h, 54h, 20h, 52h      ; 1000:6a7a  N..HIT R
-        DB  20h, 54h, 4Fh, 20h, 52h, 45h, 54h, 52h      ; 1000:6a82   TO RETR
-        DB  59h, 20h, 4Fh, 52h, 20h, 51h, 20h, 54h      ; 1000:6a8a  Y OR Q T
-        DB  4Fh, 20h, 51h, 55h, 49h, 54h, 00h           ; 1000:6a92  O QUIT.
+        call_script _script_6a62                        ; 1000:6a5f
 
 ; 1000:6a99
 LAB_1000_6a99:
@@ -10534,23 +10190,14 @@ LAB_1000_6baf:
 ; ------------------------------------------------------------
 ; 1000:6bc5
 FUN_1000_6bc5:
-        CALL print_inline                               ; 1000:6bc5
-        ; inline script -> 1000:6be8  <c3><clear>    TREK RECORD  <c1>(# GAMES
-; 1000:6bc8
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:6bc8  ..    
-        DB  54h, 52h, 45h, 4Bh, 20h, 52h, 45h, 43h      ; 1000:6bd0  TREK REC
-        DB  4Fh, 52h, 44h, 20h, 20h, 01h, 28h, 23h      ; 1000:6bd8  ORD  .(#
-        DB  20h, 47h, 41h, 4Dh, 45h, 53h, 20h, 0FFh     ; 1000:6be0   GAMES .
+        call_script _script_6bc8                        ; 1000:6bc5
 
 ; 1000:6be8
 LAB_1000_6be8:
         MOV BX, 0A4ADh                                  ; 1000:6be8
         MOV AX, WORD PTR [BX]                           ; 1000:6beb
         CALL FUN_1000_5415                              ; 1000:6bed
-        CALL print_inline                               ; 1000:6bf0
-        ; inline script -> 1000:6bfb  <c1>)
-; 1000:6bf3
-        DB  01h, 29h, 0Dh, 0Ah, 0Ah, 00h                ; 1000:6bf3  .)....
+        call_script _script_6bf3                        ; 1000:6bf0
 
 ; 1000:6bfb
 LAB_1000_6bfb:
@@ -10560,31 +10207,18 @@ LAB_1000_6bfb:
 LAB_1000_6c01:
         PUSH CX                                         ; 1000:6c01
         CALL FUN_1000_6cae                              ; 1000:6c02
-        CALL print_inline                               ; 1000:6c05
-        ; inline script -> 1000:6c0f  <c1>
-; 1000:6c08
-        DB  01h, 20h, 80h, 20h, 0FFh                    ; 1000:6c08  . . .
+        call_script _script_6c08                        ; 1000:6c05
 
 ; 1000:6c0f
 LAB_1000_6c0f:
         CALL FUN_1000_6cae                              ; 1000:6c0f
-        CALL print_inline                               ; 1000:6c12
-        ; inline script -> 1000:6c1b  <c1>
-; 1000:6c15
-        DB  01h, 0Dh, 0Ah, 0FFh                         ; 1000:6c15  ....
+        call_script _script_6c15                        ; 1000:6c12
 
 ; 1000:6c1b
 LAB_1000_6c1b:
         POP CX                                          ; 1000:6c1b
         LOOP LAB_1000_6c01                              ; 1000:6c1c
-        CALL print_inline                               ; 1000:6c1e
-        ; inline script -> 1000:6c46  <c3><box>    HIT Esc FOR PRIMARY MENU
-; 1000:6c21
-        DB  03h, 05h, 08h, 00h, 0ABh, 00h               ; 1000:6c21  ......
-        DB  20h, 20h, 20h, 20h, 48h, 49h, 54h, 20h      ; 1000:6c29      HIT 
-        DB  45h, 73h, 63h, 20h, 46h, 4Fh, 52h, 20h      ; 1000:6c31  Esc FOR 
-        DB  50h, 52h, 49h, 4Dh, 41h, 52h, 59h, 20h      ; 1000:6c39  PRIMARY 
-        DB  4Dh, 45h, 4Eh, 55h, 00h                     ; 1000:6c41  MENU.
+        call_script _script_6c21                        ; 1000:6c1e
 
 ; 1000:6c46
 LAB_1000_6c46:
@@ -10660,10 +10294,7 @@ FUN_1000_6cae:
         MOV AX, WORD PTR [SI + 6h]                      ; 1000:6cc3
         PUSH SI                                         ; 1000:6cc6
         CALL FUN_1000_5415                              ; 1000:6cc7
-        CALL print_inline                               ; 1000:6cca
-        ; inline script -> 1000:6cd5  <c1> vs
-; 1000:6ccd
-        DB  01h, 20h, 76h, 73h, 20h, 00h                ; 1000:6ccd  . vs .
+        call_script _script_6ccd                        ; 1000:6cca
 
 ; 1000:6cd5
 LAB_1000_6cd5:
@@ -10683,12 +10314,7 @@ LAB_1000_6cd5:
         RET                                             ; 1000:6cf4
 ; 1000:6cf5
 LAB_1000_6cf5:
-        CALL print_inline                               ; 1000:6cf5
-        ; inline script -> 1000:6d0e  <c1>
-; 1000:6cf8
-        DB  01h, 20h, 20h, 20h, 20h, 20h                ; 1000:6cf8  .     
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:6d00          
-        DB  20h, 20h, 20h, 20h, 20h, 0FFh               ; 1000:6d08       .
+        call_script _script_6cf8                        ; 1000:6cf5
 
 ; 1000:6d0e
 LAB_1000_6d0e:
@@ -10932,38 +10558,13 @@ instr_pages:
 FUN_1000_6f19:
         MOV BYTE PTR DS:[side_flags], 40h                    ; 1000:6f19
         MOV BYTE PTR DS:[39B1h], 2h                     ; 1000:6f1e
-        CALL print_inline                               ; 1000:6f23
-        ; inline script -> 1000:6fb7  <c3><clear>                INSTRUCTIONS   <c1>    USE PgUp AND PgDn
-        ; KEYS TO SCAN.       PRINT FILE "TREKCMDS" TO GET A      SUMMARY OF ALL THE COMMANDS.
-; 1000:6f26
-        DB  03h, 0Bh, 0Dh, 0Ah, 0Ah, 0Ah                ; 1000:6f26  ......
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:6f2e          
-        DB  20h, 20h, 20h, 20h, 49h, 4Eh, 53h, 54h      ; 1000:6f36      INST
-        DB  52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh, 53h      ; 1000:6f3e  RUCTIONS
-        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h      ; 1000:6f46  ....    
-        DB  55h, 53h, 45h, 20h, 50h, 67h, 55h, 70h      ; 1000:6f4e  USE PgUp
-        DB  20h, 41h, 4Eh, 44h, 20h, 50h, 67h, 44h      ; 1000:6f56   AND PgD
-        DB  6Eh, 20h, 4Bh, 45h, 59h, 53h, 20h, 54h      ; 1000:6f5e  n KEYS T
-        DB  4Fh, 20h, 53h, 43h, 41h, 4Eh, 2Eh, 0Dh      ; 1000:6f66  O SCAN..
-        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 50h, 52h      ; 1000:6f6e  ..    PR
-        DB  49h, 4Eh, 54h, 20h, 46h, 49h, 4Ch, 45h      ; 1000:6f76  INT FILE
-        DB  20h, 22h, 54h, 52h, 45h, 4Bh, 43h, 4Dh      ; 1000:6f7e   "TREKCM
-        DB  44h, 53h, 22h, 20h, 54h, 4Fh, 20h, 47h      ; 1000:6f86  DS" TO G
-        DB  45h, 54h, 20h, 41h, 0Dh, 0Ah, 20h, 20h      ; 1000:6f8e  ET A..  
-        DB  20h, 20h, 53h, 55h, 4Dh, 4Dh, 41h, 52h      ; 1000:6f96    SUMMAR
-        DB  59h, 20h, 4Fh, 46h, 20h, 41h, 4Ch, 4Ch      ; 1000:6f9e  Y OF ALL
-        DB  20h, 54h, 48h, 45h, 20h, 43h, 4Fh, 4Dh      ; 1000:6fa6   THE COM
-        DB  4Dh, 41h, 4Eh, 44h, 53h, 2Eh, 0Dh, 0Ah      ; 1000:6fae  MANDS...
-        DB  0FFh                                        ; 1000:6fb6  .
+        call_script _script_6f26                        ; 1000:6f23
 
 ; 1000:6fb7
 LAB_1000_6fb7:
         CMP BYTE PTR DS:[instructions_seen], 1h         ; 1000:6fb7
         JNZ SHORT LAB_1000_6fc7                         ; 1000:6fbc
-        CALL print_inline                               ; 1000:6fbe
-        ; inline script -> 1000:6fc5  <c3>
-; 1000:6fc1
-        DB  03h, 00h                                    ; 1000:6fc1  ..
+        call_script _script_6fc1                        ; 1000:6fbe
 
 ; 1000:6fc5
 LAB_1000_6fc5:
@@ -10971,32 +10572,7 @@ LAB_1000_6fc5:
         RET                                             ; 1000:6fc6
 ; 1000:6fc7
 LAB_1000_6fc7:
-        CALL print_inline                               ; 1000:6fc7
-        ; inline script -> 1000:7077  <c2>SINCE THIS IS YOUR FIRST TIME,  IT IS A REQUIREMENT THAT YOU
-        ; READ ALL THE INSTRUCTIONS VERY  CAREFULLY.  THE GAME WILL NOT  START UNTIL I AM SURE YOU KNOW
-; 1000:6fca
-        DB  02h, 53h, 49h, 4Eh, 43h, 45h                ; 1000:6fca  .SINCE
-        DB  20h, 54h, 48h, 49h, 53h, 20h, 49h, 53h      ; 1000:6fd2   THIS IS
-        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 46h, 49h      ; 1000:6fda   YOUR FI
-        DB  52h, 53h, 54h, 20h, 54h, 49h, 4Dh, 45h      ; 1000:6fe2  RST TIME
-        DB  2Ch, 0Dh, 0Ah, 49h, 54h, 20h, 49h, 53h      ; 1000:6fea  ,..IT IS
-        DB  20h, 41h, 20h, 52h, 45h, 51h, 55h, 49h      ; 1000:6ff2   A REQUI
-        DB  52h, 45h, 4Dh, 45h, 4Eh, 54h, 20h, 54h      ; 1000:6ffa  REMENT T
-        DB  48h, 41h, 54h, 20h, 59h, 4Fh, 55h, 0Dh      ; 1000:7002  HAT YOU.
-        DB  0Ah, 52h, 45h, 41h, 44h, 20h, 41h, 4Ch      ; 1000:700a  .READ AL
-        DB  4Ch, 20h, 54h, 48h, 45h, 20h, 49h, 4Eh      ; 1000:7012  L THE IN
-        DB  53h, 54h, 52h, 55h, 43h, 54h, 49h, 4Fh      ; 1000:701a  STRUCTIO
-        DB  4Eh, 53h, 20h, 56h, 45h, 52h, 59h, 0Dh      ; 1000:7022  NS VERY.
-        DB  0Ah, 43h, 41h, 52h, 45h, 46h, 55h, 4Ch      ; 1000:702a  .CAREFUL
-        DB  4Ch, 59h, 2Eh, 20h, 20h, 54h, 48h, 45h      ; 1000:7032  LY.  THE
-        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 57h, 49h      ; 1000:703a   GAME WI
-        DB  4Ch, 4Ch, 20h, 4Eh, 4Fh, 54h, 0Dh, 0Ah      ; 1000:7042  LL NOT..
-        DB  53h, 54h, 41h, 52h, 54h, 20h, 55h, 4Eh      ; 1000:704a  START UN
-        DB  54h, 49h, 4Ch, 20h, 49h, 20h, 41h, 4Dh      ; 1000:7052  TIL I AM
-        DB  20h, 53h, 55h, 52h, 45h, 20h, 59h, 4Fh      ; 1000:705a   SURE YO
-        DB  55h, 20h, 4Bh, 4Eh, 4Fh, 57h, 0Dh, 0Ah      ; 1000:7062  U KNOW..
-        DB  48h, 4Fh, 57h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:706a  HOW TO P
-        DB  4Ch, 41h, 59h, 21h, 00h                     ; 1000:7072  LAY!.
+        call_script _script_6fca                        ; 1000:6fc7
 
 ; 1000:7077
 LAB_1000_7077:
@@ -11006,414 +10582,42 @@ LAB_1000_7077:
 ; ------------------------------------------------------------
 ; 1000:7079
 FUN_1000_7079:
-        CALL print_inline                               ; 1000:7079
-        ; inline script -> 1000:738b  <c2><clear>              GAME HISTORY   <c1>     TREK ORIGINATED
-        ; ABOUT SIX YEARS  AGO AS A Z80 BASED, HARDWARE INDEPENDENT  GAME.  THE ORIGINAL GOAL WAS TO DESI
-; 1000:707c
-        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:707c  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7084          
-        DB  20h, 20h, 47h, 41h, 4Dh, 45h, 20h, 48h      ; 1000:708c    GAME H
-        DB  49h, 53h, 54h, 4Fh, 52h, 59h, 0Dh, 0Ah      ; 1000:7094  ISTORY..
-        DB  0Ah, 01h, 20h, 20h, 20h, 20h, 20h, 54h      ; 1000:709c  ..     T
-        DB  52h, 45h, 4Bh, 20h, 4Fh, 52h, 49h, 47h      ; 1000:70a4  REK ORIG
-        DB  49h, 4Eh, 41h, 54h, 45h, 44h, 20h, 41h      ; 1000:70ac  INATED A
-        DB  42h, 4Fh, 55h, 54h, 20h, 53h, 49h, 58h      ; 1000:70b4  BOUT SIX
-        DB  20h, 59h, 45h, 41h, 52h, 53h, 0Dh, 0Ah      ; 1000:70bc   YEARS..
-        DB  41h, 47h, 4Fh, 20h, 41h, 53h, 20h, 41h      ; 1000:70c4  AGO AS A
-        DB  20h, 5Ah, 38h, 30h, 20h, 42h, 41h, 53h      ; 1000:70cc   Z80 BAS
-        DB  45h, 44h, 2Ch, 20h, 48h, 41h, 52h, 44h      ; 1000:70d4  ED, HARD
-        DB  57h, 41h, 52h, 45h, 20h, 49h, 4Eh, 44h      ; 1000:70dc  WARE IND
-        DB  45h, 50h, 45h, 4Eh, 44h, 45h, 4Eh, 54h      ; 1000:70e4  EPENDENT
-        DB  0Dh, 0Ah, 47h, 41h, 4Dh, 45h, 2Eh, 20h      ; 1000:70ec  ..GAME. 
-        DB  20h, 54h, 48h, 45h, 20h, 4Fh, 52h, 49h      ; 1000:70f4   THE ORI
-        DB  47h, 49h, 4Eh, 41h, 4Ch, 20h, 47h, 4Fh      ; 1000:70fc  GINAL GO
-        DB  41h, 4Ch, 20h, 57h, 41h, 53h, 20h, 54h      ; 1000:7104  AL WAS T
-        DB  4Fh, 20h, 44h, 45h, 53h, 49h, 47h, 4Eh      ; 1000:710c  O DESIGN
-        DB  20h, 41h, 0Dh, 0Ah, 50h, 52h, 4Fh, 47h      ; 1000:7114   A..PROG
-        DB  52h, 41h, 4Dh, 20h, 54h, 4Fh, 20h, 41h      ; 1000:711c  RAM TO A
-        DB  43h, 54h, 20h, 41h, 53h, 20h, 41h, 4Eh      ; 1000:7124  CT AS AN
-        DB  20h, 49h, 4Eh, 54h, 45h, 52h, 4Dh, 45h      ; 1000:712c   INTERME
-        DB  44h, 49h, 41h, 54h, 4Fh, 52h, 20h, 46h      ; 1000:7134  DIATOR F
-        DB  4Fh, 52h, 0Dh, 0Ah, 54h, 57h, 4Fh, 20h      ; 1000:713c  OR..TWO 
-        DB  48h, 55h, 4Dh, 41h, 4Eh, 20h, 50h, 4Ch      ; 1000:7144  HUMAN PL
-        DB  41h, 59h, 45h, 52h, 53h, 20h, 55h, 53h      ; 1000:714c  AYERS US
-        DB  49h, 4Eh, 47h, 20h, 54h, 48h, 45h, 20h      ; 1000:7154  ING THE 
-        DB  43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h      ; 1000:715c  COMPUTER
-        DB  20h, 54h, 4Fh, 0Dh, 0Ah, 52h, 45h, 50h      ; 1000:7164   TO..REP
-        DB  4Ch, 41h, 43h, 45h, 20h, 41h, 20h, 47h      ; 1000:716c  LACE A G
-        DB  41h, 4Dh, 45h, 20h, 42h, 4Fh, 41h, 52h      ; 1000:7174  AME BOAR
-        DB  44h, 2Eh, 20h, 20h, 49h, 20h, 46h, 45h      ; 1000:717c  D.  I FE
-        DB  45h, 4Ch, 20h, 54h, 48h, 41h, 54h, 20h      ; 1000:7184  EL THAT 
-        DB  54h, 48h, 45h, 0Dh, 0Ah, 55h, 4Ch, 54h      ; 1000:718c  THE..ULT
-        DB  49h, 4Dh, 41h, 54h, 45h, 20h, 47h, 41h      ; 1000:7194  IMATE GA
-        DB  4Dh, 45h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:719c  ME WILL 
-        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 4Dh      ; 1000:71a4  NOT BE M
-        DB  41h, 4Eh, 20h, 41h, 47h, 41h, 49h, 4Eh      ; 1000:71ac  AN AGAIN
-        DB  53h, 54h, 0Dh, 0Ah, 4Dh, 41h, 43h, 48h      ; 1000:71b4  ST..MACH
-        DB  49h, 4Eh, 45h, 20h, 42h, 55h, 54h, 20h      ; 1000:71bc  INE BUT 
-        DB  4Dh, 41h, 4Eh, 20h, 41h, 47h, 41h, 49h      ; 1000:71c4  MAN AGAI
-        DB  4Eh, 53h, 54h, 20h, 4Dh, 41h, 4Eh, 20h      ; 1000:71cc  NST MAN 
-        DB  55h, 53h, 49h, 4Eh, 47h, 20h, 41h, 20h      ; 1000:71d4  USING A 
-        DB  43h, 50h, 55h, 0Dh, 0Ah, 41h, 53h, 20h      ; 1000:71dc  CPU..AS 
-        DB  54h, 48h, 45h, 20h, 50h, 4Ch, 41h, 59h      ; 1000:71e4  THE PLAY
-        DB  49h, 4Eh, 47h, 20h, 46h, 49h, 45h, 4Ch      ; 1000:71ec  ING FIEL
-        DB  44h, 2Eh, 20h, 20h, 54h, 48h, 49h, 53h      ; 1000:71f4  D.  THIS
-        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 49h, 53h      ; 1000:71fc   GAME IS
-        DB  20h, 54h, 48h, 45h, 0Dh, 0Ah, 52h, 45h      ; 1000:7204   THE..RE
-        DB  53h, 55h, 4Ch, 54h, 20h, 4Fh, 46h, 20h      ; 1000:720c  SULT OF 
-        DB  48h, 55h, 4Eh, 44h, 52h, 45h, 44h, 53h      ; 1000:7214  HUNDREDS
-        DB  20h, 4Fh, 46h, 20h, 48h, 4Fh, 55h, 52h      ; 1000:721c   OF HOUR
-        DB  53h, 20h, 4Fh, 46h, 20h, 43h, 4Fh, 4Eh      ; 1000:7224  S OF CON
-        DB  53h, 54h, 41h, 4Eh, 54h, 0Dh, 0Ah, 52h      ; 1000:722c  STANT..R
-        DB  45h, 46h, 49h, 4Eh, 45h, 4Dh, 45h, 4Eh      ; 1000:7234  EFINEMEN
-        DB  54h, 20h, 54h, 4Fh, 20h, 4Dh, 41h, 4Bh      ; 1000:723c  T TO MAK
-        DB  45h, 20h, 53h, 4Bh, 49h, 4Ch, 4Ch, 20h      ; 1000:7244  E SKILL 
-        DB  41h, 4Eh, 44h, 20h, 53h, 54h, 52h, 41h      ; 1000:724c  AND STRA
-        DB  54h, 45h, 47h, 59h, 0Dh, 0Ah, 54h, 48h      ; 1000:7254  TEGY..TH
-        DB  45h, 20h, 4Dh, 41h, 49h, 4Eh, 20h, 46h      ; 1000:725c  E MAIN F
-        DB  41h, 43h, 54h, 4Fh, 52h, 53h, 20h, 49h      ; 1000:7264  ACTORS I
-        DB  4Eh, 20h, 44h, 45h, 54h, 45h, 52h, 4Dh      ; 1000:726c  N DETERM
-        DB  49h, 4Eh, 49h, 4Eh, 47h, 20h, 54h, 48h      ; 1000:7274  INING TH
-        DB  45h, 0Dh, 0Ah, 57h, 49h, 4Eh, 4Eh, 45h      ; 1000:727c  E..WINNE
-        DB  52h, 2Eh, 20h, 20h, 54h, 48h, 49h, 53h      ; 1000:7284  R.  THIS
-        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 49h, 53h      ; 1000:728c   GAME IS
-        DB  20h, 4Eh, 4Fh, 54h, 20h, 46h, 49h, 4Eh      ; 1000:7294   NOT FIN
-        DB  49h, 53h, 48h, 45h, 44h, 2Eh, 20h, 20h      ; 1000:729c  ISHED.  
-        DB  41h, 53h, 0Dh, 0Ah, 4Ch, 4Fh, 4Eh, 47h      ; 1000:72a4  AS..LONG
-        DB  20h, 41h, 53h, 20h, 4Fh, 54h, 48h, 45h      ; 1000:72ac   AS OTHE
-        DB  52h, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:72b4  R PLAYER
-        DB  53h, 20h, 4Dh, 41h, 4Bh, 45h, 20h, 53h      ; 1000:72bc  S MAKE S
-        DB  55h, 47h, 47h, 45h, 53h, 54h, 49h, 4Fh      ; 1000:72c4  UGGESTIO
-        DB  4Eh, 53h, 0Dh, 0Ah, 4Fh, 4Eh, 20h, 49h      ; 1000:72cc  NS..ON I
-        DB  4Dh, 50h, 52h, 4Fh, 56h, 45h, 4Dh, 45h      ; 1000:72d4  MPROVEME
-        DB  4Eh, 54h, 53h, 2Ch, 20h, 49h, 20h, 57h      ; 1000:72dc  NTS, I W
-        DB  49h, 4Ch, 4Ch, 20h, 43h, 4Fh, 4Eh, 54h      ; 1000:72e4  ILL CONT
-        DB  49h, 4Eh, 55h, 45h, 20h, 54h, 4Fh, 20h      ; 1000:72ec  INUE TO 
-        DB  54h, 52h, 59h, 0Dh, 0Ah, 54h, 4Fh, 20h      ; 1000:72f4  TRY..TO 
-        DB  49h, 4Dh, 50h, 4Ch, 45h, 4Dh, 45h, 4Eh      ; 1000:72fc  IMPLEMEN
-        DB  54h, 20h, 54h, 48h, 45h, 4Dh, 2Eh, 20h      ; 1000:7304  T THEM. 
-        DB  20h, 49h, 20h, 48h, 4Fh, 50h, 45h, 20h      ; 1000:730c   I HOPE 
-        DB  54h, 48h, 49h, 53h, 20h, 49h, 53h, 20h      ; 1000:7314  THIS IS 
-        DB  4Fh, 4Eh, 4Ch, 59h, 0Dh, 0Ah, 54h, 48h      ; 1000:731c  ONLY..TH
-        DB  45h, 20h, 46h, 49h, 52h, 53h, 54h, 20h      ; 1000:7324  E FIRST 
-        DB  49h, 4Eh, 20h, 41h, 20h, 53h, 45h, 52h      ; 1000:732c  IN A SER
-        DB  49h, 45h, 53h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:7334  IES OF T
-        DB  57h, 4Fh, 2Dh, 50h, 4Ch, 41h, 59h, 45h      ; 1000:733c  WO-PLAYE
-        DB  52h, 0Dh, 0Ah, 4Dh, 4Fh, 44h, 45h, 4Dh      ; 1000:7344  R..MODEM
-        DB  2Dh, 42h, 41h, 53h, 45h, 44h, 20h, 43h      ; 1000:734c  -BASED C
-        DB  4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h, 20h      ; 1000:7354  OMPUTER 
-        DB  47h, 41h, 4Dh, 45h, 53h, 2Eh, 0Dh, 0Ah      ; 1000:735c  GAMES...
-        DB  0Ah, 41h, 43h, 4Bh, 4Eh, 4Fh, 57h, 4Ch      ; 1000:7364  .ACKNOWL
-        DB  45h, 44h, 47h, 45h, 4Dh, 45h, 4Eh, 54h      ; 1000:736c  EDGEMENT
-        DB  53h, 20h, 54h, 4Fh, 20h, 4Bh, 4Ah, 2Ch      ; 1000:7374  S TO KJ,
-        DB  4Ah, 4Dh, 2Ch, 4Dh, 4Dh, 2Ch, 52h, 4Ch      ; 1000:737c  JM,MM,RL
-        DB  2Ch, 53h, 57h, 2Ch, 47h, 50h, 00h           ; 1000:7384  ,SW,GP.
+        call_script _script_707c                        ; 1000:7079
 
 ; 1000:738b
 LAB_1000_738b:
         CLC                                             ; 1000:738b
         RET                                             ; 1000:738c
 LAB_1000_738d:
-        CALL print_inline                               ; 1000:738d
-        ; inline script -> 1000:75aa  <c2><clear>              GAME UPDATES   <c1>    IF YOU WOULD LIKE
-        ; TO RECEIVE THE  LATEST LEVEL OF TREK, PLEASE SEND $10.00  WITH YOUR NAME, ADDRESS, (AND PHONE
-; 1000:7390
-        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7390  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7398          
-        DB  20h, 20h, 47h, 41h, 4Dh, 45h, 20h, 55h      ; 1000:73a0    GAME U
-        DB  50h, 44h, 41h, 54h, 45h, 53h, 0Dh, 0Ah      ; 1000:73a8  PDATES..
-        DB  0Ah, 01h, 20h, 20h, 20h, 20h, 49h, 46h      ; 1000:73b0  ..    IF
-        DB  20h, 59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h      ; 1000:73b8   YOU WOU
-        DB  4Ch, 44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h      ; 1000:73c0  LD LIKE 
-        DB  54h, 4Fh, 20h, 52h, 45h, 43h, 45h, 49h      ; 1000:73c8  TO RECEI
-        DB  56h, 45h, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:73d0  VE THE..
-        DB  4Ch, 41h, 54h, 45h, 53h, 54h, 20h, 4Ch      ; 1000:73d8  LATEST L
-        DB  45h, 56h, 45h, 4Ch, 20h, 4Fh, 46h, 20h      ; 1000:73e0  EVEL OF 
-        DB  54h, 52h, 45h, 4Bh, 2Ch, 20h, 50h, 4Ch      ; 1000:73e8  TREK, PL
-        DB  45h, 41h, 53h, 45h, 20h, 53h, 45h, 4Eh      ; 1000:73f0  EASE SEN
-        DB  44h, 20h, 24h, 31h, 30h, 2Eh, 30h, 30h      ; 1000:73f8  D $10.00
-        DB  0Dh, 0Ah, 57h, 49h, 54h, 48h, 20h, 59h      ; 1000:7400  ..WITH Y
-        DB  4Fh, 55h, 52h, 20h, 4Eh, 41h, 4Dh, 45h      ; 1000:7408  OUR NAME
-        DB  2Ch, 20h, 41h, 44h, 44h, 52h, 45h, 53h      ; 1000:7410  , ADDRES
-        DB  53h, 2Ch, 20h, 28h, 41h, 4Eh, 44h, 20h      ; 1000:7418  S, (AND 
-        DB  50h, 48h, 4Fh, 4Eh, 45h, 0Dh, 0Ah, 4Eh      ; 1000:7420  PHONE..N
-        DB  55h, 4Dh, 42h, 45h, 52h, 20h, 49h, 46h      ; 1000:7428  UMBER IF
-        DB  20h, 59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h      ; 1000:7430   YOU WOU
-        DB  4Ch, 44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h      ; 1000:7438  LD LIKE 
-        DB  54h, 4Fh, 20h, 42h, 45h, 20h, 41h, 44h      ; 1000:7440  TO BE AD
-        DB  44h, 45h, 44h, 20h, 54h, 4Fh, 0Dh, 0Ah      ; 1000:7448  DED TO..
-        DB  41h, 20h, 4Ch, 49h, 53h, 54h, 20h, 4Fh      ; 1000:7450  A LIST O
-        DB  46h, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:7458  F PLAYER
-        DB  53h, 20h, 49h, 4Eh, 20h, 59h, 4Fh, 55h      ; 1000:7460  S IN YOU
-        DB  52h, 20h, 41h, 52h, 45h, 41h, 2Eh, 29h      ; 1000:7468  R AREA.)
-        DB  20h, 54h, 4Fh, 20h, 54h, 48h, 45h, 0Dh      ; 1000:7470   TO THE.
-        DB  0Ah, 46h, 4Fh, 4Ch, 4Ch, 4Fh, 57h, 49h      ; 1000:7478  .FOLLOWI
-        DB  4Eh, 47h, 20h, 41h, 44h, 44h, 52h, 45h      ; 1000:7480  NG ADDRE
-        DB  53h, 53h, 3Ah, 0Dh, 0Ah, 0Ah, 0Ah, 03h      ; 1000:7488  SS:.....
-        DB  20h, 20h, 20h, 20h, 43h, 41h, 52h, 4Ch      ; 1000:7490      CARL
-        DB  20h, 4Dh, 63h, 4Ch, 41h, 57h, 48h, 4Fh      ; 1000:7498   McLAWHO
-        DB  52h, 4Eh, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:74a0  RN..    
-        DB  37h, 30h, 30h, 20h, 4Dh, 59h, 4Ch, 59h      ; 1000:74a8  700 MYLY
-        DB  4Eh, 4Eh, 20h, 44h, 52h, 2Eh, 0Dh, 0Ah      ; 1000:74b0  NN DR...
-        DB  20h, 20h, 20h, 20h, 57h, 45h, 4Eh, 44h      ; 1000:74b8      WEND
-        DB  45h, 4Ch, 4Ch, 20h, 4Eh, 43h, 20h, 32h      ; 1000:74c0  ELL NC 2
-        DB  37h, 35h, 39h, 31h, 0Dh, 0Ah, 0Ah, 0Ah      ; 1000:74c8  7591....
-        DB  01h, 20h, 20h, 20h, 20h, 55h, 53h, 45h      ; 1000:74d0  .    USE
-        DB  52h, 2Dh, 53h, 55h, 50h, 50h, 4Fh, 52h      ; 1000:74d8  R-SUPPOR
-        DB  54h, 20h, 49h, 53h, 20h, 4Eh, 45h, 43h      ; 1000:74e0  T IS NEC
-        DB  45h, 53h, 53h, 41h, 52h, 59h, 20h, 54h      ; 1000:74e8  ESSARY T
-        DB  4Fh, 20h, 49h, 4Eh, 53h, 55h, 52h, 45h      ; 1000:74f0  O INSURE
-        DB  0Dh, 0Ah, 54h, 48h, 45h, 20h, 53h, 55h      ; 1000:74f8  ..THE SU
-        DB  43h, 43h, 45h, 53h, 53h, 20h, 4Fh, 46h      ; 1000:7500  CCESS OF
-        DB  20h, 41h, 4Ch, 4Ch, 20h, 22h, 53h, 48h      ; 1000:7508   ALL "SH
-        DB  41h, 52h, 45h, 2Dh, 57h, 41h, 52h, 45h      ; 1000:7510  ARE-WARE
-        DB  22h, 20h, 50h, 52h, 4Fh, 47h, 52h, 41h      ; 1000:7518  " PROGRA
-        DB  4Dh, 53h, 2Eh, 0Dh, 0Ah, 49h, 46h, 20h      ; 1000:7520  MS...IF 
-        DB  59h, 4Fh, 55h, 20h, 57h, 4Fh, 55h, 4Ch      ; 1000:7528  YOU WOUL
-        DB  44h, 20h, 4Ch, 49h, 4Bh, 45h, 20h, 54h      ; 1000:7530  D LIKE T
-        DB  4Fh, 20h, 53h, 45h, 45h, 20h, 46h, 55h      ; 1000:7538  O SEE FU
-        DB  54h, 55h, 52h, 45h, 20h, 55h, 50h, 44h      ; 1000:7540  TURE UPD
-        DB  41h, 54h, 45h, 53h, 0Dh, 0Ah, 54h, 4Fh      ; 1000:7548  ATES..TO
-        DB  20h, 54h, 52h, 45h, 4Bh, 20h, 41h, 53h      ; 1000:7550   TREK AS
-        DB  20h, 57h, 45h, 4Ch, 4Ch, 20h, 41h, 53h      ; 1000:7558   WELL AS
-        DB  20h, 4Fh, 54h, 48h, 45h, 52h, 20h, 53h      ; 1000:7560   OTHER S
-        DB  49h, 4Dh, 49h, 4Ch, 41h, 52h, 20h, 47h      ; 1000:7568  IMILAR G
-        DB  41h, 4Dh, 45h, 53h, 2Ch, 0Dh, 0Ah, 50h      ; 1000:7570  AMES,..P
-        DB  4Ch, 45h, 41h, 53h, 45h, 20h, 52h, 45h      ; 1000:7578  LEASE RE
-        DB  47h, 49h, 53h, 54h, 45h, 52h, 20h, 54h      ; 1000:7580  GISTER T
-        DB  4Fh, 44h, 41h, 59h, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:7588  ODAY....
-        DB  4Eh, 45h, 58h, 54h, 20h, 55h, 50h, 44h      ; 1000:7590  NEXT UPD
-        DB  41h, 54h, 45h, 3Ah, 20h, 20h, 57h, 49h      ; 1000:7598  ATE:  WI
-        DB  4Eh, 54h, 45h, 52h, 20h, 31h, 39h, 38h      ; 1000:75a0  NTER 198
-        DB  37h, 00h                                    ; 1000:75a8  7.
+        call_script _script_7390                        ; 1000:738d
 
 ; 1000:75aa
 LAB_1000_75aa:
         CLC                                             ; 1000:75aa
         RET                                             ; 1000:75ab
 LAB_1000_75ac:
-        CALL print_inline                               ; 1000:75ac
-        ; inline script -> 1000:7741  <c2><clear>         UPDATE HISTORY   <c1>TREK23 - OCT 30,1985
-        ; INITIAL PUBLIC RELEASE  TREK24 - NOT RELEASED TO PUBLIC  TREK25 - AUG 10,1986
-; 1000:75af
-        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:75af  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 55h, 50h, 44h      ; 1000:75b7       UPD
-        DB  41h, 54h, 45h, 20h, 48h, 49h, 53h, 54h      ; 1000:75bf  ATE HIST
-        DB  4Fh, 52h, 59h, 0Dh, 0Ah, 0Ah, 01h, 54h      ; 1000:75c7  ORY....T
-        DB  52h, 45h, 4Bh, 32h, 33h, 20h, 2Dh, 20h      ; 1000:75cf  REK23 - 
-        DB  4Fh, 43h, 54h, 20h, 33h, 30h, 2Ch, 31h      ; 1000:75d7  OCT 30,1
-        DB  39h, 38h, 35h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:75df  985..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 49h, 4Eh      ; 1000:75e7        IN
-        DB  49h, 54h, 49h, 41h, 4Ch, 20h, 50h, 55h      ; 1000:75ef  ITIAL PU
-        DB  42h, 4Ch, 49h, 43h, 20h, 52h, 45h, 4Ch      ; 1000:75f7  BLIC REL
-        DB  45h, 41h, 53h, 45h, 0Dh, 0Ah, 54h, 52h      ; 1000:75ff  EASE..TR
-        DB  45h, 4Bh, 32h, 34h, 20h, 2Dh, 20h, 4Eh      ; 1000:7607  EK24 - N
-        DB  4Fh, 54h, 20h, 52h, 45h, 4Ch, 45h, 41h      ; 1000:760f  OT RELEA
-        DB  53h, 45h, 44h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:7617  SED TO P
-        DB  55h, 42h, 4Ch, 49h, 43h, 0Dh, 0Ah, 54h      ; 1000:761f  UBLIC..T
-        DB  52h, 45h, 4Bh, 32h, 35h, 20h, 2Dh, 20h      ; 1000:7627  REK25 - 
-        DB  41h, 55h, 47h, 20h, 31h, 30h, 2Ch, 31h      ; 1000:762f  AUG 10,1
-        DB  39h, 38h, 36h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:7637  986..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 52h, 45h      ; 1000:763f        RE
-        DB  4Ch, 45h, 41h, 53h, 45h, 44h, 20h, 41h      ; 1000:7647  LEASED A
-        DB  53h, 20h, 53h, 48h, 41h, 52h, 45h, 57h      ; 1000:764f  S SHAREW
-        DB  41h, 52h, 45h, 20h, 41h, 4Eh, 44h, 0Dh      ; 1000:7657  ARE AND.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:765f  .       
-        DB  20h, 20h, 53h, 45h, 52h, 49h, 41h, 4Ch      ; 1000:7667    SERIAL
-        DB  49h, 5Ah, 45h, 44h, 20h, 56h, 45h, 52h      ; 1000:766f  IZED VER
-        DB  53h, 49h, 4Fh, 4Eh, 53h, 0Dh, 0Ah, 54h      ; 1000:7677  SIONS..T
-        DB  52h, 45h, 4Bh, 32h, 36h, 20h, 2Dh, 20h      ; 1000:767f  REK26 - 
-        DB  44h, 45h, 43h, 20h, 31h, 30h, 2Ch, 31h      ; 1000:7687  DEC 10,1
-        DB  39h, 38h, 36h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:768f  986..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 4Ch, 49h      ; 1000:7697        LI
-        DB  4Dh, 49h, 54h, 45h, 44h, 20h, 44h, 49h      ; 1000:769f  MITED DI
-        DB  53h, 54h, 52h, 49h, 42h, 55h, 54h, 49h      ; 1000:76a7  STRIBUTI
-        DB  4Fh, 4Eh, 0Dh, 0Ah, 54h, 52h, 45h, 4Bh      ; 1000:76af  ON..TREK
-        DB  32h, 37h, 20h, 2Dh, 20h, 4Ah, 41h, 4Eh      ; 1000:76b7  27 - JAN
-        DB  20h, 32h, 34h, 2Ch, 31h, 39h, 38h, 37h      ; 1000:76bf   24,1987
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:76c7  ..      
-        DB  20h, 20h, 20h, 52h, 45h, 4Ch, 45h, 41h      ; 1000:76cf     RELEA
-        DB  53h, 45h, 44h, 20h, 41h, 53h, 20h, 43h      ; 1000:76d7  SED AS C
-        DB  4Fh, 50h, 59h, 20h, 50h, 52h, 4Fh, 54h      ; 1000:76df  OPY PROT
-        DB  45h, 43h, 54h, 45h, 44h, 0Dh, 0Ah, 20h      ; 1000:76e7  ECTED.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:76ef          
-        DB  56h, 45h, 52h, 53h, 49h, 4Fh, 4Eh, 20h      ; 1000:76f7  VERSION 
-        DB  4Fh, 4Eh, 4Ch, 59h, 0Dh, 0Ah, 54h, 52h      ; 1000:76ff  ONLY..TR
-        DB  45h, 4Bh, 32h, 38h, 20h, 2Dh, 20h, 4Ah      ; 1000:7707  EK28 - J
-        DB  55h, 4Ch, 20h, 32h, 36h, 2Ch, 31h, 39h      ; 1000:770f  UL 26,19
-        DB  38h, 37h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7717  87..    
-        DB  20h, 20h, 20h, 20h, 20h, 52h, 45h, 4Ch      ; 1000:771f       REL
-        DB  45h, 41h, 53h, 45h, 44h, 20h, 41h, 53h      ; 1000:7727  EASED AS
-        DB  20h, 53h, 48h, 41h, 52h, 45h, 57h, 41h      ; 1000:772f   SHAREWA
-        DB  52h, 45h, 20h, 4Fh, 4Eh, 4Ch, 59h, 0Dh      ; 1000:7737  RE ONLY.
-        DB  0Ah, 00h                                    ; 1000:773f  ..
+        call_script _script_75af                        ; 1000:75ac
 
 ; 1000:7741
 LAB_1000_7741:
         CLC                                             ; 1000:7741
         RET                                             ; 1000:7742
 LAB_1000_7743:
-        CALL print_inline                               ; 1000:7743
-        ; inline script -> 1000:79c1  <c2><clear>            GAME DESCRIPTION   <c1>  EACH PLAYER STARTS
-        ; WITH A STARBASE AND  UP TO TWELVE STARSHIPS, DEPENDING ON THE  HANDICAP LEVEL SELECTED.  EACH
-; 1000:7746
-        DB  02h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7746  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:774e          
-        DB  47h, 41h, 4Dh, 45h, 20h, 44h, 45h, 53h      ; 1000:7756  GAME DES
-        DB  43h, 52h, 49h, 50h, 54h, 49h, 4Fh, 4Eh      ; 1000:775e  CRIPTION
-        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 45h, 41h      ; 1000:7766  ....  EA
-        DB  43h, 48h, 20h, 50h, 4Ch, 41h, 59h, 45h      ; 1000:776e  CH PLAYE
-        DB  52h, 20h, 53h, 54h, 41h, 52h, 54h, 53h      ; 1000:7776  R STARTS
-        DB  20h, 57h, 49h, 54h, 48h, 20h, 41h, 20h      ; 1000:777e   WITH A 
-        DB  53h, 54h, 41h, 52h, 42h, 41h, 53h, 45h      ; 1000:7786  STARBASE
-        DB  20h, 41h, 4Eh, 44h, 0Dh, 0Ah, 55h, 50h      ; 1000:778e   AND..UP
-        DB  20h, 54h, 4Fh, 20h, 54h, 57h, 45h, 4Ch      ; 1000:7796   TO TWEL
-        DB  56h, 45h, 20h, 53h, 54h, 41h, 52h, 53h      ; 1000:779e  VE STARS
-        DB  48h, 49h, 50h, 53h, 2Ch, 20h, 44h, 45h      ; 1000:77a6  HIPS, DE
-        DB  50h, 45h, 4Eh, 44h, 49h, 4Eh, 47h, 20h      ; 1000:77ae  PENDING 
-        DB  4Fh, 4Eh, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:77b6  ON THE..
-        DB  48h, 41h, 4Eh, 44h, 49h, 43h, 41h, 50h      ; 1000:77be  HANDICAP
-        DB  20h, 4Ch, 45h, 56h, 45h, 4Ch, 20h, 53h      ; 1000:77c6   LEVEL S
-        DB  45h, 4Ch, 45h, 43h, 54h, 45h, 44h, 2Eh      ; 1000:77ce  ELECTED.
-        DB  20h, 20h, 45h, 41h, 43h, 48h, 20h, 53h      ; 1000:77d6    EACH S
-        DB  54h, 41h, 52h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:77de  TARSHIP.
-        DB  0Ah, 43h, 41h, 4Eh, 20h, 48h, 4Fh, 4Ch      ; 1000:77e6  .CAN HOL
-        DB  44h, 20h, 35h, 30h, 2Ch, 30h, 30h, 30h      ; 1000:77ee  D 50,000
-        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 20h      ; 1000:77f6   ENERGY 
-        DB  55h, 4Eh, 49h, 54h, 53h, 2Ch, 20h, 35h      ; 1000:77fe  UNITS, 5
-        DB  20h, 4Dh, 49h, 4Eh, 45h, 53h, 2Ch, 0Dh      ; 1000:7806   MINES,.
-        DB  0Ah, 41h, 4Eh, 44h, 20h, 32h, 30h, 20h      ; 1000:780e  .AND 20 
-        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:7816  TORPEDOE
-        DB  53h, 2Eh, 20h, 20h, 54h, 48h, 45h, 20h      ; 1000:781e  S.  THE 
-        DB  53h, 54h, 41h, 52h, 42h, 41h, 53h, 45h      ; 1000:7826  STARBASE
-        DB  20h, 43h, 41h, 4Eh, 20h, 4Fh, 4Eh, 4Ch      ; 1000:782e   CAN ONL
-        DB  59h, 0Dh, 0Ah, 46h, 49h, 4Ch, 4Ch, 20h      ; 1000:7836  Y..FILL 
-        DB  41h, 20h, 53h, 54h, 41h, 52h, 53h, 48h      ; 1000:783e  A STARSH
-        DB  49h, 50h, 20h, 55h, 50h, 20h, 54h, 4Fh      ; 1000:7846  IP UP TO
-        DB  20h, 31h, 30h, 2Ch, 30h, 30h, 30h, 20h      ; 1000:784e   10,000 
-        DB  55h, 4Eh, 49h, 54h, 53h, 20h, 4Fh, 46h      ; 1000:7856  UNITS OF
-        DB  0Dh, 0Ah, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:785e  ..ENERGY
-        DB  2Eh, 20h, 20h, 54h, 48h, 45h, 20h, 4Fh      ; 1000:7866  .  THE O
-        DB  42h, 4Ah, 45h, 43h, 54h, 20h, 49h, 53h      ; 1000:786e  BJECT IS
-        DB  20h, 54h, 4Fh, 20h, 4Dh, 41h, 50h, 20h      ; 1000:7876   TO MAP 
-        DB  54h, 48h, 45h, 20h, 47h, 41h, 4Ch, 41h      ; 1000:787e  THE GALA
-        DB  58h, 59h, 0Dh, 0Ah, 54h, 4Fh, 20h, 44h      ; 1000:7886  XY..TO D
-        DB  49h, 53h, 43h, 4Fh, 56h, 45h, 52h, 20h      ; 1000:788e  ISCOVER 
-        DB  50h, 4Ch, 41h, 4Eh, 45h, 54h, 53h, 20h      ; 1000:7896  PLANETS 
-        DB  54h, 48h, 41h, 54h, 20h, 48h, 41h, 56h      ; 1000:789e  THAT HAV
-        DB  45h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:78a6  E ENERGY
-        DB  2Ch, 0Dh, 0Ah, 49h, 4Eh, 56h, 49h, 53h      ; 1000:78ae  ,..INVIS
-        DB  4Fh, 2Ch, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:78b6  O, TORPE
-        DB  44h, 4Fh, 45h, 53h, 2Ch, 20h, 4Dh, 49h      ; 1000:78be  DOES, MI
-        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:78c6  NE SWEEP
-        DB  45h, 52h, 53h, 2Ch, 20h, 41h, 4Eh, 44h      ; 1000:78ce  ERS, AND
-        DB  0Dh, 0Ah, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:78d6  ..OTHER 
-        DB  55h, 53h, 45h, 46h, 55h, 4Ch, 20h, 4Dh      ; 1000:78de  USEFUL M
-        DB  41h, 54h, 45h, 52h, 49h, 41h, 4Ch, 20h      ; 1000:78e6  ATERIAL 
-        DB  57h, 48h, 49h, 4Ch, 45h, 20h, 42h, 41h      ; 1000:78ee  WHILE BA
-        DB  54h, 54h, 4Ch, 49h, 4Eh, 47h, 0Dh, 0Ah      ; 1000:78f6  TTLING..
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 53h, 48h      ; 1000:78fe  ENEMY SH
-        DB  49h, 50h, 53h, 20h, 41h, 4Eh, 44h, 20h      ; 1000:7906  IPS AND 
-        DB  41h, 54h, 54h, 41h, 43h, 4Bh, 49h, 4Eh      ; 1000:790e  ATTACKIN
-        DB  47h, 20h, 54h, 48h, 45h, 20h, 45h, 4Eh      ; 1000:7916  G THE EN
-        DB  45h, 4Dh, 59h, 0Dh, 0Ah, 42h, 41h, 53h      ; 1000:791e  EMY..BAS
-        DB  45h, 2Eh, 20h, 20h, 54h, 48h, 45h, 20h      ; 1000:7926  E.  THE 
-        DB  46h, 49h, 52h, 53h, 54h, 20h, 50h, 4Ch      ; 1000:792e  FIRST PL
-        DB  41h, 59h, 45h, 52h, 20h, 54h, 4Fh, 20h      ; 1000:7936  AYER TO 
-        DB  44h, 45h, 53h, 54h, 52h, 4Fh, 59h, 20h      ; 1000:793e  DESTROY 
-        DB  41h, 4Ch, 4Ch, 0Dh, 0Ah, 45h, 4Eh, 45h      ; 1000:7946  ALL..ENE
-        DB  4Dh, 59h, 20h, 53h, 48h, 49h, 50h, 53h      ; 1000:794e  MY SHIPS
-        DB  20h, 49h, 53h, 20h, 54h, 48h, 45h, 20h      ; 1000:7956   IS THE 
-        DB  56h, 49h, 43h, 54h, 4Fh, 52h, 2Eh, 20h      ; 1000:795e  VICTOR. 
-        DB  20h, 4Fh, 50h, 54h, 49h, 4Fh, 4Eh, 53h      ; 1000:7966   OPTIONS
-        DB  20h, 41h, 52h, 45h, 0Dh, 0Ah, 41h, 56h      ; 1000:796e   ARE..AV
-        DB  41h, 49h, 4Ch, 41h, 42h, 4Ch, 45h, 20h      ; 1000:7976  AILABLE 
-        DB  54h, 4Fh, 20h, 50h, 4Ch, 41h, 59h, 20h      ; 1000:797e  TO PLAY 
-        DB  49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h, 49h      ; 1000:7986  IN MULTI
-        DB  50h, 4Ch, 45h, 20h, 47h, 41h, 4Ch, 41h      ; 1000:798e  PLE GALA
-        DB  58h, 49h, 45h, 53h, 0Dh, 0Ah, 41h, 4Eh      ; 1000:7996  XIES..AN
-        DB  44h, 20h, 50h, 4Ch, 41h, 59h, 20h, 57h      ; 1000:799e  D PLAY W
-        DB  49h, 54h, 48h, 20h, 41h, 20h, 54h, 49h      ; 1000:79a6  ITH A TI
-        DB  4Dh, 45h, 20h, 4Ch, 49h, 4Dh, 49h, 54h      ; 1000:79ae  ME LIMIT
-        DB  20h, 4Fh, 4Eh, 20h, 47h, 41h, 4Dh, 45h      ; 1000:79b6   ON GAME
-        DB  53h, 2Eh, 00h                               ; 1000:79be  S..
+        call_script _script_7746                        ; 1000:7743
 
 ; 1000:79c1
 LAB_1000_79c1:
         CLC                                             ; 1000:79c1
         RET                                             ; 1000:79c2
 LAB_1000_79c3:
-        CALL print_inline                               ; 1000:79c3
-        ; inline script -> 1000:7b7b  <c3><clear>            SHIPS AND BASES      <c1>   YOUR STARSHIPS
-        ; <c2>  ENEMY STARSHIPS      <c1>   YOUR STARBASE     <c2>  ENEMY STARBASE  <c3>-------------
-; 1000:79c6
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:79c6  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:79ce          
-        DB  53h, 48h, 49h, 50h, 53h, 20h, 41h, 4Eh      ; 1000:79d6  SHIPS AN
-        DB  44h, 20h, 42h, 41h, 53h, 45h, 53h, 0Dh      ; 1000:79de  D BASES.
-        DB  0Ah, 0Dh, 0Ah, 0Ah, 0Ah, 01h, 20h, 20h      ; 1000:79e6  ......  
-        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 53h, 54h      ; 1000:79ee   YOUR ST
-        DB  41h, 52h, 53h, 48h, 49h, 50h, 53h, 20h      ; 1000:79f6  ARSHIPS 
-        DB  20h, 20h, 20h, 02h, 20h, 20h, 45h, 4Eh      ; 1000:79fe     .  EN
-        DB  45h, 4Dh, 59h, 20h, 53h, 54h, 41h, 52h      ; 1000:7a06  EMY STAR
-        DB  53h, 48h, 49h, 50h, 53h, 0Dh, 0Ah, 0Ah      ; 1000:7a0e  SHIPS...
-        DB  0Ah, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 59h      ; 1000:7a16  ....   Y
-        DB  4Fh, 55h, 52h, 20h, 53h, 54h, 41h, 52h      ; 1000:7a1e  OUR STAR
-        DB  42h, 41h, 53h, 45h, 20h, 20h, 20h, 20h      ; 1000:7a26  BASE    
-        DB  20h, 02h, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:7a2e   .  ENEM
-        DB  59h, 20h, 53h, 54h, 41h, 52h, 42h, 41h      ; 1000:7a36  Y STARBA
-        DB  53h, 45h, 0Dh, 0Ah, 03h, 2Dh, 2Dh, 2Dh      ; 1000:7a3e  SE...---
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a46  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a4e  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a56  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:7a5e  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 0Dh, 0Ah, 20h      ; 1000:7a66  -----.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7a6e          
-        DB  20h, 20h, 20h, 20h, 4Dh, 55h, 54h, 55h      ; 1000:7a76      MUTU
-        DB  41h, 4Ch, 20h, 45h, 4Eh, 45h, 4Dh, 49h      ; 1000:7a7e  AL ENEMI
-        DB  45h, 53h, 0Dh, 0Ah, 0Ah, 0Ah, 02h, 20h      ; 1000:7a86  ES..... 
-        DB  20h, 20h, 20h, 20h, 52h, 4Fh, 47h, 55h      ; 1000:7a8e      ROGU
-        DB  45h, 20h, 53h, 48h, 49h, 50h, 20h, 20h      ; 1000:7a96  E SHIP  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7a9e          
-        DB  20h, 53h, 50h, 41h, 43h, 45h, 20h, 48h      ; 1000:7aa6   SPACE H
-        DB  55h, 4Dh, 0Dh, 0Ah, 03h, 20h, 20h, 2Ah      ; 1000:7aae  UM...  *
-        DB  44h, 52h, 41h, 49h, 4Eh, 53h, 20h, 45h      ; 1000:7ab6  DRAINS E
-        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 20h, 20h      ; 1000:7abe  NERGY   
-        DB  20h, 20h, 20h, 20h, 2Ah, 44h, 45h, 41h      ; 1000:7ac6      *DEA
-        DB  43h, 54h, 49h, 56h, 41h, 54h, 45h, 53h      ; 1000:7ace  CTIVATES
-        DB  20h, 41h, 4Ch, 4Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:7ad6   ALL..  
-        DB  2Ah, 4Dh, 41h, 59h, 20h, 42h, 45h, 20h      ; 1000:7ade  *MAY BE 
-        DB  44h, 45h, 53h, 54h, 52h, 4Fh, 59h, 45h      ; 1000:7ae6  DESTROYE
-        DB  44h, 20h, 20h, 20h, 20h, 20h, 57h, 45h      ; 1000:7aee  D     WE
-        DB  41h, 50h, 4Fh, 4Eh, 20h, 53h, 59h, 53h      ; 1000:7af6  APON SYS
-        DB  54h, 45h, 4Dh, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:7afe  TEMS..  
-        DB  20h, 57h, 49h, 54h, 48h, 20h, 50h, 48h      ; 1000:7b06   WITH PH
-        DB  41h, 53h, 45h, 52h, 53h, 20h, 20h, 20h      ; 1000:7b0e  ASERS   
-        DB  20h, 20h, 20h, 20h, 20h, 2Ah, 4Dh, 41h      ; 1000:7b16       *MA
-        DB  59h, 20h, 42h, 45h, 20h, 45h, 56h, 41h      ; 1000:7b1e  Y BE EVA
-        DB  44h, 45h, 44h, 0Dh, 0Ah, 20h, 20h, 2Ah      ; 1000:7b26  DED..  *
-        DB  4Dh, 41h, 59h, 20h, 42h, 45h, 20h, 45h      ; 1000:7b2e  MAY BE E
-        DB  56h, 41h, 44h, 45h, 44h, 20h, 20h, 20h      ; 1000:7b36  VADED   
-        DB  20h, 20h, 20h, 20h, 20h, 57h, 49h, 54h      ; 1000:7b3e       WIT
-        DB  48h, 20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh      ; 1000:7b46  H INVISO
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 57h, 49h, 54h      ; 1000:7b4e  ..   WIT
-        DB  48h, 20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh      ; 1000:7b56  H INVISO
-        DB  04h, 7Bh, 09h, 4Dh, 00h, 12h, 00h, 04h      ; 1000:7b5e  .{.M....
-        DB  5Bh, 0Bh, 0EDh, 00h, 12h, 00h, 04h, 13h     ; 1000:7b66  [.......
-        DB  19h, 43h, 00h, 33h, 00h, 04h, 8Fh, 1Ah      ; 1000:7b6e  .C.3....
-        DB  0E3h, 00h, 33h, 00h, 0FFh                   ; 1000:7b76  ..3..
+        call_script _script_79c6                        ; 1000:79c3
 
 ; 1000:7b7b
 LAB_1000_7b7b:
         MOV AL, DS:[frame_count]                        ; 1000:7b7b
         AND AL, 3h                                      ; 1000:7b7e
         JNZ SHORT LAB_1000_7b99                         ; 1000:7b80
-        CALL print_inline                               ; 1000:7b82
-        ; inline script -> 1000:7b97  <c3><pic><pic>
-; 1000:7b85
-        DB  03h, 04h, 0C3h, 02h, 4Ch, 00h               ; 1000:7b85  ....L.
-        DB  6Ch, 00h, 04h, 73h, 03h, 0ECh, 00h, 6Ch     ; 1000:7b8d  l..s...l
-        DB  00h, 00h                                    ; 1000:7b95  ..
+        call_script _script_7b85                        ; 1000:7b82
 
 ; 1000:7b97
 LAB_1000_7b97:
@@ -11423,12 +10627,7 @@ LAB_1000_7b97:
 LAB_1000_7b99:
         DEC AL                                          ; 1000:7b99
         JNZ SHORT LAB_1000_7bb4                         ; 1000:7b9b
-        CALL print_inline                               ; 1000:7b9d
-        ; inline script -> 1000:7bb2  <c3><pic><pic>
-; 1000:7ba0
-        DB  03h, 04h, 0EFh, 02h, 4Ch, 00h               ; 1000:7ba0  ....L.
-        DB  6Ch, 00h, 04h, 9Fh, 03h, 0ECh, 00h, 6Ch     ; 1000:7ba8  l......l
-        DB  00h, 00h                                    ; 1000:7bb0  ..
+        call_script _script_7ba0                        ; 1000:7b9d
 
 ; 1000:7bb2
 LAB_1000_7bb2:
@@ -11438,12 +10637,7 @@ LAB_1000_7bb2:
 LAB_1000_7bb4:
         DEC AL                                          ; 1000:7bb4
         JNZ SHORT LAB_1000_7bcf                         ; 1000:7bb6
-        CALL print_inline                               ; 1000:7bb8
-        ; inline script -> 1000:7bcd  <c3><pic><pic>
-; 1000:7bbb
-        DB  03h, 04h, 1Bh, 03h, 4Ch, 00h                ; 1000:7bbb  ....L.
-        DB  6Ch, 00h, 04h, 0CBh, 03h, 0ECh, 00h, 6Ch    ; 1000:7bc3  l......l
-        DB  00h, 00h                                    ; 1000:7bcb  ..
+        call_script _script_7bbb                        ; 1000:7bb8
 
 ; 1000:7bcd
 LAB_1000_7bcd:
@@ -11451,361 +10645,35 @@ LAB_1000_7bcd:
         RET                                             ; 1000:7bce
 ; 1000:7bcf
 LAB_1000_7bcf:
-        CALL print_inline                               ; 1000:7bcf
-        ; inline script -> 1000:7be4  <c3><pic><pic>
-; 1000:7bd2
-        DB  03h, 04h, 47h, 03h, 4Ch, 00h                ; 1000:7bd2  ..G.L.
-        DB  6Ch, 00h, 04h, 0F7h, 03h, 0ECh, 00h, 6Ch    ; 1000:7bda  l......l
-        DB  00h, 00h                                    ; 1000:7be2  ..
+        call_script _script_7bd2                        ; 1000:7bcf
 
 ; 1000:7be4
 LAB_1000_7be4:
         CLC                                             ; 1000:7be4
         RET                                             ; 1000:7be5
 LAB_1000_7be6:
-        CALL print_inline                               ; 1000:7be6
-        ; inline script -> 1000:7dd9  <c3><clear>                PLANETS   <c1>       ENERGY (UP TO
-        ; 15,000 UNITS)          TORPEDO (UP TO 10 TORPEDOES)          DOCK (TRANSPORTS SHIP TO BASE)
-; 1000:7be9
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7be9  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7bf1          
-        DB  20h, 20h, 20h, 20h, 50h, 4Ch, 41h, 4Eh      ; 1000:7bf9      PLAN
-        DB  45h, 54h, 53h, 0Dh, 0Ah, 0Ah, 01h, 20h      ; 1000:7c01  ETS.... 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 45h, 4Eh      ; 1000:7c09        EN
-        DB  45h, 52h, 47h, 59h, 20h, 28h, 55h, 50h      ; 1000:7c11  ERGY (UP
-        DB  20h, 54h, 4Fh, 20h, 31h, 35h, 2Ch, 30h      ; 1000:7c19   TO 15,0
-        DB  30h, 30h, 20h, 55h, 4Eh, 49h, 54h, 53h      ; 1000:7c21  00 UNITS
-        DB  29h, 0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7c29  )...    
-        DB  20h, 20h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:7c31     TORPE
-        DB  44h, 4Fh, 20h, 28h, 55h, 50h, 20h, 54h      ; 1000:7c39  DO (UP T
-        DB  4Fh, 20h, 31h, 30h, 20h, 54h, 4Fh, 52h      ; 1000:7c41  O 10 TOR
-        DB  50h, 45h, 44h, 4Fh, 45h, 53h, 29h, 0Dh      ; 1000:7c49  PEDOES).
-        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7c51  ..      
-        DB  20h, 44h, 4Fh, 43h, 4Bh, 20h, 28h, 54h      ; 1000:7c59   DOCK (T
-        DB  52h, 41h, 4Eh, 53h, 50h, 4Fh, 52h, 54h      ; 1000:7c61  RANSPORT
-        DB  53h, 20h, 53h, 48h, 49h, 50h, 20h, 54h      ; 1000:7c69  S SHIP T
-        DB  4Fh, 20h, 42h, 41h, 53h, 45h, 29h, 0Dh      ; 1000:7c71  O BASE).
-        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7c79  ..      
-        DB  20h, 4Dh, 49h, 4Eh, 45h, 20h, 53h, 57h      ; 1000:7c81   MINE SW
-        DB  45h, 45h, 50h, 20h, 28h, 41h, 44h, 44h      ; 1000:7c89  EEP (ADD
-        DB  53h, 20h, 4Dh, 49h, 4Eh, 45h, 20h, 53h      ; 1000:7c91  S MINE S
-        DB  57h, 45h, 45h, 50h, 45h, 52h, 29h, 0Dh      ; 1000:7c99  WEEPER).
-        DB  0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ca1  ..      
-        DB  20h, 49h, 4Eh, 56h, 49h, 53h, 4Fh, 20h      ; 1000:7ca9   INVISO 
-        DB  28h, 55h, 50h, 20h, 54h, 4Fh, 20h, 39h      ; 1000:7cb1  (UP TO 9
-        DB  39h, 20h, 55h, 4Eh, 49h, 54h, 53h, 29h      ; 1000:7cb9  9 UNITS)
-        DB  0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:7cc1  ...     
-        DB  20h, 20h, 45h, 58h, 50h, 45h, 52h, 49h      ; 1000:7cc9    EXPERI
-        DB  4Dh, 45h, 4Eh, 54h, 41h, 4Ch, 20h, 28h      ; 1000:7cd1  MENTAL (
-        DB  55h, 4Eh, 50h, 52h, 45h, 44h, 49h, 43h      ; 1000:7cd9  UNPREDIC
-        DB  54h, 41h, 42h, 4Ch, 45h, 29h, 0Dh, 0Ah      ; 1000:7ce1  TABLE)..
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ce9  .       
-        DB  46h, 41h, 45h, 52h, 59h, 20h, 51h, 55h      ; 1000:7cf1  FAERY QU
-        DB  45h, 45h, 4Eh, 20h, 28h, 4Dh, 41h, 59h      ; 1000:7cf9  EEN (MAY
-        DB  20h, 4Fh, 4Eh, 4Ch, 59h, 20h, 55h, 53h      ; 1000:7d01   ONLY US
-        DB  45h, 20h, 49h, 46h, 20h, 53h, 48h, 49h      ; 1000:7d09  E IF SHI
-        DB  50h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:7d11  P..     
-        DB  20h, 20h, 20h, 20h, 48h, 41h, 53h, 20h      ; 1000:7d19      HAS 
-        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 48h, 41h      ; 1000:7d21  LESS THA
-        DB  4Eh, 20h, 32h, 30h, 30h, 30h, 20h, 55h      ; 1000:7d29  N 2000 U
-        DB  4Eh, 49h, 54h, 53h, 20h, 4Fh, 46h, 0Dh      ; 1000:7d31  NITS OF.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7d39  .       
-        DB  20h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:7d41    ENERGY
-        DB  2Eh, 20h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:7d49  .  SHIP 
-        DB  49h, 53h, 20h, 49h, 4Dh, 4Dh, 45h, 44h      ; 1000:7d51  IS IMMED
-        DB  49h, 41h, 54h, 45h, 4Ch, 59h, 0Dh, 0Ah      ; 1000:7d59  IATELY..
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7d61          
-        DB  20h, 52h, 45h, 53h, 54h, 4Fh, 52h, 45h      ; 1000:7d69   RESTORE
-        DB  44h, 20h, 54h, 4Fh, 20h, 46h, 55h, 4Ch      ; 1000:7d71  D TO FUL
-        DB  4Ch, 20h, 43h, 41h, 50h, 41h, 43h, 49h      ; 1000:7d79  L CAPACI
-        DB  54h, 59h, 2Eh, 29h, 0Dh, 0Ah, 0Ah, 4Eh      ; 1000:7d81  TY.)...N
-        DB  4Fh, 54h, 45h, 3Ah, 20h, 53h, 4Fh, 4Dh      ; 1000:7d89  OTE: SOM
-        DB  45h, 20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h      ; 1000:7d91  E PLANET
-        DB  53h, 20h, 4Fh, 52h, 42h, 49h, 54h, 20h      ; 1000:7d99  S ORBIT 
-        DB  53h, 54h, 41h, 52h, 53h, 2Eh, 04h, 0FDh     ; 1000:7da1  STARS...
-        DB  20h, 18h, 00h, 11h, 00h, 04h, 0A5h, 21h     ; 1000:7da9   ......!
-        DB  18h, 00h, 23h, 00h, 04h, 6Dh, 21h, 18h      ; 1000:7db1  ..#..m!.
-        DB  00h, 35h, 00h, 04h, 35h, 21h, 18h, 00h      ; 1000:7db9  .5..5!..
-        DB  47h, 00h, 04h, 0C5h, 20h, 18h, 00h, 59h     ; 1000:7dc1  G... ..Y
-        DB  00h, 04h, 0DDh, 21h, 18h, 00h, 6Bh, 00h     ; 1000:7dc9  ...!..k.
-        DB  04h, 15h, 22h, 18h, 00h, 7Dh, 00h, 00h      ; 1000:7dd1  .."..}..
+        call_script _script_7be9                        ; 1000:7be6
 
 ; 1000:7dd9
 LAB_1000_7dd9:
         CLC                                             ; 1000:7dd9
         RET                                             ; 1000:7dda
 LAB_1000_7ddb:
-        CALL print_inline                               ; 1000:7ddb
-        ; inline script -> 1000:7feb  <c3><clear>                 FLAGS   <c1>EACH SHIP GETS ONE FLAG TO
-        ; MARK ONE  PLANET.  ONCE A PLANET IS FLAGGED, IT  CAN ONLY BE USED BY YOU.  IT IS STILL  VISIB
-; 1000:7dde
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7dde  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7de6          
-        DB  20h, 20h, 20h, 20h, 20h, 46h, 4Ch, 41h      ; 1000:7dee       FLA
-        DB  47h, 53h, 0Dh, 0Ah, 0Ah, 01h, 45h, 41h      ; 1000:7df6  GS....EA
-        DB  43h, 48h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:7dfe  CH SHIP 
-        DB  47h, 45h, 54h, 53h, 20h, 4Fh, 4Eh, 45h      ; 1000:7e06  GETS ONE
-        DB  20h, 46h, 4Ch, 41h, 47h, 20h, 54h, 4Fh      ; 1000:7e0e   FLAG TO
-        DB  20h, 4Dh, 41h, 52h, 4Bh, 20h, 4Fh, 4Eh      ; 1000:7e16   MARK ON
-        DB  45h, 0Dh, 0Ah, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7e1e  E..PLANE
-        DB  54h, 2Eh, 20h, 20h, 4Fh, 4Eh, 43h, 45h      ; 1000:7e26  T.  ONCE
-        DB  20h, 41h, 20h, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7e2e   A PLANE
-        DB  54h, 20h, 49h, 53h, 20h, 46h, 4Ch, 41h      ; 1000:7e36  T IS FLA
-        DB  47h, 47h, 45h, 44h, 2Ch, 20h, 49h, 54h      ; 1000:7e3e  GGED, IT
-        DB  0Dh, 0Ah, 43h, 41h, 4Eh, 20h, 4Fh, 4Eh      ; 1000:7e46  ..CAN ON
-        DB  4Ch, 59h, 20h, 42h, 45h, 20h, 55h, 53h      ; 1000:7e4e  LY BE US
-        DB  45h, 44h, 20h, 42h, 59h, 20h, 59h, 4Fh      ; 1000:7e56  ED BY YO
-        DB  55h, 2Eh, 20h, 20h, 49h, 54h, 20h, 49h      ; 1000:7e5e  U.  IT I
-        DB  53h, 20h, 53h, 54h, 49h, 4Ch, 4Ch, 0Dh      ; 1000:7e66  S STILL.
-        DB  0Ah, 56h, 49h, 53h, 49h, 42h, 4Ch, 45h      ; 1000:7e6e  .VISIBLE
-        DB  20h, 54h, 4Fh, 20h, 54h, 48h, 45h, 20h      ; 1000:7e76   TO THE 
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 42h, 55h      ; 1000:7e7e  ENEMY BU
-        DB  54h, 20h, 48h, 45h, 20h, 43h, 41h, 4Eh      ; 1000:7e86  T HE CAN
-        DB  20h, 4Eh, 4Fh, 54h, 20h, 53h, 45h, 45h      ; 1000:7e8e   NOT SEE
-        DB  4Bh, 0Dh, 0Ah, 49h, 54h, 20h, 4Fh, 52h      ; 1000:7e96  K..IT OR
-        DB  20h, 55h, 53h, 45h, 20h, 49h, 54h, 20h      ; 1000:7e9e   USE IT 
-        DB  49h, 4Eh, 20h, 41h, 4Eh, 59h, 20h, 57h      ; 1000:7ea6  IN ANY W
-        DB  41h, 59h, 2Eh, 20h, 20h, 54h, 48h, 45h      ; 1000:7eae  AY.  THE
-        DB  20h, 46h, 20h, 4Bh, 45h, 59h, 20h, 57h      ; 1000:7eb6   F KEY W
-        DB  49h, 4Ch, 4Ch, 0Dh, 0Ah, 41h, 43h, 54h      ; 1000:7ebe  ILL..ACT
-        DB  49h, 56h, 41h, 54h, 45h, 20h, 41h, 4Eh      ; 1000:7ec6  IVATE AN
-        DB  44h, 20h, 44h, 45h, 41h, 43h, 54h, 49h      ; 1000:7ece  D DEACTI
-        DB  56h, 41h, 54h, 45h, 20h, 46h, 4Ch, 41h      ; 1000:7ed6  VATE FLA
-        DB  47h, 47h, 49h, 4Eh, 47h, 2Eh, 20h, 20h      ; 1000:7ede  GGING.  
-        DB  57h, 48h, 45h, 4Eh, 0Dh, 0Ah, 59h, 4Fh      ; 1000:7ee6  WHEN..YO
-        DB  55h, 20h, 41h, 52h, 45h, 20h, 49h, 4Eh      ; 1000:7eee  U ARE IN
-        DB  20h, 52h, 41h, 4Eh, 47h, 45h, 20h, 41h      ; 1000:7ef6   RANGE A
-        DB  4Eh, 44h, 20h, 54h, 48h, 45h, 20h, 46h      ; 1000:7efe  ND THE F
-        DB  4Ch, 41h, 47h, 20h, 49h, 4Eh, 44h, 49h      ; 1000:7f06  LAG INDI
-        DB  43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah, 49h      ; 1000:7f0e  CATOR..I
-        DB  53h, 20h, 42h, 4Ch, 49h, 4Eh, 4Bh, 49h      ; 1000:7f16  S BLINKI
-        DB  4Eh, 47h, 2Ch, 20h, 41h, 20h, 46h, 4Ch      ; 1000:7f1e  NG, A FL
-        DB  41h, 47h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:7f26  AG WILL 
-        DB  42h, 45h, 20h, 50h, 4Ch, 41h, 43h, 45h      ; 1000:7f2e  BE PLACE
-        DB  44h, 20h, 4Fh, 4Eh, 0Dh, 0Ah, 54h, 48h      ; 1000:7f36  D ON..TH
-        DB  45h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 53h      ; 1000:7f3e  E CLOSES
-        DB  54h, 20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h      ; 1000:7f46  T PLANET
-        DB  2Eh, 20h, 20h, 4Fh, 4Eh, 43h, 45h, 20h      ; 1000:7f4e  .  ONCE 
-        DB  59h, 4Fh, 55h, 20h, 50h, 4Ch, 41h, 43h      ; 1000:7f56  YOU PLAC
-        DB  45h, 20h, 41h, 0Dh, 0Ah, 46h, 4Ch, 41h      ; 1000:7f5e  E A..FLA
-        DB  47h, 2Ch, 20h, 49h, 54h, 20h, 43h, 41h      ; 1000:7f66  G, IT CA
-        DB  4Eh, 20h, 4Eh, 4Fh, 54h, 20h, 42h, 45h      ; 1000:7f6e  N NOT BE
-        DB  20h, 52h, 45h, 4Dh, 4Fh, 56h, 45h, 44h      ; 1000:7f76   REMOVED
-        DB  2Eh, 0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h      ; 1000:7f7e  .....   
-        DB  20h, 20h, 20h, 20h, 45h, 4Eh, 45h, 52h      ; 1000:7f86      ENER
-        DB  47h, 59h, 20h, 50h, 4Ch, 41h, 4Eh, 45h      ; 1000:7f8e  GY PLANE
-        DB  54h, 20h, 57h, 49h, 54h, 48h, 20h, 59h      ; 1000:7f96  T WITH Y
-        DB  4Fh, 55h, 52h, 20h, 46h, 4Ch, 41h, 47h      ; 1000:7f9e  OUR FLAG
-        DB  0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h, 20h      ; 1000:7fa6  ....    
-        DB  20h, 20h, 20h, 4Dh, 49h, 4Eh, 45h, 20h      ; 1000:7fae     MINE 
-        DB  50h, 4Ch, 41h, 4Eh, 45h, 54h, 20h, 57h      ; 1000:7fb6  PLANET W
-        DB  49h, 54h, 48h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:7fbe  ITH ENEM
-        DB  59h, 20h, 46h, 4Ch, 41h, 47h, 0Dh, 0Ah      ; 1000:7fc6  Y FLAG..
-        DB  04h, 0FDh, 20h, 18h, 00h, 7Dh, 00h, 04h     ; 1000:7fce  .. ..}..
-        DB  0B7h, 16h, 1Ah, 00h, 77h, 00h, 04h, 35h     ; 1000:7fd6  ....w..5
-        DB  21h, 18h, 00h, 98h, 00h, 04h, 0Dh, 17h      ; 1000:7fde  !.......
-        DB  1Ah, 00h, 92h, 00h, 00h                     ; 1000:7fe6  .....
+        call_script _script_7dde                        ; 1000:7ddb
 
 ; 1000:7feb
 LAB_1000_7feb:
         CLC                                             ; 1000:7feb
         RET                                             ; 1000:7fec
 LAB_1000_7fed:
-        CALL print_inline                               ; 1000:7fed
-        ; inline script -> 1000:8294  <c3><clear>                STARS   <c1>       NORMAL STAR (DRAINS
-        ; SHIP ENERGY,              BEST TO AVOID IF POSSIBLE)         NOVA STAR (READY TO EXPLODE,
-; 1000:7ff0
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:7ff0  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:7ff8          
-        DB  20h, 20h, 20h, 20h, 53h, 54h, 41h, 52h      ; 1000:8000      STAR
-        DB  53h, 0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h      ; 1000:8008  S....   
-        DB  20h, 20h, 20h, 20h, 4Eh, 4Fh, 52h, 4Dh      ; 1000:8010      NORM
-        DB  41h, 4Ch, 20h, 53h, 54h, 41h, 52h, 20h      ; 1000:8018  AL STAR 
-        DB  28h, 44h, 52h, 41h, 49h, 4Eh, 53h, 20h      ; 1000:8020  (DRAINS 
-        DB  53h, 48h, 49h, 50h, 20h, 45h, 4Eh, 45h      ; 1000:8028  SHIP ENE
-        DB  52h, 47h, 59h, 2Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:8030  RGY,..  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8038          
-        DB  20h, 20h, 42h, 45h, 53h, 54h, 20h, 54h      ; 1000:8040    BEST T
-        DB  4Fh, 20h, 41h, 56h, 4Fh, 49h, 44h, 20h      ; 1000:8048  O AVOID 
-        DB  49h, 46h, 20h, 50h, 4Fh, 53h, 53h, 49h      ; 1000:8050  IF POSSI
-        DB  42h, 4Ch, 45h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8058  BLE)..  
-        DB  20h, 20h, 20h, 20h, 20h, 4Eh, 4Fh, 56h      ; 1000:8060       NOV
-        DB  41h, 20h, 53h, 54h, 41h, 52h, 20h, 28h      ; 1000:8068  A STAR (
-        DB  52h, 45h, 41h, 44h, 59h, 20h, 54h, 4Fh      ; 1000:8070  READY TO
-        DB  20h, 45h, 58h, 50h, 4Ch, 4Fh, 44h, 45h      ; 1000:8078   EXPLODE
-        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8080  ,..     
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:8088         S
-        DB  54h, 41h, 59h, 20h, 43h, 4Ch, 45h, 41h      ; 1000:8090  TAY CLEA
-        DB  52h, 21h, 21h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8098  R!!)..  
-        DB  20h, 20h, 20h, 20h, 20h, 42h, 4Ch, 41h      ; 1000:80a0       BLA
-        DB  43h, 4Bh, 20h, 48h, 4Fh, 4Ch, 45h, 20h      ; 1000:80a8  CK HOLE 
-        DB  28h, 44h, 52h, 41h, 49h, 4Eh, 53h, 20h      ; 1000:80b0  (DRAINS 
-        DB  45h, 4Eh, 45h, 52h, 47h, 59h, 20h, 46h      ; 1000:80b8  ENERGY F
-        DB  41h, 53h, 54h, 45h, 52h, 0Dh, 0Ah, 20h      ; 1000:80c0  ASTER.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:80c8          
-        DB  20h, 20h, 20h, 54h, 48h, 41h, 4Eh, 20h      ; 1000:80d0     THAN 
-        DB  4Eh, 4Fh, 52h, 4Dh, 41h, 4Ch, 20h, 53h      ; 1000:80d8  NORMAL S
-        DB  54h, 41h, 52h, 2Eh, 20h, 41h, 4Ch, 53h      ; 1000:80e0  TAR. ALS
-        DB  4Fh, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:80e8  O WILL..
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:80f0          
-        DB  20h, 20h, 20h, 20h, 44h, 49h, 53h, 41h      ; 1000:80f8      DISA
-        DB  42h, 4Ch, 45h, 20h, 57h, 45h, 41h, 50h      ; 1000:8100  BLE WEAP
-        DB  4Fh, 4Eh, 53h, 20h, 41h, 4Eh, 44h, 20h      ; 1000:8108  ONS AND 
-        DB  44h, 49h, 53h, 52h, 55h, 50h, 54h, 0Dh      ; 1000:8110  DISRUPT.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8118  .       
-        DB  20h, 20h, 20h, 20h, 20h, 4Eh, 41h, 56h      ; 1000:8120       NAV
-        DB  49h, 47h, 41h, 54h, 49h, 4Fh, 4Eh, 2Eh      ; 1000:8128  IGATION.
-        DB  20h, 20h, 41h, 56h, 4Fh, 49h, 44h, 21h      ; 1000:8130    AVOID!
-        DB  21h, 29h, 0Dh, 0Ah, 03h, 2Dh, 2Dh, 2Dh      ; 1000:8138  !)...---
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8140  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8148  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8150  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 2Dh      ; 1000:8158  --------
-        DB  2Dh, 2Dh, 2Dh, 2Dh, 2Dh, 0Dh, 0Ah, 0Ah      ; 1000:8160  -----...
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8168          
-        DB  20h, 20h, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:8170    OTHER 
-        DB  53h, 54h, 41h, 54h, 49h, 4Fh, 4Eh, 41h      ; 1000:8178  STATIONA
-        DB  52h, 59h, 20h, 4Fh, 42h, 4Ah, 45h, 43h      ; 1000:8180  RY OBJEC
-        DB  54h, 53h, 0Dh, 0Ah, 01h, 20h, 20h, 20h      ; 1000:8188  TS...   
-        DB  20h, 20h, 20h, 20h, 47h, 41h, 54h, 45h      ; 1000:8190      GATE
-        DB  57h, 41h, 59h, 20h, 54h, 4Fh, 20h, 41h      ; 1000:8198  WAY TO A
-        DB  4Eh, 4Fh, 54h, 48h, 45h, 52h, 20h, 47h      ; 1000:81a0  NOTHER G
-        DB  41h, 4Ch, 41h, 58h, 59h, 20h, 28h, 4Fh      ; 1000:81a8  ALAXY (O
-        DB  4Eh, 4Ch, 59h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:81b0  NLY..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:81b8          
-        DB  20h, 49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h      ; 1000:81c0   IN MULT
-        DB  49h, 2Dh, 47h, 41h, 4Ch, 41h, 58h, 59h      ; 1000:81c8  I-GALAXY
-        DB  20h, 4Dh, 4Fh, 44h, 45h, 2Eh, 20h, 20h      ; 1000:81d0   MODE.  
-        DB  57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:81d8  WILL..  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:81e0          
-        DB  20h, 20h, 41h, 4Ch, 4Ch, 4Fh, 57h, 20h      ; 1000:81e8    ALLOW 
-        DB  59h, 4Fh, 55h, 20h, 54h, 4Fh, 20h, 45h      ; 1000:81f0  YOU TO E
-        DB  4Eh, 54h, 45h, 52h, 20h, 54h, 48h, 45h      ; 1000:81f8  NTER THE
-        DB  20h, 4Ch, 45h, 56h, 45h, 4Ch, 0Dh, 0Ah      ; 1000:8200   LEVEL..
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8208          
-        DB  20h, 20h, 20h, 20h, 53h, 50h, 45h, 43h      ; 1000:8210      SPEC
-        DB  49h, 46h, 49h, 45h, 44h, 20h, 49h, 4Eh      ; 1000:8218  IFIED IN
-        DB  20h, 54h, 48h, 45h, 20h, 43h, 45h, 4Eh      ; 1000:8220   THE CEN
-        DB  54h, 45h, 52h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8228  TER)..  
-        DB  20h, 20h, 20h, 20h, 20h, 4Dh, 49h, 4Eh      ; 1000:8230       MIN
-        DB  49h, 2Dh, 42h, 41h, 53h, 45h, 20h, 28h      ; 1000:8238  I-BASE (
-        DB  43h, 41h, 4Eh, 20h, 42h, 45h, 20h, 43h      ; 1000:8240  CAN BE C
-        DB  4Fh, 4Eh, 56h, 45h, 52h, 54h, 45h, 44h      ; 1000:8248  ONVERTED
-        DB  20h, 49h, 4Eh, 54h, 4Fh, 0Dh, 0Ah, 20h      ; 1000:8250   INTO.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8258          
-        DB  20h, 20h, 20h, 41h, 20h, 4Eh, 45h, 57h      ; 1000:8260     A NEW
-        DB  20h, 42h, 41h, 53h, 45h, 29h, 0Dh, 0Ah      ; 1000:8268   BASE)..
-        DB  04h, 0FFh, 1Fh, 18h, 00h, 11h, 00h, 04h     ; 1000:8270  ........
-        DB  6Fh, 20h, 18h, 00h, 23h, 00h, 04h, 2Dh      ; 1000:8278  o ..#..-
-        DB  24h, 18h, 00h, 35h, 00h, 04h, 0EFh, 22h     ; 1000:8280  $..5..."
-        DB  16h, 00h, 72h, 00h, 04h, 65h, 24h, 1Ah      ; 1000:8288  ..r..e$.
-        DB  00h, 99h, 00h, 00h                          ; 1000:8290  ....
+        call_script _script_7ff0                        ; 1000:7fed
 
 ; 1000:8294
 LAB_1000_8294:
         CLC                                             ; 1000:8294
         RET                                             ; 1000:8295
 LAB_1000_8296:
-        CALL print_inline                               ; 1000:8296
-        ; inline script -> 1000:8594  <c3><clear>    OTHER SIGHTS YOU WILL ENCOUNTER   <c1>      DEAD
-        ; SHIP (HARMLESS TO            YOUR OTHER SHIPS)        DEAD SHIP (CONTAINING ENEMY MINES
-; 1000:8299
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8299  ..    
-        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 53h, 49h      ; 1000:82a1  OTHER SI
-        DB  47h, 48h, 54h, 53h, 20h, 59h, 4Fh, 55h      ; 1000:82a9  GHTS YOU
-        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 45h, 4Eh      ; 1000:82b1   WILL EN
-        DB  43h, 4Fh, 55h, 4Eh, 54h, 45h, 52h, 0Dh      ; 1000:82b9  COUNTER.
-        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h, 20h      ; 1000:82c1  ...     
-        DB  20h, 44h, 45h, 41h, 44h, 20h, 53h, 48h      ; 1000:82c9   DEAD SH
-        DB  49h, 50h, 20h, 28h, 48h, 41h, 52h, 4Dh      ; 1000:82d1  IP (HARM
-        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 4Fh, 0Dh      ; 1000:82d9  LESS TO.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:82e1  .       
-        DB  20h, 20h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:82e9     YOUR 
-        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 53h, 48h      ; 1000:82f1  OTHER SH
-        DB  49h, 50h, 53h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:82f9  IPS)..  
-        DB  20h, 20h, 20h, 20h, 44h, 45h, 41h, 44h      ; 1000:8301      DEAD
-        DB  20h, 53h, 48h, 49h, 50h, 20h, 28h, 43h      ; 1000:8309   SHIP (C
-        DB  4Fh, 4Eh, 54h, 41h, 49h, 4Eh, 49h, 4Eh      ; 1000:8311  ONTAININ
-        DB  47h, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 20h      ; 1000:8319  G ENEMY 
-        DB  4Dh, 49h, 4Eh, 45h, 53h, 0Dh, 0Ah, 20h      ; 1000:8321  MINES.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8329          
-        DB  20h, 54h, 48h, 41h, 54h, 20h, 41h, 52h      ; 1000:8331   THAT AR
-        DB  45h, 20h, 53h, 54h, 49h, 4Ch, 4Ch, 20h      ; 1000:8339  E STILL 
-        DB  41h, 43h, 54h, 49h, 56h, 45h, 21h, 21h      ; 1000:8341  ACTIVE!!
-        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8349  )..     
-        DB  20h, 4Fh, 4Eh, 45h, 20h, 4Fh, 46h, 20h      ; 1000:8351   ONE OF 
-        DB  59h, 4Fh, 55h, 52h, 20h, 4Dh, 49h, 4Eh      ; 1000:8359  YOUR MIN
-        DB  45h, 53h, 20h, 28h, 48h, 41h, 52h, 4Dh      ; 1000:8361  ES (HARM
-        DB  4Ch, 45h, 53h, 53h, 20h, 54h, 4Fh, 0Dh      ; 1000:8369  LESS TO.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8371  .       
-        DB  20h, 20h, 20h, 59h, 4Fh, 55h, 2Ch, 20h      ; 1000:8379     YOU, 
-        DB  42h, 55h, 54h, 20h, 44h, 45h, 41h, 44h      ; 1000:8381  BUT DEAD
-        DB  4Ch, 59h, 20h, 54h, 4Fh, 20h, 45h, 4Eh      ; 1000:8389  LY TO EN
-        DB  45h, 4Dh, 59h, 29h, 0Dh, 0Ah, 20h, 20h      ; 1000:8391  EMY)..  
-        DB  20h, 20h, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:8399      ENEM
-        DB  59h, 20h, 4Dh, 49h, 4Eh, 45h, 20h, 28h      ; 1000:83a1  Y MINE (
-        DB  44h, 45h, 41h, 44h, 4Ch, 59h, 20h, 54h      ; 1000:83a9  DEADLY T
-        DB  4Fh, 20h, 59h, 4Fh, 55h, 20h, 49h, 46h      ; 1000:83b1  O YOU IF
-        DB  20h, 59h, 4Fh, 55h, 0Dh, 0Ah, 20h, 20h      ; 1000:83b9   YOU..  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:83c1          
-        DB  44h, 4Fh, 20h, 4Eh, 4Fh, 54h, 20h, 48h      ; 1000:83c9  DO NOT H
-        DB  41h, 56h, 45h, 20h, 4Dh, 49h, 4Eh, 45h      ; 1000:83d1  AVE MINE
-        DB  20h, 53h, 57h, 45h, 45h, 50h, 45h, 52h      ; 1000:83d9   SWEEPER
-        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:83e1  )..     
-        DB  20h, 54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh      ; 1000:83e9   TORPEDO
-        DB  20h, 28h, 59h, 4Fh, 55h, 52h, 53h, 2Eh      ; 1000:83f1   (YOURS.
-        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 45h, 58h      ; 1000:83f9   WILL EX
-        DB  50h, 4Ch, 4Fh, 44h, 45h, 20h, 4Fh, 56h      ; 1000:8401  PLODE OV
-        DB  45h, 52h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8409  ER..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 59h, 4Fh      ; 1000:8411        YO
-        DB  55h, 52h, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:8419  UR SHIP 
-        DB  49h, 46h, 20h, 49h, 4Eh, 20h, 44h, 49h      ; 1000:8421  IF IN DI
-        DB  52h, 45h, 43h, 54h, 20h, 50h, 41h, 54h      ; 1000:8429  RECT PAT
-        DB  48h, 21h, 29h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8431  H!)..   
-        DB  20h, 20h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:8439     TORPE
-        DB  44h, 4Fh, 20h, 28h, 45h, 4Eh, 45h, 4Dh      ; 1000:8441  DO (ENEM
-        DB  59h, 27h, 53h, 2Eh, 20h, 57h, 49h, 4Ch      ; 1000:8449  Y'S. WIL
-        DB  4Ch, 20h, 53h, 45h, 45h, 4Bh, 20h, 59h      ; 1000:8451  L SEEK Y
-        DB  4Fh, 55h, 52h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8459  OUR..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:8461         S
-        DB  48h, 49h, 50h, 53h, 2Eh, 20h, 4Ch, 41h      ; 1000:8469  HIPS. LA
-        DB  52h, 47h, 45h, 20h, 45h, 4Eh, 45h, 52h      ; 1000:8471  RGE ENER
-        DB  47h, 59h, 20h, 44h, 52h, 41h, 49h, 4Eh      ; 1000:8479  GY DRAIN
-        DB  29h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8481  )..     
-        DB  20h, 50h, 48h, 41h, 53h, 45h, 52h, 20h      ; 1000:8489   PHASER 
-        DB  28h, 59h, 4Fh, 55h, 52h, 53h, 20h, 4Fh      ; 1000:8491  (YOURS O
-        DB  52h, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 27h      ; 1000:8499  R ENEMY'
-        DB  53h, 2Eh, 20h, 44h, 41h, 4Dh, 41h, 47h      ; 1000:84a1  S. DAMAG
-        DB  49h, 4Eh, 47h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:84a9  ING..   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 41h      ; 1000:84b1         A
-        DB  54h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 20h      ; 1000:84b9  T CLOSE 
-        DB  52h, 41h, 4Eh, 47h, 45h, 20h, 54h, 4Fh      ; 1000:84c1  RANGE TO
-        DB  20h, 41h, 4Eh, 59h, 20h, 53h, 48h, 49h      ; 1000:84c9   ANY SHI
-        DB  50h, 21h, 29h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:84d1  P!)..   
-        DB  20h, 20h, 20h, 45h, 51h, 55h, 41h, 4Ch      ; 1000:84d9     EQUAL
-        DB  49h, 5Ah, 45h, 52h, 20h, 28h, 53h, 45h      ; 1000:84e1  IZER (SE
-        DB  45h, 4Bh, 53h, 20h, 43h, 4Ch, 4Fh, 53h      ; 1000:84e9  EKS CLOS
-        DB  45h, 53h, 54h, 20h, 53h, 48h, 49h, 50h      ; 1000:84f1  EST SHIP
-        DB  20h, 57h, 49h, 54h, 48h, 0Dh, 0Ah, 20h      ; 1000:84f9   WITH.. 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8501          
-        DB  20h, 4Ch, 45h, 53h, 53h, 20h, 54h, 48h      ; 1000:8509   LESS TH
-        DB  41h, 4Eh, 20h, 33h, 30h, 30h, 30h, 20h      ; 1000:8511  AN 3000 
-        DB  45h, 4Eh, 45h, 52h, 47h, 59h, 2Ch, 20h      ; 1000:8519  ENERGY, 
-        DB  54h, 48h, 45h, 4Eh, 20h, 49h, 54h, 0Dh      ; 1000:8521  THEN IT.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8529  .       
-        DB  20h, 20h, 20h, 46h, 49h, 4Ch, 4Ch, 53h      ; 1000:8531     FILLS
-        DB  20h, 53h, 48h, 49h, 50h, 20h, 57h, 49h      ; 1000:8539   SHIP WI
-        DB  54h, 48h, 20h, 33h, 35h, 2Ch, 30h, 30h      ; 1000:8541  TH 35,00
-        DB  30h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:8549  0 ENERGY
-        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h      ; 1000:8551  ,..     
-        DB  20h, 20h, 20h, 20h, 20h, 32h, 30h, 20h      ; 1000:8559       20 
-        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:8561  TORPEDOE
-        DB  53h, 20h, 41h, 4Eh, 44h, 20h, 46h, 49h      ; 1000:8569  S AND FI
-        DB  58h, 45h, 53h, 20h, 44h, 41h, 4Dh, 41h      ; 1000:8571  XES DAMA
-        DB  47h, 45h, 2Eh, 0Dh, 0Ah, 04h, 0A3h, 18h     ; 1000:8579  GE......
-        DB  19h, 00h, 36h, 00h, 04h, 0C1h, 18h, 1Ah     ; 1000:8581  ..6.....
-        DB  00h, 25h, 00h, 04h, 0C1h, 18h, 1Ah, 00h     ; 1000:8589  .%......
-        DB  49h, 00h, 0FFh                              ; 1000:8591  I..
+        call_script _script_8299                        ; 1000:8296
 
 ; 1000:8594
 LAB_1000_8594:
@@ -11813,15 +10681,7 @@ LAB_1000_8594:
         SHR AL, 1h                                      ; 1000:8597
         AND AL, 7h                                      ; 1000:8599
         JNZ SHORT LAB_1000_85d0                         ; 1000:859b
-        CALL print_inline                               ; 1000:859d
-        ; inline script -> 1000:85ce  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:85a0
-        DB  03h, 04h, 09h, 18h, 1Ah, 00h                ; 1000:85a0  ......
-        DB  13h, 00h, 04h, 0F3h, 17h, 1Ah, 00h, 25h     ; 1000:85a8  .......%
-        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:85b0  ......].
-        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:85b8  .....o..
-        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 04h, 23h     ; 1000:85c0  .......#
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:85c8  ......
+        call_script _script_85a0                        ; 1000:859d
 
 ; 1000:85ce
 LAB_1000_85ce:
@@ -11831,15 +10691,7 @@ LAB_1000_85ce:
 LAB_1000_85d0:
         DEC AL                                          ; 1000:85d0
         JNZ SHORT LAB_1000_8607                         ; 1000:85d2
-        CALL print_inline                               ; 1000:85d4
-        ; inline script -> 1000:8605  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:85d7
-        DB  03h, 04h, 1Fh, 18h, 1Ah, 00h                ; 1000:85d7  ......
-        DB  13h, 00h, 04h, 09h, 18h, 1Ah, 00h, 25h      ; 1000:85df  .......%
-        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:85e7  ......].
-        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:85ef  .....o..
-        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 04h, 4Fh     ; 1000:85f7  .......O
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:85ff  ......
+        call_script _script_85d7                        ; 1000:85d4
 
 ; 1000:8605
 LAB_1000_8605:
@@ -11849,15 +10701,7 @@ LAB_1000_8605:
 LAB_1000_8607:
         DEC AL                                          ; 1000:8607
         JNZ SHORT LAB_1000_863e                         ; 1000:8609
-        CALL print_inline                               ; 1000:860b
-        ; inline script -> 1000:863c  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:860e
-        DB  03h, 04h, 35h, 18h, 1Ah, 00h                ; 1000:860e  ..5...
-        DB  13h, 00h, 04h, 1Fh, 18h, 1Ah, 00h, 25h      ; 1000:8616  .......%
-        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:861e  ......].
-        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8626  .....o..
-        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 04h, 7Bh     ; 1000:862e  .......{
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8636  ......
+        call_script _script_860e                        ; 1000:860b
 
 ; 1000:863c
 LAB_1000_863c:
@@ -11867,15 +10711,7 @@ LAB_1000_863c:
 LAB_1000_863e:
         DEC AL                                          ; 1000:863e
         JNZ SHORT LAB_1000_8675                         ; 1000:8640
-        CALL print_inline                               ; 1000:8642
-        ; inline script -> 1000:8673  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:8645
-        DB  03h, 04h, 4Bh, 18h, 1Ah, 00h                ; 1000:8645  ..K...
-        DB  13h, 00h, 04h, 35h, 18h, 1Ah, 00h, 25h      ; 1000:864d  ...5...%
-        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:8655  ......].
-        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:865d  .....o..
-        DB  23h, 14h, 17h, 00h, 81h, 00h, 04h, 0A7h     ; 1000:8665  #.......
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:866d  ......
+        call_script _script_8645                        ; 1000:8642
 
 ; 1000:8673
 LAB_1000_8673:
@@ -11885,15 +10721,7 @@ LAB_1000_8673:
 LAB_1000_8675:
         DEC AL                                          ; 1000:8675
         JNZ SHORT LAB_1000_86ac                         ; 1000:8677
-        CALL print_inline                               ; 1000:8679
-        ; inline script -> 1000:86aa  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:867c
-        DB  03h, 04h, 61h, 18h, 1Ah, 00h                ; 1000:867c  ..a...
-        DB  13h, 00h, 04h, 4Bh, 18h, 1Ah, 00h, 25h      ; 1000:8684  ...K...%
-        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:868c  ......].
-        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8694  .....o..
-        DB  0B7h, 13h, 17h, 00h, 81h, 00h, 04h, 23h     ; 1000:869c  .......#
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:86a4  ......
+        call_script _script_867c                        ; 1000:8679
 
 ; 1000:86aa
 LAB_1000_86aa:
@@ -11903,15 +10731,7 @@ LAB_1000_86aa:
 LAB_1000_86ac:
         DEC AL                                          ; 1000:86ac
         JNZ SHORT LAB_1000_86e3                         ; 1000:86ae
-        CALL print_inline                               ; 1000:86b0
-        ; inline script -> 1000:86e1  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:86b3
-        DB  03h, 04h, 77h, 18h, 1Ah, 00h                ; 1000:86b3  ..w...
-        DB  13h, 00h, 04h, 61h, 18h, 1Ah, 00h, 25h      ; 1000:86bb  ...a...%
-        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:86c3  ......].
-        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:86cb  .....o..
-        DB  0CDh, 13h, 17h, 00h, 81h, 00h, 04h, 4Fh     ; 1000:86d3  .......O
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:86db  ......
+        call_script _script_86b3                        ; 1000:86b0
 
 ; 1000:86e1
 LAB_1000_86e1:
@@ -11921,15 +10741,7 @@ LAB_1000_86e1:
 LAB_1000_86e3:
         DEC AL                                          ; 1000:86e3
         JNZ SHORT LAB_1000_871a                         ; 1000:86e5
-        CALL print_inline                               ; 1000:86e7
-        ; inline script -> 1000:8718  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:86ea
-        DB  03h, 04h, 8Dh, 18h, 1Ah, 00h                ; 1000:86ea  ......
-        DB  13h, 00h, 04h, 77h, 18h, 1Ah, 00h, 25h      ; 1000:86f2  ...w...%
-        DB  00h, 04h, 0DBh, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:86fa  ......].
-        DB  04h, 0AFh, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8702  .....o..
-        DB  0EBh, 13h, 17h, 00h, 81h, 00h, 04h, 7Bh     ; 1000:870a  .......{
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8712  ......
+        call_script _script_86ea                        ; 1000:86e7
 
 ; 1000:8718
 LAB_1000_8718:
@@ -11937,706 +10749,77 @@ LAB_1000_8718:
         RET                                             ; 1000:8719
 ; 1000:871a
 LAB_1000_871a:
-        CALL print_inline                               ; 1000:871a
-        ; inline script -> 1000:874b  <c3><pic><pic><pic><pic><pic><pic>
-; 1000:871d
-        DB  03h, 04h, 0F3h, 17h, 1Ah, 00h               ; 1000:871d  ......
-        DB  13h, 00h, 04h, 8Dh, 18h, 1Ah, 00h, 25h      ; 1000:8725  .......%
-        DB  00h, 04h, 0F1h, 12h, 1Ah, 00h, 5Dh, 00h     ; 1000:872d  ......].
-        DB  04h, 0C5h, 12h, 1Ah, 00h, 6Fh, 00h, 04h     ; 1000:8735  .....o..
-        DB  23h, 14h, 17h, 00h, 81h, 00h, 04h, 0A7h     ; 1000:873d  #.......
-        DB  04h, 17h, 00h, 91h, 00h, 00h                ; 1000:8745  ......
+        call_script _script_871d                        ; 1000:871a
 
 ; 1000:874b
 LAB_1000_874b:
         CLC                                             ; 1000:874b
         RET                                             ; 1000:874c
 LAB_1000_874d:
-        CALL print_inline                               ; 1000:874d
-        ; inline script -> 1000:89aa  <c3><clear>      SHIP AND VIEW SELECTION KEYS      KEY
-        ; FUNCTION  <c2>    F1<c1>      SELECT SHIP 1  <c2>    F2<c1>        "     "   2  <c2>    F3<c
-; 1000:8750
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8750  ..    
-        DB  20h, 20h, 53h, 48h, 49h, 50h, 20h, 41h      ; 1000:8758    SHIP A
-        DB  4Eh, 44h, 20h, 56h, 49h, 45h, 57h, 20h      ; 1000:8760  ND VIEW 
-        DB  53h, 45h, 4Ch, 45h, 43h, 54h, 49h, 4Fh      ; 1000:8768  SELECTIO
-        DB  4Eh, 20h, 4Bh, 45h, 59h, 53h, 0Dh, 0Ah      ; 1000:8770  N KEYS..
-        DB  0Ah, 20h, 20h, 20h, 4Bh, 45h, 59h, 20h      ; 1000:8778  .   KEY 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8780          
-        DB  20h, 20h, 20h, 20h, 20h, 46h, 55h, 4Eh      ; 1000:8788       FUN
-        DB  43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h      ; 1000:8790  CTION...
-        DB  20h, 20h, 20h, 20h, 46h, 31h, 01h, 20h      ; 1000:8798      F1. 
-        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 4Ch      ; 1000:87a0       SEL
-        DB  45h, 43h, 54h, 20h, 53h, 48h, 49h, 50h      ; 1000:87a8  ECT SHIP
-        DB  20h, 31h, 0Dh, 0Ah, 02h, 20h, 20h, 20h      ; 1000:87b0   1...   
-        DB  20h, 46h, 32h, 01h, 20h, 20h, 20h, 20h      ; 1000:87b8   F2.    
-        DB  20h, 20h, 20h, 20h, 22h, 20h, 20h, 20h      ; 1000:87c0      "   
-        DB  20h, 20h, 22h, 20h, 20h, 20h, 32h, 0Dh      ; 1000:87c8    "   2.
-        DB  0Ah, 02h, 20h, 20h, 20h, 20h, 46h, 33h      ; 1000:87d0  ..    F3
-        DB  01h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:87d8  .       
-        DB  20h, 22h, 20h, 20h, 20h, 20h, 20h, 22h      ; 1000:87e0   "     "
-        DB  20h, 20h, 20h, 33h, 0Dh, 0Ah, 02h, 20h      ; 1000:87e8     3... 
-        DB  20h, 20h, 20h, 46h, 34h, 01h, 20h, 20h      ; 1000:87f0     F4.  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 22h, 20h      ; 1000:87f8        " 
-        DB  20h, 20h, 20h, 20h, 22h, 20h, 20h, 20h      ; 1000:8800      "   
-        DB  34h, 0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h      ; 1000:8808  4...    
-        DB  46h, 35h, 01h, 20h, 20h, 20h, 20h, 20h      ; 1000:8810  F5.     
-        DB  20h, 53h, 45h, 4Ch, 45h, 43h, 54h, 20h      ; 1000:8818   SELECT 
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 54h, 4Fh      ; 1000:8820  ENEMY TO
-        DB  20h, 53h, 45h, 45h, 4Bh, 0Dh, 0Ah, 02h      ; 1000:8828   SEEK...
-        DB  20h, 20h, 20h, 20h, 46h, 39h, 01h, 20h      ; 1000:8830      F9. 
-        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 4Ch      ; 1000:8838       SEL
-        DB  45h, 43h, 54h, 20h, 42h, 41h, 53h, 45h      ; 1000:8840  ECT BASE
-        DB  20h, 56h, 49h, 45h, 57h, 0Dh, 0Ah, 02h      ; 1000:8848   VIEW...
-        DB  20h, 20h, 20h, 20h, 46h, 31h, 30h, 01h      ; 1000:8850      F10.
-        DB  20h, 20h, 20h, 20h, 20h, 43h, 48h, 41h      ; 1000:8858       CHA
-        DB  4Eh, 47h, 45h, 20h, 53h, 48h, 49h, 50h      ; 1000:8860  NGE SHIP
-        DB  20h, 49h, 2Eh, 44h, 2Eh, 0Dh, 0Ah, 0Ah      ; 1000:8868   I.D....
-        DB  01h, 54h, 48h, 45h, 20h, 4Ch, 45h, 46h      ; 1000:8870  .THE LEF
-        DB  54h, 20h, 53h, 49h, 44h, 45h, 20h, 4Fh      ; 1000:8878  T SIDE O
-        DB  46h, 20h, 54h, 48h, 45h, 20h, 53h, 43h      ; 1000:8880  F THE SC
-        DB  52h, 45h, 45h, 4Eh, 20h, 49h, 53h, 20h      ; 1000:8888  REEN IS 
-        DB  54h, 48h, 45h, 20h, 56h, 49h, 45h, 57h      ; 1000:8890  THE VIEW
-        DB  0Dh, 0Ah, 57h, 49h, 4Eh, 44h, 4Fh, 57h      ; 1000:8898  ..WINDOW
-        DB  20h, 46h, 52h, 4Fh, 4Dh, 20h, 41h, 42h      ; 1000:88a0   FROM AB
-        DB  4Fh, 56h, 45h, 20h, 54h, 48h, 45h, 20h      ; 1000:88a8  OVE THE 
-        DB  53h, 48h, 49h, 50h, 20h, 4Fh, 52h, 20h      ; 1000:88b0  SHIP OR 
-        DB  42h, 41h, 53h, 45h, 2Eh, 20h, 20h, 49h      ; 1000:88b8  BASE.  I
-        DB  54h, 0Dh, 0Ah, 4Dh, 41h, 54h, 43h, 48h      ; 1000:88c0  T..MATCH
-        DB  45h, 53h, 20h, 54h, 48h, 45h, 20h, 53h      ; 1000:88c8  ES THE S
-        DB  48h, 49h, 50h, 20h, 53h, 45h, 4Ch, 45h      ; 1000:88d0  HIP SELE
-        DB  43h, 54h, 45h, 44h, 20h, 4Fh, 52h, 20h      ; 1000:88d8  CTED OR 
-        DB  54h, 48h, 45h, 20h, 42h, 41h, 53h, 45h      ; 1000:88e0  THE BASE
-        DB  2Eh, 0Dh, 0Ah, 4Dh, 4Fh, 53h, 54h, 20h      ; 1000:88e8  ...MOST 
-        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 53h      ; 1000:88f0  COMMANDS
-        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 4Eh, 4Fh      ; 1000:88f8   WILL NO
-        DB  54h, 20h, 57h, 4Fh, 52h, 4Bh, 20h, 57h      ; 1000:8900  T WORK W
-        DB  48h, 45h, 4Eh, 20h, 42h, 41h, 53h, 45h      ; 1000:8908  HEN BASE
-        DB  20h, 49h, 53h, 0Dh, 0Ah, 53h, 45h, 4Ch      ; 1000:8910   IS..SEL
-        DB  45h, 43h, 54h, 45h, 44h, 2Eh, 20h, 20h      ; 1000:8918  ECTED.  
-        DB  42h, 41h, 53h, 45h, 20h, 53h, 45h, 4Ch      ; 1000:8920  BASE SEL
-        DB  45h, 43h, 54h, 49h, 4Fh, 4Eh, 20h, 53h      ; 1000:8928  ECTION S
-        DB  48h, 4Fh, 55h, 4Ch, 44h, 20h, 42h, 45h      ; 1000:8930  HOULD BE
-        DB  20h, 55h, 53h, 45h, 44h, 0Dh, 0Ah, 54h      ; 1000:8938   USED..T
-        DB  4Fh, 20h, 56h, 49h, 45h, 57h, 20h, 41h      ; 1000:8940  O VIEW A
-        DB  43h, 54h, 49h, 56h, 49h, 54h, 59h, 20h      ; 1000:8948  CTIVITY 
-        DB  41h, 52h, 4Fh, 55h, 4Eh, 44h, 20h, 42h      ; 1000:8950  AROUND B
-        DB  41h, 53h, 45h, 20h, 4Fh, 4Eh, 4Ch, 59h      ; 1000:8958  ASE ONLY
-        DB  2Eh, 20h, 20h, 54h, 48h, 45h, 0Dh, 0Ah      ; 1000:8960  .  THE..
-        DB  49h, 44h, 20h, 4Bh, 45h, 59h, 20h, 49h      ; 1000:8968  ID KEY I
-        DB  53h, 20h, 55h, 53h, 45h, 44h, 20h, 54h      ; 1000:8970  S USED T
-        DB  4Fh, 20h, 50h, 52h, 4Fh, 56h, 49h, 44h      ; 1000:8978  O PROVID
-        DB  45h, 20h, 41h, 4Ch, 54h, 45h, 52h, 4Eh      ; 1000:8980  E ALTERN
-        DB  41h, 54h, 45h, 20h, 57h, 41h, 59h, 53h      ; 1000:8988  ATE WAYS
-        DB  0Dh, 0Ah, 54h, 4Fh, 20h, 49h, 44h, 45h      ; 1000:8990  ..TO IDE
-        DB  4Eh, 54h, 49h, 46h, 59h, 20h, 59h, 4Fh      ; 1000:8998  NTIFY YO
-        DB  55h, 52h, 20h, 53h, 48h, 49h, 50h, 53h      ; 1000:89a0  UR SHIPS
-        DB  2Eh, 00h                                    ; 1000:89a8  ..
+        call_script _script_8750                        ; 1000:874d
 
 ; 1000:89aa
 LAB_1000_89aa:
         CLC                                             ; 1000:89aa
         RET                                             ; 1000:89ab
 LAB_1000_89ac:
-        CALL print_inline                               ; 1000:89ac
-        ; inline script -> 1000:8b00  <c3><clear>           SHIP MOVEMENT KEYS       KEY
-        ; FUNCTION  <c2> +  or <c3><c1>  INCREASE IMPULSE SPEED .1  <c2> -  or <c3><c1>  DECREASE IMPULSE
-        ; SPEE
-; 1000:89af
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:89af  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:89b7         S
-        DB  48h, 49h, 50h, 20h, 4Dh, 4Fh, 56h, 45h      ; 1000:89bf  HIP MOVE
-        DB  4Dh, 45h, 4Eh, 54h, 20h, 4Bh, 45h, 59h      ; 1000:89c7  MENT KEY
-        DB  53h, 0Dh, 0Ah, 0Ah, 0Ah, 20h, 20h, 20h      ; 1000:89cf  S....   
-        DB  4Bh, 45h, 59h, 20h, 20h, 20h, 20h, 20h      ; 1000:89d7  KEY     
-        DB  20h, 20h, 20h, 20h, 20h, 46h, 55h, 4Eh      ; 1000:89df       FUN
-        DB  43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h      ; 1000:89e7  CTION...
-        DB  20h, 2Bh, 20h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:89ef   +  or .
-        DB  81h, 01h, 20h, 20h, 49h, 4Eh, 43h, 52h      ; 1000:89f7  ..  INCR
-        DB  45h, 41h, 53h, 45h, 20h, 49h, 4Dh, 50h      ; 1000:89ff  EASE IMP
-        DB  55h, 4Ch, 53h, 45h, 20h, 53h, 50h, 45h      ; 1000:8a07  ULSE SPE
-        DB  45h, 44h, 20h, 2Eh, 31h, 0Dh, 0Ah, 02h      ; 1000:8a0f  ED .1...
-        DB  20h, 2Dh, 20h, 20h, 6Fh, 72h, 20h, 03h      ; 1000:8a17   -  or .
-        DB  82h, 01h, 20h, 20h, 44h, 45h, 43h, 52h      ; 1000:8a1f  ..  DECR
-        DB  45h, 41h, 53h, 45h, 20h, 49h, 4Dh, 50h      ; 1000:8a27  EASE IMP
-        DB  55h, 4Ch, 53h, 45h, 20h, 53h, 50h, 45h      ; 1000:8a2f  ULSE SPE
-        DB  45h, 44h, 20h, 2Eh, 31h, 0Dh, 0Ah, 02h      ; 1000:8a37  ED .1...
-        DB  44h, 65h, 6Ch, 20h, 6Fh, 72h, 20h, 03h      ; 1000:8a3f  Del or .
-        DB  83h, 01h, 20h, 20h, 54h, 55h, 52h, 4Eh      ; 1000:8a47  ..  TURN
-        DB  20h, 43h, 4Ch, 4Fh, 43h, 4Bh, 57h, 49h      ; 1000:8a4f   CLOCKWI
-        DB  53h, 45h, 0Dh, 0Ah, 02h, 49h, 6Eh, 73h      ; 1000:8a57  SE...Ins
-        DB  20h, 6Fh, 72h, 20h, 03h, 84h, 01h, 20h      ; 1000:8a5f   or ... 
-        DB  20h, 54h, 55h, 52h, 4Eh, 20h, 43h, 4Fh      ; 1000:8a67   TURN CO
-        DB  55h, 4Eh, 54h, 45h, 52h, 43h, 4Ch, 4Fh      ; 1000:8a6f  UNTERCLO
-        DB  43h, 4Bh, 57h, 49h, 53h, 45h, 0Dh, 0Ah      ; 1000:8a77  CKWISE..
-        DB  02h, 20h, 45h, 20h, 01h, 20h, 20h, 20h      ; 1000:8a7f  . E .   
-        DB  20h, 20h, 20h, 20h, 45h, 4Dh, 45h, 52h      ; 1000:8a87      EMER
-        DB  47h, 45h, 4Eh, 43h, 59h, 20h, 53h, 54h      ; 1000:8a8f  GENCY ST
-        DB  4Fh, 50h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8a97  OP..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8a9f          
-        DB  28h, 55h, 53h, 45h, 53h, 20h, 30h, 2Dh      ; 1000:8aa7  (USES 0-
-        DB  31h, 30h, 30h, 30h, 20h, 55h, 4Eh, 49h      ; 1000:8aaf  1000 UNI
-        DB  54h, 53h, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:8ab7  TS ENERG
-        DB  59h, 29h, 0Dh, 0Ah, 02h, 20h, 57h, 20h      ; 1000:8abf  Y)... W 
-        DB  01h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ac7  .       
-        DB  57h, 41h, 52h, 50h, 20h, 44h, 52h, 49h      ; 1000:8acf  WARP DRI
-        DB  56h, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8ad7  VE..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8adf          
-        DB  28h, 55h, 53h, 45h, 53h, 20h, 31h, 30h      ; 1000:8ae7  (USES 10
-        DB  30h, 30h, 20h, 55h, 4Eh, 49h, 54h, 53h      ; 1000:8aef  00 UNITS
-        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 29h      ; 1000:8af7   ENERGY)
-        DB  00h                                         ; 1000:8aff  .
+        call_script _script_89af                        ; 1000:89ac
 
 ; 1000:8b00
 LAB_1000_8b00:
         CLC                                             ; 1000:8b00
         RET                                             ; 1000:8b01
 LAB_1000_8b02:
-        CALL print_inline                               ; 1000:8b02
-        ; inline script -> 1000:8c49  <c3><clear>              WEAPONS KEYS     KEY          FUNCTION
-        ; <c2>Space<c1>  FIRE PHOTON TORPEDO  <c2>  C  <c1>  CANCEL PHOTON TORPEDO  <c2>  P  <c1>  FIRE F
-; 1000:8b05
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8b05  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8b0d          
-        DB  20h, 20h, 57h, 45h, 41h, 50h, 4Fh, 4Eh      ; 1000:8b15    WEAPON
-        DB  53h, 20h, 4Bh, 45h, 59h, 53h, 0Dh, 0Ah      ; 1000:8b1d  S KEYS..
-        DB  0Ah, 0Ah, 20h, 4Bh, 45h, 59h, 20h, 20h      ; 1000:8b25  .. KEY  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8b2d          
-        DB  46h, 55h, 4Eh, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:8b35  FUNCTION
-        DB  0Dh, 0Ah, 02h, 53h, 70h, 61h, 63h, 65h      ; 1000:8b3d  ...Space
-        DB  01h, 20h, 20h, 46h, 49h, 52h, 45h, 20h      ; 1000:8b45  .  FIRE 
-        DB  50h, 48h, 4Fh, 54h, 4Fh, 4Eh, 20h, 54h      ; 1000:8b4d  PHOTON T
-        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 0Dh, 0Ah      ; 1000:8b55  ORPEDO..
-        DB  02h, 20h, 20h, 43h, 20h, 20h, 01h, 20h      ; 1000:8b5d  .  C  . 
-        DB  20h, 43h, 41h, 4Eh, 43h, 45h, 4Ch, 20h      ; 1000:8b65   CANCEL 
-        DB  50h, 48h, 4Fh, 54h, 4Fh, 4Eh, 20h, 54h      ; 1000:8b6d  PHOTON T
-        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 0Dh, 0Ah      ; 1000:8b75  ORPEDO..
-        DB  02h, 20h, 20h, 50h, 20h, 20h, 01h, 20h      ; 1000:8b7d  .  P  . 
-        DB  20h, 46h, 49h, 52h, 45h, 20h, 46h, 4Fh      ; 1000:8b85   FIRE FO
-        DB  52h, 57h, 41h, 52h, 44h, 20h, 50h, 48h      ; 1000:8b8d  RWARD PH
-        DB  41h, 53h, 45h, 52h, 53h, 0Dh, 0Ah, 02h      ; 1000:8b95  ASERS...
-        DB  20h, 20h, 41h, 20h, 20h, 01h, 20h, 20h      ; 1000:8b9d    A  .  
-        DB  46h, 49h, 52h, 45h, 20h, 41h, 46h, 54h      ; 1000:8ba5  FIRE AFT
-        DB  20h, 50h, 48h, 41h, 53h, 45h, 52h, 53h      ; 1000:8bad   PHASERS
-        DB  0Dh, 0Ah, 02h, 20h, 20h, 4Dh, 20h, 20h      ; 1000:8bb5  ...  M  
-        DB  01h, 20h, 20h, 44h, 52h, 4Fh, 50h, 20h      ; 1000:8bbd  .  DROP 
-        DB  54h, 52h, 49h, 54h, 4Fh, 4Eh, 20h, 4Dh      ; 1000:8bc5  TRITON M
-        DB  49h, 4Eh, 45h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8bcd  INE...  
-        DB  5Ah, 20h, 20h, 01h, 20h, 20h, 44h, 45h      ; 1000:8bd5  Z  .  DE
-        DB  53h, 54h, 52h, 55h, 43h, 54h, 20h, 53h      ; 1000:8bdd  STRUCT S
-        DB  48h, 49h, 50h, 20h, 28h, 4Fh, 4Eh, 4Ch      ; 1000:8be5  HIP (ONL
-        DB  59h, 20h, 57h, 4Fh, 52h, 4Bh, 53h, 20h      ; 1000:8bed  Y WORKS 
-        DB  57h, 48h, 45h, 4Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:8bf5  WHEN..  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8bfd          
-        DB  20h, 20h, 45h, 4Eh, 45h, 52h, 47h, 59h      ; 1000:8c05    ENERGY
-        DB  20h, 49h, 53h, 20h, 4Ch, 45h, 53h, 53h      ; 1000:8c0d   IS LESS
-        DB  20h, 54h, 48h, 41h, 4Eh, 20h, 35h, 30h      ; 1000:8c15   THAN 50
-        DB  30h, 30h, 2Eh, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:8c1d  00...   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c25          
-        DB  20h, 43h, 52h, 45h, 41h, 54h, 45h, 53h      ; 1000:8c2d   CREATES
-        DB  20h, 50h, 4Fh, 57h, 45h, 52h, 46h, 55h      ; 1000:8c35   POWERFU
-        DB  4Ch, 20h, 42h, 4Ch, 41h, 53h, 54h, 21h      ; 1000:8c3d  L BLAST!
-        DB  29h, 0Dh, 0Ah, 00h                          ; 1000:8c45  )...
+        call_script _script_8b05                        ; 1000:8b02
 
 ; 1000:8c49
 LAB_1000_8c49:
         CLC                                             ; 1000:8c49
         RET                                             ; 1000:8c4a
 LAB_1000_8c4b:
-        CALL print_inline                               ; 1000:8c4b
-        ; inline script -> 1000:8e74  <c3><clear>            SCAN RANGE KEYS    KEY
-        ; FUNCTION  <c2> 1  <c1>  SCAN 400 BY  400  (SHORT RANGE)  <c2> 2  <c1>   "  1600 BY 1600
-        ; (MEDIUM RA
-; 1000:8c4e
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8c4e  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c56          
-        DB  53h, 43h, 41h, 4Eh, 20h, 52h, 41h, 4Eh      ; 1000:8c5e  SCAN RAN
-        DB  47h, 45h, 20h, 4Bh, 45h, 59h, 53h, 0Dh      ; 1000:8c66  GE KEYS.
-        DB  0Ah, 0Ah, 0Ah, 4Bh, 45h, 59h, 20h, 20h      ; 1000:8c6e  ...KEY  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8c76          
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 46h, 55h      ; 1000:8c7e        FU
-        DB  4Eh, 43h, 54h, 49h, 4Fh, 4Eh, 0Dh, 0Ah      ; 1000:8c86  NCTION..
-        DB  02h, 20h, 31h, 20h, 20h, 01h, 20h, 20h      ; 1000:8c8e  . 1  .  
-        DB  53h, 43h, 41h, 4Eh, 20h, 34h, 30h, 30h      ; 1000:8c96  SCAN 400
-        DB  20h, 42h, 59h, 20h, 20h, 34h, 30h, 30h      ; 1000:8c9e   BY  400
-        DB  20h, 20h, 28h, 53h, 48h, 4Fh, 52h, 54h      ; 1000:8ca6    (SHORT
-        DB  20h, 52h, 41h, 4Eh, 47h, 45h, 29h, 0Dh      ; 1000:8cae   RANGE).
-        DB  0Ah, 02h, 20h, 32h, 20h, 20h, 01h, 20h      ; 1000:8cb6  .. 2  . 
-        DB  20h, 20h, 22h, 20h, 20h, 31h, 36h, 30h      ; 1000:8cbe    "  160
-        DB  30h, 20h, 42h, 59h, 20h, 31h, 36h, 30h      ; 1000:8cc6  0 BY 160
-        DB  30h, 20h, 20h, 28h, 4Dh, 45h, 44h, 49h      ; 1000:8cce  0  (MEDI
-        DB  55h, 4Dh, 20h, 52h, 41h, 4Eh, 47h, 45h      ; 1000:8cd6  UM RANGE
-        DB  29h, 0Dh, 0Ah, 02h, 20h, 33h, 20h, 20h      ; 1000:8cde  )... 3  
-        DB  01h, 20h, 20h, 20h, 22h, 20h, 20h, 36h      ; 1000:8ce6  .   "  6
-        DB  34h, 30h, 30h, 20h, 42h, 59h, 20h, 36h      ; 1000:8cee  400 BY 6
-        DB  34h, 30h, 30h, 20h, 20h, 28h, 4Ch, 4Fh      ; 1000:8cf6  400  (LO
-        DB  4Eh, 47h, 20h, 52h, 41h, 4Eh, 47h, 45h      ; 1000:8cfe  NG RANGE
-        DB  29h, 0Dh, 0Ah, 02h, 20h, 34h, 20h, 20h      ; 1000:8d06  )... 4  
-        DB  01h, 20h, 20h, 55h, 4Eh, 49h, 56h, 45h      ; 1000:8d0e  .  UNIVE
-        DB  52h, 53h, 45h, 20h, 4Dh, 41h, 50h, 20h      ; 1000:8d16  RSE MAP 
-        DB  28h, 31h, 36h, 33h, 38h, 34h, 20h, 42h      ; 1000:8d1e  (16384 B
-        DB  59h, 20h, 31h, 36h, 33h, 38h, 34h, 29h      ; 1000:8d26  Y 16384)
-        DB  0Dh, 0Ah, 0Ah, 0Ah, 01h, 20h, 20h, 54h      ; 1000:8d2e  .....  T
-        DB  48h, 45h, 53h, 45h, 20h, 4Bh, 45h, 59h      ; 1000:8d36  HESE KEY
-        DB  53h, 20h, 53h, 45h, 4Ch, 45h, 43h, 54h      ; 1000:8d3e  S SELECT
-        DB  20h, 48h, 4Fh, 57h, 20h, 4Dh, 55h, 43h      ; 1000:8d46   HOW MUC
-        DB  48h, 20h, 4Fh, 46h, 20h, 54h, 48h, 45h      ; 1000:8d4e  H OF THE
-        DB  0Dh, 0Ah, 55h, 4Eh, 49h, 56h, 45h, 52h      ; 1000:8d56  ..UNIVER
-        DB  53h, 45h, 20h, 59h, 4Fh, 55h, 20h, 56h      ; 1000:8d5e  SE YOU V
-        DB  49h, 45h, 57h, 2Eh, 20h, 20h, 41h, 54h      ; 1000:8d66  IEW.  AT
-        DB  20h, 48h, 49h, 47h, 48h, 45h, 52h, 20h      ; 1000:8d6e   HIGHER 
-        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 53h, 0Dh      ; 1000:8d76  NUMBERS.
-        DB  0Ah, 4Dh, 4Fh, 52h, 45h, 20h, 4Fh, 46h      ; 1000:8d7e  .MORE OF
-        DB  20h, 54h, 48h, 45h, 20h, 55h, 4Eh, 49h      ; 1000:8d86   THE UNI
-        DB  56h, 45h, 52h, 53h, 45h, 20h, 49h, 53h      ; 1000:8d8e  VERSE IS
-        DB  20h, 53h, 45h, 45h, 4Eh, 2Ch, 20h, 48h      ; 1000:8d96   SEEN, H
-        DB  4Fh, 57h, 45h, 56h, 45h, 52h, 2Ch, 0Dh      ; 1000:8d9e  OWEVER,.
-        DB  0Ah, 44h, 45h, 54h, 41h, 49h, 4Ch, 20h      ; 1000:8da6  .DETAIL 
-        DB  44h, 52h, 4Fh, 50h, 53h, 20h, 4Fh, 55h      ; 1000:8dae  DROPS OU
-        DB  54h, 2Eh, 20h, 20h, 46h, 4Fh, 52h, 20h      ; 1000:8db6  T.  FOR 
-        DB  45h, 58h, 41h, 4Dh, 50h, 4Ch, 45h, 2Ch      ; 1000:8dbe  EXAMPLE,
-        DB  20h, 45h, 4Eh, 45h, 4Dh, 59h, 0Dh, 0Ah      ; 1000:8dc6   ENEMY..
-        DB  4Dh, 49h, 4Eh, 45h, 53h, 20h, 43h, 41h      ; 1000:8dce  MINES CA
-        DB  4Eh, 20h, 4Fh, 4Eh, 4Ch, 59h, 20h, 42h      ; 1000:8dd6  N ONLY B
-        DB  45h, 20h, 53h, 45h, 45h, 4Eh, 20h, 41h      ; 1000:8dde  E SEEN A
-        DB  54h, 20h, 32h, 20h, 4Fh, 52h, 20h, 31h      ; 1000:8de6  T 2 OR 1
-        DB  2Eh, 0Dh, 0Ah, 54h, 48h, 45h, 20h, 4Eh      ; 1000:8dee  ...THE N
-        DB  4Fh, 52h, 4Dh, 41h, 4Ch, 20h, 53h, 45h      ; 1000:8df6  ORMAL SE
-        DB  54h, 54h, 49h, 4Eh, 47h, 20h, 49h, 53h      ; 1000:8dfe  TTING IS
-        DB  20h, 32h, 20h, 4Fh, 52h, 20h, 33h, 2Eh      ; 1000:8e06   2 OR 3.
-        DB  20h, 20h, 54h, 48h, 45h, 0Dh, 0Ah, 55h      ; 1000:8e0e    THE..U
-        DB  4Eh, 49h, 56h, 45h, 52h, 53h, 45h, 20h      ; 1000:8e16  NIVERSE 
-        DB  4Dh, 41h, 50h, 20h, 49h, 53h, 20h, 55h      ; 1000:8e1e  MAP IS U
-        DB  53h, 45h, 46h, 55h, 4Ch, 20h, 46h, 4Fh      ; 1000:8e26  SEFUL FO
-        DB  52h, 20h, 46h, 49h, 4Eh, 44h, 49h, 4Eh      ; 1000:8e2e  R FINDIN
-        DB  47h, 20h, 41h, 52h, 45h, 41h, 53h, 0Dh      ; 1000:8e36  G AREAS.
-        DB  0Ah, 54h, 48h, 41h, 54h, 20h, 41h, 52h      ; 1000:8e3e  .THAT AR
-        DB  45h, 20h, 4Bh, 4Eh, 4Fh, 57h, 4Eh, 20h      ; 1000:8e46  E KNOWN 
-        DB  41h, 4Eh, 44h, 20h, 41h, 52h, 45h, 41h      ; 1000:8e4e  AND AREA
-        DB  53h, 20h, 54h, 48h, 41h, 54h, 20h, 41h      ; 1000:8e56  S THAT A
-        DB  52h, 45h, 20h, 53h, 54h, 49h, 4Ch, 4Ch      ; 1000:8e5e  RE STILL
-        DB  0Dh, 0Ah, 55h, 4Eh, 45h, 58h, 50h, 4Ch      ; 1000:8e66  ..UNEXPL
-        DB  4Fh, 52h, 45h, 44h, 2Eh, 00h                ; 1000:8e6e  ORED..
+        call_script _script_8c4e                        ; 1000:8c4b
 
 ; 1000:8e74
 LAB_1000_8e74:
         CLC                                             ; 1000:8e74
         RET                                             ; 1000:8e75
 LAB_1000_8e76:
-        CALL print_inline                               ; 1000:8e76
-        ; inline script -> 1000:90e8  <c3><clear>             AUXILLARY KEYS       KEY          FUNCTION
-        ; <c2>    G <c1>  GET PREVIOUSLY DROPPED MINE  <c3>           (ALLOWS YOU TO PICK UP ONE
-; 1000:8e79
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:8e79  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8e81          
-        DB  20h, 41h, 55h, 58h, 49h, 4Ch, 4Ch, 41h      ; 1000:8e89   AUXILLA
-        DB  52h, 59h, 20h, 4Bh, 45h, 59h, 53h, 0Dh      ; 1000:8e91  RY KEYS.
-        DB  0Ah, 0Ah, 0Ah, 20h, 20h, 20h, 4Bh, 45h      ; 1000:8e99  ...   KE
-        DB  59h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ea1  Y       
-        DB  20h, 20h, 20h, 46h, 55h, 4Eh, 43h, 54h      ; 1000:8ea9     FUNCT
-        DB  49h, 4Fh, 4Eh, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8eb1  ION...  
-        DB  20h, 20h, 47h, 20h, 01h, 20h, 20h, 47h      ; 1000:8eb9    G .  G
-        DB  45h, 54h, 20h, 50h, 52h, 45h, 56h, 49h      ; 1000:8ec1  ET PREVI
-        DB  4Fh, 55h, 53h, 4Ch, 59h, 20h, 44h, 52h      ; 1000:8ec9  OUSLY DR
-        DB  4Fh, 50h, 50h, 45h, 44h, 20h, 4Dh, 49h      ; 1000:8ed1  OPPED MI
-        DB  4Eh, 45h, 0Dh, 0Ah, 03h, 20h, 20h, 20h      ; 1000:8ed9  NE...   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8ee1          
-        DB  28h, 41h, 4Ch, 4Ch, 4Fh, 57h, 53h, 20h      ; 1000:8ee9  (ALLOWS 
-        DB  59h, 4Fh, 55h, 20h, 54h, 4Fh, 20h, 50h      ; 1000:8ef1  YOU TO P
-        DB  49h, 43h, 4Bh, 20h, 55h, 50h, 20h, 4Fh      ; 1000:8ef9  ICK UP O
-        DB  4Eh, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8f01  NE..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f09          
-        DB  4Fh, 46h, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:8f11  OF YOUR 
-        DB  4Dh, 49h, 4Eh, 45h, 53h, 29h, 0Dh, 0Ah      ; 1000:8f19  MINES)..
-        DB  02h, 20h, 20h, 20h, 20h, 46h, 20h, 01h      ; 1000:8f21  .    F .
-        DB  20h, 20h, 46h, 4Ch, 41h, 47h, 20h, 28h      ; 1000:8f29    FLAG (
-        DB  43h, 4Ch, 41h, 49h, 4Dh, 29h, 20h, 50h      ; 1000:8f31  CLAIM) P
-        DB  4Ch, 41h, 4Eh, 45h, 54h, 0Dh, 0Ah, 03h      ; 1000:8f39  LANET...
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f41          
-        DB  20h, 20h, 20h, 28h, 41h, 4Ch, 4Ch, 4Fh      ; 1000:8f49     (ALLO
-        DB  57h, 53h, 20h, 59h, 4Fh, 55h, 20h, 54h      ; 1000:8f51  WS YOU T
-        DB  4Fh, 20h, 44h, 49h, 53h, 41h, 4Ch, 4Ch      ; 1000:8f59  O DISALL
-        DB  4Fh, 57h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:8f61  OW..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8f69          
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 46h, 52h      ; 1000:8f71  ENEMY FR
-        DB  4Fh, 4Dh, 20h, 55h, 53h, 49h, 4Eh, 47h      ; 1000:8f79  OM USING
-        DB  20h, 50h, 4Ch, 41h, 4Eh, 45h, 54h, 29h      ; 1000:8f81   PLANET)
-        DB  0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h, 53h      ; 1000:8f89  ...    S
-        DB  20h, 01h, 20h, 20h, 53h, 45h, 54h, 20h      ; 1000:8f91   .  SET 
-        DB  53h, 55h, 50h, 45h, 52h, 20h, 53h, 48h      ; 1000:8f99  SUPER SH
-        DB  49h, 45h, 4Ch, 44h, 53h, 0Dh, 0Ah, 03h      ; 1000:8fa1  IELDS...
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8fa9          
-        DB  20h, 20h, 20h, 28h, 4Dh, 4Fh, 52h, 45h      ; 1000:8fb1     (MORE
-        DB  20h, 50h, 52h, 4Fh, 54h, 45h, 43h, 54h      ; 1000:8fb9   PROTECT
-        DB  49h, 4Fh, 4Eh, 20h, 42h, 55h, 54h, 0Dh      ; 1000:8fc1  ION BUT.
-        DB  0Ah, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:8fc9  .       
-        DB  20h, 20h, 20h, 20h, 20h, 52h, 45h, 51h      ; 1000:8fd1       REQ
-        DB  55h, 49h, 52h, 45h, 53h, 20h, 4Dh, 4Fh      ; 1000:8fd9  UIRES MO
-        DB  52h, 45h, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:8fe1  RE ENERG
-        DB  59h, 2Eh, 29h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:8fe9  Y.)...  
-        DB  20h, 20h, 44h, 20h, 01h, 20h, 20h, 44h      ; 1000:8ff1    D .  D
-        DB  52h, 4Fh, 50h, 20h, 53h, 55h, 50h, 45h      ; 1000:8ff9  ROP SUPE
-        DB  52h, 20h, 53h, 48h, 49h, 45h, 4Ch, 44h      ; 1000:9001  R SHIELD
-        DB  53h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:9009  S...    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 28h      ; 1000:9011         (
-        DB  4Ch, 45h, 53h, 53h, 20h, 50h, 52h, 4Fh      ; 1000:9019  LESS PRO
-        DB  54h, 45h, 43h, 54h, 49h, 4Fh, 4Eh, 29h      ; 1000:9021  TECTION)
-        DB  0Dh, 0Ah, 02h, 20h, 20h, 20h, 20h, 49h      ; 1000:9029  ...    I
-        DB  20h, 01h, 20h, 20h, 53h, 45h, 54h, 20h      ; 1000:9031   .  SET 
-        DB  49h, 4Eh, 56h, 49h, 53h, 49h, 42h, 4Ch      ; 1000:9039  INVISIBL
-        DB  45h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:9041  E...    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 28h      ; 1000:9049         (
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 43h, 41h      ; 1000:9051  ENEMY CA
-        DB  4Eh, 4Eh, 4Fh, 54h, 20h, 53h, 45h, 45h      ; 1000:9059  NNOT SEE
-        DB  20h, 59h, 4Fh, 55h, 2Eh, 29h, 0Dh, 0Ah      ; 1000:9061   YOU.)..
-        DB  02h, 20h, 20h, 20h, 20h, 56h, 20h, 01h      ; 1000:9069  .    V .
-        DB  20h, 20h, 53h, 45h, 54h, 20h, 56h, 49h      ; 1000:9071    SET VI
-        DB  53h, 49h, 42h, 4Ch, 45h, 0Dh, 0Ah, 03h      ; 1000:9079  SIBLE...
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:9081          
-        DB  20h, 20h, 20h, 28h, 45h, 4Eh, 45h, 4Dh      ; 1000:9089     (ENEM
-        DB  59h, 20h, 43h, 41h, 4Eh, 20h, 53h, 45h      ; 1000:9091  Y CAN SE
-        DB  45h, 20h, 59h, 4Fh, 55h, 29h, 0Dh, 0Ah      ; 1000:9099  E YOU)..
-        DB  02h, 20h, 20h, 20h, 20h, 48h, 20h, 01h      ; 1000:90a1  .    H .
-        DB  20h, 20h, 44h, 52h, 4Fh, 50h, 20h, 48h      ; 1000:90a9    DROP H
-        DB  4Fh, 4Dh, 49h, 4Eh, 47h, 20h, 44h, 45h      ; 1000:90b1  OMING DE
-        DB  56h, 49h, 43h, 45h, 0Dh, 0Ah, 03h, 20h      ; 1000:90b9  VICE... 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:90c1          
-        DB  20h, 20h, 28h, 54h, 4Fh, 20h, 4Dh, 41h      ; 1000:90c9    (TO MA
-        DB  52h, 4Bh, 20h, 41h, 52h, 45h, 41h, 20h      ; 1000:90d1  RK AREA 
-        DB  46h, 4Fh, 52h, 20h, 54h, 48h, 49h, 53h      ; 1000:90d9  FOR THIS
-        DB  20h, 53h, 48h, 49h, 50h, 29h, 00h           ; 1000:90e1   SHIP).
+        call_script _script_8e79                        ; 1000:8e76
 
 ; 1000:90e8
 LAB_1000_90e8:
         CLC                                             ; 1000:90e8
         RET                                             ; 1000:90e9
 LAB_1000_90ea:
-        CALL print_inline                               ; 1000:90ea
-        ; inline script -> 1000:9320  <c3><clear>     COMPUTER MODE KEYS   <c1> KEY            FUNCTION
-        ; ALT-A        SEEK ALL  ALT-B        SEEK ENEMY BASE  ALT-C        RESET AUTO SEEK  ALT-D
-; 1000:90ed
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:90ed  ..    
-        DB  20h, 43h, 4Fh, 4Dh, 50h, 55h, 54h, 45h      ; 1000:90f5   COMPUTE
-        DB  52h, 20h, 4Dh, 4Fh, 44h, 45h, 20h, 4Bh      ; 1000:90fd  R MODE K
-        DB  45h, 59h, 53h, 0Dh, 0Ah, 0Ah, 01h, 20h      ; 1000:9105  EYS.... 
-        DB  4Bh, 45h, 59h, 20h, 20h, 20h, 20h, 20h      ; 1000:910d  KEY     
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 46h      ; 1000:9115         F
-        DB  55h, 4Eh, 43h, 54h, 49h, 4Fh, 4Eh, 0Dh      ; 1000:911d  UNCTION.
-        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 41h, 20h, 20h      ; 1000:9125  .ALT-A  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:912d        SE
-        DB  45h, 4Bh, 20h, 41h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:9135  EK ALL..
-        DB  41h, 4Ch, 54h, 2Dh, 42h, 20h, 20h, 20h      ; 1000:913d  ALT-B   
-        DB  20h, 20h, 20h, 20h, 20h, 53h, 45h, 45h      ; 1000:9145       SEE
-        DB  4Bh, 20h, 45h, 4Eh, 45h, 4Dh, 59h, 20h      ; 1000:914d  K ENEMY 
-        DB  42h, 41h, 53h, 45h, 0Dh, 0Ah, 41h, 4Ch      ; 1000:9155  BASE..AL
-        DB  54h, 2Dh, 43h, 20h, 20h, 20h, 20h, 20h      ; 1000:915d  T-C     
-        DB  20h, 20h, 20h, 52h, 45h, 53h, 45h, 54h      ; 1000:9165     RESET
-        DB  20h, 41h, 55h, 54h, 4Fh, 20h, 53h, 45h      ; 1000:916d   AUTO SE
-        DB  45h, 4Bh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:9175  EK..ALT-
-        DB  44h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:917d  D       
-        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:9185   SEEK CL
-        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 44h, 4Fh      ; 1000:918d  OSEST DO
-        DB  43h, 4Bh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:9195  CK..ALT-
-        DB  45h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:919d  E       
-        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:91a5   SEEK CL
-        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 45h, 4Eh      ; 1000:91ad  OSEST EN
-        DB  45h, 52h, 47h, 59h, 0Dh, 0Ah, 41h, 4Ch      ; 1000:91b5  ERGY..AL
-        DB  54h, 2Dh, 47h, 20h, 20h, 20h, 20h, 20h      ; 1000:91bd  T-G     
-        DB  20h, 20h, 20h, 53h, 45h, 45h, 4Bh, 20h      ; 1000:91c5     SEEK 
-        DB  43h, 4Ch, 4Fh, 53h, 45h, 53h, 54h, 20h      ; 1000:91cd  CLOSEST 
-        DB  47h, 41h, 54h, 45h, 57h, 41h, 59h, 0Dh      ; 1000:91d5  GATEWAY.
-        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 48h, 20h, 20h      ; 1000:91dd  .ALT-H  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:91e5        SE
-        DB  45h, 4Bh, 20h, 48h, 4Fh, 4Dh, 49h, 4Eh      ; 1000:91ed  EK HOMIN
-        DB  47h, 20h, 44h, 45h, 56h, 49h, 43h, 45h      ; 1000:91f5  G DEVICE
-        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 49h, 20h      ; 1000:91fd  ..ALT-I 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:9205         S
-        DB  45h, 45h, 4Bh, 20h, 43h, 4Ch, 4Fh, 53h      ; 1000:920d  EEK CLOS
-        DB  45h, 53h, 54h, 20h, 49h, 4Eh, 56h, 49h      ; 1000:9215  EST INVI
-        DB  53h, 4Fh, 0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh      ; 1000:921d  SO..ALT-
-        DB  4Dh, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:9225  M       
-        DB  20h, 53h, 45h, 45h, 4Bh, 20h, 43h, 4Ch      ; 1000:922d   SEEK CL
-        DB  4Fh, 53h, 45h, 53h, 54h, 20h, 4Dh, 49h      ; 1000:9235  OSEST MI
-        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:923d  NE SWEEP
-        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 51h, 20h      ; 1000:9245  ..ALT-Q 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 53h      ; 1000:924d         S
-        DB  45h, 45h, 4Bh, 20h, 46h, 41h, 45h, 52h      ; 1000:9255  EEK FAER
-        DB  59h, 20h, 51h, 55h, 45h, 45h, 4Eh, 0Dh      ; 1000:925d  Y QUEEN.
-        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 53h, 20h, 20h      ; 1000:9265  .ALT-S  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:926d        SE
-        DB  45h, 4Bh, 20h, 45h, 4Eh, 45h, 4Dh, 59h      ; 1000:9275  EK ENEMY
-        DB  20h, 53h, 48h, 49h, 50h, 0Dh, 0Ah, 41h      ; 1000:927d   SHIP..A
-        DB  4Ch, 54h, 2Dh, 54h, 20h, 20h, 20h, 20h      ; 1000:9285  LT-T    
-        DB  20h, 20h, 20h, 20h, 53h, 45h, 45h, 4Bh      ; 1000:928d      SEEK
-        DB  20h, 43h, 4Ch, 4Fh, 53h, 45h, 53h, 54h      ; 1000:9295   CLOSEST
-        DB  20h, 54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh      ; 1000:929d   TORPEDO
-        DB  0Dh, 0Ah, 41h, 4Ch, 54h, 2Dh, 56h, 20h      ; 1000:92a5  ..ALT-V 
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 41h      ; 1000:92ad         A
-        DB  56h, 4Fh, 49h, 44h, 20h, 45h, 4Eh, 45h      ; 1000:92b5  VOID ENE
-        DB  4Dh, 59h, 20h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:92bd  MY SHIP.
-        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 58h, 20h, 20h      ; 1000:92c5  .ALT-X  
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 53h, 45h      ; 1000:92cd        SE
-        DB  45h, 4Bh, 20h, 45h, 58h, 50h, 45h, 52h      ; 1000:92d5  EK EXPER
-        DB  49h, 4Dh, 45h, 4Eh, 54h, 41h, 4Ch, 0Dh      ; 1000:92dd  IMENTAL.
-        DB  0Ah, 41h, 4Ch, 54h, 2Dh, 46h, 31h, 20h      ; 1000:92e5  .ALT-F1 
-        DB  74h, 6Fh, 20h, 46h, 34h, 20h, 53h, 45h      ; 1000:92ed  to F4 SE
-        DB  45h, 4Bh, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:92f5  EK YOUR 
-        DB  53h, 48h, 49h, 50h, 53h, 0Dh, 0Ah, 41h      ; 1000:92fd  SHIPS..A
-        DB  4Ch, 54h, 2Dh, 46h, 39h, 20h, 20h, 20h      ; 1000:9305  LT-F9   
-        DB  20h, 20h, 20h, 20h, 53h, 45h, 45h, 4Bh      ; 1000:930d      SEEK
-        DB  20h, 4Dh, 49h, 4Eh, 49h, 2Dh, 42h, 41h      ; 1000:9315   MINI-BA
-        DB  53h, 45h, 00h                               ; 1000:931d  SE.
+        call_script _script_90ed                        ; 1000:90ea
 
 ; 1000:9320
 LAB_1000_9320:
         CLC                                             ; 1000:9320
         RET                                             ; 1000:9321
 LAB_1000_9322:
-        CALL print_inline                               ; 1000:9322
-        ; inline script -> 1000:9512  <c3><clear>             MESSAGE SYSTEM   <c1>   MESSAGES MAY BE
-        ; SENT TO YOUR OPPONENT  WHILE PLAYING THE GAME.  THE TAB KEY  (OVER THE Ctrl KEY) IS USED TO ENTE
-; 1000:9325
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:9325  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:932d          
-        DB  20h, 4Dh, 45h, 53h, 53h, 41h, 47h, 45h      ; 1000:9335   MESSAGE
-        DB  20h, 53h, 59h, 53h, 54h, 45h, 4Dh, 0Dh      ; 1000:933d   SYSTEM.
-        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 4Dh, 45h      ; 1000:9345  ...   ME
-        DB  53h, 53h, 41h, 47h, 45h, 53h, 20h, 4Dh      ; 1000:934d  SSAGES M
-        DB  41h, 59h, 20h, 42h, 45h, 20h, 53h, 45h      ; 1000:9355  AY BE SE
-        DB  4Eh, 54h, 20h, 54h, 4Fh, 20h, 59h, 4Fh      ; 1000:935d  NT TO YO
-        DB  55h, 52h, 20h, 4Fh, 50h, 50h, 4Fh, 4Eh      ; 1000:9365  UR OPPON
-        DB  45h, 4Eh, 54h, 0Dh, 0Ah, 57h, 48h, 49h      ; 1000:936d  ENT..WHI
-        DB  4Ch, 45h, 20h, 50h, 4Ch, 41h, 59h, 49h      ; 1000:9375  LE PLAYI
-        DB  4Eh, 47h, 20h, 54h, 48h, 45h, 20h, 47h      ; 1000:937d  NG THE G
-        DB  41h, 4Dh, 45h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:9385  AME.  TH
-        DB  45h, 20h, 54h, 41h, 42h, 20h, 4Bh, 45h      ; 1000:938d  E TAB KE
-        DB  59h, 0Dh, 0Ah, 28h, 4Fh, 56h, 45h, 52h      ; 1000:9395  Y..(OVER
-        DB  20h, 54h, 48h, 45h, 20h, 43h, 74h, 72h      ; 1000:939d   THE Ctr
-        DB  6Ch, 20h, 4Bh, 45h, 59h, 29h, 20h, 49h      ; 1000:93a5  l KEY) I
-        DB  53h, 20h, 55h, 53h, 45h, 44h, 20h, 54h      ; 1000:93ad  S USED T
-        DB  4Fh, 20h, 45h, 4Eh, 54h, 45h, 52h, 20h      ; 1000:93b5  O ENTER 
-        DB  41h, 4Eh, 44h, 0Dh, 0Ah, 45h, 58h, 49h      ; 1000:93bd  AND..EXI
-        DB  54h, 20h, 4Dh, 45h, 53h, 53h, 41h, 47h      ; 1000:93c5  T MESSAG
-        DB  45h, 20h, 4Dh, 4Fh, 44h, 45h, 2Eh, 20h      ; 1000:93cd  E MODE. 
-        DB  20h, 41h, 20h, 43h, 55h, 52h, 53h, 4Fh      ; 1000:93d5   A CURSO
-        DB  52h, 20h, 41h, 50h, 50h, 45h, 41h, 52h      ; 1000:93dd  R APPEAR
-        DB  53h, 20h, 41h, 54h, 0Dh, 0Ah, 54h, 48h      ; 1000:93e5  S AT..TH
-        DB  45h, 20h, 4Eh, 45h, 58h, 54h, 20h, 54h      ; 1000:93ed  E NEXT T
-        DB  4Fh, 20h, 4Ch, 41h, 53h, 54h, 20h, 4Ch      ; 1000:93f5  O LAST L
-        DB  49h, 4Eh, 45h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:93fd  INE OF T
-        DB  48h, 45h, 20h, 53h, 43h, 52h, 45h, 45h      ; 1000:9405  HE SCREE
-        DB  4Eh, 20h, 54h, 4Fh, 0Dh, 0Ah, 49h, 4Eh      ; 1000:940d  N TO..IN
-        DB  44h, 49h, 43h, 41h, 54h, 45h, 20h, 4Eh      ; 1000:9415  DICATE N
-        DB  45h, 58h, 54h, 20h, 43h, 48h, 41h, 52h      ; 1000:941d  EXT CHAR
-        DB  41h, 43h, 54h, 45h, 52h, 20h, 50h, 4Fh      ; 1000:9425  ACTER PO
-        DB  53h, 49h, 54h, 49h, 4Fh, 4Eh, 2Eh, 20h      ; 1000:942d  SITION. 
-        DB  20h, 4Dh, 4Fh, 53h, 54h, 0Dh, 0Ah, 41h      ; 1000:9435   MOST..A
-        DB  53h, 43h, 49h, 49h, 20h, 43h, 48h, 41h      ; 1000:943d  SCII CHA
-        DB  52h, 41h, 43h, 54h, 45h, 52h, 53h, 20h      ; 1000:9445  RACTERS 
-        DB  4Dh, 41h, 59h, 20h, 42h, 45h, 20h, 53h      ; 1000:944d  MAY BE S
-        DB  45h, 4Eh, 54h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:9455  ENT.  TH
-        DB  45h, 20h, 42h, 41h, 43h, 4Bh, 2Dh, 0Dh      ; 1000:945d  E BACK-.
-        DB  0Ah, 53h, 50h, 41h, 43h, 45h, 20h, 4Bh      ; 1000:9465  .SPACE K
-        DB  45h, 59h, 20h, 57h, 49h, 4Ch, 4Ch, 20h      ; 1000:946d  EY WILL 
-        DB  41h, 4Ch, 4Ch, 4Fh, 57h, 20h, 45h, 44h      ; 1000:9475  ALLOW ED
-        DB  49h, 54h, 49h, 4Eh, 47h, 2Eh, 20h, 54h      ; 1000:947d  ITING. T
-        DB  48h, 45h, 20h, 52h, 45h, 54h, 55h, 52h      ; 1000:9485  HE RETUR
-        DB  4Eh, 0Dh, 0Ah, 4Bh, 45h, 59h, 20h, 43h      ; 1000:948d  N..KEY C
-        DB  41h, 55h, 53h, 45h, 53h, 20h, 54h, 48h      ; 1000:9495  AUSES TH
-        DB  45h, 20h, 4Dh, 45h, 53h, 53h, 41h, 47h      ; 1000:949d  E MESSAG
-        DB  45h, 20h, 54h, 4Fh, 20h, 42h, 45h, 20h      ; 1000:94a5  E TO BE 
-        DB  53h, 45h, 4Eh, 54h, 2Eh, 20h, 20h, 41h      ; 1000:94ad  SENT.  A
-        DB  4Eh, 59h, 0Dh, 0Ah, 4Dh, 45h, 53h, 53h      ; 1000:94b5  NY..MESS
-        DB  41h, 47h, 45h, 53h, 20h, 54h, 4Fh, 20h      ; 1000:94bd  AGES TO 
-        DB  59h, 4Fh, 55h, 20h, 57h, 49h, 4Ch, 4Ch      ; 1000:94c5  YOU WILL
-        DB  20h, 41h, 4Ch, 57h, 41h, 59h, 53h, 20h      ; 1000:94cd   ALWAYS 
-        DB  41h, 50h, 50h, 45h, 41h, 52h, 20h, 4Fh      ; 1000:94d5  APPEAR O
-        DB  4Eh, 0Dh, 0Ah, 54h, 48h, 45h, 20h, 4Ch      ; 1000:94dd  N..THE L
-        DB  41h, 53h, 54h, 20h, 4Ch, 49h, 4Eh, 45h      ; 1000:94e5  AST LINE
-        DB  20h, 4Fh, 46h, 20h, 54h, 48h, 45h, 20h      ; 1000:94ed   OF THE 
-        DB  53h, 43h, 52h, 45h, 45h, 4Eh, 20h, 46h      ; 1000:94f5  SCREEN F
-        DB  4Fh, 52h, 20h, 41h, 42h, 4Fh, 55h, 54h      ; 1000:94fd  OR ABOUT
-        DB  0Dh, 0Ah, 37h, 20h, 53h, 45h, 43h, 4Fh      ; 1000:9505  ..7 SECO
-        DB  4Eh, 44h, 53h, 2Eh, 00h                     ; 1000:950d  NDS..
+        call_script _script_9325                        ; 1000:9322
 
 ; 1000:9512
 LAB_1000_9512:
         CLC                                             ; 1000:9512
         RET                                             ; 1000:9513
 LAB_1000_9514:
-        CALL print_inline                               ; 1000:9514
-        ; inline script -> 1000:96c8  <c3><clear>           BUILDING A BASE   <c1>   THE MINI-BASES
-        ; SCATTERED THROUGHOUT  THE UNIVERSE (IN YOUR PLANE) CAN BE  CONVERTED INTO A NEW BASE.  YOU MUST
-        ; FI
-; 1000:9517
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:9517  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 42h      ; 1000:951f         B
-        DB  55h, 49h, 4Ch, 44h, 49h, 4Eh, 47h, 20h      ; 1000:9527  UILDING 
-        DB  41h, 20h, 42h, 41h, 53h, 45h, 0Dh, 0Ah      ; 1000:952f  A BASE..
-        DB  0Ah, 01h, 20h, 20h, 20h, 54h, 48h, 45h      ; 1000:9537  ..   THE
-        DB  20h, 4Dh, 49h, 4Eh, 49h, 2Dh, 42h, 41h      ; 1000:953f   MINI-BA
-        DB  53h, 45h, 53h, 20h, 53h, 43h, 41h, 54h      ; 1000:9547  SES SCAT
-        DB  54h, 45h, 52h, 45h, 44h, 20h, 54h, 48h      ; 1000:954f  TERED TH
-        DB  52h, 4Fh, 55h, 47h, 48h, 4Fh, 55h, 54h      ; 1000:9557  ROUGHOUT
-        DB  0Dh, 0Ah, 54h, 48h, 45h, 20h, 55h, 4Eh      ; 1000:955f  ..THE UN
-        DB  49h, 56h, 45h, 52h, 53h, 45h, 20h, 28h      ; 1000:9567  IVERSE (
-        DB  49h, 4Eh, 20h, 59h, 4Fh, 55h, 52h, 20h      ; 1000:956f  IN YOUR 
-        DB  50h, 4Ch, 41h, 4Eh, 45h, 29h, 20h, 43h      ; 1000:9577  PLANE) C
-        DB  41h, 4Eh, 20h, 42h, 45h, 0Dh, 0Ah, 43h      ; 1000:957f  AN BE..C
-        DB  4Fh, 4Eh, 56h, 45h, 52h, 54h, 45h, 44h      ; 1000:9587  ONVERTED
-        DB  20h, 49h, 4Eh, 54h, 4Fh, 20h, 41h, 20h      ; 1000:958f   INTO A 
-        DB  4Eh, 45h, 57h, 20h, 42h, 41h, 53h, 45h      ; 1000:9597  NEW BASE
-        DB  2Eh, 20h, 20h, 59h, 4Fh, 55h, 20h, 4Dh      ; 1000:959f  .  YOU M
-        DB  55h, 53h, 54h, 20h, 46h, 49h, 4Ch, 4Ch      ; 1000:95a7  UST FILL
-        DB  0Dh, 0Ah, 54h, 48h, 45h, 4Dh, 20h, 57h      ; 1000:95af  ..THEM W
-        DB  49h, 54h, 48h, 20h, 59h, 4Fh, 55h, 52h      ; 1000:95b7  ITH YOUR
-        DB  20h, 53h, 48h, 49h, 50h, 53h, 20h, 41h      ; 1000:95bf   SHIPS A
-        DB  46h, 54h, 45h, 52h, 20h, 59h, 4Fh, 55h      ; 1000:95c7  FTER YOU
-        DB  20h, 46h, 4Ch, 41h, 47h, 20h, 49h, 54h      ; 1000:95cf   FLAG IT
-        DB  2Eh, 0Dh, 0Ah, 57h, 48h, 45h, 4Eh, 20h      ; 1000:95d7  ...WHEN 
-        DB  49h, 54h, 20h, 48h, 41h, 53h, 20h, 22h      ; 1000:95df  IT HAS "
-        DB  47h, 52h, 4Fh, 57h, 4Eh, 22h, 20h, 54h      ; 1000:95e7  GROWN" T
-        DB  4Fh, 20h, 46h, 55h, 4Ch, 4Ch, 20h, 53h      ; 1000:95ef  O FULL S
-        DB  49h, 5Ah, 45h, 2Ch, 20h, 41h, 4Eh, 44h      ; 1000:95f7  IZE, AND
-        DB  20h, 59h, 4Fh, 55h, 52h, 0Dh, 0Ah, 43h      ; 1000:95ff   YOUR..C
-        DB  55h, 52h, 52h, 45h, 4Eh, 54h, 20h, 42h      ; 1000:9607  URRENT B
-        DB  41h, 53h, 45h, 20h, 49h, 53h, 20h, 44h      ; 1000:960f  ASE IS D
-        DB  45h, 53h, 54h, 52h, 4Fh, 59h, 45h, 44h      ; 1000:9617  ESTROYED
-        DB  2Ch, 20h, 41h, 4Eh, 44h, 20h, 59h, 4Fh      ; 1000:961f  , AND YO
-        DB  55h, 20h, 44h, 4Fh, 43h, 4Bh, 0Dh, 0Ah      ; 1000:9627  U DOCK..
-        DB  41h, 20h, 53h, 48h, 49h, 50h, 20h, 41h      ; 1000:962f  A SHIP A
-        DB  54h, 20h, 49h, 54h, 2Ch, 20h, 49h, 54h      ; 1000:9637  T IT, IT
-        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 43h, 4Fh      ; 1000:963f   WILL CO
-        DB  4Eh, 56h, 45h, 52h, 54h, 20h, 49h, 4Eh      ; 1000:9647  NVERT IN
-        DB  54h, 4Fh, 20h, 41h, 20h, 4Eh, 45h, 57h      ; 1000:964f  TO A NEW
-        DB  0Dh, 0Ah, 42h, 41h, 53h, 45h, 2Eh, 20h      ; 1000:9657  ..BASE. 
-        DB  20h, 49h, 54h, 20h, 43h, 41h, 4Eh, 20h      ; 1000:965f   IT CAN 
-        DB  41h, 4Ch, 53h, 4Fh, 20h, 42h, 45h, 20h      ; 1000:9667  ALSO BE 
-        DB  55h, 53h, 45h, 44h, 20h, 41h, 53h, 20h      ; 1000:966f  USED AS 
-        DB  41h, 4Eh, 20h, 45h, 4Eh, 45h, 52h, 47h      ; 1000:9677  AN ENERG
-        DB  59h, 0Dh, 0Ah, 53h, 54h, 4Fh, 52h, 41h      ; 1000:967f  Y..STORA
-        DB  47h, 45h, 20h, 44h, 45h, 56h, 49h, 43h      ; 1000:9687  GE DEVIC
-        DB  45h, 2Eh, 20h, 20h, 55h, 53h, 45h, 20h      ; 1000:968f  E.  USE 
-        DB  54h, 48h, 45h, 20h, 22h, 47h, 22h, 20h      ; 1000:9697  THE "G" 
-        DB  28h, 47h, 45h, 54h, 20h, 4Dh, 49h, 4Eh      ; 1000:969f  (GET MIN
-        DB  45h, 29h, 0Dh, 0Ah, 54h, 4Fh, 20h, 52h      ; 1000:96a7  E)..TO R
-        DB  45h, 43h, 4Fh, 56h, 45h, 52h, 20h, 45h      ; 1000:96af  ECOVER E
-        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 46h, 52h      ; 1000:96b7  NERGY FR
-        DB  4Fh, 4Dh, 20h, 49h, 54h, 2Eh, 0Dh, 0Ah      ; 1000:96bf  OM IT...
-        DB  00h                                         ; 1000:96c7  .
+        call_script _script_9517                        ; 1000:9514
 
 ; 1000:96c8
 LAB_1000_96c8:
         CLC                                             ; 1000:96c8
         RET                                             ; 1000:96c9
 LAB_1000_96ca:
-        CALL print_inline                               ; 1000:96ca
-        ; inline script -> 1000:9935  <c3><clear>             SCORING SYSTEM   <c1>   SCORES ARE BASED ON
-        ; THE AMOUNT OF  DAMAGE YOU INFLICT ON YOUR ENEMIES AND  THE AMOUNT OF ENERGY YOU HAVE LEFT AT
-; 1000:96cd
-        DB  03h, 0Bh, 20h, 20h, 20h, 20h                ; 1000:96cd  ..    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:96d5          
-        DB  20h, 53h, 43h, 4Fh, 52h, 49h, 4Eh, 47h      ; 1000:96dd   SCORING
-        DB  20h, 53h, 59h, 53h, 54h, 45h, 4Dh, 0Dh      ; 1000:96e5   SYSTEM.
-        DB  0Ah, 0Ah, 01h, 20h, 20h, 20h, 53h, 43h      ; 1000:96ed  ...   SC
-        DB  4Fh, 52h, 45h, 53h, 20h, 41h, 52h, 45h      ; 1000:96f5  ORES ARE
-        DB  20h, 42h, 41h, 53h, 45h, 44h, 20h, 4Fh      ; 1000:96fd   BASED O
-        DB  4Eh, 20h, 54h, 48h, 45h, 20h, 41h, 4Dh      ; 1000:9705  N THE AM
-        DB  4Fh, 55h, 4Eh, 54h, 20h, 4Fh, 46h, 0Dh      ; 1000:970d  OUNT OF.
-        DB  0Ah, 44h, 41h, 4Dh, 41h, 47h, 45h, 20h      ; 1000:9715  .DAMAGE 
-        DB  59h, 4Fh, 55h, 20h, 49h, 4Eh, 46h, 4Ch      ; 1000:971d  YOU INFL
-        DB  49h, 43h, 54h, 20h, 4Fh, 4Eh, 20h, 59h      ; 1000:9725  ICT ON Y
-        DB  4Fh, 55h, 52h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:972d  OUR ENEM
-        DB  49h, 45h, 53h, 20h, 41h, 4Eh, 44h, 0Dh      ; 1000:9735  IES AND.
-        DB  0Ah, 54h, 48h, 45h, 20h, 41h, 4Dh, 4Fh      ; 1000:973d  .THE AMO
-        DB  55h, 4Eh, 54h, 20h, 4Fh, 46h, 20h, 45h      ; 1000:9745  UNT OF E
-        DB  4Eh, 45h, 52h, 47h, 59h, 20h, 59h, 4Fh      ; 1000:974d  NERGY YO
-        DB  55h, 20h, 48h, 41h, 56h, 45h, 20h, 4Ch      ; 1000:9755  U HAVE L
-        DB  45h, 46h, 54h, 20h, 41h, 54h, 0Dh, 0Ah      ; 1000:975d  EFT AT..
-        DB  45h, 4Eh, 44h, 20h, 4Fh, 46h, 20h, 54h      ; 1000:9765  END OF T
-        DB  48h, 45h, 20h, 47h, 41h, 4Dh, 45h, 2Eh      ; 1000:976d  HE GAME.
-        DB  20h, 20h, 41h, 4Ch, 4Ch, 20h, 44h, 41h      ; 1000:9775    ALL DA
-        DB  4Dh, 41h, 47h, 45h, 20h, 41h, 4Eh, 44h      ; 1000:977d  MAGE AND
-        DB  20h, 45h, 4Eh, 45h, 52h, 47h, 59h, 0Dh      ; 1000:9785   ENERGY.
-        DB  0Ah, 44h, 52h, 41h, 49h, 4Eh, 20h, 44h      ; 1000:978d  .DRAIN D
-        DB  55h, 45h, 20h, 54h, 4Fh, 20h, 59h, 4Fh      ; 1000:9795  UE TO YO
-        DB  55h, 52h, 20h, 54h, 4Fh, 52h, 50h, 45h      ; 1000:979d  UR TORPE
-        DB  44h, 4Fh, 45h, 53h, 2Ch, 20h, 50h, 48h      ; 1000:97a5  DOES, PH
-        DB  41h, 53h, 45h, 52h, 53h, 2Ch, 20h, 4Fh      ; 1000:97ad  ASERS, O
-        DB  52h, 0Dh, 0Ah, 4Dh, 49h, 4Eh, 45h, 53h      ; 1000:97b5  R..MINES
-        DB  20h, 54h, 4Fh, 20h, 41h, 4Ch, 4Ch, 20h      ; 1000:97bd   TO ALL 
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 20h, 42h, 41h      ; 1000:97c5  ENEMY BA
-        DB  53h, 45h, 53h, 20h, 4Fh, 52h, 20h, 53h      ; 1000:97cd  SES OR S
-        DB  48h, 49h, 50h, 53h, 20h, 49h, 53h, 0Dh      ; 1000:97d5  HIPS IS.
-        DB  0Ah, 44h, 49h, 56h, 49h, 44h, 45h, 44h      ; 1000:97dd  .DIVIDED
-        DB  20h, 42h, 59h, 20h, 31h, 30h, 30h, 20h      ; 1000:97e5   BY 100 
-        DB  41h, 4Eh, 44h, 20h, 41h, 44h, 44h, 45h      ; 1000:97ed  AND ADDE
-        DB  44h, 20h, 54h, 4Fh, 20h, 59h, 4Fh, 55h      ; 1000:97f5  D TO YOU
-        DB  52h, 20h, 43h, 55h, 52h, 52h, 45h, 4Eh      ; 1000:97fd  R CURREN
-        DB  54h, 0Dh, 0Ah, 53h, 43h, 4Fh, 52h, 45h      ; 1000:9805  T..SCORE
-        DB  20h, 28h, 57h, 48h, 49h, 43h, 48h, 20h      ; 1000:980d   (WHICH 
-        DB  49h, 53h, 20h, 44h, 49h, 53h, 50h, 4Ch      ; 1000:9815  IS DISPL
-        DB  41h, 59h, 45h, 44h, 20h, 49h, 4Eh, 20h      ; 1000:981d  AYED IN 
-        DB  42h, 41h, 53h, 45h, 20h, 56h, 49h, 45h      ; 1000:9825  BASE VIE
-        DB  57h, 29h, 2Eh, 0Dh, 0Ah, 41h, 54h, 20h      ; 1000:982d  W)...AT 
-        DB  54h, 48h, 45h, 20h, 45h, 4Eh, 44h, 20h      ; 1000:9835  THE END 
-        DB  4Fh, 46h, 20h, 54h, 48h, 45h, 20h, 47h      ; 1000:983d  OF THE G
-        DB  41h, 4Dh, 45h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:9845  AME, THE
-        DB  20h, 54h, 4Fh, 54h, 41h, 4Ch, 20h, 45h      ; 1000:984d   TOTAL E
-        DB  4Eh, 45h, 52h, 47h, 59h, 0Dh, 0Ah, 4Ch      ; 1000:9855  NERGY..L
-        DB  45h, 46h, 54h, 20h, 41h, 54h, 20h, 59h      ; 1000:985d  EFT AT Y
-        DB  4Fh, 55h, 52h, 20h, 42h, 41h, 53h, 45h      ; 1000:9865  OUR BASE
-        DB  20h, 41h, 4Eh, 44h, 20h, 4Fh, 4Eh, 20h      ; 1000:986d   AND ON 
-        DB  59h, 4Fh, 55h, 52h, 20h, 53h, 48h, 49h      ; 1000:9875  YOUR SHI
-        DB  50h, 53h, 20h, 49h, 53h, 0Dh, 0Ah, 41h      ; 1000:987d  PS IS..A
-        DB  4Ch, 53h, 4Fh, 20h, 44h, 49h, 56h, 49h      ; 1000:9885  LSO DIVI
-        DB  44h, 45h, 44h, 20h, 42h, 59h, 20h, 31h      ; 1000:988d  DED BY 1
-        DB  30h, 30h, 20h, 41h, 4Eh, 44h, 20h, 41h      ; 1000:9895  00 AND A
-        DB  44h, 44h, 45h, 44h, 20h, 54h, 4Fh, 20h      ; 1000:989d  DDED TO 
-        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 0Dh      ; 1000:98a5  CURRENT.
-        DB  0Ah, 53h, 43h, 4Fh, 52h, 45h, 20h, 54h      ; 1000:98ad  .SCORE T
-        DB  4Fh, 20h, 47h, 45h, 54h, 20h, 59h, 4Fh      ; 1000:98b5  O GET YO
-        DB  55h, 52h, 20h, 43h, 4Fh, 4Dh, 50h, 4Fh      ; 1000:98bd  UR COMPO
-        DB  53h, 49h, 54h, 45h, 20h, 53h, 43h, 4Fh      ; 1000:98c5  SITE SCO
-        DB  52h, 45h, 2Eh, 0Dh, 0Ah, 0Ah, 20h, 20h      ; 1000:98cd  RE....  
-        DB  20h, 20h, 49h, 4Eh, 20h, 41h, 4Ch, 4Ch      ; 1000:98d5    IN ALL
-        DB  20h, 47h, 41h, 4Dh, 45h, 20h, 4Dh, 4Fh      ; 1000:98dd   GAME MO
-        DB  44h, 45h, 53h, 2Ch, 20h, 54h, 48h, 45h      ; 1000:98e5  DES, THE
-        DB  20h, 48h, 49h, 47h, 48h, 45h, 53h, 54h      ; 1000:98ed   HIGHEST
-        DB  20h, 53h, 43h, 4Fh, 52h, 45h, 0Dh, 0Ah      ; 1000:98f5   SCORE..
-        DB  57h, 49h, 4Eh, 53h, 20h, 41h, 4Eh, 44h      ; 1000:98fd  WINS AND
-        DB  20h, 49h, 53h, 20h, 52h, 45h, 46h, 4Ch      ; 1000:9905   IS REFL
-        DB  45h, 43h, 54h, 45h, 44h, 20h, 49h, 4Eh      ; 1000:990d  ECTED IN
-        DB  20h, 54h, 48h, 45h, 20h, 53h, 54h, 41h      ; 1000:9915   THE STA
-        DB  54h, 49h, 53h, 54h, 49h, 43h, 53h, 0Dh      ; 1000:991d  TISTICS.
-        DB  0Ah, 53h, 41h, 56h, 45h, 44h, 20h, 54h      ; 1000:9925  .SAVED T
-        DB  4Fh, 20h, 44h, 49h, 53h, 4Bh, 2Eh, 00h      ; 1000:992d  O DISK..
+        call_script _script_96cd                        ; 1000:96ca
 
 ; 1000:9935
 LAB_1000_9935:
         CLC                                             ; 1000:9935
         RET                                             ; 1000:9936
 LAB_1000_9937:
-        CALL print_inline                               ; 1000:9937
-        ; inline script -> 1000:99b8  <c1><clear>  HIT Esc TO PAUSE GAME.   AFTER 3 SECONDS PAUSE
-        ; MESSAGE WILL APPEAR.   BOTH PLAYERS MUST THEN   HIT Esc TO CONTINUE.
-; 1000:993a
-        DB  01h, 0Bh, 0Ah, 20h, 48h, 49h                ; 1000:993a  ... HI
-        DB  54h, 20h, 45h, 73h, 63h, 20h, 54h, 4Fh      ; 1000:9942  T Esc TO
-        DB  20h, 50h, 41h, 55h, 53h, 45h, 20h, 47h      ; 1000:994a   PAUSE G
-        DB  41h, 4Dh, 45h, 2Eh, 0Dh, 0Ah, 20h, 41h      ; 1000:9952  AME... A
-        DB  46h, 54h, 45h, 52h, 20h, 33h, 20h, 53h      ; 1000:995a  FTER 3 S
-        DB  45h, 43h, 4Fh, 4Eh, 44h, 53h, 20h, 50h      ; 1000:9962  ECONDS P
-        DB  41h, 55h, 53h, 45h, 0Dh, 0Ah, 20h, 4Dh      ; 1000:996a  AUSE.. M
-        DB  45h, 53h, 53h, 41h, 47h, 45h, 20h, 57h      ; 1000:9972  ESSAGE W
-        DB  49h, 4Ch, 4Ch, 20h, 41h, 50h, 50h, 45h      ; 1000:997a  ILL APPE
-        DB  41h, 52h, 2Eh, 0Dh, 0Ah, 20h, 42h, 4Fh      ; 1000:9982  AR... BO
-        DB  54h, 48h, 20h, 50h, 4Ch, 41h, 59h, 45h      ; 1000:998a  TH PLAYE
-        DB  52h, 53h, 20h, 4Dh, 55h, 53h, 54h, 20h      ; 1000:9992  RS MUST 
-        DB  54h, 48h, 45h, 4Eh, 0Dh, 0Ah, 20h, 48h      ; 1000:999a  THEN.. H
-        DB  49h, 54h, 20h, 45h, 73h, 63h, 20h, 54h      ; 1000:99a2  IT Esc T
-        DB  4Fh, 20h, 43h, 4Fh, 4Eh, 54h, 49h, 4Eh      ; 1000:99aa  O CONTIN
-        DB  55h, 45h, 2Eh, 0Dh, 0Ah, 0FFh               ; 1000:99b2  UE....
+        call_script _script_993a                        ; 1000:9937
 
 ; 1000:99b8
 LAB_1000_99b8:
@@ -12645,20 +10828,7 @@ LAB_1000_99b8:
         MOV WORD PTR DS:[39B7h], 82h                    ; 1000:99c3
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:99c9
 LAB_1000_99cc:
-        CALL print_inline                               ; 1000:99cc
-        ; inline script -> 1000:9a19  <c1><clear>     DIRECTION METER   GREEN HAND -> DESIRED   RED HAND
-        ; -> ACTUAL
-; 1000:99cf
-        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:99cf  ...   
-        DB  20h, 44h, 49h, 52h, 45h, 43h, 54h, 49h      ; 1000:99d7   DIRECTI
-        DB  4Fh, 4Eh, 20h, 4Dh, 45h, 54h, 45h, 52h      ; 1000:99df  ON METER
-        DB  0Dh, 0Ah, 20h, 47h, 52h, 45h, 45h, 4Eh      ; 1000:99e7  .. GREEN
-        DB  20h, 48h, 41h, 4Eh, 44h, 20h, 2Dh, 3Eh      ; 1000:99ef   HAND ->
-        DB  20h, 44h, 45h, 53h, 49h, 52h, 45h, 44h      ; 1000:99f7   DESIRED
-        DB  0Dh, 0Ah, 20h, 52h, 45h, 44h, 20h, 48h      ; 1000:99ff  .. RED H
-        DB  41h, 4Eh, 44h, 20h, 20h, 20h, 2Dh, 3Eh      ; 1000:9a07  AND   ->
-        DB  20h, 41h, 43h, 54h, 55h, 41h, 4Ch, 0Dh      ; 1000:9a0f   ACTUAL.
-        DB  0Ah, 0FFh                                   ; 1000:9a17  ..
+        call_script _script_99cf                        ; 1000:99cc
 
 ; 1000:9a19
 LAB_1000_9a19:
@@ -12666,19 +10836,7 @@ LAB_1000_9a19:
         MOV WORD PTR DS:[39B7h], 16h                    ; 1000:9a1f
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9a25
 LAB_1000_9a28:
-        CALL print_inline                               ; 1000:9a28
-        ; inline script -> 1000:9a73  <c1><clear>     IMPULSE METER   GREEN HAND -> DESIRED   RED HAND
-        ; -> ACTUAL
-; 1000:9a2b
-        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9a2b  ...   
-        DB  20h, 49h, 4Dh, 50h, 55h, 4Ch, 53h, 45h      ; 1000:9a33   IMPULSE
-        DB  20h, 4Dh, 45h, 54h, 45h, 52h, 0Dh, 0Ah      ; 1000:9a3b   METER..
-        DB  20h, 47h, 52h, 45h, 45h, 4Eh, 20h, 48h      ; 1000:9a43   GREEN H
-        DB  41h, 4Eh, 44h, 20h, 2Dh, 3Eh, 20h, 44h      ; 1000:9a4b  AND -> D
-        DB  45h, 53h, 49h, 52h, 45h, 44h, 0Dh, 0Ah      ; 1000:9a53  ESIRED..
-        DB  20h, 52h, 45h, 44h, 20h, 48h, 41h, 4Eh      ; 1000:9a5b   RED HAN
-        DB  44h, 20h, 20h, 20h, 2Dh, 3Eh, 20h, 41h      ; 1000:9a63  D   -> A
-        DB  43h, 54h, 55h, 41h, 4Ch, 0Dh, 0Ah, 0FFh     ; 1000:9a6b  CTUAL...
+        call_script _script_9a2b                        ; 1000:9a28
 
 ; 1000:9a73
 LAB_1000_9a73:
@@ -12686,13 +10844,7 @@ LAB_1000_9a73:
         MOV WORD PTR DS:[39B7h], 16h                    ; 1000:9a79
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9a7f
 LAB_1000_9a82:
-        CALL print_inline                               ; 1000:9a82
-        ; inline script -> 1000:9a9f  <c1><clear>    NUMBER OF MINES
-; 1000:9a85
-        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9a85  ...   
-        DB  4Eh, 55h, 4Dh, 42h, 45h, 52h, 20h, 4Fh      ; 1000:9a8d  NUMBER O
-        DB  46h, 20h, 4Dh, 49h, 4Eh, 45h, 53h, 0Dh      ; 1000:9a95  F MINES.
-        DB  0Ah, 0FFh                                   ; 1000:9a9d  ..
+        call_script _script_9a85                        ; 1000:9a82
 
 ; 1000:9a9f
 LAB_1000_9a9f:
@@ -12700,13 +10852,7 @@ LAB_1000_9a9f:
         MOV WORD PTR DS:[39B7h], 8h                     ; 1000:9aa5
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9aab
 LAB_1000_9aae:
-        CALL print_inline                               ; 1000:9aae
-        ; inline script -> 1000:9acd  <c1><clear>  NUMBER OF TORPEDOES
-; 1000:9ab1
-        DB  01h, 0Bh, 0Ah, 20h, 4Eh, 55h                ; 1000:9ab1  ... NU
-        DB  4Dh, 42h, 45h, 52h, 20h, 4Fh, 46h, 20h      ; 1000:9ab9  MBER OF 
-        DB  54h, 4Fh, 52h, 50h, 45h, 44h, 4Fh, 45h      ; 1000:9ac1  TORPEDOE
-        DB  53h, 0Dh, 0Ah, 0FFh                         ; 1000:9ac9  S...
+        call_script _script_9ab1                        ; 1000:9aae
 
 ; 1000:9acd
 LAB_1000_9acd:
@@ -12714,27 +10860,7 @@ LAB_1000_9acd:
         MOV WORD PTR DS:[39B7h], 16h                    ; 1000:9ad3
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9ad9
 LAB_1000_9adc:
-        CALL print_inline                               ; 1000:9adc
-        ; inline script -> 1000:9b61  <c1><clear>  FLAG STATUS     IF F(LAG) COMMAND     IS ACTIVE, IT
-        ; WILL     BLINK INDICATING NEXT     PLANET IN RANGE WILL     BE FLAGGED.
-; 1000:9adf
-        DB  01h, 0Bh, 0Ah, 20h, 46h, 4Ch                ; 1000:9adf  ... FL
-        DB  41h, 47h, 20h, 53h, 54h, 41h, 54h, 55h      ; 1000:9ae7  AG STATU
-        DB  53h, 0Dh, 0Ah, 20h, 20h, 20h, 49h, 46h      ; 1000:9aef  S..   IF
-        DB  20h, 46h, 28h, 4Ch, 41h, 47h, 29h, 20h      ; 1000:9af7   F(LAG) 
-        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 0Dh      ; 1000:9aff  COMMAND.
-        DB  0Ah, 20h, 20h, 20h, 49h, 53h, 20h, 41h      ; 1000:9b07  .   IS A
-        DB  43h, 54h, 49h, 56h, 45h, 2Ch, 20h, 49h      ; 1000:9b0f  CTIVE, I
-        DB  54h, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:9b17  T WILL..
-        DB  20h, 20h, 20h, 42h, 4Ch, 49h, 4Eh, 4Bh      ; 1000:9b1f     BLINK
-        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:9b27   INDICAT
-        DB  49h, 4Eh, 47h, 20h, 4Eh, 45h, 58h, 54h      ; 1000:9b2f  ING NEXT
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 50h, 4Ch, 41h      ; 1000:9b37  ..   PLA
-        DB  4Eh, 45h, 54h, 20h, 49h, 4Eh, 20h, 52h      ; 1000:9b3f  NET IN R
-        DB  41h, 4Eh, 47h, 45h, 20h, 57h, 49h, 4Ch      ; 1000:9b47  ANGE WIL
-        DB  4Ch, 0Dh, 0Ah, 20h, 20h, 20h, 42h, 45h      ; 1000:9b4f  L..   BE
-        DB  20h, 46h, 4Ch, 41h, 47h, 47h, 45h, 44h      ; 1000:9b57   FLAGGED
-        DB  2Eh, 0FFh                                   ; 1000:9b5f  ..
+        call_script _script_9adf                        ; 1000:9adc
 
 ; 1000:9b61
 LAB_1000_9b61:
@@ -12742,15 +10868,7 @@ LAB_1000_9b61:
         MOV WORD PTR DS:[39B7h], 1Dh                    ; 1000:9b67
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9b6d
 LAB_1000_9b70:
-        CALL print_inline                               ; 1000:9b70
-        ; inline script -> 1000:9ba1  <c1><clear>    WARP METER   GREEN BAR -> TIME LEFT
-; 1000:9b73
-        DB  01h, 0Bh, 0Ah, 20h, 20h, 20h                ; 1000:9b73  ...   
-        DB  57h, 41h, 52h, 50h, 20h, 4Dh, 45h, 54h      ; 1000:9b7b  WARP MET
-        DB  45h, 52h, 0Dh, 0Ah, 20h, 47h, 52h, 45h      ; 1000:9b83  ER.. GRE
-        DB  45h, 4Eh, 20h, 42h, 41h, 52h, 20h, 2Dh      ; 1000:9b8b  EN BAR -
-        DB  3Eh, 20h, 54h, 49h, 4Dh, 45h, 20h, 4Ch      ; 1000:9b93  > TIME L
-        DB  45h, 46h, 54h, 0Dh, 0Ah, 0FFh               ; 1000:9b9b  EFT...
+        call_script _script_9b73                        ; 1000:9b70
 
 ; 1000:9ba1
 LAB_1000_9ba1:
@@ -12758,15 +10876,7 @@ LAB_1000_9ba1:
         MOV WORD PTR DS:[39B7h], 26h                    ; 1000:9ba7
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9bad
 LAB_1000_9bb0:
-        CALL print_inline                               ; 1000:9bb0
-        ; inline script -> 1000:9be1  <c1><clear>  INVISO METER   GREEN BAR -> TIME LEFT
-; 1000:9bb3
-        DB  01h, 0Bh, 0Ah, 20h, 49h, 4Eh                ; 1000:9bb3  ... IN
-        DB  56h, 49h, 53h, 4Fh, 20h, 4Dh, 45h, 54h      ; 1000:9bbb  VISO MET
-        DB  45h, 52h, 0Dh, 0Ah, 20h, 47h, 52h, 45h      ; 1000:9bc3  ER.. GRE
-        DB  45h, 4Eh, 20h, 42h, 41h, 52h, 20h, 2Dh      ; 1000:9bcb  EN BAR -
-        DB  3Eh, 20h, 54h, 49h, 4Dh, 45h, 20h, 4Ch      ; 1000:9bd3  > TIME L
-        DB  45h, 46h, 54h, 0Dh, 0Ah, 0FFh               ; 1000:9bdb  EFT...
+        call_script _script_9bb3                        ; 1000:9bb0
 
 ; 1000:9be1
 LAB_1000_9be1:
@@ -12774,23 +10884,7 @@ LAB_1000_9be1:
         MOV WORD PTR DS:[39B7h], 30h                    ; 1000:9be7
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9bed
 LAB_1000_9bf0:
-        CALL print_inline                               ; 1000:9bf0
-        ; inline script -> 1000:9c56  <c1><clear>  CURRENT SHIP    ALWAYS APPEARS IN    CENTER OF SCREEN.
-        ; COMMANDS AFFECT    THIS SHIP ONLY.
-; 1000:9bf3
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 55h                ; 1000:9bf3  ... CU
-        DB  52h, 52h, 45h, 4Eh, 54h, 20h, 53h, 48h      ; 1000:9bfb  RRENT SH
-        DB  49h, 50h, 0Dh, 0Ah, 20h, 20h, 41h, 4Ch      ; 1000:9c03  IP..  AL
-        DB  57h, 41h, 59h, 53h, 20h, 41h, 50h, 50h      ; 1000:9c0b  WAYS APP
-        DB  45h, 41h, 52h, 53h, 20h, 49h, 4Eh, 0Dh      ; 1000:9c13  EARS IN.
-        DB  0Ah, 20h, 20h, 43h, 45h, 4Eh, 54h, 45h      ; 1000:9c1b  .  CENTE
-        DB  52h, 20h, 4Fh, 46h, 20h, 53h, 43h, 52h      ; 1000:9c23  R OF SCR
-        DB  45h, 45h, 4Eh, 2Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:9c2b  EEN...  
-        DB  43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh, 44h, 53h      ; 1000:9c33  COMMANDS
-        DB  20h, 41h, 46h, 46h, 45h, 43h, 54h, 0Dh      ; 1000:9c3b   AFFECT.
-        DB  0Ah, 20h, 20h, 54h, 48h, 49h, 53h, 20h      ; 1000:9c43  .  THIS 
-        DB  53h, 48h, 49h, 50h, 20h, 4Fh, 4Eh, 4Ch      ; 1000:9c4b  SHIP ONL
-        DB  59h, 2Eh, 0FFh                              ; 1000:9c53  Y..
+        call_script _script_9bf3                        ; 1000:9bf0
 
 ; 1000:9c56
 LAB_1000_9c56:
@@ -12798,17 +10892,7 @@ LAB_1000_9c56:
         MOV WORD PTR DS:[39B7h], 3Ch                    ; 1000:9c5c
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9c62
 LAB_1000_9c65:
-        CALL print_inline                               ; 1000:9c65
-        ; inline script -> 1000:9ca6  <c1><clear>  COMPUTER STATUS   CURRENT SEEK OBJECT   AND DISTANCE.
-; 1000:9c68
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:9c68  ... CO
-        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 53h      ; 1000:9c70  MPUTER S
-        DB  54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h      ; 1000:9c78  TATUS.. 
-        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 20h      ; 1000:9c80  CURRENT 
-        DB  53h, 45h, 45h, 4Bh, 20h, 4Fh, 42h, 4Ah      ; 1000:9c88  SEEK OBJ
-        DB  45h, 43h, 54h, 0Dh, 0Ah, 20h, 41h, 4Eh      ; 1000:9c90  ECT.. AN
-        DB  44h, 20h, 44h, 49h, 53h, 54h, 41h, 4Eh      ; 1000:9c98  D DISTAN
-        DB  43h, 45h, 2Eh, 0Dh, 0Ah, 0FFh               ; 1000:9ca0  CE....
+        call_script _script_9c68                        ; 1000:9c65
 
 ; 1000:9ca6
 LAB_1000_9ca6:
@@ -12816,24 +10900,7 @@ LAB_1000_9ca6:
         MOV WORD PTR DS:[39B7h], 44h                    ; 1000:9cac
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9cb2
 LAB_1000_9cb5:
-        CALL print_inline                               ; 1000:9cb5
-        ; inline script -> 1000:9d23  <c1><clear>  GALAXY LEVEL    IF PLAYING IN MULTI-    GALAXIES,
-        ; CURRENT    LEVEL OF THIS SHIP    WILL BE INDICATED
-; 1000:9cb8
-        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:9cb8  ... GA
-        DB  4Ch, 41h, 58h, 59h, 20h, 4Ch, 45h, 56h      ; 1000:9cc0  LAXY LEV
-        DB  45h, 4Ch, 0Dh, 0Ah, 20h, 20h, 49h, 46h      ; 1000:9cc8  EL..  IF
-        DB  20h, 50h, 4Ch, 41h, 59h, 49h, 4Eh, 47h      ; 1000:9cd0   PLAYING
-        DB  20h, 49h, 4Eh, 20h, 4Dh, 55h, 4Ch, 54h      ; 1000:9cd8   IN MULT
-        DB  49h, 2Dh, 0Dh, 0Ah, 20h, 20h, 47h, 41h      ; 1000:9ce0  I-..  GA
-        DB  4Ch, 41h, 58h, 49h, 45h, 53h, 2Ch, 20h      ; 1000:9ce8  LAXIES, 
-        DB  43h, 55h, 52h, 52h, 45h, 4Eh, 54h, 0Dh      ; 1000:9cf0  CURRENT.
-        DB  0Ah, 20h, 20h, 4Ch, 45h, 56h, 45h, 4Ch      ; 1000:9cf8  .  LEVEL
-        DB  20h, 4Fh, 46h, 20h, 54h, 48h, 49h, 53h      ; 1000:9d00   OF THIS
-        DB  20h, 53h, 48h, 49h, 50h, 0Dh, 0Ah, 20h      ; 1000:9d08   SHIP.. 
-        DB  20h, 57h, 49h, 4Ch, 4Ch, 20h, 42h, 45h      ; 1000:9d10   WILL BE
-        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:9d18   INDICAT
-        DB  45h, 44h, 0FFh                              ; 1000:9d20  ED.
+        call_script _script_9cb8                        ; 1000:9cb5
 
 ; 1000:9d23
 LAB_1000_9d23:
@@ -12841,18 +10908,7 @@ LAB_1000_9d23:
         MOV WORD PTR DS:[39B7h], 4Ch                    ; 1000:9d29
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9d2f
 LAB_1000_9d32:
-        CALL print_inline                               ; 1000:9d32
-        ; inline script -> 1000:9d6e  <c1><clear>  WEAPONS STATUS    READY  <c3>  FIRED    WAIT  <c2>
-        ; INOP
-; 1000:9d35
-        DB  01h, 0Bh, 0Ah, 20h, 57h, 45h                ; 1000:9d35  ... WE
-        DB  41h, 50h, 4Fh, 4Eh, 53h, 20h, 53h, 54h      ; 1000:9d3d  APONS ST
-        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9d45  ATUS..  
-        DB  52h, 45h, 41h, 44h, 59h, 0Dh, 0Ah, 03h      ; 1000:9d4d  READY...
-        DB  20h, 20h, 46h, 49h, 52h, 45h, 44h, 0Dh      ; 1000:9d55    FIRED.
-        DB  0Ah, 20h, 20h, 57h, 41h, 49h, 54h, 0Dh      ; 1000:9d5d  .  WAIT.
-        DB  0Ah, 02h, 20h, 20h, 49h, 4Eh, 4Fh, 50h      ; 1000:9d65  ..  INOP
-        DB  0FFh                                        ; 1000:9d6d  .
+        call_script _script_9d35                        ; 1000:9d32
 
 ; 1000:9d6e
 LAB_1000_9d6e:
@@ -12860,15 +10916,7 @@ LAB_1000_9d6e:
         MOV WORD PTR DS:[39B7h], 54h                    ; 1000:9d74
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9d7a
 LAB_1000_9d7d:
-        CALL print_inline                               ; 1000:9d7d
-        ; inline script -> 1000:9dad  <c1><clear>  SHIELDS STATUS    DOWN  <c3>  UP  <c2>  INOP
-; 1000:9d80
-        DB  01h, 0Bh, 0Ah, 20h, 53h, 48h                ; 1000:9d80  ... SH
-        DB  49h, 45h, 4Ch, 44h, 53h, 20h, 53h, 54h      ; 1000:9d88  IELDS ST
-        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9d90  ATUS..  
-        DB  44h, 4Fh, 57h, 4Eh, 0Dh, 0Ah, 03h, 20h      ; 1000:9d98  DOWN... 
-        DB  20h, 55h, 50h, 0Dh, 0Ah, 02h, 20h, 20h      ; 1000:9da0   UP...  
-        DB  49h, 4Eh, 4Fh, 50h, 0FFh                    ; 1000:9da8  INOP.
+        call_script _script_9d80                        ; 1000:9d7d
 
 ; 1000:9dad
 LAB_1000_9dad:
@@ -12876,16 +10924,7 @@ LAB_1000_9dad:
         MOV WORD PTR DS:[39B7h], 5Ch                    ; 1000:9db3
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9db9
 LAB_1000_9dbc:
-        CALL print_inline                               ; 1000:9dbc
-        ; inline script -> 1000:9df3  <c1><clear>  SCANNER STATUS    SHORT, MED, LONG,    OR MAP
-; 1000:9dbf
-        DB  01h, 0Bh, 0Ah, 20h, 53h, 43h                ; 1000:9dbf  ... SC
-        DB  41h, 4Eh, 4Eh, 45h, 52h, 20h, 53h, 54h      ; 1000:9dc7  ANNER ST
-        DB  41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:9dcf  ATUS..  
-        DB  53h, 48h, 4Fh, 52h, 54h, 2Ch, 20h, 4Dh      ; 1000:9dd7  SHORT, M
-        DB  45h, 44h, 2Ch, 20h, 4Ch, 4Fh, 4Eh, 47h      ; 1000:9ddf  ED, LONG
-        DB  2Ch, 0Dh, 0Ah, 20h, 20h, 4Fh, 52h, 20h      ; 1000:9de7  ,..  OR 
-        DB  4Dh, 41h, 50h, 0FFh                         ; 1000:9def  MAP.
+        call_script _script_9dbf                        ; 1000:9dbc
 
 ; 1000:9df3
 LAB_1000_9df3:
@@ -12893,14 +10932,7 @@ LAB_1000_9df3:
         MOV WORD PTR DS:[39B7h], 64h                    ; 1000:9df9
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9dff
 LAB_1000_9e02:
-        CALL print_inline                               ; 1000:9e02
-        ; inline script -> 1000:9e2d  <c1><clear>  COMPUTER STATUS    READY OR <c2>INOP
-; 1000:9e05
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:9e05  ... CO
-        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 53h      ; 1000:9e0d  MPUTER S
-        DB  54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah, 20h      ; 1000:9e15  TATUS.. 
-        DB  20h, 52h, 45h, 41h, 44h, 59h, 20h, 4Fh      ; 1000:9e1d   READY O
-        DB  52h, 20h, 02h, 49h, 4Eh, 4Fh, 50h, 0FFh     ; 1000:9e25  R .INOP.
+        call_script _script_9e05                        ; 1000:9e02
 
 ; 1000:9e2d
 LAB_1000_9e2d:
@@ -12908,23 +10940,7 @@ LAB_1000_9e2d:
         MOV WORD PTR DS:[39B7h], 6Ch                    ; 1000:9e33
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9e39
 LAB_1000_9e3c:
-        CALL print_inline                               ; 1000:9e3c
-        ; inline script -> 1000:9ea7  <c1><clear>  FIRE CONTROL    INDICATES ENEMY    SELECTED BY F5 KEY.
-        ; * DESIGNATES ANY    ENEMY SHIP OR BASE.
-; 1000:9e3f
-        DB  01h, 0Bh, 0Ah, 20h, 46h, 49h                ; 1000:9e3f  ... FI
-        DB  52h, 45h, 20h, 43h, 4Fh, 4Eh, 54h, 52h      ; 1000:9e47  RE CONTR
-        DB  4Fh, 4Ch, 0Dh, 0Ah, 20h, 20h, 49h, 4Eh      ; 1000:9e4f  OL..  IN
-        DB  44h, 49h, 43h, 41h, 54h, 45h, 53h, 20h      ; 1000:9e57  DICATES 
-        DB  45h, 4Eh, 45h, 4Dh, 59h, 0Dh, 0Ah, 20h      ; 1000:9e5f  ENEMY.. 
-        DB  20h, 53h, 45h, 4Ch, 45h, 43h, 54h, 45h      ; 1000:9e67   SELECTE
-        DB  44h, 20h, 42h, 59h, 20h, 46h, 35h, 20h      ; 1000:9e6f  D BY F5 
-        DB  4Bh, 45h, 59h, 2Eh, 0Dh, 0Ah, 20h, 20h      ; 1000:9e77  KEY...  
-        DB  2Ah, 20h, 44h, 45h, 53h, 49h, 47h, 4Eh      ; 1000:9e7f  * DESIGN
-        DB  41h, 54h, 45h, 53h, 20h, 41h, 4Eh, 59h      ; 1000:9e87  ATES ANY
-        DB  0Dh, 0Ah, 20h, 20h, 45h, 4Eh, 45h, 4Dh      ; 1000:9e8f  ..  ENEM
-        DB  59h, 20h, 53h, 48h, 49h, 50h, 20h, 4Fh      ; 1000:9e97  Y SHIP O
-        DB  52h, 20h, 42h, 41h, 53h, 45h, 2Eh, 0FFh     ; 1000:9e9f  R BASE..
+        call_script _script_9e3f                        ; 1000:9e3c
 
 ; 1000:9ea7
 LAB_1000_9ea7:
@@ -12932,19 +10948,7 @@ LAB_1000_9ea7:
         MOV WORD PTR DS:[39B7h], 74h                    ; 1000:9ead
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9eb3
 LAB_1000_9eb6:
-        CALL print_inline                               ; 1000:9eb6
-        ; inline script -> 1000:9efd  <c1><clear>  YOUR BASE STATUS    CONDITION, ENERGY,    MINES AND
-        ; TORPEDOES
-; 1000:9eb9
-        DB  01h, 0Bh, 0Ah, 20h, 59h, 4Fh                ; 1000:9eb9  ... YO
-        DB  55h, 52h, 20h, 42h, 41h, 53h, 45h, 20h      ; 1000:9ec1  UR BASE 
-        DB  53h, 54h, 41h, 54h, 55h, 53h, 0Dh, 0Ah      ; 1000:9ec9  STATUS..
-        DB  20h, 20h, 43h, 4Fh, 4Eh, 44h, 49h, 54h      ; 1000:9ed1    CONDIT
-        DB  49h, 4Fh, 4Eh, 2Ch, 20h, 45h, 4Eh, 45h      ; 1000:9ed9  ION, ENE
-        DB  52h, 47h, 59h, 2Ch, 0Dh, 0Ah, 20h, 20h      ; 1000:9ee1  RGY,..  
-        DB  4Dh, 49h, 4Eh, 45h, 53h, 20h, 41h, 4Eh      ; 1000:9ee9  MINES AN
-        DB  44h, 20h, 54h, 4Fh, 52h, 50h, 45h, 44h      ; 1000:9ef1  D TORPED
-        DB  4Fh, 45h, 53h, 0FFh                         ; 1000:9ef9  OES.
+        call_script _script_9eb9                        ; 1000:9eb6
 
 ; 1000:9efd
 LAB_1000_9efd:
@@ -12952,13 +10956,7 @@ LAB_1000_9efd:
         MOV WORD PTR DS:[39B7h], 84h                    ; 1000:9f03
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9f09
 LAB_1000_9f0c:
-        CALL print_inline                               ; 1000:9f0c
-        ; inline script -> 1000:9f2b  <c1><clear>  SUMMARY OF YOUR SHIPS
-; 1000:9f0f
-        DB  01h, 0Bh, 0Ah, 20h, 53h, 55h                ; 1000:9f0f  ... SU
-        DB  4Dh, 4Dh, 41h, 52h, 59h, 20h, 4Fh, 46h      ; 1000:9f17  MMARY OF
-        DB  20h, 59h, 4Fh, 55h, 52h, 20h, 53h, 48h      ; 1000:9f1f   YOUR SH
-        DB  49h, 50h, 53h, 0FFh                         ; 1000:9f27  IPS.
+        call_script _script_9f0f                        ; 1000:9f0c
 
 ; 1000:9f2b
 LAB_1000_9f2b:
@@ -12966,26 +10964,7 @@ LAB_1000_9f2b:
         MOV WORD PTR DS:[39B7h], 0A8h                   ; 1000:9f31
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9f37
 LAB_1000_9f3a:
-        CALL print_inline                               ; 1000:9f3a
-        ; inline script -> 1000:9fbd  <c1><clear>  INVISO INDICATOR    IF ON, INVISIBLE.    IF OFF,
-        ; VISIBLE.    IF BLINKING, SHIP     IS VISIBLE WHILE     WEAPON IS ACTIVE.
-; 1000:9f3d
-        DB  01h, 0Bh, 0Ah, 20h, 49h, 4Eh                ; 1000:9f3d  ... IN
-        DB  56h, 49h, 53h, 4Fh, 20h, 49h, 4Eh, 44h      ; 1000:9f45  VISO IND
-        DB  49h, 43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah      ; 1000:9f4d  ICATOR..
-        DB  20h, 20h, 49h, 46h, 20h, 4Fh, 4Eh, 2Ch      ; 1000:9f55    IF ON,
-        DB  20h, 49h, 4Eh, 56h, 49h, 53h, 49h, 42h      ; 1000:9f5d   INVISIB
-        DB  4Ch, 45h, 2Eh, 0Dh, 0Ah, 20h, 20h, 49h      ; 1000:9f65  LE...  I
-        DB  46h, 20h, 4Fh, 46h, 46h, 2Ch, 20h, 56h      ; 1000:9f6d  F OFF, V
-        DB  49h, 53h, 49h, 42h, 4Ch, 45h, 2Eh, 0Dh      ; 1000:9f75  ISIBLE..
-        DB  0Ah, 20h, 20h, 49h, 46h, 20h, 42h, 4Ch      ; 1000:9f7d  .  IF BL
-        DB  49h, 4Eh, 4Bh, 49h, 4Eh, 47h, 2Ch, 20h      ; 1000:9f85  INKING, 
-        DB  53h, 48h, 49h, 50h, 0Dh, 0Ah, 20h, 20h      ; 1000:9f8d  SHIP..  
-        DB  20h, 49h, 53h, 20h, 56h, 49h, 53h, 49h      ; 1000:9f95   IS VISI
-        DB  42h, 4Ch, 45h, 20h, 57h, 48h, 49h, 4Ch      ; 1000:9f9d  BLE WHIL
-        DB  45h, 0Dh, 0Ah, 20h, 20h, 20h, 57h, 45h      ; 1000:9fa5  E..   WE
-        DB  41h, 50h, 4Fh, 4Eh, 20h, 49h, 53h, 20h      ; 1000:9fad  APON IS 
-        DB  41h, 43h, 54h, 49h, 56h, 45h, 2Eh, 0FFh     ; 1000:9fb5  ACTIVE..
+        call_script _script_9f3d                        ; 1000:9f3a
 
 ; 1000:9fbd
 LAB_1000_9fbd:
@@ -12993,12 +10972,7 @@ LAB_1000_9fbd:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:9fc3
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9fc9
 LAB_1000_9fcc:
-        CALL print_inline                               ; 1000:9fcc
-        ; inline script -> 1000:9fe3  <c1><clear>  ENERGY STATUS
-; 1000:9fcf
-        DB  01h, 0Bh, 0Ah, 20h, 45h, 4Eh                ; 1000:9fcf  ... EN
-        DB  45h, 52h, 47h, 59h, 20h, 53h, 54h, 41h      ; 1000:9fd7  ERGY STA
-        DB  54h, 55h, 53h, 0FFh                         ; 1000:9fdf  TUS.
+        call_script _script_9fcf                        ; 1000:9fcc
 
 ; 1000:9fe3
 LAB_1000_9fe3:
@@ -13006,16 +10980,7 @@ LAB_1000_9fe3:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:9fe9
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:9fef
 LAB_1000_9ff2:
-        CALL print_inline                               ; 1000:9ff2
-        ; inline script -> 1000:a028  <c1><clear>  RED CHECK INDICATES   PREVIOUS SEEK COMPLETE
-; 1000:9ff5
-        DB  01h, 0Bh, 0Ah, 20h, 52h, 45h                ; 1000:9ff5  ... RE
-        DB  44h, 20h, 43h, 48h, 45h, 43h, 4Bh, 20h      ; 1000:9ffd  D CHECK 
-        DB  49h, 4Eh, 44h, 49h, 43h, 41h, 54h, 45h      ; 1000:a005  INDICATE
-        DB  53h, 0Dh, 0Ah, 20h, 50h, 52h, 45h, 56h      ; 1000:a00d  S.. PREV
-        DB  49h, 4Fh, 55h, 53h, 20h, 53h, 45h, 45h      ; 1000:a015  IOUS SEE
-        DB  4Bh, 20h, 43h, 4Fh, 4Dh, 50h, 4Ch, 45h      ; 1000:a01d  K COMPLE
-        DB  54h, 45h, 0FFh                              ; 1000:a025  TE.
+        call_script _script_9ff5                        ; 1000:9ff2
 
 ; 1000:a028
 LAB_1000_a028:
@@ -13023,19 +10988,7 @@ LAB_1000_a028:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a02e
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a034
 LAB_1000_a037:
-        CALL print_inline                               ; 1000:a037
-        ; inline script -> 1000:a07e  <c1><clear>  COMPUTER INDICATOR   SHOWS OBJECT THAT   COMPUTER IS
-        ; SEEKING.
-; 1000:a03a
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:a03a  ... CO
-        DB  4Dh, 50h, 55h, 54h, 45h, 52h, 20h, 49h      ; 1000:a042  MPUTER I
-        DB  4Eh, 44h, 49h, 43h, 41h, 54h, 4Fh, 52h      ; 1000:a04a  NDICATOR
-        DB  0Dh, 0Ah, 20h, 53h, 48h, 4Fh, 57h, 53h      ; 1000:a052  .. SHOWS
-        DB  20h, 4Fh, 42h, 4Ah, 45h, 43h, 54h, 20h      ; 1000:a05a   OBJECT 
-        DB  54h, 48h, 41h, 54h, 0Dh, 0Ah, 20h, 43h      ; 1000:a062  THAT.. C
-        DB  4Fh, 4Dh, 50h, 55h, 54h, 45h, 52h, 20h      ; 1000:a06a  OMPUTER 
-        DB  49h, 53h, 20h, 53h, 45h, 45h, 4Bh, 49h      ; 1000:a072  IS SEEKI
-        DB  4Eh, 47h, 2Eh, 0FFh                         ; 1000:a07a  NG..
+        call_script _script_a03a                        ; 1000:a037
 
 ; 1000:a07e
 LAB_1000_a07e:
@@ -13043,27 +10996,7 @@ LAB_1000_a07e:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a084
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a08a
 LAB_1000_a08d:
-        CALL print_inline                               ; 1000:a08d
-        ; inline script -> 1000:a118  <c1><clear>  CONDITION OF SHIP   GREEN-NO SHIP IN AREA
-        ; YELLOW-SHIP SPOTTED   ORANGE-SHIP IN RANGE   RED-SHIP VERY CLOSE       OR MUCH DAMAGE
-; 1000:a090
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 4Fh                ; 1000:a090  ... CO
-        DB  4Eh, 44h, 49h, 54h, 49h, 4Fh, 4Eh, 20h      ; 1000:a098  NDITION 
-        DB  4Fh, 46h, 20h, 53h, 48h, 49h, 50h, 0Dh      ; 1000:a0a0  OF SHIP.
-        DB  0Ah, 20h, 47h, 52h, 45h, 45h, 4Eh, 2Dh      ; 1000:a0a8  . GREEN-
-        DB  4Eh, 4Fh, 20h, 53h, 48h, 49h, 50h, 20h      ; 1000:a0b0  NO SHIP 
-        DB  49h, 4Eh, 20h, 41h, 52h, 45h, 41h, 0Dh      ; 1000:a0b8  IN AREA.
-        DB  0Ah, 20h, 59h, 45h, 4Ch, 4Ch, 4Fh, 57h      ; 1000:a0c0  . YELLOW
-        DB  2Dh, 53h, 48h, 49h, 50h, 20h, 53h, 50h      ; 1000:a0c8  -SHIP SP
-        DB  4Fh, 54h, 54h, 45h, 44h, 0Dh, 0Ah, 20h      ; 1000:a0d0  OTTED.. 
-        DB  4Fh, 52h, 41h, 4Eh, 47h, 45h, 2Dh, 53h      ; 1000:a0d8  ORANGE-S
-        DB  48h, 49h, 50h, 20h, 49h, 4Eh, 20h, 52h      ; 1000:a0e0  HIP IN R
-        DB  41h, 4Eh, 47h, 45h, 0Dh, 0Ah, 20h, 52h      ; 1000:a0e8  ANGE.. R
-        DB  45h, 44h, 2Dh, 53h, 48h, 49h, 50h, 20h      ; 1000:a0f0  ED-SHIP 
-        DB  56h, 45h, 52h, 59h, 20h, 43h, 4Ch, 4Fh      ; 1000:a0f8  VERY CLO
-        DB  53h, 45h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:a100  SE..    
-        DB  20h, 4Fh, 52h, 20h, 4Dh, 55h, 43h, 48h      ; 1000:a108   OR MUCH
-        DB  20h, 44h, 41h, 4Dh, 41h, 47h, 45h, 0FFh     ; 1000:a110   DAMAGE.
+        call_script _script_a090                        ; 1000:a08d
 
 ; 1000:a118
 LAB_1000_a118:
@@ -13071,12 +11004,7 @@ LAB_1000_a118:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a11e
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a124
 LAB_1000_a127:
-        CALL print_inline                               ; 1000:a127
-        ; inline script -> 1000:a141  <c1><clear>  DOCKED INDICATOR
-; 1000:a12a
-        DB  01h, 0Bh, 0Ah, 20h, 44h, 4Fh                ; 1000:a12a  ... DO
-        DB  43h, 4Bh, 45h, 44h, 20h, 49h, 4Eh, 44h      ; 1000:a132  CKED IND
-        DB  49h, 43h, 41h, 54h, 4Fh, 52h, 0FFh          ; 1000:a13a  ICATOR.
+        call_script _script_a12a                        ; 1000:a127
 
 ; 1000:a141
 LAB_1000_a141:
@@ -13084,30 +11012,7 @@ LAB_1000_a141:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a147
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a14d
 LAB_1000_a150:
-        CALL print_inline                               ; 1000:a150
-        ; inline script -> 1000:a1ef  <c1><clear>  WARNING INDICATOR    <c2>T<c1>=TORPEDO CLOSE
-        ; <c2>M<c1>=MINE CLOSE    <c2>R<c1>=ROGUE SHIP    <c2>H<c1>=HUM IN AREA    <c2>P<c1>=PHASER CLOSE
-; 1000:a153
-        DB  01h, 0Bh, 0Ah, 20h, 57h, 41h                ; 1000:a153  ... WA
-        DB  52h, 4Eh, 49h, 4Eh, 47h, 20h, 49h, 4Eh      ; 1000:a15b  RNING IN
-        DB  44h, 49h, 43h, 41h, 54h, 4Fh, 52h, 0Dh      ; 1000:a163  DICATOR.
-        DB  0Ah, 20h, 20h, 02h, 54h, 01h, 3Dh, 54h      ; 1000:a16b  .  .T.=T
-        DB  4Fh, 52h, 50h, 45h, 44h, 4Fh, 20h, 43h      ; 1000:a173  ORPEDO C
-        DB  4Ch, 4Fh, 53h, 45h, 0Dh, 0Ah, 20h, 20h      ; 1000:a17b  LOSE..  
-        DB  02h, 4Dh, 01h, 3Dh, 4Dh, 49h, 4Eh, 45h      ; 1000:a183  .M.=MINE
-        DB  20h, 43h, 4Ch, 4Fh, 53h, 45h, 0Dh, 0Ah      ; 1000:a18b   CLOSE..
-        DB  20h, 20h, 02h, 52h, 01h, 3Dh, 52h, 4Fh      ; 1000:a193    .R.=RO
-        DB  47h, 55h, 45h, 20h, 53h, 48h, 49h, 50h      ; 1000:a19b  GUE SHIP
-        DB  0Dh, 0Ah, 20h, 20h, 02h, 48h, 01h, 3Dh      ; 1000:a1a3  ..  .H.=
-        DB  48h, 55h, 4Dh, 20h, 49h, 4Eh, 20h, 41h      ; 1000:a1ab  HUM IN A
-        DB  52h, 45h, 41h, 0Dh, 0Ah, 20h, 20h, 02h      ; 1000:a1b3  REA..  .
-        DB  50h, 01h, 3Dh, 50h, 48h, 41h, 53h, 45h      ; 1000:a1bb  P.=PHASE
-        DB  52h, 20h, 43h, 4Ch, 4Fh, 53h, 45h, 0Dh      ; 1000:a1c3  R CLOSE.
-        DB  0Ah, 20h, 20h, 02h, 42h, 01h, 3Dh, 45h      ; 1000:a1cb  .  .B.=E
-        DB  4Eh, 45h, 4Dh, 59h, 20h, 42h, 41h, 53h      ; 1000:a1d3  NEMY BAS
-        DB  45h, 0Dh, 0Ah, 20h, 20h, 02h, 53h, 01h      ; 1000:a1db  E..  .S.
-        DB  3Dh, 53h, 48h, 49h, 50h, 20h, 43h, 4Ch      ; 1000:a1e3  =SHIP CL
-        DB  4Fh, 53h, 45h, 0FFh                         ; 1000:a1eb  OSE.
+        call_script _script_a153                        ; 1000:a150
 
 ; 1000:a1ef
 LAB_1000_a1ef:
@@ -13115,20 +11020,7 @@ LAB_1000_a1ef:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a1f5
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a1fb
 LAB_1000_a1fe:
-        CALL print_inline                               ; 1000:a1fe
-        ; inline script -> 1000:a251  <c1><clear>  MINE SWEEP INDICATOR    (WHEN BLINKING,    GET MINE
-        ; COMMAND IS    ACTIVE)
-; 1000:a201
-        DB  01h, 0Bh, 0Ah, 20h, 4Dh, 49h                ; 1000:a201  ... MI
-        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:a209  NE SWEEP
-        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:a211   INDICAT
-        DB  4Fh, 52h, 0Dh, 0Ah, 20h, 20h, 28h, 57h      ; 1000:a219  OR..  (W
-        DB  48h, 45h, 4Eh, 20h, 42h, 4Ch, 49h, 4Eh      ; 1000:a221  HEN BLIN
-        DB  4Bh, 49h, 4Eh, 47h, 2Ch, 0Dh, 0Ah, 20h      ; 1000:a229  KING,.. 
-        DB  20h, 47h, 45h, 54h, 20h, 4Dh, 49h, 4Eh      ; 1000:a231   GET MIN
-        DB  45h, 20h, 43h, 4Fh, 4Dh, 4Dh, 41h, 4Eh      ; 1000:a239  E COMMAN
-        DB  44h, 20h, 49h, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:a241  D IS..  
-        DB  41h, 43h, 54h, 49h, 56h, 45h, 29h, 0FFh     ; 1000:a249  ACTIVE).
+        call_script _script_a201                        ; 1000:a1fe
 
 ; 1000:a251
 LAB_1000_a251:
@@ -13136,27 +11028,7 @@ LAB_1000_a251:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a257
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a25d
 LAB_1000_a260:
-        CALL print_inline                               ; 1000:a260
-        ; inline script -> 1000:a2e4  <c1><clear>  MINE SWEEP INDICATOR   COLOR INDICATES NUMBER   OF
-        ; MINES THAT SWEEP WILL   DESTROY.  <c2>   M = 1-3  <c3>   M = 4-6  <c1>   M = > 6
-; 1000:a263
-        DB  01h, 0Bh, 0Ah, 20h, 4Dh, 49h                ; 1000:a263  ... MI
-        DB  4Eh, 45h, 20h, 53h, 57h, 45h, 45h, 50h      ; 1000:a26b  NE SWEEP
-        DB  20h, 49h, 4Eh, 44h, 49h, 43h, 41h, 54h      ; 1000:a273   INDICAT
-        DB  4Fh, 52h, 0Dh, 0Ah, 20h, 43h, 4Fh, 4Ch      ; 1000:a27b  OR.. COL
-        DB  4Fh, 52h, 20h, 49h, 4Eh, 44h, 49h, 43h      ; 1000:a283  OR INDIC
-        DB  41h, 54h, 45h, 53h, 20h, 4Eh, 55h, 4Dh      ; 1000:a28b  ATES NUM
-        DB  42h, 45h, 52h, 0Dh, 0Ah, 20h, 4Fh, 46h      ; 1000:a293  BER.. OF
-        DB  20h, 4Dh, 49h, 4Eh, 45h, 53h, 20h, 54h      ; 1000:a29b   MINES T
-        DB  48h, 41h, 54h, 20h, 53h, 57h, 45h, 45h      ; 1000:a2a3  HAT SWEE
-        DB  50h, 20h, 57h, 49h, 4Ch, 4Ch, 0Dh, 0Ah      ; 1000:a2ab  P WILL..
-        DB  20h, 44h, 45h, 53h, 54h, 52h, 4Fh, 59h      ; 1000:a2b3   DESTROY
-        DB  2Eh, 0Dh, 0Ah, 02h, 20h, 20h, 20h, 4Dh      ; 1000:a2bb  ....   M
-        DB  20h, 3Dh, 20h, 31h, 2Dh, 33h, 0Dh, 0Ah      ; 1000:a2c3   = 1-3..
-        DB  03h, 20h, 20h, 20h, 4Dh, 20h, 3Dh, 20h      ; 1000:a2cb  .   M = 
-        DB  34h, 2Dh, 36h, 0Dh, 0Ah, 01h, 20h, 20h      ; 1000:a2d3  4-6...  
-        DB  20h, 4Dh, 20h, 3Dh, 20h, 3Eh, 20h, 36h      ; 1000:a2db   M = > 6
-        DB  0FFh                                        ; 1000:a2e3  .
+        call_script _script_a263                        ; 1000:a260
 
 ; 1000:a2e4
 LAB_1000_a2e4:
@@ -13164,13 +11036,7 @@ LAB_1000_a2e4:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a2ea
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a2f0
 LAB_1000_a2f3:
-        CALL print_inline                               ; 1000:a2f3
-        ; inline script -> 1000:a313  <c1><clear>  SUPER SHIELD INDICATOR
-; 1000:a2f6
-        DB  01h, 0Bh, 0Ah, 20h, 53h, 55h                ; 1000:a2f6  ... SU
-        DB  50h, 45h, 52h, 20h, 53h, 48h, 49h, 45h      ; 1000:a2fe  PER SHIE
-        DB  4Ch, 44h, 20h, 49h, 4Eh, 44h, 49h, 43h      ; 1000:a306  LD INDIC
-        DB  41h, 54h, 4Fh, 52h, 0FFh                    ; 1000:a30e  ATOR.
+        call_script _script_a2f6                        ; 1000:a2f3
 
 ; 1000:a313
 LAB_1000_a313:
@@ -13178,16 +11044,7 @@ LAB_1000_a313:
         MOV WORD PTR DS:[39B7h], 9Ch                    ; 1000:a319
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a31f
 LAB_1000_a322:
-        CALL print_inline                               ; 1000:a322
-        ; inline script -> 1000:a35c  <c1><clear>  SOUND ENABLED INDICATOR    Ctrl-S TOGGLES ON/OFF
-; 1000:a325
-        DB  01h, 0Bh, 0Ah, 20h, 53h, 4Fh                ; 1000:a325  ... SO
-        DB  55h, 4Eh, 44h, 20h, 45h, 4Eh, 41h, 42h      ; 1000:a32d  UND ENAB
-        DB  4Ch, 45h, 44h, 20h, 49h, 4Eh, 44h, 49h      ; 1000:a335  LED INDI
-        DB  43h, 41h, 54h, 4Fh, 52h, 0Dh, 0Ah, 20h      ; 1000:a33d  CATOR.. 
-        DB  20h, 43h, 74h, 72h, 6Ch, 2Dh, 53h, 20h      ; 1000:a345   Ctrl-S 
-        DB  54h, 4Fh, 47h, 47h, 4Ch, 45h, 53h, 20h      ; 1000:a34d  TOGGLES 
-        DB  4Fh, 4Eh, 2Fh, 4Fh, 46h, 46h, 0FFh          ; 1000:a355  ON/OFF.
+        call_script _script_a325                        ; 1000:a322
 
 ; 1000:a35c
 LAB_1000_a35c:
@@ -13196,56 +11053,19 @@ LAB_1000_a35c:
         MOV BYTE PTR DS:[side_flags], 40h                    ; 1000:a368
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a36d
 LAB_1000_a370:
-        CALL print_inline                               ; 1000:a370
-        ; inline script -> 1000:a3fe  <c1><clear>  Ctrl-F  TOGGLES BETWEEN    TREK AND IBM CHARACTER
-        ; FONTS.   Ctrl-P  SELECTS COLORS    RED-GREEN-YELLOW or    MAGENTA-CYAN-WHITE.
-; 1000:a373
-        DB  01h, 0Bh, 0Ah, 20h, 43h, 74h                ; 1000:a373  ... Ct
-        DB  72h, 6Ch, 2Dh, 46h, 20h, 20h, 54h, 4Fh      ; 1000:a37b  rl-F  TO
-        DB  47h, 47h, 4Ch, 45h, 53h, 20h, 42h, 45h      ; 1000:a383  GGLES BE
-        DB  54h, 57h, 45h, 45h, 4Eh, 0Dh, 0Ah, 20h      ; 1000:a38b  TWEEN.. 
-        DB  20h, 54h, 52h, 45h, 4Bh, 20h, 41h, 4Eh      ; 1000:a393   TREK AN
-        DB  44h, 20h, 49h, 42h, 4Dh, 20h, 43h, 48h      ; 1000:a39b  D IBM CH
-        DB  41h, 52h, 41h, 43h, 54h, 45h, 52h, 0Dh      ; 1000:a3a3  ARACTER.
-        DB  0Ah, 20h, 20h, 46h, 4Fh, 4Eh, 54h, 53h      ; 1000:a3ab  .  FONTS
-        DB  2Eh, 0Dh, 0Ah, 20h, 43h, 74h, 72h, 6Ch      ; 1000:a3b3  ... Ctrl
-        DB  2Dh, 50h, 20h, 20h, 53h, 45h, 4Ch, 45h      ; 1000:a3bb  -P  SELE
-        DB  43h, 54h, 53h, 20h, 43h, 4Fh, 4Ch, 4Fh      ; 1000:a3c3  CTS COLO
-        DB  52h, 53h, 0Dh, 0Ah, 20h, 20h, 52h, 45h      ; 1000:a3cb  RS..  RE
-        DB  44h, 2Dh, 47h, 52h, 45h, 45h, 4Eh, 2Dh      ; 1000:a3d3  D-GREEN-
-        DB  59h, 45h, 4Ch, 4Ch, 4Fh, 57h, 20h, 6Fh      ; 1000:a3db  YELLOW o
-        DB  72h, 0Dh, 0Ah, 20h, 20h, 4Dh, 41h, 47h      ; 1000:a3e3  r..  MAG
-        DB  45h, 4Eh, 54h, 41h, 2Dh, 43h, 59h, 41h      ; 1000:a3eb  ENTA-CYA
-        DB  4Eh, 2Dh, 57h, 48h, 49h, 54h, 45h, 2Eh      ; 1000:a3f3  N-WHITE.
-        DB  0Dh, 0Ah, 0FFh                              ; 1000:a3fb  ...
+        call_script _script_a373                        ; 1000:a370
 
 ; 1000:a3fe
 LAB_1000_a3fe:
         CALL FUN_1000_4530                              ; 1000:a3fe
-        CALL print_inline                               ; 1000:a401
-        ; inline script -> 1000:a408  <c3>
-; 1000:a404
-        DB  03h, 00h                                    ; 1000:a404  ..
+        call_script _script_a404                        ; 1000:a401
 
 ; 1000:a408
 LAB_1000_a408:
         CLC                                             ; 1000:a408
         RET                                             ; 1000:a409
 LAB_1000_a40a:
-        CALL print_inline                               ; 1000:a40a
-        ; inline script -> 1000:a458  <c1><clear>  BASE VIEW   PLAYER'S ID, SCORE,   TOTAL ENERGY AND
-        ; NUMBER OF SHIPS
-; 1000:a40d
-        DB  01h, 0Bh, 0Ah, 20h, 42h, 41h                ; 1000:a40d  ... BA
-        DB  53h, 45h, 20h, 56h, 49h, 45h, 57h, 0Dh      ; 1000:a415  SE VIEW.
-        DB  0Ah, 20h, 50h, 4Ch, 41h, 59h, 45h, 52h      ; 1000:a41d  . PLAYER
-        DB  27h, 53h, 20h, 49h, 44h, 2Ch, 20h, 53h      ; 1000:a425  'S ID, S
-        DB  43h, 4Fh, 52h, 45h, 2Ch, 0Dh, 0Ah, 20h      ; 1000:a42d  CORE,.. 
-        DB  54h, 4Fh, 54h, 41h, 4Ch, 20h, 45h, 4Eh      ; 1000:a435  TOTAL EN
-        DB  45h, 52h, 47h, 59h, 20h, 41h, 4Eh, 44h      ; 1000:a43d  ERGY AND
-        DB  0Dh, 0Ah, 20h, 4Eh, 55h, 4Dh, 42h, 45h      ; 1000:a445  .. NUMBE
-        DB  52h, 20h, 4Fh, 46h, 20h, 53h, 48h, 49h      ; 1000:a44d  R OF SHI
-        DB  50h, 53h, 0FFh                              ; 1000:a455  PS.
+        call_script _script_a40d                        ; 1000:a40a
 
 ; 1000:a458
 LAB_1000_a458:
@@ -13254,19 +11074,7 @@ LAB_1000_a458:
         MOV BYTE PTR DS:[side_flags], 50h                    ; 1000:a464
         JMP NEAR PTR LAB_1000_a52e                      ; 1000:a469
 LAB_1000_a46c:
-        CALL print_inline                               ; 1000:a46c
-        ; inline script -> 1000:a4b6  <c1><clear>  GAME TIMER-LONG GAME   HOURS:MINS:SECS   SINCE
-        ; BEGINNING OF GAME
-; 1000:a46f
-        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:a46f  ... GA
-        DB  4Dh, 45h, 20h, 54h, 49h, 4Dh, 45h, 52h      ; 1000:a477  ME TIMER
-        DB  2Dh, 4Ch, 4Fh, 4Eh, 47h, 20h, 47h, 41h      ; 1000:a47f  -LONG GA
-        DB  4Dh, 45h, 0Dh, 0Ah, 20h, 48h, 4Fh, 55h      ; 1000:a487  ME.. HOU
-        DB  52h, 53h, 3Ah, 4Dh, 49h, 4Eh, 53h, 3Ah      ; 1000:a48f  RS:MINS:
-        DB  53h, 45h, 43h, 53h, 0Dh, 0Ah, 20h, 53h      ; 1000:a497  SECS.. S
-        DB  49h, 4Eh, 43h, 45h, 20h, 42h, 45h, 47h      ; 1000:a49f  INCE BEG
-        DB  49h, 4Eh, 4Eh, 49h, 4Eh, 47h, 20h, 4Fh      ; 1000:a4a7  INNING O
-        DB  46h, 20h, 47h, 41h, 4Dh, 45h, 0FFh          ; 1000:a4af  F GAME.
+        call_script _script_a46f                        ; 1000:a46c
 
 ; 1000:a4b6
 LAB_1000_a4b6:
@@ -13278,19 +11086,7 @@ LAB_1000_a4b6:
         DB  90h                                         ; 1000:a4c9  .
 
 LAB_1000_a4ca:
-        CALL print_inline                               ; 1000:a4ca
-        ; inline script -> 1000:a50e  <c1><clear>  GAME TIMER-TIMED GAME   MINS:SECS   LEFT UNTIL END OF
-        ; GAME
-; 1000:a4cd
-        DB  01h, 0Bh, 0Ah, 20h, 47h, 41h                ; 1000:a4cd  ... GA
-        DB  4Dh, 45h, 20h, 54h, 49h, 4Dh, 45h, 52h      ; 1000:a4d5  ME TIMER
-        DB  2Dh, 54h, 49h, 4Dh, 45h, 44h, 20h, 47h      ; 1000:a4dd  -TIMED G
-        DB  41h, 4Dh, 45h, 0Dh, 0Ah, 20h, 4Dh, 49h      ; 1000:a4e5  AME.. MI
-        DB  4Eh, 53h, 3Ah, 53h, 45h, 43h, 53h, 0Dh      ; 1000:a4ed  NS:SECS.
-        DB  0Ah, 20h, 4Ch, 45h, 46h, 54h, 20h, 55h      ; 1000:a4f5  . LEFT U
-        DB  4Eh, 54h, 49h, 4Ch, 20h, 45h, 4Eh, 44h      ; 1000:a4fd  NTIL END
-        DB  20h, 4Fh, 46h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:a505   OF GAME
-        DB  0FFh                                        ; 1000:a50d  .
+        call_script _script_a4cd                        ; 1000:a4ca
 
 ; 1000:a50e
 LAB_1000_a50e:
@@ -13315,10 +11111,7 @@ LAB_1000_a52e:
         CALL FUN_1000_580c                              ; 1000:a53b
 ; 1000:a53e
 LAB_1000_a53e:
-        CALL print_inline                               ; 1000:a53e
-        ; inline script -> 1000:a545  <c3>
-; 1000:a541
-        DB  03h, 00h                                    ; 1000:a541  ..
+        call_script _script_a541                        ; 1000:a53e
 
 ; 1000:a545
 LAB_1000_a545:
@@ -13326,69 +11119,7 @@ LAB_1000_a545:
         RET                                             ; 1000:a546
 LAB_1000_a547:
         MOV BYTE PTR DS:[instructions_seen], 1h         ; 1000:a547
-        CALL print_inline                               ; 1000:a54c
-        ; inline script -> 1000:a727  <c1><clear>      THAT CONCLUDES THE INSTRUCTIONS.    NEXT TIME THE
-        ; GAME STARTS, HIT Esc KEY  TO RETURN TO THE PRIMARY MENU FROM ANY  POINT IN THE INSTRUCTIONS.
-; 1000:a54f
-        DB  01h, 0Bh, 0Ah, 0Ah, 20h, 20h                ; 1000:a54f  ....  
-        DB  20h, 20h, 54h, 48h, 41h, 54h, 20h, 43h      ; 1000:a557    THAT C
-        DB  4Fh, 4Eh, 43h, 4Ch, 55h, 44h, 45h, 53h      ; 1000:a55f  ONCLUDES
-        DB  20h, 54h, 48h, 45h, 20h, 49h, 4Eh, 53h      ; 1000:a567   THE INS
-        DB  54h, 52h, 55h, 43h, 54h, 49h, 4Fh, 4Eh      ; 1000:a56f  TRUCTION
-        DB  53h, 2Eh, 0Dh, 0Ah, 0Ah, 20h, 4Eh, 45h      ; 1000:a577  S.... NE
-        DB  58h, 54h, 20h, 54h, 49h, 4Dh, 45h, 20h      ; 1000:a57f  XT TIME 
-        DB  54h, 48h, 45h, 20h, 47h, 41h, 4Dh, 45h      ; 1000:a587  THE GAME
-        DB  20h, 53h, 54h, 41h, 52h, 54h, 53h, 2Ch      ; 1000:a58f   STARTS,
-        DB  20h, 48h, 49h, 54h, 20h, 45h, 73h, 63h      ; 1000:a597   HIT Esc
-        DB  20h, 4Bh, 45h, 59h, 0Dh, 0Ah, 54h, 4Fh      ; 1000:a59f   KEY..TO
-        DB  20h, 52h, 45h, 54h, 55h, 52h, 4Eh, 20h      ; 1000:a5a7   RETURN 
-        DB  54h, 4Fh, 20h, 54h, 48h, 45h, 20h, 50h      ; 1000:a5af  TO THE P
-        DB  52h, 49h, 4Dh, 41h, 52h, 59h, 20h, 4Dh      ; 1000:a5b7  RIMARY M
-        DB  45h, 4Eh, 55h, 20h, 46h, 52h, 4Fh, 4Dh      ; 1000:a5bf  ENU FROM
-        DB  20h, 41h, 4Eh, 59h, 0Dh, 0Ah, 50h, 4Fh      ; 1000:a5c7   ANY..PO
-        DB  49h, 4Eh, 54h, 20h, 49h, 4Eh, 20h, 54h      ; 1000:a5cf  INT IN T
-        DB  48h, 45h, 20h, 49h, 4Eh, 53h, 54h, 52h      ; 1000:a5d7  HE INSTR
-        DB  55h, 43h, 54h, 49h, 4Fh, 4Eh, 53h, 2Eh      ; 1000:a5df  UCTIONS.
-        DB  20h, 20h, 54h, 48h, 45h, 20h, 45h, 73h      ; 1000:a5e7    THE Es
-        DB  63h, 20h, 4Bh, 45h, 59h, 0Dh, 0Ah, 57h      ; 1000:a5ef  c KEY..W
-        DB  49h, 4Ch, 4Ch, 20h, 41h, 4Ch, 53h, 4Fh      ; 1000:a5f7  ILL ALSO
-        DB  20h, 54h, 41h, 4Bh, 45h, 20h, 59h, 4Fh      ; 1000:a5ff   TAKE YO
-        DB  55h, 20h, 54h, 4Fh, 20h, 54h, 48h, 45h      ; 1000:a607  U TO THE
-        DB  20h, 50h, 52h, 49h, 4Dh, 41h, 52h, 59h      ; 1000:a60f   PRIMARY
-        DB  20h, 4Dh, 45h, 4Eh, 55h, 0Dh, 0Ah, 46h      ; 1000:a617   MENU..F
-        DB  52h, 4Fh, 4Dh, 20h, 41h, 4Ch, 4Ch, 20h      ; 1000:a61f  ROM ALL 
-        DB  54h, 48h, 45h, 20h, 4Fh, 54h, 48h, 45h      ; 1000:a627  THE OTHE
-        DB  52h, 20h, 53h, 55h, 42h, 2Dh, 4Dh, 45h      ; 1000:a62f  R SUB-ME
-        DB  4Eh, 55h, 53h, 0Dh, 0Ah, 0Ah, 4Fh, 4Eh      ; 1000:a637  NUS...ON
-        DB  45h, 20h, 46h, 49h, 4Eh, 41h, 4Ch, 20h      ; 1000:a63f  E FINAL 
-        DB  4Eh, 4Fh, 54h, 45h, 3Ah, 20h, 49h, 4Eh      ; 1000:a647  NOTE: IN
-        DB  20h, 43h, 41h, 53h, 45h, 20h, 59h, 4Fh      ; 1000:a64f   CASE YO
-        DB  55h, 52h, 20h, 4Fh, 50h, 50h, 4Fh, 4Eh      ; 1000:a657  UR OPPON
-        DB  45h, 4Eh, 54h, 20h, 49h, 53h, 0Dh, 0Ah      ; 1000:a65f  ENT IS..
-        DB  45h, 4Dh, 42h, 41h, 52h, 52h, 41h, 53h      ; 1000:a667  EMBARRAS
-        DB  53h, 49h, 4Eh, 47h, 20h, 59h, 4Fh, 55h      ; 1000:a66f  SING YOU
-        DB  2Ch, 20h, 54h, 48h, 45h, 20h, 47h, 52h      ; 1000:a677  , THE GR
-        DB  41h, 43h, 45h, 46h, 55h, 4Ch, 20h, 54h      ; 1000:a67f  ACEFUL T
-        DB  48h, 49h, 4Eh, 47h, 20h, 54h, 4Fh, 0Dh      ; 1000:a687  HING TO.
-        DB  0Ah, 44h, 4Fh, 20h, 49h, 53h, 20h, 48h      ; 1000:a68f  .DO IS H
-        DB  49h, 54h, 20h, 43h, 74h, 72h, 6Ch, 2Dh      ; 1000:a697  IT Ctrl-
-        DB  43h, 20h, 54h, 57h, 4Fh, 20h, 54h, 49h      ; 1000:a69f  C TWO TI
-        DB  4Dh, 45h, 53h, 20h, 54h, 4Fh, 20h, 53h      ; 1000:a6a7  MES TO S
-        DB  55h, 52h, 52h, 45h, 4Eh, 44h, 45h, 52h      ; 1000:a6af  URRENDER
-        DB  21h, 0Dh, 0Ah, 0Ah, 02h, 20h, 20h, 20h      ; 1000:a6b7  !....   
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:a6bf          
-        DB  20h, 20h, 20h, 47h, 4Fh, 4Fh, 44h, 20h      ; 1000:a6c7     GOOD 
-        DB  4Ch, 55h, 43h, 4Bh, 21h, 21h, 0Dh, 0Ah      ; 1000:a6cf  LUCK!!..
-        DB  0Ah, 03h, 20h, 20h, 20h, 49h, 20h, 4Ch      ; 1000:a6d7  ..   I L
-        DB  4Fh, 4Fh, 4Bh, 20h, 46h, 4Fh, 52h, 57h      ; 1000:a6df  OOK FORW
-        DB  41h, 52h, 44h, 20h, 54h, 4Fh, 20h, 48h      ; 1000:a6e7  ARD TO H
-        DB  45h, 41h, 52h, 49h, 4Eh, 47h, 20h, 46h      ; 1000:a6ef  EARING F
-        DB  52h, 4Fh, 4Dh, 20h, 59h, 4Fh, 55h, 2Eh      ; 1000:a6f7  ROM YOU.
-        DB  0Dh, 0Ah, 0Ah, 01h, 20h, 20h, 20h, 20h      ; 1000:a6ff  ....    
-        DB  20h, 48h, 49h, 54h, 20h, 45h, 73h, 63h      ; 1000:a707   HIT Esc
-        DB  20h, 4Bh, 45h, 59h, 20h, 4Eh, 4Fh, 57h      ; 1000:a70f   KEY NOW
-        DB  20h, 54h, 4Fh, 20h, 53h, 54h, 41h, 52h      ; 1000:a717   TO STAR
-        DB  54h, 20h, 47h, 41h, 4Dh, 45h, 2Eh, 00h      ; 1000:a71f  T GAME..
+        call_script _script_a54f                        ; 1000:a54c
 
 ; 1000:a727
 LAB_1000_a727:
