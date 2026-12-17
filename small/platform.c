@@ -22,6 +22,10 @@
  * and the low byte of DX is the scanline. The word
  * text_cursor becomes 3F01h plus that column and
  * scanline.
+ * draw_speaker_mark is FUN_1000_5678. The low two
+ * bits of speaker clear, and the mark stays unpainted.
+ * Otherwise the sprite at DS:0133 is painted at
+ * origin 3F37h, pixel X 21h, scanline 0.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -219,4 +223,11 @@ void cdecl move_cursor(unsigned short cx, unsigned short dx)
         rows--;
     }
     game.text_cursor = cursor;
+}
+
+void cdecl draw_speaker_mark(void)
+{
+    if ((game.speaker & 3) == 0)
+        return;
+    paint_bitmap((unsigned char *)&game + 0x133, 0x3F37, 0x21, 0);
 }

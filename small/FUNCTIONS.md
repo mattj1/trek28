@@ -252,6 +252,11 @@ An argument is a register the body reads before it writes it. `XOR` or `SUB` of 
 - `void cdecl move_cursor(unsigned short cx, unsigned short dx)`
 - `CX` is the byte column and the low byte of `DX` is the scanline. `text_cursor` at DS:A293 becomes `0x3F01 + CX + DL * 0x54`. The gate saves `BX` and `ES`. `exec_script` command `05` adds 4 to the column before the call.
 
+`_draw_speaker_mark` in `platform.c`, called from `FUN_1000_5678`.
+
+- `void cdecl draw_speaker_mark(void)`
+- The low two bits of `speaker` clear, and the mark stays unpainted. Otherwise the sprite at DS:0133 is painted at origin `0x3F37`, pixel X `0x21`, scanline 0. `cdecl_gate` has no argument. `draw_hud` reads nothing back.
+
 `_poll_key` in `ship.c`, called from `FUN_1000_17c1`.
 
 - `unsigned char cdecl poll_key(void)`
@@ -2057,11 +2062,12 @@ The key byte is matched by `FUN_1000_1884`. Handlers in `cmd_dispatch_tail` are 
 - called from `FUN_1000_466f`, `FUN_1000_491f`, `FUN_1000_496e`, `FUN_1000_4a3f`, `FUN_1000_50a9`, `exec_script`
 - The body is `_move_cursor` in `platform.c`. `CX` is the byte column and the low byte of `DX` is the scanline. `text_cursor` at DS:A293 becomes `0x3F01 + CX + DL * 0x54`. The gate saves `BX` and `ES`. `exec_script` command `05` still holds the script pointer.
 
-### `1000:5678` `FUN_1000_5678`
+### `1000:5678` `FUN_1000_5678` — draw_speaker_mark
 
 - args: none
-- calls: `FUN_1000_54e5`
+- calls: `_draw_speaker_mark`
 - only called from `FUN_1000_4530`
+- The body is `_draw_speaker_mark` in `platform.c`. The low two bits of `speaker` clear, and the mark stays unpainted. Otherwise the sprite at DS:0133 is painted at origin `0x3F37`, pixel X `0x21`, scanline 0. `cdecl_gate` has no argument. `LAB_1000_568b` is gone.
 
 ### `1000:568c` `FUN_1000_568c`
 

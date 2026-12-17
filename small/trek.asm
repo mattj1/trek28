@@ -48,7 +48,8 @@
 ; _paint_frame in platform.c. blit_screen is
 ; _blit_screen in that file. FUN_1000_54ed is
 ; _paint_bitmap in that file. FUN_1000_5669 is
-; _move_cursor in that file.
+; _move_cursor in that file. FUN_1000_5678 is
+; _draw_speaker_mark in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -133,6 +134,7 @@ EXTRN _paint_frame:NEAR
 EXTRN _blit_screen:NEAR
 EXTRN _paint_bitmap:NEAR
 EXTRN _move_cursor:NEAR
+EXTRN _draw_speaker_mark:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7741,16 +7743,10 @@ FUN_1000_5669:
 
 ; ------------------------------------------------------------
 ; 1000:5678
+; The low two bits of speaker clear, and the mark stays
+; unpainted. Otherwise DS:0133 is painted at 3F37h.
 FUN_1000_5678:
-        TEST BYTE PTR DS:[speaker], 3h                  ; 1000:5678
-        JZ SHORT LAB_1000_568b                          ; 1000:567d
-        MOV CX, 21h                                     ; 1000:567f
-        MOV DX, 0                                       ; 1000:5682
-        MOV SI, 133h                                    ; 1000:5685
-        CALL FUN_1000_54e5                              ; 1000:5688
-; 1000:568b
-LAB_1000_568b:
-        RET                                             ; 1000:568b
+        cdecl_gate _draw_speaker_mark
 
 ; ------------------------------------------------------------
 ; 1000:568c
