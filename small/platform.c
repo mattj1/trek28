@@ -26,6 +26,13 @@
  * bits of speaker clear, and the mark stays unpainted.
  * Otherwise the sprite at DS:0133 is painted at
  * origin 3F37h, pixel X 21h, scanline 0.
+ * draw_flag_mark is FUN_1000_568c. The HUD ship is
+ * the word in pad_a296 bytes 1 and 2. ship_byte_29
+ * bit 0 clear leaves the mark unpainted. Bit 0 set
+ * and bit 1 clear paints every frame. Both bits set
+ * paints when frame_count bit 0 is set. The sprite
+ * at DS:013F is painted at origin 3F37h, pixel X
+ * 1Fh, scanline 1Ah. draw_hud reads nothing back.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -230,4 +237,21 @@ void cdecl draw_speaker_mark(void)
     if ((game.speaker & 3) == 0)
         return;
     paint_bitmap((unsigned char *)&game + 0x133, 0x3F37, 0x21, 0);
+}
+
+void cdecl draw_flag_mark(void)
+{
+    unsigned short off;
+    SHIP *ship;
+    unsigned char flag;
+
+    off = (unsigned short)game.pad_a296[1]
+        | ((unsigned short)game.pad_a296[2] << 8);
+    ship = (SHIP *)((unsigned char *)&game + off);
+    flag = ship->ship_byte_29;
+    if ((flag & 1) == 0)
+        return;
+    if ((flag & 2) != 0 && (game.frame_count & 1) == 0)
+        return;
+    paint_bitmap((unsigned char *)&game + 0x13F, 0x3F37, 0x1F, 0x1A);
 }

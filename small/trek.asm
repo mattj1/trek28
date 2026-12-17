@@ -49,7 +49,8 @@
 ; _blit_screen in that file. FUN_1000_54ed is
 ; _paint_bitmap in that file. FUN_1000_5669 is
 ; _move_cursor in that file. FUN_1000_5678 is
-; _draw_speaker_mark in that file.
+; _draw_speaker_mark in that file. FUN_1000_568c is
+; _draw_flag_mark in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -137,6 +138,7 @@ EXTRN _blit_screen:NEAR
 EXTRN _paint_bitmap:NEAR
 EXTRN _move_cursor:NEAR
 EXTRN _draw_speaker_mark:NEAR
+EXTRN _draw_flag_mark:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7510,23 +7512,14 @@ FUN_1000_5678:
 
 ; ------------------------------------------------------------
 ; 1000:568c
+; The HUD ship is the word at DS:A297. ship_byte_29 bit 0
+; clear leaves the mark unpainted. Bit 0 set and bit 1 clear
+; paints every frame. Both bits set paints when frame_count
+; bit 0 is set. DS:013F is painted at 3F37h, pixel X 1Fh,
+; scanline 1Ah. draw_hud reads nothing back. cdecl_gate is
+; CALL / RET.
 FUN_1000_568c:
-        MOV SI, WORD PTR DS:[0A297h]                    ; 1000:568c
-        TEST BYTE PTR [SI + 29h], 1h                    ; 1000:5690
-        JZ SHORT LAB_1000_56af                          ; 1000:5694
-        TEST BYTE PTR [SI + 29h], 2h                    ; 1000:5696
-        JZ SHORT LAB_1000_56a3                          ; 1000:569a
-        TEST BYTE PTR DS:[frame_count], 1h              ; 1000:569c
-        JZ SHORT LAB_1000_56af                          ; 1000:56a1
-; 1000:56a3
-LAB_1000_56a3:
-        MOV CX, 1Fh                                     ; 1000:56a3
-        MOV DX, 1Ah                                     ; 1000:56a6
-        MOV SI, 13Fh                                    ; 1000:56a9
-        CALL FUN_1000_54e5                              ; 1000:56ac
-; 1000:56af
-LAB_1000_56af:
-        RET                                             ; 1000:56af
+        cdecl_gate _draw_flag_mark
 
 ; ------------------------------------------------------------
 ; 1000:56b0
