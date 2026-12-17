@@ -3,10 +3,10 @@
 ;
 ; From this directory:
 ;
-;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c platform.c
+;   BCC -c -ms -1- -N- -r- -p- -u -O- -G- -f- palette.c ship.c side.c planet.c rng.c distance.c platform.c print.c script.c
 ;   TASM /m2 /w2 trek.asm
 ;   TASM /m2 /w2 data.asm
-;   TLINK /x trek data palette ship side planet rng distance platform
+;   TLINK /x trek data palette ship side planet rng distance platform print script
 ;
 ; palette.c is the body of FUN_1000_0baf. ship.c is the body
 ; behind gate_1000_1cc3 and gate_1000_1ccd. FUN_1000_239b is
@@ -65,7 +65,8 @@
 ; BCC -c does not link the C startup.
 ; Turbo C's TCC takes the same arguments. Link trek first so the
 ; entry stays start and the data image stays first in DGROUP.
-; The C files add no initialized bytes.
+; The C files add no initialized near bytes. script.c holds
+; intro_script, a far array, outside DGROUP.
 ;
 ; DOS enters at start with DS and ES equal to the PSP. start saves
 ; that segment in psp_seg and stores 0 in exit_vector. Those two
@@ -82,6 +83,7 @@
 ; SS:SP before the first call. Both checksums are gone.
 ; FUN_1000_0c7c still reloads port 21h from DS:[pic_mask], and
 ; FUN_1000_ac37 returns. print_inline scripts are plaintext.
+; The intro banner is intro_script in script.c.
 ; print_encoded and the title strings still use decode_script_byte.
 
 .MODEL SMALL
@@ -147,6 +149,7 @@ EXTRN _store_if_local:NEAR
 EXTRN _read_handicap:NEAR
 EXTRN _update_pause:NEAR
 EXTRN _set_base_view:NEAR
+EXTRN _show_intro:NEAR
 
 ; cdecl near call. arg is the first C parameter and is pushed last.
 ; arg2 is the second C parameter and is pushed first. Leave either
@@ -13557,105 +13560,12 @@ title_text_4:
 
 ; ------------------------------------------------------------
 ; 1000:a93e
+; intro_script in script.c is this banner. show_intro passes
+; it to print_inline2. ES stays DS for the clear at resume_banner.
 FUN_1000_a93e:
-        CALL print_inline                               ; 1000:a93e
-        ; inline script -> 1000:ac29  <c3><clear>           TREK 2.8   AUGUST 1,1987<c1>       A LIMITED
-        ; LICENSE IS GRANTED TO ALL  USERS OF THIS PROGRAM TO MAKE COPIES OR  DISTRIBUTE ELECTRONICALLY
-; 1000:a941
-        DB  03h, 0Bh, 0Dh, 0Ah, 0Ah, 0Ah                ; 1000:a941  ......
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 54h      ; 1000:a949         T
-        DB  52h, 45h, 4Bh, 20h, 32h, 2Eh, 38h, 20h      ; 1000:a951  REK 2.8 
-        DB  20h, 20h, 41h, 55h, 47h, 55h, 53h, 54h      ; 1000:a959    AUGUST
-        DB  20h, 31h, 2Ch, 31h, 39h, 38h, 37h, 01h      ; 1000:a961   1,1987.
-        DB  0Dh, 0Ah, 0Ah, 20h, 20h, 20h, 20h, 41h      ; 1000:a969  ...    A
-        DB  20h, 4Ch, 49h, 4Dh, 49h, 54h, 45h, 44h      ; 1000:a971   LIMITED
-        DB  20h, 4Ch, 49h, 43h, 45h, 4Eh, 53h, 45h      ; 1000:a979   LICENSE
-        DB  20h, 49h, 53h, 20h, 47h, 52h, 41h, 4Eh      ; 1000:a981   IS GRAN
-        DB  54h, 45h, 44h, 20h, 54h, 4Fh, 20h, 41h      ; 1000:a989  TED TO A
-        DB  4Ch, 4Ch, 0Dh, 0Ah, 55h, 53h, 45h, 52h      ; 1000:a991  LL..USER
-        DB  53h, 20h, 4Fh, 46h, 20h, 54h, 48h, 49h      ; 1000:a999  S OF THI
-        DB  53h, 20h, 50h, 52h, 4Fh, 47h, 52h, 41h      ; 1000:a9a1  S PROGRA
-        DB  4Dh, 20h, 54h, 4Fh, 20h, 4Dh, 41h, 4Bh      ; 1000:a9a9  M TO MAK
-        DB  45h, 20h, 43h, 4Fh, 50h, 49h, 45h, 53h      ; 1000:a9b1  E COPIES
-        DB  20h, 4Fh, 52h, 0Dh, 0Ah, 44h, 49h, 53h      ; 1000:a9b9   OR..DIS
-        DB  54h, 52h, 49h, 42h, 55h, 54h, 45h, 20h      ; 1000:a9c1  TRIBUTE 
-        DB  45h, 4Ch, 45h, 43h, 54h, 52h, 4Fh, 4Eh      ; 1000:a9c9  ELECTRON
-        DB  49h, 43h, 41h, 4Ch, 4Ch, 59h, 20h, 54h      ; 1000:a9d1  ICALLY T
-        DB  4Fh, 20h, 4Fh, 54h, 48h, 45h, 52h, 20h      ; 1000:a9d9  O OTHER 
-        DB  55h, 53h, 45h, 52h, 53h, 0Dh, 0Ah, 4Fh      ; 1000:a9e1  USERS..O
-        DB  4Eh, 4Ch, 59h, 20h, 4Fh, 4Eh, 20h, 54h      ; 1000:a9e9  NLY ON T
-        DB  48h, 45h, 20h, 46h, 4Fh, 4Ch, 4Ch, 4Fh      ; 1000:a9f1  HE FOLLO
-        DB  57h, 49h, 4Eh, 47h, 20h, 43h, 4Fh, 4Eh      ; 1000:a9f9  WING CON
-        DB  44h, 49h, 54h, 49h, 4Fh, 4Eh, 53h, 3Ah      ; 1000:aa01  DITIONS:
-        DB  0Dh, 0Ah, 31h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:aa09  ..1.  TH
-        DB  49h, 53h, 20h, 53h, 4Fh, 46h, 54h, 57h      ; 1000:aa11  IS SOFTW
-        DB  41h, 52h, 45h, 20h, 4Dh, 41h, 59h, 20h      ; 1000:aa19  ARE MAY 
-        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 44h      ; 1000:aa21  NOT BE D
-        DB  49h, 53h, 54h, 52h, 49h, 42h, 55h, 54h      ; 1000:aa29  ISTRIBUT
-        DB  45h, 44h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:aa31  ED..    
-        DB  49h, 4Eh, 20h, 41h, 20h, 4Dh, 4Fh, 44h      ; 1000:aa39  IN A MOD
-        DB  49h, 46h, 49h, 45h, 44h, 20h, 46h, 4Fh      ; 1000:aa41  IFIED FO
-        DB  52h, 4Dh, 2Eh, 0Dh, 0Ah, 32h, 2Eh, 20h      ; 1000:aa49  RM...2. 
-        DB  20h, 4Eh, 4Fh, 20h, 46h, 45h, 45h, 53h      ; 1000:aa51   NO FEES
-        DB  20h, 4Fh, 52h, 20h, 41h, 4Eh, 59h, 20h      ; 1000:aa59   OR ANY 
-        DB  4Fh, 54h, 48h, 45h, 52h, 20h, 43h, 4Fh      ; 1000:aa61  OTHER CO
-        DB  4Eh, 53h, 49h, 44h, 45h, 52h, 41h, 54h      ; 1000:aa69  NSIDERAT
-        DB  49h, 4Fh, 4Eh, 53h, 0Dh, 0Ah, 20h, 20h      ; 1000:aa71  IONS..  
-        DB  20h, 20h, 41h, 52h, 45h, 20h, 54h, 4Fh      ; 1000:aa79    ARE TO
-        DB  20h, 43h, 48h, 41h, 52h, 47h, 45h, 44h      ; 1000:aa81   CHARGED
-        DB  20h, 46h, 4Fh, 52h, 20h, 43h, 4Fh, 50h      ; 1000:aa89   FOR COP
-        DB  59h, 49h, 4Eh, 47h, 20h, 4Fh, 52h, 20h      ; 1000:aa91  YING OR 
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 44h, 49h      ; 1000:aa99  ..    DI
-        DB  53h, 54h, 52h, 49h, 42h, 55h, 54h, 49h      ; 1000:aaa1  STRIBUTI
-        DB  4Eh, 47h, 20h, 54h, 48h, 45h, 20h, 53h      ; 1000:aaa9  NG THE S
-        DB  4Fh, 46h, 54h, 57h, 41h, 52h, 45h, 2Eh      ; 1000:aab1  OFTWARE.
-        DB  0Dh, 0Ah, 33h, 2Eh, 20h, 20h, 54h, 48h      ; 1000:aab9  ..3.  TH
-        DB  49h, 53h, 20h, 53h, 4Fh, 46h, 54h, 57h      ; 1000:aac1  IS SOFTW
-        DB  41h, 52h, 45h, 20h, 4Dh, 41h, 59h, 20h      ; 1000:aac9  ARE MAY 
-        DB  4Eh, 4Fh, 54h, 20h, 42h, 45h, 20h, 22h      ; 1000:aad1  NOT BE "
-        DB  42h, 55h, 4Eh, 44h, 4Ch, 45h, 44h, 22h      ; 1000:aad9  BUNDLED"
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 57h, 49h      ; 1000:aae1  ..    WI
-        DB  54h, 48h, 20h, 41h, 4Eh, 59h, 20h, 4Fh      ; 1000:aae9  TH ANY O
-        DB  54h, 48h, 45h, 52h, 20h, 50h, 52h, 4Fh      ; 1000:aaf1  THER PRO
-        DB  44h, 55h, 43h, 54h, 20h, 57h, 48h, 45h      ; 1000:aaf9  DUCT WHE
-        DB  4Eh, 20h, 54h, 48h, 45h, 52h, 45h, 20h      ; 1000:ab01  N THERE 
-        DB  49h, 53h, 0Dh, 0Ah, 20h, 20h, 20h, 20h      ; 1000:ab09  IS..    
-        DB  41h, 20h, 46h, 45h, 45h, 20h, 46h, 4Fh      ; 1000:ab11  A FEE FO
-        DB  52h, 20h, 54h, 48h, 41h, 54h, 20h, 50h      ; 1000:ab19  R THAT P
-        DB  52h, 4Fh, 44h, 55h, 43h, 54h, 2Eh, 0Dh      ; 1000:ab21  RODUCT..
-        DB  0Ah, 34h, 2Eh, 20h, 20h, 54h, 48h, 49h      ; 1000:ab29  .4.  THI
-        DB  53h, 20h, 53h, 4Fh, 46h, 54h, 57h, 41h      ; 1000:ab31  S SOFTWA
-        DB  52h, 45h, 20h, 4Dh, 41h, 59h, 20h, 4Eh      ; 1000:ab39  RE MAY N
-        DB  4Fh, 54h, 20h, 42h, 45h, 20h, 55h, 53h      ; 1000:ab41  OT BE US
-        DB  45h, 44h, 20h, 49h, 4Eh, 20h, 41h, 4Eh      ; 1000:ab49  ED IN AN
-        DB  59h, 0Dh, 0Ah, 20h, 20h, 20h, 20h, 50h      ; 1000:ab51  Y..    P
-        DB  52h, 4Fh, 4Dh, 4Fh, 54h, 49h, 4Fh, 4Eh      ; 1000:ab59  ROMOTION
-        DB  41h, 4Ch, 20h, 4Dh, 41h, 4Eh, 4Eh, 45h      ; 1000:ab61  AL MANNE
-        DB  52h, 20h, 54h, 4Fh, 20h, 53h, 45h, 4Ch      ; 1000:ab69  R TO SEL
-        DB  4Ch, 20h, 41h, 4Eh, 59h, 20h, 4Fh, 54h      ; 1000:ab71  L ANY OT
-        DB  48h, 45h, 52h, 0Dh, 0Ah, 20h, 20h, 20h      ; 1000:ab79  HER..   
-        DB  20h, 50h, 52h, 4Fh, 44h, 55h, 43h, 54h      ; 1000:ab81   PRODUCT
-        DB  53h, 2Eh, 0Dh, 0Ah, 02h, 49h, 46h, 20h      ; 1000:ab89  S....IF 
-        DB  59h, 4Fh, 55h, 20h, 50h, 41h, 49h, 44h      ; 1000:ab91  YOU PAID
-        DB  20h, 41h, 4Eh, 59h, 20h, 4Dh, 4Fh, 4Eh      ; 1000:ab99   ANY MON
-        DB  45h, 59h, 20h, 46h, 4Fh, 52h, 20h, 54h      ; 1000:aba1  EY FOR T
-        DB  48h, 49h, 53h, 20h, 53h, 4Fh, 46h, 54h      ; 1000:aba9  HIS SOFT
-        DB  57h, 41h, 52h, 45h, 2Ch, 0Dh, 0Ah, 50h      ; 1000:abb1  WARE,..P
-        DB  4Ch, 45h, 41h, 53h, 45h, 20h, 43h, 4Fh      ; 1000:abb9  LEASE CO
-        DB  4Eh, 54h, 41h, 43h, 54h, 20h, 4Dh, 45h      ; 1000:abc1  NTACT ME
-        DB  21h, 0Dh, 0Ah, 03h, 20h, 20h, 20h, 20h      ; 1000:abc9  !...    
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abd1          
-        DB  20h, 20h, 43h, 41h, 52h, 4Ch, 20h, 4Dh      ; 1000:abd9    CARL M
-        DB  63h, 4Ch, 41h, 57h, 48h, 4Fh, 52h, 4Eh      ; 1000:abe1  cLAWHORN
-        DB  0Dh, 0Ah, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abe9  ..      
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:abf1          
-        DB  37h, 30h, 30h, 20h, 4Dh, 59h, 4Ch, 59h      ; 1000:abf9  700 MYLY
-        DB  4Eh, 4Eh, 20h, 44h, 52h, 2Eh, 0Dh, 0Ah      ; 1000:ac01  NN DR...
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 20h, 20h      ; 1000:ac09          
-        DB  20h, 20h, 20h, 20h, 20h, 20h, 57h, 45h      ; 1000:ac11        WE
-        DB  4Eh, 44h, 45h, 4Ch, 4Ch, 20h, 4Eh, 43h      ; 1000:ac19  NDELL NC
-        DB  20h, 20h, 32h, 37h, 35h, 39h, 31h, 00h      ; 1000:ac21    27591.
-
+        PUSH ES
+        CALL _show_intro
+        POP ES
 ; 1000:ac29
 LAB_1000_ac29:
         MOV WORD PTR DS:[wait_word], 48h                ; 1000:ac29
