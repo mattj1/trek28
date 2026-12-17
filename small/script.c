@@ -21,6 +21,30 @@
 extern void cdecl print_inline2(unsigned char far *script);
 
 /* 1000:a941 */
+/* ......       TREK 2.8   AUGUST 1 */
+/* ,1987....    A LIMITED LICENSE I */
+/* S GRANTED TO ALL..USERS OF THIS  */
+/* PROGRAM TO MAKE COPIES OR..DISTR */
+/* IBUTE ELECTRONICALLY TO OTHER US */
+/* ERS..ONLY ON THE FOLLOWING CONDI */
+/* TIONS:..1.  THIS SOFTWARE MAY NO */
+/* T BE DISTRIBUTED..    IN A MODIF */
+/* IED FORM...2.  NO FEES OR ANY OT */
+/* HER CONSIDERATIONS..    ARE TO C */
+/* HARGED FOR COPYING OR ..    DIST */
+/* RIBUTING THE SOFTWARE...3.  THIS */
+/*  SOFTWARE MAY NOT BE "BUNDLED".. */
+/*     WITH ANY OTHER PRODUCT WHEN  */
+/* THERE IS..    A FEE FOR THAT PRO */
+/* DUCT...4.  THIS SOFTWARE MAY NOT */
+/*  BE USED IN ANY..    PROMOTIONAL */
+/*  MANNER TO SELL ANY OTHER..    P */
+/* RODUCTS....IF YOU PAID ANY MONEY */
+/*  FOR THIS SOFTWARE,..PLEASE CONT */
+/* ACT ME!...              CARL McL */
+/* AWHORN..              700 MYLYNN */
+/*  DR...              WENDELL NC   */
+/* 27591. */
 unsigned char far intro_script[] = {
     0x03, 0x0b, 0x0d, 0x0a, 0x0a, 0x0a, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x54, 0x52, 0x45,
@@ -123,6 +147,8 @@ void cdecl show_intro(void)
 }
 
 /* 1000:0185 */
+/* ..      PRIMARY MENU.....  INSTR */
+/* UCTIONS. */
 static unsigned char far pi_0185[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x50, 0x52, 0x49, 0x4d, 0x41, 0x52, 0x59, 0x20,
@@ -137,6 +163,7 @@ void cdecl script_0185(void)
 }
 
 /* 1000:01b9 */
+/* .(REQUIRED READING). */
 static unsigned char far pi_01b9[] = {
     0x02, 0x28, 0x52, 0x45, 0x51, 0x55, 0x49, 0x52,
     0x45, 0x44, 0x20, 0x52, 0x45, 0x41, 0x44, 0x49,
@@ -149,6 +176,7 @@ void cdecl script_01b9(void)
 }
 
 /* 1000:01d2 */
+/* ....  DISPLAY STATISTICS.... */
 static unsigned char far pi_01d2[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x44, 0x49,
     0x53, 0x50, 0x4c, 0x41, 0x59, 0x20, 0x53, 0x54,
@@ -162,6 +190,7 @@ void cdecl script_01d2(void)
 }
 
 /* 1000:01fa */
+/* .  ENTER YOUR INITIALS . */
 static unsigned char far pi_01fa[] = {
     0x01, 0x20, 0x20, 0x45, 0x4e, 0x54, 0x45, 0x52,
     0x20, 0x59, 0x4f, 0x55, 0x52, 0x20, 0x49, 0x4e,
@@ -174,6 +203,7 @@ void cdecl script_01fa(void)
 }
 
 /* 1000:021a */
+/* .  CHANGE YOUR INITIALS (. */
 static unsigned char far pi_021a[] = {
     0x01, 0x20, 0x20, 0x43, 0x48, 0x41, 0x4e, 0x47,
     0x45, 0x20, 0x59, 0x4f, 0x55, 0x52, 0x20, 0x49,
@@ -187,6 +217,7 @@ void cdecl script_021a(void)
 }
 
 /* 1000:023c */
+/* .). */
 static unsigned char far pi_023c[] = {
     0x01, 0x29, 0xff
 };
@@ -197,6 +228,7 @@ void cdecl script_023c(void)
 }
 
 /* 1000:0244 */
+/* ....  SETUP GAME (. */
 static unsigned char far pi_0244[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x53, 0x45,
     0x54, 0x55, 0x50, 0x20, 0x47, 0x41, 0x4d, 0x45,
@@ -209,6 +241,7 @@ void cdecl script_0244(void)
 }
 
 /* 1000:0263 */
+/* .1 Plyr,. */
 static unsigned char far pi_0263[] = {
     0x01, 0x31, 0x20, 0x50, 0x6c, 0x79, 0x72, 0x2c,
     0xff
@@ -220,6 +253,7 @@ void cdecl script_0263(void)
 }
 
 /* 1000:0283 */
+/* .1 Enemy). */
 static unsigned char far pi_0283[] = {
     0x01, 0x31, 0x20, 0x45, 0x6e, 0x65, 0x6d, 0x79,
     0x29, 0xff
@@ -231,6 +265,7 @@ void cdecl script_0283(void)
 }
 
 /* 1000:029a */
+/* . Enemies). */
 static unsigned char far pi_029a[] = {
     0x01, 0x20, 0x45, 0x6e, 0x65, 0x6d, 0x69, 0x65,
     0x73, 0x29, 0xff
@@ -242,6 +277,7 @@ void cdecl script_029a(void)
 }
 
 /* 1000:02ad */
+/* .2 Plyr,. */
 static unsigned char far pi_02ad[] = {
     0x01, 0x32, 0x20, 0x50, 0x6c, 0x79, 0x72, 0x2c,
     0xff
@@ -253,6 +289,7 @@ void cdecl script_02ad(void)
 }
 
 /* 1000:02be */
+/* . BAUD,COM. */
 static unsigned char far pi_02be[] = {
     0x01, 0x20, 0x42, 0x41, 0x55, 0x44, 0x2c, 0x43,
     0x4f, 0x4d, 0xff
@@ -264,6 +301,7 @@ void cdecl script_02be(void)
 }
 
 /* 1000:02dd */
+/* .,AC). */
 static unsigned char far pi_02dd[] = {
     0x01, 0x2c, 0x41, 0x43, 0x29, 0xff
 };
@@ -274,6 +312,7 @@ void cdecl script_02dd(void)
 }
 
 /* 1000:02eb */
+/* .,SM). */
 static unsigned char far pi_02eb[] = {
     0x01, 0x2c, 0x53, 0x4d, 0x29, 0xff
 };
@@ -284,6 +323,9 @@ void cdecl script_02eb(void)
 }
 
 /* 1000:02f6 */
+/* ....  ENTER TERMINAL MODE...  PL */
+/* AY GAME...  SAVE DEFAULTS TO DIS */
+/* K...  QUIT.... */
 static unsigned char far pi_02f6[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x45, 0x4e,
     0x54, 0x45, 0x52, 0x20, 0x54, 0x45, 0x52, 0x4d,
@@ -303,6 +345,8 @@ void cdecl script_02f6(void)
 }
 
 /* 1000:03fd */
+/* ...... ** SAVING DEFAULTS TO DIS */
+/* K ** . */
 static unsigned char far pi_03fd[] = {
     0x03, 0x05, 0x00, 0x00, 0xb4, 0x00, 0x20, 0x2a,
     0x2a, 0x20, 0x53, 0x41, 0x56, 0x49, 0x4e, 0x47,
@@ -317,6 +361,9 @@ void cdecl script_03fd(void)
 }
 
 /* 1000:042b */
+/* .......READY TO ABORT TREK....HI */
+/* T Esc TO CONTINUE PLAYING or..HI */
+/* T ANY OTHER KEY TO REBOOT... */
 static unsigned char far pi_042b[] = {
     0x03, 0x0b, 0x0a, 0x0a, 0x0a, 0x0a, 0x0a, 0x52,
     0x45, 0x41, 0x44, 0x59, 0x20, 0x54, 0x4f, 0x20,
@@ -338,6 +385,7 @@ void cdecl script_042b(void)
 }
 
 /* 1000:04d4 */
+/* ..CURRENT INITIALS ARE: . */
 static unsigned char far pi_04d4[] = {
     0x03, 0x0b, 0x43, 0x55, 0x52, 0x52, 0x45, 0x4e,
     0x54, 0x20, 0x49, 0x4e, 0x49, 0x54, 0x49, 0x41,
@@ -351,6 +399,8 @@ void cdecl script_04d4(void)
 }
 
 /* 1000:04f5 */
+/* ....Hit Esc to return to primary */
+/*  menu. */
 static unsigned char far pi_04f5[] = {
     0x03, 0x0d, 0x0a, 0x0a, 0x48, 0x69, 0x74, 0x20,
     0x45, 0x73, 0x63, 0x20, 0x74, 0x6f, 0x20, 0x72,
@@ -365,6 +415,7 @@ void cdecl script_04f5(void)
 }
 
 /* 1000:05e4 */
+/* ..          SETUP MENU...... */
 static unsigned char far pi_05e4[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x53, 0x45, 0x54, 0x55,
@@ -378,6 +429,8 @@ void cdecl script_05e4(void)
 }
 
 /* 1000:060f */
+/* .  ONE PLAYER (PRACTICE MODE)... */
+/*   GAME MODE IS . */
 static unsigned char far pi_060f[] = {
     0x01, 0x20, 0x20, 0x4f, 0x4e, 0x45, 0x20, 0x50,
     0x4c, 0x41, 0x59, 0x45, 0x52, 0x20, 0x28, 0x50,
@@ -393,6 +446,7 @@ void cdecl script_060f(void)
 }
 
 /* 1000:0647 */
+/* ....  PLAYER HANDICAP IS . */
 static unsigned char far pi_0647[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x50, 0x4c,
     0x41, 0x59, 0x45, 0x52, 0x20, 0x48, 0x41, 0x4e,
@@ -406,6 +460,7 @@ void cdecl script_0647(void)
 }
 
 /* 1000:066c */
+/* ....  COMPUTER HANDICAP IS . */
 static unsigned char far pi_066c[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x43, 0x4f,
     0x4d, 0x50, 0x55, 0x54, 0x45, 0x52, 0x20, 0x48,
@@ -419,6 +474,7 @@ void cdecl script_066c(void)
 }
 
 /* 1000:0693 */
+/* ....  COMPUTER SPEED IS . */
 static unsigned char far pi_0693[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x43, 0x4f,
     0x4d, 0x50, 0x55, 0x54, 0x45, 0x52, 0x20, 0x53,
@@ -432,6 +488,8 @@ void cdecl script_0693(void)
 }
 
 /* 1000:06b7 */
+/* ....  NUMBER OF COMPUTER BASES I */
+/* S . */
 static unsigned char far pi_06b7[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x4e, 0x55,
     0x4d, 0x42, 0x45, 0x52, 0x20, 0x4f, 0x46, 0x20,
@@ -446,6 +504,7 @@ void cdecl script_06b7(void)
 }
 
 /* 1000:06e7 */
+/* ....  PLAYING SPEED IS . */
 static unsigned char far pi_06e7[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x50, 0x4c,
     0x41, 0x59, 0x49, 0x4e, 0x47, 0x20, 0x53, 0x50,
@@ -458,6 +517,7 @@ void cdecl script_06e7(void)
 }
 
 /* 1000:07f6 */
+/* .SLOW. */
 static unsigned char far pi_07f6[] = {
     0x01, 0x53, 0x4c, 0x4f, 0x57, 0xff
 };
@@ -468,6 +528,7 @@ void cdecl script_07f6(void)
 }
 
 /* 1000:0806 */
+/* .MEDIUM. */
 static unsigned char far pi_0806[] = {
     0x01, 0x4d, 0x45, 0x44, 0x49, 0x55, 0x4d, 0xff
 };
@@ -478,6 +539,7 @@ void cdecl script_0806(void)
 }
 
 /* 1000:0818 */
+/* .FAST. */
 static unsigned char far pi_0818[] = {
     0x01, 0x46, 0x41, 0x53, 0x54, 0xff
 };
@@ -488,6 +550,7 @@ void cdecl script_0818(void)
 }
 
 /* 1000:0824 */
+/* .MAXIMUM. */
 static unsigned char far pi_0824[] = {
     0x01, 0x4d, 0x41, 0x58, 0x49, 0x4d, 0x55, 0x4d,
     0xff
@@ -499,6 +562,7 @@ void cdecl script_0824(void)
 }
 
 /* 1000:083a */
+/* .LONG, . */
 static unsigned char far pi_083a[] = {
     0x01, 0x4c, 0x4f, 0x4e, 0x47, 0x2c, 0x20, 0xff
 };
@@ -509,6 +573,7 @@ void cdecl script_083a(void)
 }
 
 /* 1000:0849 */
+/* .TIMED, . */
 static unsigned char far pi_0849[] = {
     0x01, 0x54, 0x49, 0x4d, 0x45, 0x44, 0x2c, 0x20,
     0xff
@@ -520,6 +585,7 @@ void cdecl script_0849(void)
 }
 
 /* 1000:085e */
+/* .SINGLE-PLANE. */
 static unsigned char far pi_085e[] = {
     0x01, 0x53, 0x49, 0x4e, 0x47, 0x4c, 0x45, 0x2d,
     0x50, 0x4c, 0x41, 0x4e, 0x45, 0xff
@@ -531,6 +597,7 @@ void cdecl script_085e(void)
 }
 
 /* 1000:0872 */
+/* .MULTI-PLANE. */
 static unsigned char far pi_0872[] = {
     0x01, 0x4d, 0x55, 0x4c, 0x54, 0x49, 0x2d, 0x50,
     0x4c, 0x41, 0x4e, 0x45, 0xff
@@ -542,6 +609,7 @@ void cdecl script_0872(void)
 }
 
 /* 1000:0889 */
+/* .EXPERT. */
 static unsigned char far pi_0889[] = {
     0x01, 0x45, 0x58, 0x50, 0x45, 0x52, 0x54, 0xff
 };
@@ -552,6 +620,7 @@ void cdecl script_0889(void)
 }
 
 /* 1000:089b */
+/* .NORMAL. */
 static unsigned char far pi_089b[] = {
     0x01, 0x4e, 0x4f, 0x52, 0x4d, 0x41, 0x4c, 0xff
 };
@@ -562,6 +631,7 @@ void cdecl script_089b(void)
 }
 
 /* 1000:08ad */
+/* .NOVICE. */
 static unsigned char far pi_08ad[] = {
     0x01, 0x4e, 0x4f, 0x56, 0x49, 0x43, 0x45, 0xff
 };
@@ -572,6 +642,7 @@ void cdecl script_08ad(void)
 }
 
 /* 1000:08bb */
+/* .BEGINNER. */
 static unsigned char far pi_08bb[] = {
     0x01, 0x42, 0x45, 0x47, 0x49, 0x4e, 0x4e, 0x45,
     0x52, 0xff
@@ -583,6 +654,8 @@ void cdecl script_08bb(void)
 }
 
 /* 1000:08cb */
+/* .  TWO PLAYER (MODEM MODE)...  G */
+/* AME MODE IS . */
 static unsigned char far pi_08cb[] = {
     0x01, 0x20, 0x20, 0x54, 0x57, 0x4f, 0x20, 0x50,
     0x4c, 0x41, 0x59, 0x45, 0x52, 0x20, 0x28, 0x4d,
@@ -598,6 +671,7 @@ void cdecl script_08cb(void)
 }
 
 /* 1000:0900 */
+/* ..... */
 static unsigned char far pi_0900[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0xff
 };
@@ -608,6 +682,7 @@ void cdecl script_0900(void)
 }
 
 /* 1000:090a */
+/* .  PLAYER HANDICAP IS . */
 static unsigned char far pi_090a[] = {
     0x01, 0x20, 0x20, 0x50, 0x4c, 0x41, 0x59, 0x45,
     0x52, 0x20, 0x48, 0x41, 0x4e, 0x44, 0x49, 0x43,
@@ -620,6 +695,7 @@ void cdecl script_090a(void)
 }
 
 /* 1000:092c */
+/* ....  BAUD RATE IS . */
 static unsigned char far pi_092c[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x42, 0x41,
     0x55, 0x44, 0x20, 0x52, 0x41, 0x54, 0x45, 0x20,
@@ -632,6 +708,7 @@ void cdecl script_092c(void)
 }
 
 /* 1000:0948 */
+/* ....  COMM PORT IS COM. */
 static unsigned char far pi_0948[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x43, 0x4f,
     0x4d, 0x4d, 0x20, 0x50, 0x4f, 0x52, 0x54, 0x20,
@@ -644,6 +721,7 @@ void cdecl script_0948(void)
 }
 
 /* 1000:096c */
+/* .: (. */
 static unsigned char far pi_096c[] = {
     0x01, 0x3a, 0x20, 0x28, 0xff
 };
@@ -654,6 +732,7 @@ void cdecl script_096c(void)
 }
 
 /* 1000:0982 */
+/* .H)...  CONNECTION IS . */
 static unsigned char far pi_0982[] = {
     0x01, 0x48, 0x29, 0x0d, 0x0a, 0x0a, 0x20, 0x20,
     0x43, 0x4f, 0x4e, 0x4e, 0x45, 0x43, 0x54, 0x49,
@@ -666,6 +745,7 @@ void cdecl script_0982(void)
 }
 
 /* 1000:09a5 */
+/* .ACOUSTIC COUPLER. */
 static unsigned char far pi_09a5[] = {
     0x01, 0x41, 0x43, 0x4f, 0x55, 0x53, 0x54, 0x49,
     0x43, 0x20, 0x43, 0x4f, 0x55, 0x50, 0x4c, 0x45,
@@ -678,6 +758,7 @@ void cdecl script_09a5(void)
 }
 
 /* 1000:09bf */
+/* .SMART MODEM. */
 static unsigned char far pi_09bf[] = {
     0x01, 0x53, 0x4d, 0x41, 0x52, 0x54, 0x20, 0x4d,
     0x4f, 0x44, 0x45, 0x4d, 0xff
@@ -689,6 +770,7 @@ void cdecl script_09bf(void)
 }
 
 /* 1000:09d1 */
+/* ....  NUMBER OF COMPUTERS IS . */
 static unsigned char far pi_09d1[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x4e, 0x55,
     0x4d, 0x42, 0x45, 0x52, 0x20, 0x4f, 0x46, 0x20,
@@ -702,6 +784,7 @@ void cdecl script_09d1(void)
 }
 
 /* 1000:0a0b */
+/* ....  PLAYING SPEED IS . */
 static unsigned char far pi_0a0b[] = {
     0x01, 0x0d, 0x0a, 0x0a, 0x20, 0x20, 0x50, 0x4c,
     0x41, 0x59, 0x49, 0x4e, 0x47, 0x20, 0x53, 0x50,
@@ -714,6 +797,8 @@ void cdecl script_0a0b(void)
 }
 
 /* 1000:0bc1 */
+/* ......Hit Esc to return to prima */
+/* ry menu.. */
 static unsigned char far pi_0bc1[] = {
     0x01, 0x05, 0x00, 0x00, 0xab, 0x00, 0x48, 0x69,
     0x74, 0x20, 0x45, 0x73, 0x63, 0x20, 0x74, 0x6f,
@@ -729,6 +814,8 @@ void cdecl script_0bc1(void)
 }
 
 /* 1000:0bf2 */
+/* ......... or ... to select,    t */
+/* o . */
 static unsigned char far pi_0bf2[] = {
     0x01, 0x05, 0x00, 0x00, 0xb4, 0x00, 0x03, 0x81,
     0x01, 0x20, 0x6f, 0x72, 0x20, 0x03, 0x82, 0x01,
@@ -743,6 +830,7 @@ void cdecl script_0bf2(void)
 }
 
 /* 1000:0c1f */
+/* .execute.. */
 static unsigned char far pi_0c1f[] = {
     0x01, 0x65, 0x78, 0x65, 0x63, 0x75, 0x74, 0x65,
     0x2e, 0xff
@@ -754,6 +842,7 @@ void cdecl script_0c1f(void)
 }
 
 /* 1000:0c31 */
+/* .change. . */
 static unsigned char far pi_0c31[] = {
     0x01, 0x63, 0x68, 0x61, 0x6e, 0x67, 0x65, 0x2e,
     0x20, 0xff
@@ -765,6 +854,7 @@ void cdecl script_0c31(void)
 }
 
 /* 1000:0c40 */
+/* ..T...... */
 static unsigned char far pi_0c40[] = {
     0x01, 0x04, 0x54, 0x00, 0x93, 0x00, 0xb4, 0x00,
     0x00
@@ -776,6 +866,7 @@ void cdecl script_0c40(void)
 }
 
 /* 1000:0d73 */
+/* ...... */
 static unsigned char far pi_0d73[] = {
     0x03, 0x0b, 0x0a, 0x0a, 0x0a, 0x00
 };
@@ -786,6 +877,7 @@ void cdecl script_0d73(void)
 }
 
 /* 1000:1269 */
+/* ..         PLAYING LONG GAME.... */
 static unsigned char far pi_1269[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x50, 0x4c, 0x41, 0x59, 0x49,
@@ -799,6 +891,8 @@ void cdecl script_1269(void)
 }
 
 /* 1000:1291 */
+/* ..         PLAYING TIMED GAME... */
+/* . */
 static unsigned char far pi_1291[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x50, 0x4c, 0x41, 0x59, 0x49,
@@ -813,6 +907,7 @@ void cdecl script_1291(void)
 }
 
 /* 1000:12be */
+/* .         IN MULTI-GALAXIES.... */
 static unsigned char far pi_12be[] = {
     0x03, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x49, 0x4e, 0x20, 0x4d, 0x55, 0x4c,
@@ -826,6 +921,7 @@ void cdecl script_12be(void)
 }
 
 /* 1000:12e5 */
+/* .           IN ONE GALAXY.... */
 static unsigned char far pi_12e5[] = {
     0x03, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x49, 0x4e, 0x20, 0x4f,
@@ -839,6 +935,7 @@ void cdecl script_12e5(void)
 }
 
 /* 1000:1311 */
+/* .        . */
 static unsigned char far pi_1311[] = {
     0x03, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0xff
@@ -850,6 +947,7 @@ void cdecl script_1311(void)
 }
 
 /* 1000:1320 */
+/* ..   AGAINST . */
 static unsigned char far pi_1320[] = {
     0x03, 0x0a, 0x20, 0x20, 0x20, 0x41, 0x47, 0x41,
     0x49, 0x4e, 0x53, 0x54, 0x20, 0xff
@@ -861,6 +959,7 @@ void cdecl script_1320(void)
 }
 
 /* 1000:133a */
+/* . HUMAN. */
 static unsigned char far pi_133a[] = {
     0x03, 0x20, 0x48, 0x55, 0x4d, 0x41, 0x4e, 0xff
 };
@@ -871,6 +970,7 @@ void cdecl script_133a(void)
 }
 
 /* 1000:134d */
+/* .S. */
 static unsigned char far pi_134d[] = {
     0x03, 0x53, 0xff
 };
@@ -881,6 +981,7 @@ void cdecl script_134d(void)
 }
 
 /* 1000:135b */
+/* . AND . */
 static unsigned char far pi_135b[] = {
     0x03, 0x20, 0x41, 0x4e, 0x44, 0x20, 0xff
 };
@@ -891,6 +992,7 @@ void cdecl script_135b(void)
 }
 
 /* 1000:136a */
+/* .        AGAINST . */
 static unsigned char far pi_136a[] = {
     0x03, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x41, 0x47, 0x41, 0x49, 0x4e, 0x53, 0x54,
@@ -903,6 +1005,7 @@ void cdecl script_136a(void)
 }
 
 /* 1000:1388 */
+/* . COMPUTER. */
 static unsigned char far pi_1388[] = {
     0x03, 0x20, 0x43, 0x4f, 0x4d, 0x50, 0x55, 0x54,
     0x45, 0x52, 0xff
@@ -914,6 +1017,7 @@ void cdecl script_1388(void)
 }
 
 /* 1000:139f */
+/* .S. */
 static unsigned char far pi_139f[] = {
     0x03, 0x53, 0xff
 };
@@ -924,6 +1028,7 @@ void cdecl script_139f(void)
 }
 
 /* 1000:1415 */
+/* .ONE. */
 static unsigned char far pi_1415[] = {
     0x03, 0x4f, 0x4e, 0x45, 0xff
 };
@@ -934,6 +1039,7 @@ void cdecl script_1415(void)
 }
 
 /* 1000:1424 */
+/* .TWO. */
 static unsigned char far pi_1424[] = {
     0x03, 0x54, 0x57, 0x4f, 0xff
 };
@@ -944,6 +1050,7 @@ void cdecl script_1424(void)
 }
 
 /* 1000:1433 */
+/* .THREE. */
 static unsigned char far pi_1433[] = {
     0x03, 0x54, 0x48, 0x52, 0x45, 0x45, 0xff
 };
@@ -954,6 +1061,7 @@ void cdecl script_1433(void)
 }
 
 /* 1000:1440 */
+/* .FOUR. */
 static unsigned char far pi_1440[] = {
     0x03, 0x46, 0x4f, 0x55, 0x52, 0xff
 };
@@ -964,6 +1072,8 @@ void cdecl script_1440(void)
 }
 
 /* 1000:1489 */
+/* .....      SETTING UP UNIVERSE # */
+/* . */
 static unsigned char far pi_1489[] = {
     0x03, 0x0d, 0x0a, 0x0a, 0x0a, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x53, 0x45, 0x54, 0x54, 0x49,
@@ -978,6 +1088,8 @@ void cdecl script_1489(void)
 }
 
 /* 1000:14ca */
+/* ......        ** PLEASE STANDBY  */
+/* **. */
 static unsigned char far pi_14ca[] = {
     0x03, 0x0d, 0x0a, 0x0a, 0x0a, 0x0a, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x2a, 0x2a,
@@ -992,6 +1104,7 @@ void cdecl script_14ca(void)
 }
 
 /* 1000:1659 */
+/* ......HIT Esc TO CONTINUE. */
 static unsigned char far pi_1659[] = {
     0x03, 0x05, 0x06, 0x00, 0x98, 0x00, 0x48, 0x49,
     0x54, 0x20, 0x45, 0x73, 0x63, 0x20, 0x54, 0x4f,
@@ -1005,6 +1118,7 @@ void cdecl script_1659(void)
 }
 
 /* 1000:5108 */
+/* ....|.GAME OVER. */
 static unsigned char far pi_5108[] = {
     0x01, 0x05, 0x10, 0x00, 0x7c, 0x00, 0x47, 0x41,
     0x4d, 0x45, 0x20, 0x4f, 0x56, 0x45, 0x52, 0x00
@@ -1016,6 +1130,7 @@ void cdecl script_5108(void)
 }
 
 /* 1000:5130 */
+/* ....|. PAUSED . */
 static unsigned char far pi_5130[] = {
     0x01, 0x05, 0x11, 0x00, 0x7c, 0x00, 0x20, 0x50,
     0x41, 0x55, 0x53, 0x45, 0x44, 0x20, 0xff
@@ -1027,6 +1142,7 @@ void cdecl script_5130(void)
 }
 
 /* 1000:514b */
+/* ......HIT Esc TO CONTINUE. */
 static unsigned char far pi_514b[] = {
     0x03, 0x05, 0x06, 0x00, 0x98, 0x00, 0x48, 0x49,
     0x54, 0x20, 0x45, 0x73, 0x63, 0x20, 0x54, 0x4f,
@@ -1040,6 +1156,7 @@ void cdecl script_514b(void)
 }
 
 /* 1000:5175 */
+/* ....|. PAUSING . */
 static unsigned char far pi_5175[] = {
     0x01, 0x05, 0x10, 0x00, 0x7c, 0x00, 0x20, 0x50,
     0x41, 0x55, 0x53, 0x49, 0x4e, 0x47, 0x20, 0xff
@@ -1051,6 +1168,9 @@ void cdecl script_5175(void)
 }
 
 /* 1000:518b */
+/* ..O(<.x..o(@.x..o(H.x..o(P.x..o( */
+/* X.x..o(`.x..o(h.x..o(p.x..o(x.x. */
+/* .o(..x...(..x.. */
 static unsigned char far pi_518b[] = {
     0x01, 0x04, 0x4f, 0x28, 0x3c, 0x00, 0x78, 0x00,
     0x04, 0x6f, 0x28, 0x40, 0x00, 0x78, 0x00, 0x04,
@@ -1070,6 +1190,8 @@ void cdecl script_518b(void)
 }
 
 /* 1000:59a3 */
+/* ....WAITING FOR FIRST RESPONSE.. */
+/* .. */
 static unsigned char far pi_59a3[] = {
     0x01, 0x0b, 0x0d, 0x0a, 0x57, 0x41, 0x49, 0x54,
     0x49, 0x4e, 0x47, 0x20, 0x46, 0x4f, 0x52, 0x20,
@@ -1084,6 +1206,7 @@ void cdecl script_59a3(void)
 }
 
 /* 1000:5a09 */
+/* .STILL TRYING....... */
 static unsigned char far pi_5a09[] = {
     0x01, 0x53, 0x54, 0x49, 0x4c, 0x4c, 0x20, 0x54,
     0x52, 0x59, 0x49, 0x4e, 0x47, 0x2e, 0x2e, 0x2e,
@@ -1096,6 +1219,11 @@ void cdecl script_5a09(void)
 }
 
 /* 1000:5bbb */
+/* ...BOTH ENDS HAVE SAME INITIALS. */
+/* ..CAN NOT ESTABLISH LINK UNTIL O */
+/* NE..PLAYER CHANGES HIS INITIALS. */
+/* ....HIT Esc KEY TO RETURN TO MEN */
+/* U. */
 static unsigned char far pi_5bbb[] = {
     0x02, 0x0d, 0x0a, 0x42, 0x4f, 0x54, 0x48, 0x20,
     0x45, 0x4e, 0x44, 0x53, 0x20, 0x48, 0x41, 0x56,
@@ -1122,6 +1250,8 @@ void cdecl script_5bbb(void)
 }
 
 /* 1000:5c47 */
+/* ...OPPONENT HAS A DOWN-LEVEL PRO */
+/* GRAM!... */
 static unsigned char far pi_5c47[] = {
     0x02, 0x0d, 0x0a, 0x4f, 0x50, 0x50, 0x4f, 0x4e,
     0x45, 0x4e, 0x54, 0x20, 0x48, 0x41, 0x53, 0x20,
@@ -1136,6 +1266,8 @@ void cdecl script_5c47(void)
 }
 
 /* 1000:5c77 */
+/* ...YOU HAVE A DOWN-LEVEL PROGRAM */
+/* !... */
 static unsigned char far pi_5c77[] = {
     0x02, 0x0d, 0x0a, 0x59, 0x4f, 0x55, 0x20, 0x48,
     0x41, 0x56, 0x45, 0x20, 0x41, 0x20, 0x44, 0x4f,
@@ -1150,6 +1282,9 @@ void cdecl script_5c77(void)
 }
 
 /* 1000:5ca0 */
+/* .CAN NOT PROCEED UNTIL BOTH ENDS */
+/* ..HAVE SAME LEVEL PROGRAM...HIT  */
+/* Esc TO EXIT TO MENU. */
 static unsigned char far pi_5ca0[] = {
     0x02, 0x43, 0x41, 0x4e, 0x20, 0x4e, 0x4f, 0x54,
     0x20, 0x50, 0x52, 0x4f, 0x43, 0x45, 0x45, 0x44,
@@ -1170,6 +1305,10 @@ void cdecl script_5ca0(void)
 }
 
 /* 1000:5d3f */
+/* ....LOSS OF CARRIER,..OR SOMEBOD */
+/* Y PULLED THE PLUG!...SORRY. CAN  */
+/* NOT CONTINUE....HIT Esc TO START */
+/*  NEW GAME.. */
 static unsigned char far pi_5d3f[] = {
     0x02, 0x0b, 0x0a, 0x0a, 0x4c, 0x4f, 0x53, 0x53,
     0x20, 0x4f, 0x46, 0x20, 0x43, 0x41, 0x52, 0x52,
@@ -1193,6 +1332,7 @@ void cdecl script_5d3f(void)
 }
 
 /* 1000:6a1e */
+/* ....... */
 static unsigned char far pi_6a1e[] = {
     0x02, 0x0b, 0x0a, 0x0a, 0x0a, 0x0a, 0xff
 };
@@ -1203,6 +1343,7 @@ void cdecl script_6a1e(void)
 }
 
 /* 1000:6a2f */
+/* .WRITE PROTECTED DISK. */
 static unsigned char far pi_6a2f[] = {
     0x02, 0x57, 0x52, 0x49, 0x54, 0x45, 0x20, 0x50,
     0x52, 0x4f, 0x54, 0x45, 0x43, 0x54, 0x45, 0x44,
@@ -1215,6 +1356,7 @@ void cdecl script_6a2f(void)
 }
 
 /* 1000:6a4d */
+/* .DISK NOT READY. */
 static unsigned char far pi_6a4d[] = {
     0x02, 0x44, 0x49, 0x53, 0x4b, 0x20, 0x4e, 0x4f,
     0x54, 0x20, 0x52, 0x45, 0x41, 0x44, 0x59, 0xff
@@ -1226,6 +1368,8 @@ void cdecl script_6a4d(void)
 }
 
 /* 1000:6a62 */
+/* ...PLEASE CORRECT, THEN..HIT R T */
+/* O RETRY OR Q TO QUIT. */
 static unsigned char far pi_6a62[] = {
     0x02, 0x0d, 0x0a, 0x50, 0x4c, 0x45, 0x41, 0x53,
     0x45, 0x20, 0x43, 0x4f, 0x52, 0x52, 0x45, 0x43,
@@ -1242,6 +1386,7 @@ void cdecl script_6a62(void)
 }
 
 /* 1000:6bc8 */
+/* ..    TREK RECORD  .(# GAMES . */
 static unsigned char far pi_6bc8[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x54, 0x52,
     0x45, 0x4b, 0x20, 0x52, 0x45, 0x43, 0x4f, 0x52,
@@ -1255,6 +1400,7 @@ void cdecl script_6bc8(void)
 }
 
 /* 1000:6bf3 */
+/* .).... */
 static unsigned char far pi_6bf3[] = {
     0x01, 0x29, 0x0d, 0x0a, 0x0a, 0x00
 };
@@ -1265,6 +1411,7 @@ void cdecl script_6bf3(void)
 }
 
 /* 1000:6c08 */
+/* . . . */
 static unsigned char far pi_6c08[] = {
     0x01, 0x20, 0x80, 0x20, 0xff
 };
@@ -1275,6 +1422,7 @@ void cdecl script_6c08(void)
 }
 
 /* 1000:6c15 */
+/* .... */
 static unsigned char far pi_6c15[] = {
     0x01, 0x0d, 0x0a, 0xff
 };
@@ -1285,6 +1433,8 @@ void cdecl script_6c15(void)
 }
 
 /* 1000:6c21 */
+/* ......    HIT Esc FOR PRIMARY ME */
+/* NU. */
 static unsigned char far pi_6c21[] = {
     0x03, 0x05, 0x08, 0x00, 0xab, 0x00, 0x20, 0x20,
     0x20, 0x20, 0x48, 0x49, 0x54, 0x20, 0x45, 0x73,
@@ -1299,6 +1449,7 @@ void cdecl script_6c21(void)
 }
 
 /* 1000:6ccd */
+/* . vs . */
 static unsigned char far pi_6ccd[] = {
     0x01, 0x20, 0x76, 0x73, 0x20, 0x00
 };
@@ -1309,6 +1460,7 @@ void cdecl script_6ccd(void)
 }
 
 /* 1000:6cf8 */
+/* .                  . */
 static unsigned char far pi_6cf8[] = {
     0x01, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1321,6 +1473,11 @@ void cdecl script_6cf8(void)
 }
 
 /* 1000:6f26 */
+/* ......            INSTRUCTIONS.. */
+/* ..    USE PgUp AND PgDn KEYS TO  */
+/* SCAN....    PRINT FILE "TREKCMDS */
+/* " TO GET A..    SUMMARY OF ALL T */
+/* HE COMMANDS.... */
 static unsigned char far pi_6f26[] = {
     0x03, 0x0b, 0x0d, 0x0a, 0x0a, 0x0a, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1348,6 +1505,7 @@ void cdecl script_6f26(void)
 }
 
 /* 1000:6fc1 */
+/* .. */
 static unsigned char far pi_6fc1[] = {
     0x03, 0x00
 };
@@ -1358,6 +1516,12 @@ void cdecl script_6fc1(void)
 }
 
 /* 1000:6fca */
+/* .SINCE THIS IS YOUR FIRST TIME,. */
+/* .IT IS A REQUIREMENT THAT YOU..R */
+/* EAD ALL THE INSTRUCTIONS VERY..C */
+/* AREFULLY.  THE GAME WILL NOT..ST */
+/* ART UNTIL I AM SURE YOU KNOW..HO */
+/* W TO PLAY!. */
 static unsigned char far pi_6fca[] = {
     0x02, 0x53, 0x49, 0x4e, 0x43, 0x45, 0x20, 0x54,
     0x48, 0x49, 0x53, 0x20, 0x49, 0x53, 0x20, 0x59,
@@ -1389,6 +1553,31 @@ void cdecl script_6fca(void)
 }
 
 /* 1000:707c */
+/* ..              GAME HISTORY.... */
+/*      TREK ORIGINATED ABOUT SIX Y */
+/* EARS..AGO AS A Z80 BASED, HARDWA */
+/* RE INDEPENDENT..GAME.  THE ORIGI */
+/* NAL GOAL WAS TO DESIGN A..PROGRA */
+/* M TO ACT AS AN INTERMEDIATOR FOR */
+/* ..TWO HUMAN PLAYERS USING THE CO */
+/* MPUTER TO..REPLACE A GAME BOARD. */
+/*   I FEEL THAT THE..ULTIMATE GAME */
+/*  WILL NOT BE MAN AGAINST..MACHIN */
+/* E BUT MAN AGAINST MAN USING A CP */
+/* U..AS THE PLAYING FIELD.  THIS G */
+/* AME IS THE..RESULT OF HUNDREDS O */
+/* F HOURS OF CONSTANT..REFINEMENT  */
+/* TO MAKE SKILL AND STRATEGY..THE  */
+/* MAIN FACTORS IN DETERMINING THE. */
+/* .WINNER.  THIS GAME IS NOT FINIS */
+/* HED.  AS..LONG AS OTHER PLAYERS  */
+/* MAKE SUGGESTIONS..ON IMPROVEMENT */
+/* S, I WILL CONTINUE TO TRY..TO IM */
+/* PLEMENT THEM.  I HOPE THIS IS ON */
+/* LY..THE FIRST IN A SERIES OF TWO */
+/* -PLAYER..MODEM-BASED COMPUTER GA */
+/* MES....ACKNOWLEDGEMENTS TO KJ,JM */
+/* ,MM,RL,SW,GP. */
 static unsigned char far pi_707c[] = {
     0x02, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1496,6 +1685,23 @@ void cdecl script_707c(void)
 }
 
 /* 1000:7390 */
+/* ..              GAME UPDATES.... */
+/*     IF YOU WOULD LIKE TO RECEIVE */
+/*  THE..LATEST LEVEL OF TREK, PLEA */
+/* SE SEND $10.00..WITH YOUR NAME,  */
+/* ADDRESS, (AND PHONE..NUMBER IF Y */
+/* OU WOULD LIKE TO BE ADDED TO..A  */
+/* LIST OF PLAYERS IN YOUR AREA.) T */
+/* O THE..FOLLOWING ADDRESS:.....   */
+/*   CARL McLAWHORN..    700 MYLYNN */
+/*  DR...    WENDELL NC 27591.....  */
+/*    USER-SUPPORT IS NECESSARY TO  */
+/* INSURE..THE SUCCESS OF ALL "SHAR */
+/* E-WARE" PROGRAMS...IF YOU WOULD  */
+/* LIKE TO SEE FUTURE UPDATES..TO T */
+/* REK AS WELL AS OTHER SIMILAR GAM */
+/* ES,..PLEASE REGISTER TODAY....NE */
+/* XT UPDATE:  WINTER 1987. */
 static unsigned char far pi_7390[] = {
     0x02, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1572,6 +1778,19 @@ void cdecl script_7390(void)
 }
 
 /* 1000:75af */
+/* ..         UPDATE HISTORY....TRE */
+/* K23 - OCT 30,1985..         INIT */
+/* IAL PUBLIC RELEASE..TREK24 - NOT */
+/*  RELEASED TO PUBLIC..TREK25 - AU */
+/* G 10,1986..         RELEASED AS  */
+/* SHAREWARE AND..         SERIALIZ */
+/* ED VERSIONS..TREK26 - DEC 10,198 */
+/* 6..         LIMITED DISTRIBUTION */
+/* ..TREK27 - JAN 24,1987..         */
+/*  RELEASED AS COPY PROTECTED..    */
+/*       VERSION ONLY..TREK28 - JUL */
+/*  26,1987..         RELEASED AS S */
+/* HAREWARE ONLY... */
 static unsigned char far pi_75af[] = {
     0x02, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x55, 0x50, 0x44, 0x41, 0x54,
@@ -1631,6 +1850,26 @@ void cdecl script_75af(void)
 }
 
 /* 1000:7746 */
+/* ..            GAME DESCRIPTION.. */
+/* ..  EACH PLAYER STARTS WITH A ST */
+/* ARBASE AND..UP TO TWELVE STARSHI */
+/* PS, DEPENDING ON THE..HANDICAP L */
+/* EVEL SELECTED.  EACH STARSHIP..C */
+/* AN HOLD 50,000 ENERGY UNITS, 5 M */
+/* INES,..AND 20 TORPEDOES.  THE ST */
+/* ARBASE CAN ONLY..FILL A STARSHIP */
+/*  UP TO 10,000 UNITS OF..ENERGY.  */
+/*  THE OBJECT IS TO MAP THE GALAXY */
+/* ..TO DISCOVER PLANETS THAT HAVE  */
+/* ENERGY,..INVISO, TORPEDOES, MINE */
+/*  SWEEPERS, AND..OTHER USEFUL MAT */
+/* ERIAL WHILE BATTLING..ENEMY SHIP */
+/* S AND ATTACKING THE ENEMY..BASE. */
+/*   THE FIRST PLAYER TO DESTROY AL */
+/* L..ENEMY SHIPS IS THE VICTOR.  O */
+/* PTIONS ARE..AVAILABLE TO PLAY IN */
+/*  MULTIPLE GALAXIES..AND PLAY WIT */
+/* H A TIME LIMIT ON GAMES.. */
 static unsigned char far pi_7746[] = {
     0x02, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x47, 0x41,
@@ -1720,6 +1959,20 @@ void cdecl script_7746(void)
 }
 
 /* 1000:79c6 */
+/* ..            SHIPS AND BASES... */
+/* ....   YOUR STARSHIPS    .  ENEM */
+/* Y STARSHIPS.......   YOUR STARBA */
+/* SE     .  ENEMY STARBASE...----- */
+/* -------------------------------- */
+/* ---..             MUTUAL ENEMIES */
+/* .....     ROGUE SHIP           S */
+/* PACE HUM...  *DRAINS ENERGY      */
+/*   *DEACTIVATES ALL..  *MAY BE DE */
+/* STROYED     WEAPON SYSTEMS..   W */
+/* ITH PHASERS        *MAY BE EVADE */
+/* D..  *MAY BE EVADED        WITH  */
+/* INVISO..   WITH INVISO.{.M....[. */
+/* .......C.3......3.. */
 static unsigned char far pi_79c6[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x53, 0x48,
@@ -1784,6 +2037,7 @@ void cdecl script_79c6(void)
 }
 
 /* 1000:7b85 */
+/* ....L.l..s...l.. */
 static unsigned char far pi_7b85[] = {
     0x03, 0x04, 0xc3, 0x02, 0x4c, 0x00, 0x6c, 0x00,
     0x04, 0x73, 0x03, 0xec, 0x00, 0x6c, 0x00, 0x00
@@ -1795,6 +2049,7 @@ void cdecl script_7b85(void)
 }
 
 /* 1000:7ba0 */
+/* ....L.l......l.. */
 static unsigned char far pi_7ba0[] = {
     0x03, 0x04, 0xef, 0x02, 0x4c, 0x00, 0x6c, 0x00,
     0x04, 0x9f, 0x03, 0xec, 0x00, 0x6c, 0x00, 0x00
@@ -1806,6 +2061,7 @@ void cdecl script_7ba0(void)
 }
 
 /* 1000:7bbb */
+/* ....L.l......l.. */
 static unsigned char far pi_7bbb[] = {
     0x03, 0x04, 0x1b, 0x03, 0x4c, 0x00, 0x6c, 0x00,
     0x04, 0xcb, 0x03, 0xec, 0x00, 0x6c, 0x00, 0x00
@@ -1817,6 +2073,7 @@ void cdecl script_7bbb(void)
 }
 
 /* 1000:7bd2 */
+/* ..G.L.l......l.. */
 static unsigned char far pi_7bd2[] = {
     0x03, 0x04, 0x47, 0x03, 0x4c, 0x00, 0x6c, 0x00,
     0x04, 0xf7, 0x03, 0xec, 0x00, 0x6c, 0x00, 0x00
@@ -1828,6 +2085,22 @@ void cdecl script_7bd2(void)
 }
 
 /* 1000:7be9 */
+/* ..                PLANETS....    */
+/*     ENERGY (UP TO 15,000 UNITS). */
+/* ..       TORPEDO (UP TO 10 TORPE */
+/* DOES)...       DOCK (TRANSPORTS  */
+/* SHIP TO BASE)...       MINE SWEE */
+/* P (ADDS MINE SWEEPER)...       I */
+/* NVISO (UP TO 99 UNITS)...        */
+/* EXPERIMENTAL (UNPREDICTABLE)...  */
+/*       FAERY QUEEN (MAY ONLY USE  */
+/* IF SHIP..         HAS LESS THAN  */
+/* 2000 UNITS OF..         ENERGY.  */
+/*  SHIP IS IMMEDIATELY..         R */
+/* ESTORED TO FULL CAPACITY.)...NOT */
+/* E: SOME PLANETS ORBIT STARS... . */
+/* .....!..#..m!..5..5!..G... ..Y.. */
+/* .!..k..."..}.. */
 static unsigned char far pi_7be9[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1899,6 +2172,23 @@ void cdecl script_7be9(void)
 }
 
 /* 1000:7dde */
+/* ..                 FLAGS....EACH */
+/*  SHIP GETS ONE FLAG TO MARK ONE. */
+/* .PLANET.  ONCE A PLANET IS FLAGG */
+/* ED, IT..CAN ONLY BE USED BY YOU. */
+/*   IT IS STILL..VISIBLE TO THE EN */
+/* EMY BUT HE CAN NOT SEEK..IT OR U */
+/* SE IT IN ANY WAY.  THE F KEY WIL */
+/* L..ACTIVATE AND DEACTIVATE FLAGG */
+/* ING.  WHEN..YOU ARE IN RANGE AND */
+/*  THE FLAG INDICATOR..IS BLINKING */
+/* , A FLAG WILL BE PLACED ON..THE  */
+/* CLOSEST PLANET.  ONCE YOU PLACE  */
+/* A..FLAG, IT CAN NOT BE REMOVED.. */
+/* ...       ENERGY PLANET WITH YOU */
+/* R FLAG....       MINE PLANET WIT */
+/* H ENEMY FLAG.... ..}......w..5!. */
+/* ........... */
 static unsigned char far pi_7dde[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -1974,6 +2264,28 @@ void cdecl script_7dde(void)
 }
 
 /* 1000:7ff0 */
+/* ..                STARS....      */
+/*   NORMAL STAR (DRAINS SHIP ENERG */
+/* Y,..            BEST TO AVOID IF */
+/*  POSSIBLE)..       NOVA STAR (RE */
+/* ADY TO EXPLODE,..            STA */
+/* Y CLEAR!!)..       BLACK HOLE (D */
+/* RAINS ENERGY FASTER..            */
+/*  THAN NORMAL STAR. ALSO WILL..   */
+/*           DISABLE WEAPONS AND DI */
+/* SRUPT..            NAVIGATION.   */
+/* AVOID!!)...--------------------- */
+/* -------------------...           */
+/* OTHER STATIONARY OBJECTS...      */
+/*   GATEWAY TO ANOTHER GALAXY (ONL */
+/* Y..            IN MULTI-GALAXY M */
+/* ODE.  WILL..            ALLOW YO */
+/* U TO ENTER THE LEVEL..           */
+/*   SPECIFIED IN THE CENTER)..     */
+/*    MINI-BASE (CAN BE CONVERTED I */
+/* NTO..            A NEW BASE).... */
+/* ......o ..#..-$..5..."..r..e$... */
+/* .. */
 static unsigned char far pi_7ff0[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -2068,6 +2380,30 @@ void cdecl script_7ff0(void)
 }
 
 /* 1000:8299 */
+/* ..    OTHER SIGHTS YOU WILL ENCO */
+/* UNTER....      DEAD SHIP (HARMLE */
+/* SS TO..          YOUR OTHER SHIP */
+/* S)..      DEAD SHIP (CONTAINING  */
+/* ENEMY MINES..          THAT ARE  */
+/* STILL ACTIVE!!)..      ONE OF YO */
+/* UR MINES (HARMLESS TO..          */
+/*  YOU, BUT DEADLY TO ENEMY)..     */
+/*   ENEMY MINE (DEADLY TO YOU IF Y */
+/* OU..          DO NOT HAVE MINE S */
+/* WEEPER)..      TORPEDO (YOURS. W */
+/* ILL EXPLODE OVER..          YOUR */
+/*  SHIP IF IN DIRECT PATH!)..      */
+/*  TORPEDO (ENEMY'S. WILL SEEK YOU */
+/* R..          SHIPS. LARGE ENERGY */
+/*  DRAIN)..      PHASER (YOURS OR  */
+/* ENEMY'S. DAMAGING..          AT  */
+/* CLOSE RANGE TO ANY SHIP!)..      */
+/*  EQUALIZER (SEEKS CLOSEST SHIP W */
+/* ITH..          LESS THAN 3000 EN */
+/* ERGY, THEN IT..          FILLS S */
+/* HIP WITH 35,000 ENERGY,..        */
+/*    20 TORPEDOES AND FIXES DAMAGE */
+/* ........6......%......I.. */
 static unsigned char far pi_8299[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x4f, 0x54,
     0x48, 0x45, 0x52, 0x20, 0x53, 0x49, 0x47, 0x48,
@@ -2173,6 +2509,8 @@ void cdecl script_8299(void)
 }
 
 /* 1000:85a0 */
+/* .............%......]......o.... */
+/* .....#...... */
 static unsigned char far pi_85a0[] = {
     0x03, 0x04, 0x09, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0xf3, 0x17, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2188,6 +2526,8 @@ void cdecl script_85a0(void)
 }
 
 /* 1000:85d7 */
+/* .............%......]......o.... */
+/* .....O...... */
 static unsigned char far pi_85d7[] = {
     0x03, 0x04, 0x1f, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x09, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2203,6 +2543,8 @@ void cdecl script_85d7(void)
 }
 
 /* 1000:860e */
+/* ..5..........%......]......o.... */
+/* .....{...... */
 static unsigned char far pi_860e[] = {
     0x03, 0x04, 0x35, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x1f, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2218,6 +2560,8 @@ void cdecl script_860e(void)
 }
 
 /* 1000:8645 */
+/* ..K......5...%......]......o..#. */
+/* ............ */
 static unsigned char far pi_8645[] = {
     0x03, 0x04, 0x4b, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x35, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2233,6 +2577,8 @@ void cdecl script_8645(void)
 }
 
 /* 1000:867c */
+/* ..a......K...%......]......o.... */
+/* .....#...... */
 static unsigned char far pi_867c[] = {
     0x03, 0x04, 0x61, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x4b, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2248,6 +2594,8 @@ void cdecl script_867c(void)
 }
 
 /* 1000:86b3 */
+/* ..w......a...%......]......o.... */
+/* .....O...... */
 static unsigned char far pi_86b3[] = {
     0x03, 0x04, 0x77, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x61, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2263,6 +2611,8 @@ void cdecl script_86b3(void)
 }
 
 /* 1000:86ea */
+/* .........w...%......]......o.... */
+/* .....{...... */
 static unsigned char far pi_86ea[] = {
     0x03, 0x04, 0x8d, 0x18, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x77, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2278,6 +2628,8 @@ void cdecl script_86ea(void)
 }
 
 /* 1000:871d */
+/* .............%......]......o..#. */
+/* ............ */
 static unsigned char far pi_871d[] = {
     0x03, 0x04, 0xf3, 0x17, 0x1a, 0x00, 0x13, 0x00,
     0x04, 0x8d, 0x18, 0x1a, 0x00, 0x25, 0x00, 0x04,
@@ -2293,6 +2645,25 @@ void cdecl script_871d(void)
 }
 
 /* 1000:8750 */
+/* ..      SHIP AND VIEW SELECTION  */
+/* KEYS...   KEY              FUNCT */
+/* ION...    F1.      SELECT SHIP 1 */
+/* ...    F2.        "     "   2... */
+/*     F3.        "     "   3...    */
+/*  F4.        "     "   4...    F5 */
+/* .      SELECT ENEMY TO SEEK...   */
+/*   F9.      SELECT BASE VIEW...   */
+/*   F10.     CHANGE SHIP I.D.....T */
+/* HE LEFT SIDE OF THE SCREEN IS TH */
+/* E VIEW..WINDOW FROM ABOVE THE SH */
+/* IP OR BASE.  IT..MATCHES THE SHI */
+/* P SELECTED OR THE BASE...MOST CO */
+/* MMANDS WILL NOT WORK WHEN BASE I */
+/* S..SELECTED.  BASE SELECTION SHO */
+/* ULD BE USED..TO VIEW ACTIVITY AR */
+/* OUND BASE ONLY.  THE..ID KEY IS  */
+/* USED TO PROVIDE ALTERNATE WAYS.. */
+/* TO IDENTIFY YOUR SHIPS.. */
 static unsigned char far pi_8750[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x53, 0x48, 0x49, 0x50, 0x20, 0x41, 0x4e, 0x44,
@@ -2377,6 +2748,17 @@ void cdecl script_8750(void)
 }
 
 /* 1000:89af */
+/* ..           SHIP MOVEMENT KEYS. */
+/* ...   KEY          FUNCTION... + */
+/*   or ...  INCREASE IMPULSE SPEED */
+/*  .1... -  or ...  DECREASE IMPUL */
+/* SE SPEED .1...Del or ...  TURN C */
+/* LOCKWISE...Ins or ...  TURN COUN */
+/* TERCLOCKWISE... E .       EMERGE */
+/* NCY STOP..            (USES 0-10 */
+/* 00 UNITS ENERGY)... W .       WA */
+/* RP DRIVE..            (USES 1000 */
+/*  UNITS ENERGY). */
 static unsigned char far pi_89af[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x53, 0x48, 0x49,
@@ -2428,6 +2810,17 @@ void cdecl script_89af(void)
 }
 
 /* 1000:8b05 */
+/* ..              WEAPONS KEYS.... */
+/*  KEY          FUNCTION...Space.  */
+/*  FIRE PHOTON TORPEDO...  C  .  C */
+/* ANCEL PHOTON TORPEDO...  P  .  F */
+/* IRE FORWARD PHASERS...  A  .  FI */
+/* RE AFT PHASERS...  M  .  DROP TR */
+/* ITON MINE...  Z  .  DESTRUCT SHI */
+/* P (ONLY WORKS WHEN..             */
+/* ENERGY IS LESS THAN 5000...      */
+/*        CREATES POWERFUL BLAST!). */
+/* .. */
 static unsigned char far pi_8b05[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
@@ -2478,6 +2871,24 @@ void cdecl script_8b05(void)
 }
 
 /* 1000:8c4e */
+/* ..            SCAN RANGE KEYS... */
+/* .KEY                FUNCTION...  */
+/* 1  .  SCAN 400 BY  400  (SHORT R */
+/* ANGE)... 2  .   "  1600 BY 1600  */
+/*  (MEDIUM RANGE)... 3  .   "  640 */
+/* 0 BY 6400  (LONG RANGE)... 4  .  */
+/*  UNIVERSE MAP (16384 BY 16384).. */
+/* ...  THESE KEYS SELECT HOW MUCH  */
+/* OF THE..UNIVERSE YOU VIEW.  AT H */
+/* IGHER NUMBERS..MORE OF THE UNIVE */
+/* RSE IS SEEN, HOWEVER,..DETAIL DR */
+/* OPS OUT.  FOR EXAMPLE, ENEMY..MI */
+/* NES CAN ONLY BE SEEN AT 2 OR 1.. */
+/* .THE NORMAL SETTING IS 2 OR 3.   */
+/* THE..UNIVERSE MAP IS USEFUL FOR  */
+/* FINDING AREAS..THAT ARE KNOWN AN */
+/* D AREAS THAT ARE STILL..UNEXPLOR */
+/* ED.. */
 static unsigned char far pi_8c4e[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x53, 0x43,
@@ -2556,6 +2967,26 @@ void cdecl script_8c4e(void)
 }
 
 /* 1000:8e79 */
+/* ..             AUXILLARY KEYS... */
+/* .   KEY          FUNCTION...     */
+/* G .  GET PREVIOUSLY DROPPED MINE */
+/* ...           (ALLOWS YOU TO PIC */
+/* K UP ONE..            OF YOUR MI */
+/* NES)...    F .  FLAG (CLAIM) PLA */
+/* NET...           (ALLOWS YOU TO  */
+/* DISALLOW..            ENEMY FROM */
+/*  USING PLANET)...    S .  SET SU */
+/* PER SHIELDS...           (MORE P */
+/* ROTECTION BUT..            REQUI */
+/* RES MORE ENERGY.)...    D .  DRO */
+/* P SUPER SHIELDS...           (LE */
+/* SS PROTECTION)...    I .  SET IN */
+/* VISIBLE...           (ENEMY CANN */
+/* OT SEE YOU.)...    V .  SET VISI */
+/* BLE...           (ENEMY CAN SEE  */
+/* YOU)...    H .  DROP HOMING DEVI */
+/* CE...           (TO MARK AREA FO */
+/* R THIS SHIP). */
 static unsigned char far pi_8e79[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x41,
@@ -2643,6 +3074,24 @@ void cdecl script_8e79(void)
 }
 
 /* 1000:90ed */
+/* ..     COMPUTER MODE KEYS.... KE */
+/* Y            FUNCTION..ALT-A     */
+/*     SEEK ALL..ALT-B        SEEK  */
+/* ENEMY BASE..ALT-C        RESET A */
+/* UTO SEEK..ALT-D        SEEK CLOS */
+/* EST DOCK..ALT-E        SEEK CLOS */
+/* EST ENERGY..ALT-G        SEEK CL */
+/* OSEST GATEWAY..ALT-H        SEEK */
+/*  HOMING DEVICE..ALT-I        SEE */
+/* K CLOSEST INVISO..ALT-M        S */
+/* EEK CLOSEST MINE SWEEP..ALT-Q    */
+/*      SEEK FAERY QUEEN..ALT-S     */
+/*     SEEK ENEMY SHIP..ALT-T       */
+/*   SEEK CLOSEST TORPEDO..ALT-V    */
+/*      AVOID ENEMY SHIP..ALT-X     */
+/*     SEEK EXPERIMENTAL..ALT-F1 to */
+/*  F4 SEEK YOUR SHIPS..ALT-F9      */
+/*   SEEK MINI-BASE. */
 static unsigned char far pi_90ed[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x43,
     0x4f, 0x4d, 0x50, 0x55, 0x54, 0x45, 0x52, 0x20,
@@ -2723,6 +3172,22 @@ void cdecl script_90ed(void)
 }
 
 /* 1000:9325 */
+/* ..             MESSAGE SYSTEM... */
+/* .   MESSAGES MAY BE SENT TO YOUR */
+/*  OPPONENT..WHILE PLAYING THE GAM */
+/* E.  THE TAB KEY..(OVER THE Ctrl  */
+/* KEY) IS USED TO ENTER AND..EXIT  */
+/* MESSAGE MODE.  A CURSOR APPEARS  */
+/* AT..THE NEXT TO LAST LINE OF THE */
+/*  SCREEN TO..INDICATE NEXT CHARAC */
+/* TER POSITION.  MOST..ASCII CHARA */
+/* CTERS MAY BE SENT.  THE BACK-..S */
+/* PACE KEY WILL ALLOW EDITING. THE */
+/*  RETURN..KEY CAUSES THE MESSAGE  */
+/* TO BE SENT.  ANY..MESSAGES TO YO */
+/* U WILL ALWAYS APPEAR ON..THE LAS */
+/* T LINE OF THE SCREEN FOR ABOUT.. */
+/* 7 SECONDS.. */
 static unsigned char far pi_9325[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x4d,
@@ -2794,6 +3259,20 @@ void cdecl script_9325(void)
 }
 
 /* 1000:9517 */
+/* ..           BUILDING A BASE.... */
+/*    THE MINI-BASES SCATTERED THRO */
+/* UGHOUT..THE UNIVERSE (IN YOUR PL */
+/* ANE) CAN BE..CONVERTED INTO A NE */
+/* W BASE.  YOU MUST FILL..THEM WIT */
+/* H YOUR SHIPS AFTER YOU FLAG IT.. */
+/* .WHEN IT HAS "GROWN" TO FULL SIZ */
+/* E, AND YOUR..CURRENT BASE IS DES */
+/* TROYED, AND YOU DOCK..A SHIP AT  */
+/* IT, IT WILL CONVERT INTO A NEW.. */
+/* BASE.  IT CAN ALSO BE USED AS AN */
+/*  ENERGY..STORAGE DEVICE.  USE TH */
+/* E "G" (GET MINE)..TO RECOVER ENE */
+/* RGY FROM IT.... */
 static unsigned char far pi_9517[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x42, 0x55, 0x49,
@@ -2857,6 +3336,26 @@ void cdecl script_9517(void)
 }
 
 /* 1000:96cd */
+/* ..             SCORING SYSTEM... */
+/* .   SCORES ARE BASED ON THE AMOU */
+/* NT OF..DAMAGE YOU INFLICT ON YOU */
+/* R ENEMIES AND..THE AMOUNT OF ENE */
+/* RGY YOU HAVE LEFT AT..END OF THE */
+/*  GAME.  ALL DAMAGE AND ENERGY..D */
+/* RAIN DUE TO YOUR TORPEDOES, PHAS */
+/* ERS, OR..MINES TO ALL ENEMY BASE */
+/* S OR SHIPS IS..DIVIDED BY 100 AN */
+/* D ADDED TO YOUR CURRENT..SCORE ( */
+/* WHICH IS DISPLAYED IN BASE VIEW) */
+/* ...AT THE END OF THE GAME, THE T */
+/* OTAL ENERGY..LEFT AT YOUR BASE A */
+/* ND ON YOUR SHIPS IS..ALSO DIVIDE */
+/* D BY 100 AND ADDED TO CURRENT..S */
+/* CORE TO GET YOUR COMPOSITE SCORE */
+/* ....    IN ALL GAME MODES, THE H */
+/* IGHEST SCORE..WINS AND IS REFLEC */
+/* TED IN THE STATISTICS..SAVED TO  */
+/* DISK.. */
 static unsigned char far pi_96cd[] = {
     0x03, 0x0b, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20,
     0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20, 0x53,
@@ -2943,6 +3442,10 @@ void cdecl script_96cd(void)
 }
 
 /* 1000:993a */
+/* ... HIT Esc TO PAUSE GAME... AFT */
+/* ER 3 SECONDS PAUSE.. MESSAGE WIL */
+/* L APPEAR... BOTH PLAYERS MUST TH */
+/* EN.. HIT Esc TO CONTINUE.... */
 static unsigned char far pi_993a[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x48, 0x49, 0x54, 0x20,
     0x45, 0x73, 0x63, 0x20, 0x54, 0x4f, 0x20, 0x50,
@@ -2968,6 +3471,9 @@ void cdecl script_993a(void)
 }
 
 /* 1000:99cf */
+/* ...    DIRECTION METER.. GREEN H */
+/* AND -> DESIRED.. RED HAND   -> A */
+/* CTUAL... */
 static unsigned char far pi_99cf[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x44,
     0x49, 0x52, 0x45, 0x43, 0x54, 0x49, 0x4f, 0x4e,
@@ -2986,6 +3492,9 @@ void cdecl script_99cf(void)
 }
 
 /* 1000:9a2b */
+/* ...    IMPULSE METER.. GREEN HAN */
+/* D -> DESIRED.. RED HAND   -> ACT */
+/* UAL... */
 static unsigned char far pi_9a2b[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x20, 0x20, 0x20, 0x49,
     0x4d, 0x50, 0x55, 0x4c, 0x53, 0x45, 0x20, 0x4d,
@@ -3004,6 +3513,7 @@ void cdecl script_9a2b(void)
 }
 
 /* 1000:9a85 */
+/* ...   NUMBER OF MINES... */
 static unsigned char far pi_9a85[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x20, 0x20, 0x4e, 0x55,
     0x4d, 0x42, 0x45, 0x52, 0x20, 0x4f, 0x46, 0x20,
@@ -3016,6 +3526,7 @@ void cdecl script_9a85(void)
 }
 
 /* 1000:9ab1 */
+/* ... NUMBER OF TORPEDOES... */
 static unsigned char far pi_9ab1[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x4e, 0x55, 0x4d, 0x42,
     0x45, 0x52, 0x20, 0x4f, 0x46, 0x20, 0x54, 0x4f,
@@ -3029,6 +3540,10 @@ void cdecl script_9ab1(void)
 }
 
 /* 1000:9adf */
+/* ... FLAG STATUS..   IF F(LAG) CO */
+/* MMAND..   IS ACTIVE, IT WILL..   */
+/*  BLINK INDICATING NEXT..   PLANE */
+/* T IN RANGE WILL..   BE FLAGGED.. */
 static unsigned char far pi_9adf[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x46, 0x4c, 0x41, 0x47,
     0x20, 0x53, 0x54, 0x41, 0x54, 0x55, 0x53, 0x0d,
@@ -3054,6 +3569,8 @@ void cdecl script_9adf(void)
 }
 
 /* 1000:9b73 */
+/* ...   WARP METER.. GREEN BAR ->  */
+/* TIME LEFT... */
 static unsigned char far pi_9b73[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x20, 0x20, 0x57, 0x41,
     0x52, 0x50, 0x20, 0x4d, 0x45, 0x54, 0x45, 0x52,
@@ -3069,6 +3586,8 @@ void cdecl script_9b73(void)
 }
 
 /* 1000:9bb3 */
+/* ... INVISO METER.. GREEN BAR ->  */
+/* TIME LEFT... */
 static unsigned char far pi_9bb3[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x49, 0x4e, 0x56, 0x49,
     0x53, 0x4f, 0x20, 0x4d, 0x45, 0x54, 0x45, 0x52,
@@ -3084,6 +3603,10 @@ void cdecl script_9bb3(void)
 }
 
 /* 1000:9bf3 */
+/* ... CURRENT SHIP..  ALWAYS APPEA */
+/* RS IN..  CENTER OF SCREEN...  CO */
+/* MMANDS AFFECT..  THIS SHIP ONLY. */
+/* . */
 static unsigned char far pi_9bf3[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x55, 0x52, 0x52,
     0x45, 0x4e, 0x54, 0x20, 0x53, 0x48, 0x49, 0x50,
@@ -3106,6 +3629,8 @@ void cdecl script_9bf3(void)
 }
 
 /* 1000:9c68 */
+/* ... COMPUTER STATUS.. CURRENT SE */
+/* EK OBJECT.. AND DISTANCE.... */
 static unsigned char far pi_9c68[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x4f, 0x4d, 0x50,
     0x55, 0x54, 0x45, 0x52, 0x20, 0x53, 0x54, 0x41,
@@ -3123,6 +3648,10 @@ void cdecl script_9c68(void)
 }
 
 /* 1000:9cb8 */
+/* ... GALAXY LEVEL..  IF PLAYING I */
+/* N MULTI-..  GALAXIES, CURRENT..  */
+/*  LEVEL OF THIS SHIP..  WILL BE I */
+/* NDICATED. */
 static unsigned char far pi_9cb8[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x47, 0x41, 0x4c, 0x41,
     0x58, 0x59, 0x20, 0x4c, 0x45, 0x56, 0x45, 0x4c,
@@ -3146,6 +3675,8 @@ void cdecl script_9cb8(void)
 }
 
 /* 1000:9d35 */
+/* ... WEAPONS STATUS..  READY...   */
+/* FIRED..  WAIT...  INOP. */
 static unsigned char far pi_9d35[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x57, 0x45, 0x41, 0x50,
     0x4f, 0x4e, 0x53, 0x20, 0x53, 0x54, 0x41, 0x54,
@@ -3162,6 +3693,8 @@ void cdecl script_9d35(void)
 }
 
 /* 1000:9d80 */
+/* ... SHIELDS STATUS..  DOWN...  U */
+/* P...  INOP. */
 static unsigned char far pi_9d80[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x53, 0x48, 0x49, 0x45,
     0x4c, 0x44, 0x53, 0x20, 0x53, 0x54, 0x41, 0x54,
@@ -3177,6 +3710,8 @@ void cdecl script_9d80(void)
 }
 
 /* 1000:9dbf */
+/* ... SCANNER STATUS..  SHORT, MED */
+/* , LONG,..  OR MAP. */
 static unsigned char far pi_9dbf[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x53, 0x43, 0x41, 0x4e,
     0x4e, 0x45, 0x52, 0x20, 0x53, 0x54, 0x41, 0x54,
@@ -3193,6 +3728,8 @@ void cdecl script_9dbf(void)
 }
 
 /* 1000:9e05 */
+/* ... COMPUTER STATUS..  READY OR  */
+/* .INOP. */
 static unsigned char far pi_9e05[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x4f, 0x4d, 0x50,
     0x55, 0x54, 0x45, 0x52, 0x20, 0x53, 0x54, 0x41,
@@ -3207,6 +3744,10 @@ void cdecl script_9e05(void)
 }
 
 /* 1000:9e3f */
+/* ... FIRE CONTROL..  INDICATES EN */
+/* EMY..  SELECTED BY F5 KEY...  *  */
+/* DESIGNATES ANY..  ENEMY SHIP OR  */
+/* BASE.. */
 static unsigned char far pi_9e3f[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x46, 0x49, 0x52, 0x45,
     0x20, 0x43, 0x4f, 0x4e, 0x54, 0x52, 0x4f, 0x4c,
@@ -3229,6 +3770,9 @@ void cdecl script_9e3f(void)
 }
 
 /* 1000:9eb9 */
+/* ... YOUR BASE STATUS..  CONDITIO */
+/* N, ENERGY,..  MINES AND TORPEDOE */
+/* S. */
 static unsigned char far pi_9eb9[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x59, 0x4f, 0x55, 0x52,
     0x20, 0x42, 0x41, 0x53, 0x45, 0x20, 0x53, 0x54,
@@ -3247,6 +3791,7 @@ void cdecl script_9eb9(void)
 }
 
 /* 1000:9f0f */
+/* ... SUMMARY OF YOUR SHIPS. */
 static unsigned char far pi_9f0f[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x53, 0x55, 0x4d, 0x4d,
     0x41, 0x52, 0x59, 0x20, 0x4f, 0x46, 0x20, 0x59,
@@ -3260,6 +3805,10 @@ void cdecl script_9f0f(void)
 }
 
 /* 1000:9f3d */
+/* ... INVISO INDICATOR..  IF ON, I */
+/* NVISIBLE...  IF OFF, VISIBLE...  */
+/*  IF BLINKING, SHIP..   IS VISIBL */
+/* E WHILE..   WEAPON IS ACTIVE.. */
 static unsigned char far pi_9f3d[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x49, 0x4e, 0x56, 0x49,
     0x53, 0x4f, 0x20, 0x49, 0x4e, 0x44, 0x49, 0x43,
@@ -3285,6 +3834,7 @@ void cdecl script_9f3d(void)
 }
 
 /* 1000:9fcf */
+/* ... ENERGY STATUS. */
 static unsigned char far pi_9fcf[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x45, 0x4e, 0x45, 0x52,
     0x47, 0x59, 0x20, 0x53, 0x54, 0x41, 0x54, 0x55,
@@ -3297,6 +3847,8 @@ void cdecl script_9fcf(void)
 }
 
 /* 1000:9ff5 */
+/* ... RED CHECK INDICATES.. PREVIO */
+/* US SEEK COMPLETE. */
 static unsigned char far pi_9ff5[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x52, 0x45, 0x44, 0x20,
     0x43, 0x48, 0x45, 0x43, 0x4b, 0x20, 0x49, 0x4e,
@@ -3313,6 +3865,9 @@ void cdecl script_9ff5(void)
 }
 
 /* 1000:a03a */
+/* ... COMPUTER INDICATOR.. SHOWS O */
+/* BJECT THAT.. COMPUTER IS SEEKING */
+/* .. */
 static unsigned char far pi_a03a[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x4f, 0x4d, 0x50,
     0x55, 0x54, 0x45, 0x52, 0x20, 0x49, 0x4e, 0x44,
@@ -3331,6 +3886,11 @@ void cdecl script_a03a(void)
 }
 
 /* 1000:a090 */
+/* ... CONDITION OF SHIP.. GREEN-NO */
+/*  SHIP IN AREA.. YELLOW-SHIP SPOT */
+/* TED.. ORANGE-SHIP IN RANGE.. RED */
+/* -SHIP VERY CLOSE..     OR MUCH D */
+/* AMAGE. */
 static unsigned char far pi_a090[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x4f, 0x4e, 0x44,
     0x49, 0x54, 0x49, 0x4f, 0x4e, 0x20, 0x4f, 0x46,
@@ -3357,6 +3917,7 @@ void cdecl script_a090(void)
 }
 
 /* 1000:a12a */
+/* ... DOCKED INDICATOR. */
 static unsigned char far pi_a12a[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x44, 0x4f, 0x43, 0x4b,
     0x45, 0x44, 0x20, 0x49, 0x4e, 0x44, 0x49, 0x43,
@@ -3369,6 +3930,11 @@ void cdecl script_a12a(void)
 }
 
 /* 1000:a153 */
+/* ... WARNING INDICATOR..  .T.=TOR */
+/* PEDO CLOSE..  .M.=MINE CLOSE..   */
+/* .R.=ROGUE SHIP..  .H.=HUM IN ARE */
+/* A..  .P.=PHASER CLOSE..  .B.=ENE */
+/* MY BASE..  .S.=SHIP CLOSE. */
 static unsigned char far pi_a153[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x57, 0x41, 0x52, 0x4e,
     0x49, 0x4e, 0x47, 0x20, 0x49, 0x4e, 0x44, 0x49,
@@ -3398,6 +3964,9 @@ void cdecl script_a153(void)
 }
 
 /* 1000:a201 */
+/* ... MINE SWEEP INDICATOR..  (WHE */
+/* N BLINKING,..  GET MINE COMMAND  */
+/* IS..  ACTIVE). */
 static unsigned char far pi_a201[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x4d, 0x49, 0x4e, 0x45,
     0x20, 0x53, 0x57, 0x45, 0x45, 0x50, 0x20, 0x49,
@@ -3417,6 +3986,10 @@ void cdecl script_a201(void)
 }
 
 /* 1000:a263 */
+/* ... MINE SWEEP INDICATOR.. COLOR */
+/*  INDICATES NUMBER.. OF MINES THA */
+/* T SWEEP WILL.. DESTROY....   M = */
+/*  1-3...   M = 4-6...   M = > 6. */
 static unsigned char far pi_a263[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x4d, 0x49, 0x4e, 0x45,
     0x20, 0x53, 0x57, 0x45, 0x45, 0x50, 0x20, 0x49,
@@ -3442,6 +4015,7 @@ void cdecl script_a263(void)
 }
 
 /* 1000:a2f6 */
+/* ... SUPER SHIELD INDICATOR. */
 static unsigned char far pi_a2f6[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x53, 0x55, 0x50, 0x45,
     0x52, 0x20, 0x53, 0x48, 0x49, 0x45, 0x4c, 0x44,
@@ -3455,6 +4029,8 @@ void cdecl script_a2f6(void)
 }
 
 /* 1000:a325 */
+/* ... SOUND ENABLED INDICATOR..  C */
+/* trl-S TOGGLES ON/OFF. */
 static unsigned char far pi_a325[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x53, 0x4f, 0x55, 0x4e,
     0x44, 0x20, 0x45, 0x4e, 0x41, 0x42, 0x4c, 0x45,
@@ -3471,6 +4047,11 @@ void cdecl script_a325(void)
 }
 
 /* 1000:a373 */
+/* ... Ctrl-F  TOGGLES BETWEEN..  T */
+/* REK AND IBM CHARACTER..  FONTS.. */
+/* . Ctrl-P  SELECTS COLORS..  RED- */
+/* GREEN-YELLOW or..  MAGENTA-CYAN- */
+/* WHITE.... */
 static unsigned char far pi_a373[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x43, 0x74, 0x72, 0x6c,
     0x2d, 0x46, 0x20, 0x20, 0x54, 0x4f, 0x47, 0x47,
@@ -3498,6 +4079,7 @@ void cdecl script_a373(void)
 }
 
 /* 1000:a404 */
+/* .. */
 static unsigned char far pi_a404[] = {
     0x03, 0x00
 };
@@ -3508,6 +4090,9 @@ void cdecl script_a404(void)
 }
 
 /* 1000:a40d */
+/* ... BASE VIEW.. PLAYER'S ID, SCO */
+/* RE,.. TOTAL ENERGY AND.. NUMBER  */
+/* OF SHIPS. */
 static unsigned char far pi_a40d[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x42, 0x41, 0x53, 0x45,
     0x20, 0x56, 0x49, 0x45, 0x57, 0x0d, 0x0a, 0x20,
@@ -3527,6 +4112,9 @@ void cdecl script_a40d(void)
 }
 
 /* 1000:a46f */
+/* ... GAME TIMER-LONG GAME.. HOURS */
+/* :MINS:SECS.. SINCE BEGINNING OF  */
+/* GAME. */
 static unsigned char far pi_a46f[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x47, 0x41, 0x4d, 0x45,
     0x20, 0x54, 0x49, 0x4d, 0x45, 0x52, 0x2d, 0x4c,
@@ -3545,6 +4133,8 @@ void cdecl script_a46f(void)
 }
 
 /* 1000:a4cd */
+/* ... GAME TIMER-TIMED GAME.. MINS */
+/* :SECS.. LEFT UNTIL END OF GAME. */
 static unsigned char far pi_a4cd[] = {
     0x01, 0x0b, 0x0a, 0x20, 0x47, 0x41, 0x4d, 0x45,
     0x20, 0x54, 0x49, 0x4d, 0x45, 0x52, 0x2d, 0x54,
@@ -3562,6 +4152,7 @@ void cdecl script_a4cd(void)
 }
 
 /* 1000:a541 */
+/* .. */
 static unsigned char far pi_a541[] = {
     0x03, 0x00
 };
@@ -3572,6 +4163,21 @@ void cdecl script_a541(void)
 }
 
 /* 1000:a54f */
+/* ....    THAT CONCLUDES THE INSTR */
+/* UCTIONS.... NEXT TIME THE GAME S */
+/* TARTS, HIT Esc KEY..TO RETURN TO */
+/*  THE PRIMARY MENU FROM ANY..POIN */
+/* T IN THE INSTRUCTIONS.  THE Esc  */
+/* KEY..WILL ALSO TAKE YOU TO THE P */
+/* RIMARY MENU..FROM ALL THE OTHER  */
+/* SUB-MENUS...ONE FINAL NOTE: IN C */
+/* ASE YOUR OPPONENT IS..EMBARRASSI */
+/* NG YOU, THE GRACEFUL THING TO..D */
+/* O IS HIT Ctrl-C TWO TIMES TO SUR */
+/* RENDER!....              GOOD LU */
+/* CK!!....   I LOOK FORWARD TO HEA */
+/* RING FROM YOU.....     HIT Esc K */
+/* EY NOW TO START GAME.. */
 static unsigned char far pi_a54f[] = {
     0x01, 0x0b, 0x0a, 0x0a, 0x20, 0x20, 0x20, 0x20,
     0x54, 0x48, 0x41, 0x54, 0x20, 0x43, 0x4f, 0x4e,
