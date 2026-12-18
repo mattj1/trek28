@@ -50,7 +50,8 @@
 ; _paint_bitmap in that file. FUN_1000_5669 is
 ; _move_cursor in that file. FUN_1000_5678 is
 ; _draw_speaker_mark in that file. FUN_1000_568c is
-; _draw_flag_mark in that file.
+; _draw_flag_mark in that file. FUN_1000_56b0 is
+; _draw_impulse_gauge in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -139,6 +140,7 @@ EXTRN _paint_bitmap:NEAR
 EXTRN _move_cursor:NEAR
 EXTRN _draw_speaker_mark:NEAR
 EXTRN _draw_flag_mark:NEAR
+EXTRN _draw_impulse_gauge:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7523,56 +7525,13 @@ FUN_1000_568c:
 
 ; ------------------------------------------------------------
 ; 1000:56b0
+; AL is the impulse. The face at DS:04D3 is painted at
+; 3F37h, pixel X 24h, scanline 0. Each nibble selects a
+; 20-byte record, and 0Bh through 0Fh select record 0Bh.
+; High nibbles use DS:0D3B. Low nibbles use DS:0E2B.
+; draw_hud reads nothing back. cdecl_gate pushes AX.
 FUN_1000_56b0:
-        PUSH AX                                         ; 1000:56b0
-        MOV CX, 24h                                     ; 1000:56b1
-        MOV DX, 0                                       ; 1000:56b4
-        MOV SI, 4D3h                                    ; 1000:56b7
-        CALL FUN_1000_54e5                              ; 1000:56ba
-        POP DX                                          ; 1000:56bd
-        PUSH DX                                         ; 1000:56be
-        AND DL, 0F0h                                    ; 1000:56bf
-        SHR DL, 1h                                      ; 1000:56c2
-        SHR DL, 1h                                      ; 1000:56c4
-        SHR DL, 1h                                      ; 1000:56c6
-        SHR DL, 1h                                      ; 1000:56c8
-        CMP DL, 0Bh                                     ; 1000:56ca
-        JC SHORT LAB_1000_56d1                          ; 1000:56cd
-        MOV DL, 0Bh                                     ; 1000:56cf
-; 1000:56d1
-LAB_1000_56d1:
-        MOV AX, 14h                                     ; 1000:56d1
-        MUL DL                                          ; 1000:56d4
-        MOV SI, 0D3Bh                                   ; 1000:56d6
-        ADD SI, AX                                      ; 1000:56d9
-        MOV CL, BYTE PTR [SI]                           ; 1000:56db
-        XOR CH, CH                                      ; 1000:56dd
-        ADD CX, 24h                                     ; 1000:56df
-        INC SI                                          ; 1000:56e2
-        MOV DL, BYTE PTR [SI]                           ; 1000:56e3
-        XOR DH, DH                                      ; 1000:56e5
-        INC SI                                          ; 1000:56e7
-        CALL FUN_1000_54e5                              ; 1000:56e8
-        POP DX                                          ; 1000:56eb
-        AND DL, 0Fh                                     ; 1000:56ec
-        CMP DL, 0Bh                                     ; 1000:56ef
-        JC SHORT LAB_1000_56f6                          ; 1000:56f2
-        MOV DL, 0Bh                                     ; 1000:56f4
-; 1000:56f6
-LAB_1000_56f6:
-        MOV AX, 14h                                     ; 1000:56f6
-        MUL DL                                          ; 1000:56f9
-        MOV SI, 0E2Bh                                   ; 1000:56fb
-        ADD SI, AX                                      ; 1000:56fe
-        MOV CL, BYTE PTR [SI]                           ; 1000:5700
-        XOR CH, CH                                      ; 1000:5702
-        ADD CX, 24h                                     ; 1000:5704
-        INC SI                                          ; 1000:5707
-        MOV DL, BYTE PTR [SI]                           ; 1000:5708
-        XOR DH, DH                                      ; 1000:570a
-        INC SI                                          ; 1000:570c
-        CALL FUN_1000_54e5                              ; 1000:570d
-        RET                                             ; 1000:5710
+        cdecl_gate _draw_impulse_gauge, AX
 
 ; ------------------------------------------------------------
 ; 1000:5711

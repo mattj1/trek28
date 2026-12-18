@@ -33,6 +33,14 @@
  * paints when frame_count bit 0 is set. The sprite
  * at DS:013F is painted at origin 3F37h, pixel X
  * 1Fh, scanline 1Ah. draw_hud reads nothing back.
+ * draw_impulse_gauge is FUN_1000_56b0. AL is the
+ * impulse. The face at DS:04D3 is painted at origin
+ * 3F37h, pixel X 24h, scanline 0. Each nibble selects
+ * a 20-byte record, and 0Bh through 0Fh select record
+ * 0Bh. The high-nibble table is DS:0D3B and the
+ * low-nibble table is DS:0E2B. A record is an X
+ * offset, a scanline, and a sprite. Pixel X is 24h
+ * plus the offset. draw_hud reads nothing back.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -254,4 +262,29 @@ void cdecl draw_flag_mark(void)
     if ((flag & 2) != 0 && (game.frame_count & 1) == 0)
         return;
     paint_bitmap((unsigned char *)&game + 0x13F, 0x3F37, 0x1F, 0x1A);
+}
+
+static void paint_impulse_pip(unsigned char n, unsigned short table)
+{
+    unsigned short index;
+    unsigned char *entry;
+
+    if (n >= 0x0B)
+        n = 0x0B;
+    index = (unsigned short)((unsigned short)n << 4);
+    index = (unsigned short)(index + ((unsigned short)n << 2));
+    entry = (unsigned char *)&game + table + index;
+    paint_bitmap(entry + 2, 0x3F37,
+                 (unsigned short)(0x24 + entry[0]),
+                 entry[1]);
+}
+
+void cdecl draw_impulse_gauge(unsigned short ax)
+{
+    unsigned char impulse;
+
+    paint_bitmap((unsigned char *)&game + 0x4D3, 0x3F37, 0x24, 0);
+    impulse = (unsigned char)ax;
+    paint_impulse_pip((unsigned char)(impulse >> 4), 0x0D3B);
+    paint_impulse_pip((unsigned char)(impulse & 0x0F), 0x0E2B);
 }
