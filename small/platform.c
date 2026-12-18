@@ -41,6 +41,13 @@
  * low-nibble table is DS:0E2B. A record is an X
  * offset, a scanline, and a sprite. Pixel X is 24h
  * plus the offset. draw_hud reads nothing back.
+ * draw_heading_gauge is FUN_1000_5711. AL is the
+ * heading. The face at DS:0727 is painted at origin
+ * 3F37h, pixel X 0, scanline 0. Each nibble from 0
+ * through F selects a 28-byte record. The high-nibble
+ * table is DS:0F1B and the low-nibble table is
+ * DS:10D3. A record is pixel X, a scanline, and a
+ * sprite. draw_hud reads nothing back.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -287,4 +294,26 @@ void cdecl draw_impulse_gauge(unsigned short ax)
     impulse = (unsigned char)ax;
     paint_impulse_pip((unsigned char)(impulse >> 4), 0x0D3B);
     paint_impulse_pip((unsigned char)(impulse & 0x0F), 0x0E2B);
+}
+
+static void paint_heading_pip(unsigned char n, unsigned short table)
+{
+    unsigned short index;
+    unsigned char *entry;
+
+    index = (unsigned short)((unsigned short)n << 4);
+    index = (unsigned short)(index + ((unsigned short)n << 3));
+    index = (unsigned short)(index + ((unsigned short)n << 2));
+    entry = (unsigned char *)&game + table + index;
+    paint_bitmap(entry + 2, 0x3F37, entry[0], entry[1]);
+}
+
+void cdecl draw_heading_gauge(unsigned short ax)
+{
+    unsigned char heading;
+
+    paint_bitmap((unsigned char *)&game + 0x727, 0x3F37, 0, 0);
+    heading = (unsigned char)ax;
+    paint_heading_pip((unsigned char)(heading >> 4), 0x0F1B);
+    paint_heading_pip((unsigned char)(heading & 0x0F), 0x10D3);
 }

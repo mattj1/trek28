@@ -51,7 +51,8 @@
 ; _move_cursor in that file. FUN_1000_5678 is
 ; _draw_speaker_mark in that file. FUN_1000_568c is
 ; _draw_flag_mark in that file. FUN_1000_56b0 is
-; _draw_impulse_gauge in that file.
+; _draw_impulse_gauge in that file. FUN_1000_5711 is
+; _draw_heading_gauge in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -141,6 +142,7 @@ EXTRN _move_cursor:NEAR
 EXTRN _draw_speaker_mark:NEAR
 EXTRN _draw_flag_mark:NEAR
 EXTRN _draw_impulse_gauge:NEAR
+EXTRN _draw_heading_gauge:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7535,44 +7537,14 @@ FUN_1000_56b0:
 
 ; ------------------------------------------------------------
 ; 1000:5711
+; AL is the heading. The face at DS:0727 is painted at
+; 3F37h, pixel X 0, scanline 0. Each nibble from 0
+; through F selects a 28-byte record. High nibbles use
+; DS:0F1B. Low nibbles use DS:10D3. A record is pixel
+; X, a scanline, and a sprite. draw_hud reads nothing
+; back. cdecl_gate pushes AX.
 FUN_1000_5711:
-        PUSH AX                                         ; 1000:5711
-        MOV CX, 0                                       ; 1000:5712
-        MOV DX, 0                                       ; 1000:5715
-        MOV SI, 727h                                    ; 1000:5718
-        CALL FUN_1000_54e5                              ; 1000:571b
-        POP DX                                          ; 1000:571e
-        PUSH DX                                         ; 1000:571f
-        AND DL, 0F0h                                    ; 1000:5720
-        SHR DL, 1h                                      ; 1000:5723
-        SHR DL, 1h                                      ; 1000:5725
-        SHR DL, 1h                                      ; 1000:5727
-        SHR DL, 1h                                      ; 1000:5729
-        MOV AX, 1Ch                                     ; 1000:572b
-        MUL DL                                          ; 1000:572e
-        MOV SI, 0F1Bh                                   ; 1000:5730
-        ADD SI, AX                                      ; 1000:5733
-        MOV CL, BYTE PTR [SI]                           ; 1000:5735
-        XOR CH, CH                                      ; 1000:5737
-        INC SI                                          ; 1000:5739
-        MOV DL, BYTE PTR [SI]                           ; 1000:573a
-        XOR DH, DH                                      ; 1000:573c
-        INC SI                                          ; 1000:573e
-        CALL FUN_1000_54e5                              ; 1000:573f
-        POP DX                                          ; 1000:5742
-        AND DL, 0Fh                                     ; 1000:5743
-        MOV AX, 1Ch                                     ; 1000:5746
-        MUL DL                                          ; 1000:5749
-        MOV SI, 10D3h                                   ; 1000:574b
-        ADD SI, AX                                      ; 1000:574e
-        MOV CL, BYTE PTR [SI]                           ; 1000:5750
-        XOR CH, CH                                      ; 1000:5752
-        INC SI                                          ; 1000:5754
-        MOV DL, BYTE PTR [SI]                           ; 1000:5755
-        XOR DH, DH                                      ; 1000:5757
-        INC SI                                          ; 1000:5759
-        CALL FUN_1000_54e5                              ; 1000:575a
-        RET                                             ; 1000:575d
+        cdecl_gate _draw_heading_gauge, AX
 
 ; ------------------------------------------------------------
 ; 1000:575e
