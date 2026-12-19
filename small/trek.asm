@@ -52,7 +52,8 @@
 ; _draw_speaker_mark in that file. FUN_1000_568c is
 ; _draw_flag_mark in that file. FUN_1000_56b0 is
 ; _draw_impulse_gauge in that file. FUN_1000_5711 is
-; _draw_heading_gauge in that file.
+; _draw_heading_gauge in that file. FUN_1000_575e is
+; _draw_mine_icons in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -143,6 +144,7 @@ EXTRN _draw_speaker_mark:NEAR
 EXTRN _draw_flag_mark:NEAR
 EXTRN _draw_impulse_gauge:NEAR
 EXTRN _draw_heading_gauge:NEAR
+EXTRN _draw_mine_icons:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7548,23 +7550,12 @@ FUN_1000_5711:
 
 ; ------------------------------------------------------------
 ; 1000:575e
+; AL is the number of mine icons. Zero paints nothing.
+; Each icon is the sprite at DS:18A3, origin 3F37h,
+; scanline 0. Pixel X starts at 4Ah and advances by 8.
+; draw_hud reads nothing back. cdecl_gate pushes AX.
 FUN_1000_575e:
-        MOV CX, 4Ah                                     ; 1000:575e
-        MOV DX, 0                                       ; 1000:5761
-; 1000:5764
-LAB_1000_5764:
-        CMP AL, 0                                       ; 1000:5764
-        JZ SHORT LAB_1000_5777                          ; 1000:5766
-        PUSH AX                                         ; 1000:5768
-        MOV SI, 18A3h                                   ; 1000:5769
-        CALL FUN_1000_54e5                              ; 1000:576c
-        ADD CX, 8h                                      ; 1000:576f
-        POP AX                                          ; 1000:5772
-        DEC AL                                          ; 1000:5773
-        JNZ SHORT LAB_1000_5764                         ; 1000:5775
-; 1000:5777
-LAB_1000_5777:
-        RET                                             ; 1000:5777
+        cdecl_gate _draw_mine_icons, AX
 
 ; ------------------------------------------------------------
 ; 1000:5778

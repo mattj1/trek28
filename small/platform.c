@@ -48,6 +48,11 @@
  * table is DS:0F1B and the low-nibble table is
  * DS:10D3. A record is pixel X, a scanline, and a
  * sprite. draw_hud reads nothing back.
+ * draw_mine_icons is FUN_1000_575e. AL is the number
+ * of icons. Zero paints nothing. Each icon is the
+ * sprite at DS:18A3, origin 3F37h, scanline 0. Pixel
+ * X starts at 4Ah and advances by 8. draw_hud reads
+ * nothing back.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -316,4 +321,18 @@ void cdecl draw_heading_gauge(unsigned short ax)
     heading = (unsigned char)ax;
     paint_heading_pip((unsigned char)(heading >> 4), 0x0F1B);
     paint_heading_pip((unsigned char)(heading & 0x0F), 0x10D3);
+}
+
+void cdecl draw_mine_icons(unsigned short ax)
+{
+    unsigned char count;
+    unsigned short x;
+
+    count = (unsigned char)ax;
+    x = 0x4A;
+    while (count != 0) {
+        paint_bitmap((unsigned char *)&game + 0x18A3, 0x3F37, x, 0);
+        x = (unsigned short)(x + 8);
+        count--;
+    }
 }
