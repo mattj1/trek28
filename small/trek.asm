@@ -53,7 +53,8 @@
 ; _draw_flag_mark in that file. FUN_1000_56b0 is
 ; _draw_impulse_gauge in that file. FUN_1000_5711 is
 ; _draw_heading_gauge in that file. FUN_1000_575e is
-; _draw_mine_icons in that file.
+; _draw_mine_icons in that file. FUN_1000_5778 is
+; _draw_torpedo_icons in that file.
 ; FUN_1000_22a2 is
 ; _walk_planets in planet.c. FUN_1000_3228 is
 ; _planet_array_for_level in planet.c. FUN_1000_4217 is
@@ -145,6 +146,7 @@ EXTRN _draw_flag_mark:NEAR
 EXTRN _draw_impulse_gauge:NEAR
 EXTRN _draw_heading_gauge:NEAR
 EXTRN _draw_mine_icons:NEAR
+EXTRN _draw_torpedo_icons:NEAR
 EXTRN _walk_planets:NEAR
 EXTRN _planet_array_for_level:NEAR
 EXTRN _reject_near_base:NEAR
@@ -7559,42 +7561,14 @@ FUN_1000_575e:
 
 ; ------------------------------------------------------------
 ; 1000:5778
+; AL is the torpedo count. A count below 0Bh paints that
+; many icons from DS:128B. A count of 0Bh or above paints
+; 9 of those icons and then the sprite at DS:129D. Pixel
+; X starts at 4Bh, scanline at 0Ch. X advances by 8, and
+; 73h wraps the scanline by 0Bh. draw_hud reads nothing
+; back. cdecl_gate pushes AX.
 FUN_1000_5778:
-        PUSH AX                                         ; 1000:5778
-        CMP AL, 0Bh                                     ; 1000:5779
-        JC SHORT LAB_1000_577f                          ; 1000:577b
-        MOV AL, 9h                                      ; 1000:577d
-; 1000:577f
-LAB_1000_577f:
-        MOV CX, 4Bh                                     ; 1000:577f
-        MOV DX, 0Ch                                     ; 1000:5782
-; 1000:5785
-LAB_1000_5785:
-        CMP AL, 0                                       ; 1000:5785
-        JZ SHORT LAB_1000_57a3                          ; 1000:5787
-        PUSH AX                                         ; 1000:5789
-        MOV SI, 128Bh                                   ; 1000:578a
-        CALL FUN_1000_54e5                              ; 1000:578d
-        POP AX                                          ; 1000:5790
-        ADD CX, 8h                                      ; 1000:5791
-        CMP CX, 73h                                     ; 1000:5794
-        JNZ SHORT LAB_1000_579f                         ; 1000:5797
-        ADD DX, 0Bh                                     ; 1000:5799
-        MOV CX, 4Bh                                     ; 1000:579c
-; 1000:579f
-LAB_1000_579f:
-        DEC AL                                          ; 1000:579f
-        JNZ SHORT LAB_1000_5785                         ; 1000:57a1
-; 1000:57a3
-LAB_1000_57a3:
-        POP AX                                          ; 1000:57a3
-        CMP AL, 0Bh                                     ; 1000:57a4
-        JC SHORT LAB_1000_57ae                          ; 1000:57a6
-        MOV SI, 129Dh                                   ; 1000:57a8
-        CALL FUN_1000_54e5                              ; 1000:57ab
-; 1000:57ae
-LAB_1000_57ae:
-        RET                                             ; 1000:57ae
+        cdecl_gate _draw_torpedo_icons, AX
 
 ; ------------------------------------------------------------
 ; 1000:57af

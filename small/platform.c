@@ -53,6 +53,14 @@
  * sprite at DS:18A3, origin 3F37h, scanline 0. Pixel
  * X starts at 4Ah and advances by 8. draw_hud reads
  * nothing back.
+ * draw_torpedo_icons is FUN_1000_5778. AL is the
+ * count. A count below 0Bh paints that many icons
+ * from DS:128B. A count of 0Bh or above paints 9 of
+ * those icons and then the sprite at DS:129D. Pixel
+ * X starts at 4Bh and the scanline starts at 0Ch.
+ * X advances by 8. When X becomes 73h, the scanline
+ * advances by 0Bh and X returns to 4Bh. draw_hud
+ * reads nothing back.
  *
  * Compile from this directory, then link with trek and data:
  *
@@ -335,4 +343,30 @@ void cdecl draw_mine_icons(unsigned short ax)
         x = (unsigned short)(x + 8);
         count--;
     }
+}
+
+void cdecl draw_torpedo_icons(unsigned short ax)
+{
+    unsigned char count;
+    unsigned char original;
+    unsigned short x;
+    unsigned short y;
+
+    original = (unsigned char)ax;
+    count = original;
+    if (count >= 0x0B)
+        count = 9;
+    x = 0x4B;
+    y = 0x0C;
+    while (count != 0) {
+        paint_bitmap((unsigned char *)&game + 0x128B, 0x3F37, x, y);
+        x = (unsigned short)(x + 8);
+        if (x == 0x73) {
+            y = (unsigned short)(y + 0x0B);
+            x = 0x4B;
+        }
+        count--;
+    }
+    if (original >= 0x0B)
+        paint_bitmap((unsigned char *)&game + 0x129D, 0x3F37, x, y);
 }
